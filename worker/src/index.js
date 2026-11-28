@@ -91,12 +91,17 @@ export default {
     try{
       const account=JSON.parse(env.GA4_SERVICE_ACCOUNT_JSON);
       const token=await getGa4AccessToken(account);
-      const response=await fetch("https://analyticsdata.googleapis.com/v1beta/properties/"+encodeURIComponent(env.GA4_PROPERTY_ID)+":runReport",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({dateRanges:[{startDate,endDate}],dimensions:[{name:"date"},{name:"pagePath"}],metrics:[{name:"activeUsers"},{name:"sessions"},{name:"screenPageViews"},{name:"engagementRate"}],limit:10000})});
-      const data=await response.json();
-      if(!response.ok)return json({error:"GA4 API error",details:data.error?.message||response.status},502,request);
+      const definitions=[["country","দেশভিত্তিক","country"],["page","পেজভিত্তিক","pagePath"],["device","ডিভাইসভিত্তিক","deviceCategory"]];
+      const reports={};
+      for(const [key,label,dimension] of definitions){
+        const response=await fetch("https://analyticsdata.googleapis.com/v1beta/properties/"+encodeURIComponent(env.GA4_PROPERTY_ID)+":runReport",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({dateRanges:[{startDate,endDate}],dimensions:[{name:dimension}],metrics:[{name:"activeUsers"},{name:"sessions"},{name:"screenPageViews"},{name:"engagementRate"}],limit:10000})});
+        const data=await response.json();
+        if(!response.ok)return json({error:"GA4 "+label+" রিপোর্ট ব্যর্থ",details:data.error?.message||response.status},502,request);
+        reports[key]={label,dimension,rows:data.rows||[],totals:data.totals||[],rowCount:data.rowCount||0};
+      }
       const auditId=env.VISITOR_STORE.idFromName("global-visitor-store");
-      await env.VISITOR_STORE.get(auditId).fetch(new Request(new URL("/audit-event",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"GA4_REPORT",config_key:"analytics",summary:"GA4 report requested: "+startDate+" to "+endDate,actor:"owner"})}));
-      return json({ok:true,propertyId:env.GA4_PROPERTY_ID,rows:data.rows||[],totals:data.totals||[],rowCount:data.rowCount||0,dimensionHeaders:data.dimensionHeaders||[],metricHeaders:data.metricHeaders||[]},200,request);
+      await env.VISITOR_STORE.get(auditId).fetch(new Request(new URL("/audit-event",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"GA4_REPORT",config_key:"analytics",summary:"GA4 country, page and device reports requested: "+startDate+" to "+endDate,actor:"owner"})}));
+      return json({ok:true,propertyId:env.GA4_PROPERTY_ID,startDate,endDate,reports,metricHeaders:[{name:"activeUsers"},{name:"sessions"},{name:"screenPageViews"},{name:"engagementRate"}]},200,request);
     }catch(e){return json({error:"GA4 report failed",details:String(e.message||e)},502,request)}
   }
   if(url.pathname==="/admin/stats"&&request.method==="GET"){
