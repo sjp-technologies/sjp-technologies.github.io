@@ -28,9 +28,10 @@
    }
    const specs=[[p.primaryButtonText,p.primaryButtonUrl,"primary"],[p.secondaryButtonText,p.secondaryButtonUrl,"secondary"]];
    specs.forEach(([label,url,kind],index)=>{
-    if(!label)return;
     let a=wrap.querySelectorAll("a")[index];
+    if(!label){if(a)a.hidden=true;return;}
     if(!a){a=document.createElement("a");wrap.appendChild(a);}
+    a.hidden=false;
     a.textContent=label;
     if(url)a.href=url;
     if(!a.getAttribute("href"))a.href="#";
