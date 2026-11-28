@@ -28,7 +28,43 @@ h1{font-size:clamp(25px,5vw,36px);margin:0 0 7px}.sub{color:var(--muted);margin:
 </main><script>
 const API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev",key="sjp_admin_session";
 const loginBox=document.getElementById("loginBox"),dashboard=document.getElementById("dashboard"),message=document.getElementById("loginMessage");
-function showDashboard(){loginBox.classList.add("hidden");dashboard.classList.remove("hidden");loadStats();loadNotice();loadContent()}
+function showDashboard(){loginBox.classList.add("hidden");dashboard.classList.remove("hidden");loadStats();loadNotice();loadContent();seedCmsFromPublishedPages()}
+async function seedCmsFromPublishedPages(){
+ const status=document.getElementById("systemCheckStatus");
+ const pages=["index","about","apps","advertise","battle-of-brains","contact","resources","upcoming"];
+ try{
+  const diag=await secureGet("/admin/diagnostics"),count=Number(diag.counts?.cmsPages||0);
+  if(count>0){status.textContent="CMS-এ "+count+"টি পেজ আগে থেকেই সংরক্ষিত আছে; কোনো কনটেন্ট পরিবর্তন করা হয়নি।";return}
+  status.textContent="প্রকাশিত ওয়েবসাইট থেকে ৮টি পেজের বর্তমান লেখা CMS-এ একবারের জন্য সংরক্ষণ করা হচ্ছে…";
+  const seeded={};
+  for(const page of pages){
+   const response=await fetch("/"+(page==="index"?"index":page)+".html",{cache:"no-store"});
+   if(!response.ok)throw Error(page+" পেজ পড়া যায়নি (HTTP "+response.status+")");
+   const doc=new DOMParser().parseFromString(await response.text(),"text/html");
+   const main=doc.querySelector("main")||doc.body;
+   const h1=main.querySelector("h1");
+   const hero=h1?.closest("section")||main;
+   const heroParagraph=[...hero.querySelectorAll("p")].find(p=>p.textContent.trim());
+   const firstSection=[...main.querySelectorAll("section")].find(section=>section.querySelector("h2"));
+   const h2=firstSection?.querySelector("h2");
+   const sectionParagraph=firstSection?[...firstSection.querySelectorAll("p")].find(p=>p.textContent.trim()):null;
+   const links=[...hero.querySelectorAll("a[href]")].filter(a=>a.textContent.trim()).slice(0,2);
+   const clean=(el)=>el?.textContent?.replace(/\s+/g," ").trim()||"";
+   const absolute=(a)=>{try{const u=new URL(a.getAttribute("href"),location.origin);return u.protocol==="https:"?u.href:""}catch{return""}};
+   const content={title:doc.title||"",heroText:clean(h1),introText:clean(heroParagraph),heroImage:"",primaryButtonText:clean(links[0]),primaryButtonUrl:absolute(links[0]),secondaryButtonText:clean(links[1]),secondaryButtonUrl:absolute(links[1]),sectionTitle:clean(h2),sectionText:clean(sectionParagraph),section2Title:"",section2Text:"",seoDescription:doc.querySelector('meta[name="description"]')?.content||""};
+   if(!content.title&&!content.heroText)throw Error(page+" পেজে সংরক্ষণযোগ্য কনটেন্ট পাওয়া যায়নি");
+   const save=await fetch(API+"/admin/page-cms",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+sessionStorage.getItem(key)},body:JSON.stringify({page,...content})});
+   const result=await save.json();if(!save.ok)throw Error(page+" সংরক্ষণ ব্যর্থ: "+(result.error||save.status));
+   seeded[page]=content;
+  }
+  const home=seeded.index;
+  const homeBody={heroTitle:home.heroText,heroSubtitle:home.introText,heroPrimaryButton:home.primaryButtonText,heroSecondaryButton:home.secondaryButtonText,featuredTitle:home.sectionTitle,featuredDescription:home.sectionText,appDescription:(document.querySelector("#appDescription")?.textContent||"").trim()};
+  const homeSave=await fetch(API+"/admin/site-content",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+sessionStorage.getItem(key)},body:JSON.stringify(homeBody)});
+  const homeResult=await homeSave.json();if(!homeSave.ok)throw Error("হোমপেজ কনটেন্ট সংরক্ষণ ব্যর্থ: "+(homeResult.error||homeSave.status));
+  const verify=await secureGet("/admin/diagnostics");
+  status.textContent="✓ স্বয়ংক্রিয় CMS প্রাথমিক সংরক্ষণ সম্পন্ন — "+Object.keys(seeded).length+"টি পেজ; Database Config "+(verify.counts?.siteConfig??0)+", CMS pages "+(verify.counts?.cmsPages??0)+".";
+ }catch(error){status.textContent="CMS স্বয়ংক্রিয় সংরক্ষণ সম্পন্ন হয়নি: "+String(error.message||error)+"। লগইন সেশন/Worker সংযোগ যাচাই করুন।"}
+}
 function showLogin(){dashboard.classList.add("hidden");loginBox.classList.remove("hidden")}
 async function loadStats(){const token=sessionStorage.getItem(key);if(!token)return showLogin();try{const r=await fetch(API+"/admin/stats",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(r.status===401){sessionStorage.removeItem(key);showLogin();message.textContent="সেশন শেষ হয়েছে। আবার লগইন করুন।";return}if(!r.ok)throw Error("ডেটা পাওয়া যায়নি");const d=await r.json();for(const [id,v] of [["total",d.totalVisitors],["today",d.todayVisitors],["online",d.currentlyOnline]])document.getElementById(id).textContent=Number(v||0).toLocaleString("bn-BD");document.getElementById("updated").textContent="সর্বশেষ আপডেট: "+new Date().toLocaleString("bn-BD",{timeZone:"Asia/Dhaka"})}catch(e){document.getElementById("updated").textContent="ডেটা লোড করা যায়নি। Worker সংযোগ পরীক্ষা করুন।"}}
 document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();message.textContent="যাচাই হচ্ছে…";message.className="status";try{const r=await fetch(API+"/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});const d=await r.json();if(!r.ok)throw Error(d.error||"লগইন ব্যর্থ");sessionStorage.setItem(key,d.token);document.getElementById("password").value="";message.textContent="";showDashboard()}catch(err){message.textContent=err.message;message.className="status error"}});
