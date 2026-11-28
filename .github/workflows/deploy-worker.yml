@@ -30,3 +30,8 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing repository secret CLOUDFLARE_API_TOKEN" && exit 1)
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing repository secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
           npx --yes wrangler@4 deploy
+      - name: Verify deployed Worker health
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 \
+            https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(r.ok!==true)process.exit(1);console.log("Worker health verified:",r.service)})'
