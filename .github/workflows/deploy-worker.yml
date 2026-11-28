@@ -35,3 +35,23 @@ jobs:
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 \
             https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(r.ok!==true)process.exit(1);console.log("Worker health verified:",r.service)})'
+
+      - name: Verify public CMS read APIs
+        run: |
+          node <<'NODE'
+          const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const checks = [
+            ["/page-cms", data => data && typeof data.pages === "object" && !Array.isArray(data.pages)],
+            ["/site-content", data => data && data.content && typeof data.content === "object"],
+            ["/site-config", data => data && data.announcement && typeof data.announcement === "object"]
+          ];
+          (async () => {
+            for (const [path, validate] of checks) {
+              const response = await fetch(base + path, { headers: { Accept: "application/json" } });
+              if (!response.ok) throw new Error(path + " returned HTTP " + response.status);
+              const data = await response.json();
+              if (!validate(data)) throw new Error(path + " returned an unexpected JSON shape");
+              console.log("Public API verified:", path);
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
