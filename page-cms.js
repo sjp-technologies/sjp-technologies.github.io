@@ -20,14 +20,24 @@
    if(!img){img=document.createElement("img");img.dataset.cmsHeroImage="true";img.alt="";img.loading="lazy";img.style.cssText="display:block;width:100%;max-height:360px;object-fit:cover;border-radius:18px;margin:0 auto 18px";hero.insertBefore(img,hero.firstChild);}
    img.src=p.heroImage;
   }
-  const heroActions=hero||document.querySelector("main");
+  const heroActions=hero&&(hero.querySelector("[data-cms-actions]")||hero.querySelector(".actions"))||document.querySelector("main");
   if(heroActions&&(p.primaryButtonText||p.secondaryButtonText)){
-   let wrap=heroActions.querySelector("[data-cms-actions]");
-   if(!wrap){wrap=document.createElement("div");wrap.dataset.cmsActions="true";wrap.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px";heroActions.appendChild(wrap);}
-   wrap.replaceChildren();
-   for(const [label,url,kind] of [[p.primaryButtonText,p.primaryButtonUrl,"primary"],[p.secondaryButtonText,p.secondaryButtonUrl,"secondary"]]){
-    if(!label)continue;const a=document.createElement("a");a.textContent=label;a.href=url||"#";a.className=kind==="primary"?"btn":"btn secondary";if(/^https:\/\//i.test(a.href)&&new URL(a.href).origin!==location.origin){a.target="_blank";a.rel="noopener noreferrer";}wrap.appendChild(a);
+   let wrap=heroActions;
+   if(!wrap.matches("[data-cms-actions],.actions")){
+    wrap=document.createElement("div");wrap.dataset.cmsActions="true";wrap.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px";heroActions.appendChild(wrap);
    }
+   const specs=[[p.primaryButtonText,p.primaryButtonUrl,"primary"],[p.secondaryButtonText,p.secondaryButtonUrl,"secondary"]];
+   specs.forEach(([label,url,kind],index)=>{
+    if(!label)return;
+    let a=wrap.querySelectorAll("a")[index];
+    if(!a){a=document.createElement("a");wrap.appendChild(a);}
+    a.textContent=label;
+    if(url)a.href=url;
+    if(!a.getAttribute("href"))a.href="#";
+    a.className=kind==="primary"?"btn btn-primary":"btn btn-secondary";
+    if(/^https:\/\//i.test(a.href)&&new URL(a.href).origin!==location.origin){a.target="_blank";a.rel="noopener noreferrer";}
+    else{a.removeAttribute("target");a.removeAttribute("rel");}
+   });
   }
   if(p.section2Title||p.section2Text){
    let section=document.querySelector("[data-cms-section-two]");
