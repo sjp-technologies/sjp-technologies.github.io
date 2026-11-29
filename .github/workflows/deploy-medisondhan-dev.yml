@@ -65,5 +65,5 @@ jobs:
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(r.ok!==true)process.exit(1);console.log("Development Worker health verified")})'
           curl --fail --silent --show-error "$BASE/health-platform/diagnostics" \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log("D1 schema:",JSON.stringify(r));if(r.ok!==true)process.exit(1)})'
-          curl --fail --silent --show-error "$BASE/health-platform/search?q=paracetamol&debug=1" \
+          curl --silent --show-error "$BASE/health-platform/search?q=paracetamol&debug=1" \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log("Search diagnostic:",JSON.stringify(r));if(r.ok!==true||!Array.isArray(r.results))process.exit(1);console.log("D1 search binding verified; result count:",r.count)})'
