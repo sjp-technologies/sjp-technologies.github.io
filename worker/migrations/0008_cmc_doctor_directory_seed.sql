@@ -1,0 +1,35 @@
+-- Add explicit BM&DC verification metadata and seed a small official CMC faculty batch.
+-- CMC source identifies current institutional roles/departments; it does NOT verify BM&DC registration.
+-- All records remain pending_review and BM&DC status not_checked until independently verified.
+
+ALTER TABLE doctors ADD COLUMN bmdc_registration_number TEXT;
+ALTER TABLE doctors ADD COLUMN bmdc_check_status TEXT NOT NULL DEFAULT 'not_checked'
+  CHECK (bmdc_check_status IN ('not_checked','verified','not_found','needs_manual_review'));
+CREATE UNIQUE INDEX IF NOT EXISTS idx_doctors_bmdc_registration
+  ON doctors(bmdc_registration_number) WHERE bmdc_registration_number IS NOT NULL;
+
+INSERT OR IGNORE INTO doctors (
+  id, name_bn, name_en, specialties_json, workplace_ids_json,
+  verification_status, source_refs_json, created_by, updated_by
+) VALUES
+('cmc-faculty-md-abdus-sattar','অধ্যাপক ডা. মোঃ আবদুস সাত্তার','Prof. Dr. Md. Abdus Sattar','["Medicine"]','["dghs-facility-10000756"]','pending_review','[{"title":"CMC Medical Education Unit — Executive Committee","publisher":"Chittagong Medical College","source_url":"https://cmc.gov.bd/Administration/MedicalEducationUnit","accessed_at":"2026-11-29"}]','system-seed','system-seed'),
+('cmc-faculty-mohammad-qausarul-matin','অধ্যাপক ডা. মোহাম্মদ কাওসারুল মতিন','Prof. Dr. Mohammad Qausarul Matin','["Orthopaedic Surgery"]','["dghs-facility-10000756"]','pending_review','[{"title":"CMC Medical Education Unit — Executive Committee","publisher":"Chittagong Medical College","source_url":"https://cmc.gov.bd/Administration/MedicalEducationUnit","accessed_at":"2026-11-29"}]','system-seed','system-seed'),
+('cmc-faculty-mohammad-masud-karim','অধ্যাপক ডা. মোহাম্মদ মাসুদ করিম','Prof. Dr. Mohammad Masud Karim','["Surgery"]','["dghs-facility-10000756"]','pending_review','[{"title":"CMC Medical Education Unit — Executive Committee","publisher":"Chittagong Medical College","source_url":"https://cmc.gov.bd/Administration/MedicalEducationUnit","accessed_at":"2026-11-29"}]','system-seed','system-seed'),
+('cmc-faculty-md-shawkat-hossain','অধ্যাপক ডা. মোঃ শওকত হোসেন','Prof. Dr. Md. Shawkat Hossain','["Physical Medicine and Rehabilitation"]','["dghs-facility-10000756"]','pending_review','[{"title":"CMC Medical Education Unit — Executive Committee","publisher":"Chittagong Medical College","source_url":"https://cmc.gov.bd/Administration/MedicalEducationUnit","accessed_at":"2026-11-29"}]','system-seed','system-seed'),
+('cmc-faculty-kazi-mohammad-monwarul-karim','অধ্যাপক ডা. কাজী মোহাম্মদ মনোয়ারুল করিম','Prof. Dr. Kazi Mohammad Monwarul Karim','["Urology"]','["dghs-facility-10000756"]','pending_review','[{"title":"CMC Medical Education Unit — Executive Committee","publisher":"Chittagong Medical College","source_url":"https://cmc.gov.bd/Administration/MedicalEducationUnit","accessed_at":"2026-11-29"}]','system-seed','system-seed'),
+('cmc-faculty-tanuja-tanzin','অধ্যাপক ডা. তনুজা তানজিন','Prof. Dr. Tanuja Tanzin','["Ophthalmology"]','["dghs-facility-10000756"]','pending_review','[{"title":"CMC Medical Education Unit — Executive Committee","publisher":"Chittagong Medical College","source_url":"https://cmc.gov.bd/Administration/MedicalEducationUnit","accessed_at":"2026-11-29"}]','system-seed','system-seed'),
+('cmc-faculty-ahmed-sharif','অধ্যাপক ডা. আহমেদ শরীফ','Prof. Dr. Ahmed Sharif','["Otolaryngology"]','["dghs-facility-10000756"]','pending_review','[{"title":"CMC Medical Education Unit — Executive Committee","publisher":"Chittagong Medical College","source_url":"https://cmc.gov.bd/Administration/MedicalEducationUnit","accessed_at":"2026-11-29"}]','system-seed','system-seed'),
+('cmc-faculty-mohammed-musa-meah','অধ্যাপক ডা. মোহাম্মদ মুসা মিয়া','Prof. Dr. Mohammed Musa Meah','["Paediatrics"]','["dghs-facility-10000756"]','pending_review','[{"title":"CMC Medical Education Unit — Executive Committee","publisher":"Chittagong Medical College","source_url":"https://cmc.gov.bd/Administration/MedicalEducationUnit","accessed_at":"2026-11-29"}]','system-seed','system-seed');
+
+INSERT OR IGNORE INTO search_index (
+  entity_type, entity_id, display_bn, display_en, aliases_bn_json, aliases_en_json,
+  aliases_banglish_json, normalized_tokens, district, area, specialty_or_category, searchable_text
+) VALUES
+('doctor','cmc-faculty-md-abdus-sattar','অধ্যাপক ডা. মোঃ আবদুস সাত্তার','Prof. Dr. Md. Abdus Sattar','[]','["Md Abdus Sattar"]','["md abdus sattar","abdussattar"]','অধ্যাপক আবদুস সাত্তার md abdus sattar medicine','Chattogram','Panchlaish','Medicine','অধ্যাপক ডা. মোঃ আবদুস সাত্তার Prof. Dr. Md. Abdus Sattar Medicine Chattogram'),
+('doctor','cmc-faculty-mohammad-qausarul-matin','অধ্যাপক ডা. মোহাম্মদ কাওসারুল মতিন','Prof. Dr. Mohammad Qausarul Matin','[]','["Qausarul Matin"]','["qausarul matin","kawserul matin"]','কাওসারুল মতিন qausarul matin orthopaedic surgery','Chattogram','Panchlaish','Orthopaedic Surgery','অধ্যাপক ডা. মোহাম্মদ কাওসারুল মতিন Prof. Dr. Mohammad Qausarul Matin Orthopaedic Surgery Chattogram'),
+('doctor','cmc-faculty-mohammad-masud-karim','অধ্যাপক ডা. মোহাম্মদ মাসুদ করিম','Prof. Dr. Mohammad Masud Karim','[]','["Masud Karim"]','["mohammad masud karim","masud karim"]','মাসুদ করিম mohammad masud karim surgery','Chattogram','Panchlaish','Surgery','অধ্যাপক ডা. মোহাম্মদ মাসুদ করিম Prof. Dr. Mohammad Masud Karim Surgery Chattogram'),
+('doctor','cmc-faculty-md-shawkat-hossain','অধ্যাপক ডা. মোঃ শওকত হোসেন','Prof. Dr. Md. Shawkat Hossain','[]','["Shawkat Hossain"]','["md shawkat hossain","shawkat hossain"]','শওকত হোসেন md shawkat hossain physical medicine','Chattogram','Panchlaish','Physical Medicine and Rehabilitation','অধ্যাপক ডা. মোঃ শওকত হোসেন Prof. Dr. Md. Shawkat Hossain Physical Medicine Chattogram'),
+('doctor','cmc-faculty-kazi-mohammad-monwarul-karim','অধ্যাপক ডা. কাজী মোহাম্মদ মনোয়ারুল করিম','Prof. Dr. Kazi Mohammad Monwarul Karim','[]','["Monwarul Karim"]','["kazi monwarul karim","monwarul karim"]','মনোয়ারুল করিম kazi mohammad monwarul karim urology','Chattogram','Panchlaish','Urology','অধ্যাপক ডা. কাজী মোহাম্মদ মনোয়ারুল করিম Prof. Dr. Kazi Mohammad Monwarul Karim Urology Chattogram'),
+('doctor','cmc-faculty-tanuja-tanzin','অধ্যাপক ডা. তনুজা তানজিন','Prof. Dr. Tanuja Tanzin','[]','["Tanuja Tanzin"]','["tanuja tanzin"]','তনুজা তানজিন tanuja tanzin ophthalmology','Chattogram','Panchlaish','Ophthalmology','অধ্যাপক ডা. তনুজা তানজিন Prof. Dr. Tanuja Tanzin Ophthalmology Chattogram'),
+('doctor','cmc-faculty-ahmed-sharif','অধ্যাপক ডা. আহমেদ শরীফ','Prof. Dr. Ahmed Sharif','[]','["Ahmed Sharif"]','["ahmed sharif","ahmad sharif"]','আহমেদ শরীফ ahmed sharif otolaryngology','Chattogram','Panchlaish','Otolaryngology','অধ্যাপক ডা. আহমেদ শরীফ Prof. Dr. Ahmed Sharif Otolaryngology Chattogram'),
+('doctor','cmc-faculty-mohammed-musa-meah','অধ্যাপক ডা. মোহাম্মদ মুসা মিয়া','Prof. Dr. Mohammed Musa Meah','[]','["Mohammed Musa Meah"]','["mohammed musa meah","musa meah"]','মোহাম্মদ মুসা মিয়া mohammed musa meah paediatrics','Chattogram','Panchlaish','Paediatrics','অধ্যাপক ডা. মোহাম্মদ মুসা মিয়া Prof. Dr. Mohammed Musa Meah Paediatrics Chattogram');
