@@ -197,6 +197,7 @@ export default {
     for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
+  if(url.pathname==="/download-click"&&request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403,request);
   if(!["/visit","/heartbeat","/stats","/download-click","/download-report"].includes(url.pathname))return json({error:"Not found"},404,request);
   const id=env.VISITOR_STORE.idFromName("global-visitor-store");
   return env.VISITOR_STORE.get(id).fetch(request);
