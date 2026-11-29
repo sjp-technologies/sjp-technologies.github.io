@@ -70,7 +70,8 @@ export default {
     const type=String(url.searchParams.get("type")||"");
     if(type&&!allowedTypes.includes(type))return json({error:"Invalid entity type"},400,request);
     const district=String(url.searchParams.get("district")||"").trim().slice(0,80);
-    const tokens=raw.toLocaleLowerCase().normalize("NFC").split(/[\\s,;|]+/).filter(Boolean).slice(0,8);
+    const tokens=raw.toLocaleLowerCase().normalize("NFC").split(/[\s,;|]+/).filter(Boolean).slice(0,8);
+    if(!tokens.length)return json({error:"অনুসন্ধানের জন্য বৈধ শব্দ দিন"},400,request);
     const searchable="LOWER(COALESCE(si.searchable_text,'')||' '||si.display_bn||' '||COALESCE(si.display_en,'')||' '||COALESCE(si.aliases_bn_json,'')||' '||COALESCE(si.aliases_en_json,'')||' '||COALESCE(si.aliases_banglish_json,''))";
     const match=tokens.map(()=>searchable+" LIKE ?").join(" AND ");
     const typeClause=type?" AND si.entity_type = ?":"";
