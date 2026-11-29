@@ -1,0 +1,93 @@
+{
+  "source": {
+    "organization": "Local Government Division, Bangladesh",
+    "directory": "https://lgd.gov.bd/pages/static-pages/69414021c4774958d7b54bbc",
+    "city_corporation_table": "https://lgd.gov.bd/pages/static-pages/69414021c4774958d7b54bbc",
+    "retrieved_at": "2026-11-29"
+  },
+  "migration": "0048_divisional_city_corporation_folders.sql",
+  "scope": "Other divisional-capital city corporation parent folders only; Chattogram exists in migration 0045.",
+  "cities": [
+    {
+      "id": "geo-city-bd-dncc",
+      "name_bn": "ঢাকা উত্তর সিটি কর্পোরেশন",
+      "name_en": "Dhaka North City Corporation",
+      "division_id": "geo-BD30",
+      "district_id": "geo-BD3026",
+      "ordinary_ward_count_from_LGD_table": 54,
+      "children_status": "ward/thana folders pending individual official list/map verification",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-city-bd-dscc",
+      "name_bn": "ঢাকা দক্ষিণ সিটি কর্পোরেশন",
+      "name_en": "Dhaka South City Corporation",
+      "division_id": "geo-BD30",
+      "district_id": "geo-BD3026",
+      "ordinary_ward_count_from_LGD_table": 75,
+      "children_status": "ward/thana folders pending individual official list/map verification",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-city-bd-rcc",
+      "name_bn": "রাজশাহী সিটি কর্পোরেশন",
+      "name_en": "Rajshahi City Corporation",
+      "division_id": "geo-BD50",
+      "district_id": "geo-BD5081",
+      "ordinary_ward_count_from_LGD_table": 30,
+      "children_status": "ward/thana folders pending individual official list/map verification",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-city-bd-kcc",
+      "name_bn": "খুলনা সিটি কর্পোরেশন",
+      "name_en": "Khulna City Corporation",
+      "division_id": "geo-BD40",
+      "district_id": "geo-BD4047",
+      "ordinary_ward_count_from_LGD_table": 31,
+      "children_status": "ward/thana folders pending individual official list/map verification",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-city-bd-bcc",
+      "name_bn": "বরিশাল সিটি কর্পোরেশন",
+      "name_en": "Barishal City Corporation",
+      "division_id": "geo-BD10",
+      "district_id": "geo-BD1006",
+      "ordinary_ward_count_from_LGD_table": 30,
+      "children_status": "ward/thana folders pending individual official list/map verification",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-city-bd-scc",
+      "name_bn": "সিলেট সিটি কর্পোরেশন",
+      "name_en": "Sylhet City Corporation",
+      "division_id": "geo-BD60",
+      "district_id": "geo-BD6091",
+      "ordinary_ward_count_from_LGD_table": 27,
+      "children_status": "ward/thana folders pending individual official list/map verification",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-city-bd-rpcc",
+      "name_bn": "রংপুর সিটি কর্পোরেশন",
+      "name_en": "Rangpur City Corporation",
+      "division_id": "geo-BD55",
+      "district_id": "geo-BD5585",
+      "ordinary_ward_count_from_LGD_table": 33,
+      "children_status": "ward/thana folders pending individual official list/map verification",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-city-bd-mcc",
+      "name_bn": "ময়মনসিংহ সিটি কর্পোরেশন",
+      "name_en": "Mymensingh City Corporation",
+      "division_id": "geo-BD45",
+      "district_id": "geo-BD4561",
+      "ordinary_ward_count_from_LGD_table": null,
+      "children_status": "ward/thana folders pending individual official list/map verification",
+      "verification_status": "pending_review"
+    }
+  ],
+  "note": "LGD's current city-corporation table provides ordinary ward counts for the first seven listed entities but its table omits Mymensingh; Mymensingh City Corporation is separately listed in the LGD department/organization directory. Ward counts and boundaries for MCC must be checked against its own official source before creating child folders."
+}
