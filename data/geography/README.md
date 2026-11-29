@@ -54,3 +54,11 @@ Licence: CC-BY-4.0. The national hierarchy is independently cross-checkable agai
 ## Remaining divisional urban geography
 
 Build other divisional-city structures only from authoritative city-corporation/municipality records and BBS ward/mohalla codes. Keep city corporation, municipality, thana, ward and mahalla as distinct levels; do not treat an urban ward as an upazila or merge similarly named places across districts. Add each batch as a bounded migration plus a JSON audit manifest, preserving source URL, source date, stable ID and review status.
+
+
+## Other divisional-capital city corporation folders
+
+- Added parent-level folders for Dhaka North, Dhaka South, Rajshahi, Khulna, Barishal, Sylhet, Rangpur and Mymensingh City Corporations.
+- Seed migration: `0048_divisional_city_corporation_folders.sql`; audit index: `divisional-city-corporations.json`.
+- Names and available ordinary-ward counts were cross-checked against the Local Government Division city-corporation directory. Mymensingh City Corporation is separately present in the LGD organization directory; the current LGD table does not provide its ward count.
+- These are parent folders only. No ward, thana, zone or boundary polygon was fabricated. Each city requires its own official ward list/map and thana/jurisdiction evidence before child folders can be added.
