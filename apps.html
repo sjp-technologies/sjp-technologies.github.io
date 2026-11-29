@@ -33,7 +33,7 @@
   document.querySelectorAll("a[data-app-id][href]").forEach(link=>{
     link.addEventListener("click",()=>{
       const payload=JSON.stringify({appId:link.dataset.appId,appName:link.dataset.appName||link.dataset.appId});
-      try{fetch(api+"/download-click",{method:"POST",headers:{"Content-Type":"application/json"},body:payload,keepalive:true,credentials:"omit"}).catch(()=>{});}catch(_){}
+      try{const beacon=new Blob([payload],{type:"text/plain;charset=UTF-8"});if(!navigator.sendBeacon(api+"/download-click",beacon))fetch(api+"/download-click",{method:"POST",headers:{"Content-Type":"text/plain"},body:payload,keepalive:true,credentials:"omit"}).catch(()=>{});}catch(_){}
     },{capture:true});
   });
 })();
