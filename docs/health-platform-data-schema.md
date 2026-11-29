@@ -125,3 +125,36 @@ All content records should include:
 
 ## 8. Explicitly not done
 This draft does not provision a database, create credentials, publish content, enable paid services, or deploy any application changes.
+
+
+## 9. Existing infrastructure audit (repository inspection: 2026-11-29)
+
+The existing SJP Technologies website repository contains a Cloudflare Worker under `worker/`:
+- Worker name: `sjp-website-api` (from `worker/wrangler.toml`).
+- The Worker currently binds a SQLite-backed Durable Object named `VISITOR_STORE`.
+- The current Durable Object is used by the website's visitor statistics, admin audit/configuration, page CMS and site-content APIs.
+- The deployment workflow validates the Worker JavaScript, deploys with Wrangler, then checks the Worker health endpoint and three public CMS read endpoints.
+- The checked-in Wrangler configuration has no D1 database, KV namespace, or R2 bucket binding.
+- Searches of the repository's indexed default-branch code found no Firebase/Firestore configuration or health-platform API implementation.
+
+This audit inspects repository configuration and source code only. It does not reveal or validate Cloudflare dashboard resources, Worker secrets, Firebase console settings, live database instances, or the result of the most recent production deployment. No secret values were read or exposed. The deployment workflow's existence is not proof that a live deployment currently succeeds.
+
+## 10. Recommended backend decision
+
+Recommendation: keep the existing website Worker as the shared API entry point, but create a **separate Cloudflare D1 database** for the health platform after explicit approval. Keep the existing `VISITOR_STORE` Durable Object and its website data isolated; do not put health records into the visitor/CMS database.
+
+Why:
+- The health data model is relational: doctors link to facilities, tests link to facilities, and search results need filters and review states.
+- D1 provides SQL tables, constraints, indexes and transactions suited to these relationships.
+- The existing Worker can expose the same secured API to the website and Android app, so neither client needs database credentials.
+- This avoids coupling healthcare content to the website's visitor-counter/CMS storage.
+
+D1 is a recommendation based on the repository evidence, not a verified existing resource. Before implementation, confirm current Cloudflare account limits/pricing and create a separate non-production database only after approval. Do not enable paid services without explicit permission. Firebase/Firestore remains a possible alternative, but no health-platform Firebase integration was found in this repository; the already configured Firebase permissions mentioned for other SJP website controls must not be treated as proof that this platform's database exists.
+
+## 11. Next implementation gate
+
+Before creating resources or changing the deployed Worker:
+1. Confirm the target Cloudflare account has D1 available under the intended free/no-paid setup.
+2. Create a dedicated development D1 database and bind it to the Worker in a non-production branch/environment.
+3. Add schema migrations, then test read-only public endpoints and authenticated admin writes.
+4. Keep private/patient health records out of scope; seed only a small set of independently verified public information.
