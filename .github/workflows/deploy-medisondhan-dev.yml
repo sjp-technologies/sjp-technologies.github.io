@@ -95,7 +95,7 @@ jobs:
             const geo = diag.geography || {};
             const counts = geo.counts || {};
             if (counts.division !== 8 || counts.district !== 64 || counts.upazila !== 495 ||
-                counts.city_corporation !== 1 || counts.area !== 9 ||
+                counts.city_corporation !== 9 || counts.area !== 50 ||
                 (geo.unmapped?.chattogramFacilities || 0) !== 0 ||
                 (geo.unmapped?.cmcDoctors || 0) !== 0) {
               throw new Error("Geography folder/mapping verification failed: " + JSON.stringify(geo));
