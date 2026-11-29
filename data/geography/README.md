@@ -42,23 +42,19 @@ Licence: CC-BY-4.0. The national hierarchy is independently cross-checkable agai
 3. Production publication remains separate and requires explicit approval.
 
 
-## Chattogram City Corporation ward folders
-
-- CCC's official ward-wise map directory lists 41 wards; its official ward-secretary directory independently repeats the 41 ward names.
-- Stable folder IDs: `geo-ctg-ccc-ward-01` through `geo-ctg-ccc-ward-41`, parented to `geo-ctg-city-corporation`.
-- Canonical list and status: `chattogram-ccc-wards.json`; database seed: migration `0047_chattogram_official_ward_folders.sql`.
-- The official CCC directory verifies ward names and provides ward-wise map links. The seed deliberately does not claim that boundary polygons have been digitized or verified. Keep geometry status pending until official map files are individually inspected and polygons validated.
-- Thana names and thana-to-ward jurisdiction boundaries are not inferred from ward names or third-party lists. They require separate authoritative police/government source verification.
-- Official sources: https://ccc.gov.bd/pages/static-pages/6922dfd7933eb65569e24436 and https://ccc.gov.bd/pages/static-pages/6922def5933eb65569e1eb93
-
-## Remaining divisional urban geography
-
-Build other divisional-city structures only from authoritative city-corporation/municipality records and BBS ward/mohalla codes. Keep city corporation, municipality, thana, ward and mahalla as distinct levels; do not treat an urban ward as an upazila or merge similarly named places across districts. Add each batch as a bounded migration plus a JSON audit manifest, preserving source URL, source date, stable ID and review status.
-
-
 ## Other divisional-capital city corporation folders
 
 - Added parent-level folders for Dhaka North, Dhaka South, Rajshahi, Khulna, Barishal, Sylhet, Rangpur and Mymensingh City Corporations.
 - Seed migration: `0048_divisional_city_corporation_folders.sql`; audit index: `divisional-city-corporations.json`.
 - Names and available ordinary-ward counts were cross-checked against the Local Government Division city-corporation directory. Mymensingh City Corporation is separately present in the LGD organization directory; the current LGD table does not provide its ward count.
 - These are parent folders only. No ward, thana, zone or boundary polygon was fabricated. Each city requires its own official ward list/map and thana/jurisdiction evidence before child folders can be added.
+
+
+## Healthcare search geography policy (focused scope)
+
+- Keep national divisions, districts and upazilas as the broad geographic backbone.
+- In major cities, use city corporation plus a small set of broad, useful area folders only where they help people find major hospitals, clinics and doctors.
+- Do not create ward-by-ward or narrow-lane folders by default. Add a smaller locality only when it is a meaningful hospital/medical-search destination and supported by reliable data.
+- Prioritize major public/private hospitals, medical colleges, specialist centres, diagnostic networks and verified doctors. Record facility address/area against the existing broad geography ID; do not invent ward/thana boundaries.
+- Thana/ward boundary GIS work is out of scope unless a specific healthcare-search feature later requires it.
+- Migration `0049_remove_unneeded_chattogram_ward_folders.sql` removes the unnecessary ward nodes if an earlier deployment applied them.
