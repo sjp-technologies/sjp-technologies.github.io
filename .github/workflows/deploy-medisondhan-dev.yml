@@ -102,6 +102,9 @@ jobs:
               if (result.ok !== true || !result.results.some(row => row.entity_id === id)) {
                 throw new Error(label + " search failed: " + JSON.stringify(result));
               }
+              if (label === "English" && !Array.isArray(result.results.find(row => row.entity_id === id).alternatives)) {
+                throw new Error("Medicine alternatives field missing: " + JSON.stringify(result));
+              }
               console.log(label + " search verified:", q);
             }
           })().catch(e => { console.error(e.stack || e); process.exit(1); });
