@@ -62,6 +62,16 @@ export default {
   const url=new URL(request.url);
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
+  if(url.pathname==="/health-platform/diagnostics"&&request.method==="GET"){
+    if(!env.MEDISONDHAN_DB)return json({ok:false,error:"D1 binding missing"},503,request);
+    try{
+      const tables=await env.MEDISONDHAN_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
+      const expected=["facilities","doctors","diagnostic_tests","medicines","health_articles","emergency_services","search_index","admin_users","audit_logs"];
+      const found=(tables.results||[]).map(x=>x.name);
+      const missing=expected.filter(x=>!found.includes(x));
+      return json({ok:missing.length===0,tableCount:found.length,tables:found,missing},200,request);
+    }catch(e){console.error("MediSondhan D1 diagnostics failed",e);return json({ok:false,error:"D1 diagnostics failed",detail:String(e?.message||e).slice(0,300)},502,request)}
+  }
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
     if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
     const raw=String(url.searchParams.get("q")||"").trim();
@@ -93,7 +103,7 @@ export default {
     try{
       const result=await env.MEDISONDHAN_DB.prepare("SELECT * FROM ("+selects+") ORDER BY display_bn LIMIT ?").bind(...args,limit).all();
       return json({ok:true,query:raw,count:result.results?.length||0,results:result.results||[]},200,request);
-    }catch(e){return json({error:"Search service temporarily unavailable"},502,request)}
+    }catch(e){console.error("MediSondhan search SQL failed",e);return json({error:"Search service temporarily unavailable",...(url.searchParams.get("debug")==="1"?{detail:String(e?.message||e).slice(0,300)}:{})},502,request)}
   }
   if(url.pathname==="/admin/login"&&request.method==="POST"){
     if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403,request);
