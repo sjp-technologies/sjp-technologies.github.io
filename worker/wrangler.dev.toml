@@ -1,0 +1,22 @@
+name = "sjp-website-api-dev"
+main = "src/index.js"
+compatibility_date = "2026-11-28"
+
+[vars]
+GA4_PROPERTY_ID = "566065632"
+
+# Dedicated Durable Object namespace for development.
+# This does not reuse or modify the production VISITOR_STORE namespace.
+[[durable_objects.bindings]]
+name = "VISITOR_STORE"
+class_name = "VisitorStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VisitorStore"]
+
+# Dedicated MediSondhan development database.
+[[d1_databases]]
+binding = "MEDISONDHAN_DB"
+database_name = "medisondhan-dev"
+database_id = "15f2d687-0633-4d81-8c71-ed282e390f3b"
