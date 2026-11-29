@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="t d">
-<title id="t">SJP Technologies</title><desc id="d">Digital globe, silver and cyan SJP monogram, orbit swoosh, and the slogan Innovating Ideas, Empowering Minds.</desc>
+<title id="t">SJP Technologies</title><desc id="d">Digital globe, silver and cyan SJP monogram in a bold modern geometric display typeface, orbit swoosh, and the slogan Innovating Ideas, Empowering Minds.</desc>
 <defs>
  <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#071943"/><stop offset="1" stop-color="#020b25"/></linearGradient>
  <radialGradient id="globe"><stop stop-color="#128fff"/><stop offset=".68" stop-color="#0649b9"/><stop offset="1" stop-color="#021b5d"/></radialGradient>
@@ -21,9 +21,9 @@
 <g fill="#00eaff"><rect x="790" y="90" width="52" height="52" rx="4"/><rect x="855" y="40" width="65" height="65" rx="4"/><rect x="930" y="105" width="46" height="46" rx="4"/><rect x="990" y="58" width="74" height="74" rx="4"/><rect x="865" y="160" width="42" height="42" rx="4"/></g>
 <path d="M135 490Q470 650 910 400Q1035 330 1075 385Q1035 485 855 565Q480 730 135 565" fill="none" stroke="#001743" stroke-width="42" opacity=".85"/>
 <path d="M135 485Q470 645 910 395Q1035 325 1075 380Q1035 480 855 560Q480 725 135 560" fill="none" stroke="url(#orbit)" stroke-width="24" stroke-linecap="round" filter="url(#glow)"/>
-<text x="120" y="535" font-family="Arial, sans-serif" font-size="360" font-weight="900" letter-spacing="-24" fill="url(#silver)" stroke="#07132f" stroke-width="12" paint-order="stroke">S</text>
-<text x="410" y="535" font-family="Arial, sans-serif" font-size="360" font-weight="900" letter-spacing="-24" fill="url(#cyan)" stroke="#07132f" stroke-width="12" paint-order="stroke">J</text>
-<text x="650" y="535" font-family="Arial, sans-serif" font-size="360" font-weight="900" letter-spacing="-24" fill="url(#silver)" stroke="#07132f" stroke-width="12" paint-order="stroke">P</text>
+<text x="120" y="535" font-family="Inter Display, Montserrat, Avenir Next, sans-serif" font-size="360" font-weight="900" letter-spacing="-15" fill="url(#silver)" stroke="#07132f" stroke-width="12" paint-order="stroke">S</text>
+<text x="410" y="535" font-family="Inter Display, Montserrat, Avenir Next, sans-serif" font-size="360" font-weight="900" letter-spacing="-15" fill="url(#cyan)" stroke="#07132f" stroke-width="12" paint-order="stroke">J</text>
+<text x="650" y="535" font-family="Inter Display, Montserrat, Avenir Next, sans-serif" font-size="360" font-weight="900" letter-spacing="-15" fill="url(#silver)" stroke="#07132f" stroke-width="12" paint-order="stroke">P</text>
 <path d="M190 625H1010" stroke="url(#orbit)" stroke-width="7"/>
 <text x="600" y="720" text-anchor="middle" font-family="Arial, sans-serif" font-size="83" font-weight="800" letter-spacing="11" fill="url(#silver)">TECHNOLOGIES</text>
 <text x="600" y="815" text-anchor="middle" font-family="Arial, sans-serif" font-size="43" font-style="italic" fill="#eaf8ff">Innovating Ideas, Empowering Minds</text>
