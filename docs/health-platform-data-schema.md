@@ -171,8 +171,11 @@ The user created the dedicated Cloudflare D1 database and supplied its dashboard
 
 A first SQL migration has been committed at `worker/migrations/0001_initial.sql`. It defines the initial public-information schema and indexes for facilities, doctors, diagnostic tests, medicines, health articles, emergency services, search indexing, admin users and audit logs. It contains no patient-record tables or seed data.
 
-Important status:
-- The migration file is committed but has NOT yet been applied to D1.
+Verified D1 schema status (2026-11-29):
+- The user applied the initial schema SQL in the dedicated `medisondhan-dev` D1 Console.
+- A fresh `sqlite_master` query verified all 9 application tables: `facilities`, `doctors`, `diagnostic_tests`, `medicines`, `health_articles`, `emergency_services`, `search_index`, `admin_users`, and `audit_logs`.
+- A fresh index query verified all 10 expected `idx_*` indexes: `idx_facilities_verified_type_district`, `idx_doctors_verified_name_bn`, `idx_tests_verified_name_bn`, `idx_medicines_verified_generic_bn`, `idx_articles_verified_category`, `idx_emergency_verified`, `idx_search_type_district_area`, `idx_search_display_bn`, `idx_search_display_en`, and `idx_audit_actor_created`.
+- Cloudflare's internal `_cf_KV` and SQLite's `sqlite_sequence` also appear in the table listing; these are not application tables.
 - The Worker has NOT yet been bound to this D1 database or redeployed.
 - No API routes have been changed.
-- Do not deploy or run writes against production Worker until binding and migration application have been reviewed and tested in a controlled step.
+- Do not deploy or run writes against the production Worker until a controlled development binding and deployment plan has been reviewed.
