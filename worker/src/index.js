@@ -62,6 +62,38 @@ export default {
   const url=new URL(request.url);
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
+  if(url.pathname==="/health-platform/search"&&request.method==="GET"){
+    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
+    const raw=String(url.searchParams.get("q")||"").trim();
+    if(raw.length<2||raw.length>100)return json({error:"অনুসন্ধানে ২ থেকে ১০০ অক্ষর দিন"},400,request);
+    const allowedTypes=["doctor","facility","diagnostic_test","medicine","health_article","emergency_service"];
+    const type=String(url.searchParams.get("type")||"");
+    if(type&&!allowedTypes.includes(type))return json({error:"Invalid entity type"},400,request);
+    const district=String(url.searchParams.get("district")||"").trim().slice(0,80);
+    const tokens=raw.toLocaleLowerCase().normalize("NFC").split(/[\\s,;|]+/).filter(Boolean).slice(0,8);
+    const searchable="LOWER(COALESCE(si.searchable_text,'')||' '||si.display_bn||' '||COALESCE(si.display_en,'')||' '||COALESCE(si.aliases_bn_json,'')||' '||COALESCE(si.aliases_en_json,'')||' '||COALESCE(si.aliases_banglish_json,''))";
+    const match=tokens.map(()=>searchable+" LIKE ?").join(" AND ");
+    const typeClause=type?" AND si.entity_type = ?":"";
+    const districtClause=district?" AND LOWER(COALESCE(si.district,'')) = LOWER(?)":"";
+    const verified=[
+      ["doctor","doctors"],["facility","facilities"],["diagnostic_test","diagnostic_tests"],
+      ["medicine","medicines"],["health_article","health_articles"],["emergency_service","emergency_services"]
+    ];
+    const selects=verified.map(([kind,table])=>`SELECT si.entity_type,si.entity_id,si.display_bn,si.display_en,si.district,si.area,si.specialty_or_category
+      FROM search_index si JOIN ${table} e ON e.id=si.entity_id
+      WHERE si.entity_type='${kind}' AND e.verification_status='verified' AND ${match}${typeClause}${districtClause}`).join(" UNION ALL ");
+    const args=[];
+    for(const [kind] of verified){
+      for(const token of tokens)args.push("%"+token+"%");
+      if(type)args.push(type);
+      if(district)args.push(district);
+    }
+    const limit=Math.min(30,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"20",10)||20));
+    try{
+      const result=await env.MEDISONDHAN_DB.prepare("SELECT * FROM ("+selects+") ORDER BY display_bn LIMIT ?").bind(...args,limit).all();
+      return json({ok:true,query:raw,count:result.results?.length||0,results:result.results||[]},200,request);
+    }catch(e){return json({error:"Search service temporarily unavailable",details:String(e.message||e)},502,request)}
+  }
   if(url.pathname==="/admin/login"&&request.method==="POST"){
     if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403,request);
     if(!env.ADMIN_PASSWORD)return json({error:"Admin password is not configured in Worker secrets"},503,request);
