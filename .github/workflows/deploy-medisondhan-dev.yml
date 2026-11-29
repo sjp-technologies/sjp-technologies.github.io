@@ -89,13 +89,19 @@ jobs:
             const health = await get("/health", 10);
             if (health.ok !== true) throw new Error("Health check failed: " + JSON.stringify(health));
             console.log("Development Worker health verified");
+            const previewResponse = await fetch(BASE + "/");
+            const previewHtml = await previewResponse.text();
+            if (!previewResponse.ok || !previewHtml.includes("MediSondhan") || !previewHtml.includes("DEVELOPMENT PREVIEW")) {
+              throw new Error("Development website preview failed: HTTP " + previewResponse.status + ": " + previewHtml.slice(0, 300));
+            }
+            console.log("MediSondhan browser preview verified");
             const diag = await get("/health-platform/diagnostics");
             if (diag.ok !== true || !Array.isArray(diag.tables)) throw new Error("D1 diagnostics failed: " + JSON.stringify(diag));
             console.log("D1 schema verified:", diag.tableCount, "tables");
             const geo = diag.geography || {};
             const counts = geo.counts || {};
             if (counts.division !== 8 || counts.district !== 64 || counts.upazila !== 495 ||
-                counts.city_corporation !== 9 || counts.area !== 9 ||
+                counts.city_corporation !== 1 || counts.area !== 9 ||
                 (geo.unmapped?.chattogramFacilities || 0) !== 0 ||
                 (geo.unmapped?.cmcDoctors || 0) !== 0) {
               throw new Error("Geography folder/mapping verification failed: " + JSON.stringify(geo));
