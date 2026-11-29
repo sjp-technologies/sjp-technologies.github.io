@@ -1,0 +1,345 @@
+{
+  "city_corporation_id": "geo-ctg-city-corporation",
+  "district_id": "geo-BD2015",
+  "ward_count": 41,
+  "source": {
+    "organization": "Chattogram City Corporation",
+    "title": "Ward-wise map directory",
+    "url": "https://ccc.gov.bd/pages/static-pages/6922dfd7933eb65569e24436",
+    "cross_check_url": "https://ccc.gov.bd/pages/static-pages/6922def5933eb65569e1eb93",
+    "official_status": "Official CCC site lists all 41 wards; CCC states total 41 wards."
+  },
+  "migration": "0047_chattogram_official_ward_folders.sql",
+  "geometry_status": "ward names verified against CCC directory; downloadable boundary map/polygon geometry must be separately digitized and validated; no boundary polygons are claimed in this dataset.",
+  "thanas_status": "Thana list and official jurisdiction boundaries remain a separate verification task; no ward-to-thana assignment inferred.",
+  "wards": [
+    {
+      "id": "geo-ctg-ccc-ward-01",
+      "ward_no": 1,
+      "name_bn": "দক্ষিণ পাহাড়তলী",
+      "name_en": "South Pahartali",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-01",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-02",
+      "ward_no": 2,
+      "name_bn": "জালালাবাদ",
+      "name_en": "Jalalabad",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-02",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-03",
+      "ward_no": 3,
+      "name_bn": "পাঁচলাইশ",
+      "name_en": "Panchlaish",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-03",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-04",
+      "ward_no": 4,
+      "name_bn": "চান্দগাঁও",
+      "name_en": "Chandgaon",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-04",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-05",
+      "ward_no": 5,
+      "name_bn": "মোহরা",
+      "name_en": "Mohra",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-05",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-06",
+      "ward_no": 6,
+      "name_bn": "পূর্ব ষোলশহর",
+      "name_en": "East Sholashahar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-06",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-07",
+      "ward_no": 7,
+      "name_bn": "পশ্চিম ষোলশহর",
+      "name_en": "West Sholashahar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-07",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-08",
+      "ward_no": 8,
+      "name_bn": "শুলকবহর",
+      "name_en": "Sholokbahar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-08",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-09",
+      "ward_no": 9,
+      "name_bn": "উত্তর পাহাড়তলী",
+      "name_en": "North Pahartali",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-09",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-10",
+      "ward_no": 10,
+      "name_bn": "উত্তর কাট্টলী",
+      "name_en": "North Kattali",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-10",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-11",
+      "ward_no": 11,
+      "name_bn": "দক্ষিণ কাট্টলী",
+      "name_en": "South Kattali",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-11",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-12",
+      "ward_no": 12,
+      "name_bn": "সরাইপাড়া",
+      "name_en": "Saraipara",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-12",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-13",
+      "ward_no": 13,
+      "name_bn": "পাহাড়তলী",
+      "name_en": "Pahartali",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-13",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-14",
+      "ward_no": 14,
+      "name_bn": "লালখান বাজার",
+      "name_en": "Lalkhan Bazar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-14",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-15",
+      "ward_no": 15,
+      "name_bn": "বাগমনিরাম",
+      "name_en": "Bagmoniram",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-15",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-16",
+      "ward_no": 16,
+      "name_bn": "চকবাজার",
+      "name_en": "Chawkbazar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-16",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-17",
+      "ward_no": 17,
+      "name_bn": "পশ্চিম বাকলিয়া",
+      "name_en": "West Bakalia",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-17",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-18",
+      "ward_no": 18,
+      "name_bn": "পূর্ব বাকলিয়া",
+      "name_en": "East Bakalia",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-18",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-19",
+      "ward_no": 19,
+      "name_bn": "দক্ষিণ বাকলিয়া",
+      "name_en": "South Bakalia",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-19",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-20",
+      "ward_no": 20,
+      "name_bn": "দেওয়ান বাজার",
+      "name_en": "Dewan Bazar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-20",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-21",
+      "ward_no": 21,
+      "name_bn": "জামালখান",
+      "name_en": "Jamal Khan",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-21",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-22",
+      "ward_no": 22,
+      "name_bn": "এনায়েত বাজার",
+      "name_en": "Enayet Bazar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-22",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-23",
+      "ward_no": 23,
+      "name_bn": "উত্তর পাঠানটুলী",
+      "name_en": "North Pathantuli",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-23",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-24",
+      "ward_no": 24,
+      "name_bn": "উত্তর আগ্রাবাদ",
+      "name_en": "North Agrabad",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-24",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-25",
+      "ward_no": 25,
+      "name_bn": "রামপুর",
+      "name_en": "Rampur",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-25",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-26",
+      "ward_no": 26,
+      "name_bn": "উত্তর হালিশহর",
+      "name_en": "North Halishahar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-26",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-27",
+      "ward_no": 27,
+      "name_bn": "দক্ষিণ আগ্রাবাদ",
+      "name_en": "South Agrabad",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-27",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-28",
+      "ward_no": 28,
+      "name_bn": "পাঠানটুলী",
+      "name_en": "Pathantuli",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-28",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-29",
+      "ward_no": 29,
+      "name_bn": "পশ্চিম মাদারবাড়ী",
+      "name_en": "West Madarbari",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-29",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-30",
+      "ward_no": 30,
+      "name_bn": "পূর্ব মাদারবাড়ী",
+      "name_en": "East Madarbari",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-30",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-31",
+      "ward_no": 31,
+      "name_bn": "আলকরণ",
+      "name_en": "Alkaran",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-31",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-32",
+      "ward_no": 32,
+      "name_bn": "আন্দরকিল্লা",
+      "name_en": "Anderkilla",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-32",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-33",
+      "ward_no": 33,
+      "name_bn": "ফিরিঙ্গী বাজার",
+      "name_en": "Firingee Bazar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-33",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-34",
+      "ward_no": 34,
+      "name_bn": "পাথরঘাটা",
+      "name_en": "Patharghata",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-34",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-35",
+      "ward_no": 35,
+      "name_bn": "বক্সিরহাট",
+      "name_en": "Boxirhat",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-35",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-36",
+      "ward_no": 36,
+      "name_bn": "গোসাইলডাঙ্গা",
+      "name_en": "Gosail Danga",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-36",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-37",
+      "ward_no": 37,
+      "name_bn": "উত্তর মধ্যম হালিশহর",
+      "name_en": "North-Middle Halishahar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-37",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-38",
+      "ward_no": 38,
+      "name_bn": "দক্ষিণ মধ্যম হালিশহর",
+      "name_en": "South-Middle Halishahar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-38",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-39",
+      "ward_no": 39,
+      "name_bn": "দক্ষিণ হালিশহর",
+      "name_en": "South Halishahar",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-39",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-40",
+      "ward_no": 40,
+      "name_bn": "উত্তর পতেঙ্গা",
+      "name_en": "North Patenga",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-40",
+      "verification_status": "pending_review"
+    },
+    {
+      "id": "geo-ctg-ccc-ward-41",
+      "ward_no": 41,
+      "name_bn": "দক্ষিণ পতেঙ্গা",
+      "name_en": "South Patenga",
+      "folder_path": "bangladesh-bd20/chattogram-bd2015/chattogram-city-corporation/wards/ward-41",
+      "verification_status": "pending_review"
+    }
+  ]
+}
