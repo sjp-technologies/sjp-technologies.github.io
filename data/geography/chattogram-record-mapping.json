@@ -1,0 +1,233 @@
+{
+  "country": "BD",
+  "division_id": "geo-BD20",
+  "district_id": "geo-BD2015",
+  "created_at": "2026-11-29",
+  "migration": "0046_map_chattogram_records_to_geography.sql",
+  "mapping_rule": "Existing facility registry IDs map to exactly one geography node; all CMC doctor records whose workplace_ids_json contains dghs-facility-10000756 map to Panchlaish. No name-based fuzzy reassignment.",
+  "city_corporation": {
+    "id": "geo-ctg-city-corporation",
+    "name_bn": "চট্টগ্রাম সিটি কর্পোরেশন",
+    "name_en": "Chattogram City Corporation",
+    "areas": [
+      "geo-ctg-area-kotwali",
+      "geo-ctg-area-panchlaish",
+      "geo-ctg-area-halishahar",
+      "geo-ctg-area-bayezid-bostami",
+      "geo-ctg-area-khulshi",
+      "geo-ctg-area-pahartali",
+      "geo-ctg-area-chandgaon",
+      "geo-ctg-area-agrabad",
+      "geo-ctg-area-chattogram-port"
+    ]
+  },
+  "facility_mappings": [
+    {
+      "geography_node_id": "geo-ctg-area-panchlaish",
+      "folder_label_bn": "চট্টগ্রাম/পাঁচলাইশ",
+      "facility_ids": [
+        "dghs-facility-10000756",
+        "dghs-facility-21017",
+        "dghs-facility-21019",
+        "dghs-facility-21020",
+        "dghs-facility-21022",
+        "dghs-facility-21024",
+        "dghs-facility-21027",
+        "dghs-facility-21028",
+        "dghs-facility-25208",
+        "dghs-facility-25210",
+        "dghs-facility-25213",
+        "dghs-facility-26648",
+        "dghs-facility-27647",
+        "dghs-facility-31647",
+        "dghs-facility-34127",
+        "dghs-facility-35700",
+        "dghs-facility-37239",
+        "dghs-facility-30446",
+        "dghs-facility-30621",
+        "dghs-facility-26635",
+        "dghs-facility-39010",
+        "dghs-facility-21026",
+        "dghs-facility-21054",
+        "dghs-facility-40010",
+        "dghs-facility-25206"
+      ],
+      "count": 25
+    },
+    {
+      "geography_node_id": "geo-ctg-area-kotwali",
+      "folder_label_bn": "চট্টগ্রাম/কোতোয়ালী",
+      "facility_ids": [
+        "dghs-facility-10000753",
+        "dghs-facility-21003",
+        "dghs-facility-21030"
+      ],
+      "count": 3
+    },
+    {
+      "geography_node_id": "geo-ctg-area-halishahar",
+      "folder_label_bn": "চট্টগ্রাম/হালিশহর",
+      "facility_ids": [
+        "dghs-facility-21001",
+        "dghs-facility-21002"
+      ],
+      "count": 2
+    },
+    {
+      "geography_node_id": "geo-ctg-area-bayezid-bostami",
+      "folder_label_bn": "চট্টগ্রাম/বায়েজিদ বোস্তামী",
+      "facility_ids": [
+        "dghs-facility-34197"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-ctg-area-khulshi",
+      "folder_label_bn": "চট্টগ্রাম/খুলশী",
+      "facility_ids": [
+        "dghs-facility-30445",
+        "dghs-facility-25211"
+      ],
+      "count": 2
+    },
+    {
+      "geography_node_id": "geo-ctg-area-pahartali",
+      "folder_label_bn": "চট্টগ্রাম/পাহাড়তলী",
+      "facility_ids": [
+        "dghs-facility-26641"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-ctg-area-chandgaon",
+      "folder_label_bn": "চট্টগ্রাম/চাঁদগাঁও",
+      "facility_ids": [
+        "dghs-facility-19580"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-ctg-area-agrabad",
+      "folder_label_bn": "চট্টগ্রাম/আগ্রাবাদ",
+      "facility_ids": [
+        "dghs-facility-116290"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-ctg-area-chattogram-port",
+      "folder_label_bn": "চট্টগ্রাম/বন্দর এলাকা",
+      "facility_ids": [
+        "dghs-facility-10000759"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-BD20150086",
+      "folder_label_bn": "চট্টগ্রাম/সীতাকুণ্ড উপজেলা",
+      "facility_ids": [
+        "dghs-facility-10000754",
+        "dghs-facility-38359"
+      ],
+      "count": 2
+    },
+    {
+      "geography_node_id": "geo-BD20150037",
+      "folder_label_bn": "চট্টগ্রাম/হাটহাজারী উপজেলা",
+      "facility_ids": [
+        "dghs-facility-38310",
+        "dghs-facility-35599"
+      ],
+      "count": 2
+    },
+    {
+      "geography_node_id": "geo-BD20150053",
+      "folder_label_bn": "চট্টগ্রাম/মীরসরাই উপজেলা",
+      "facility_ids": [
+        "dghs-facility-21007",
+        "dghs-facility-21008",
+        "dghs-facility-21009",
+        "dghs-facility-21011"
+      ],
+      "count": 4
+    },
+    {
+      "geography_node_id": "geo-BD20150012",
+      "folder_label_bn": "চট্টগ্রাম/বোয়ালখালী উপজেলা",
+      "facility_ids": [
+        "dghs-facility-35601"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-BD20150018",
+      "folder_label_bn": "চট্টগ্রাম/চন্দনাইশ উপজেলা",
+      "facility_ids": [
+        "dghs-facility-33494",
+        "dghs-facility-27194"
+      ],
+      "count": 2
+    },
+    {
+      "geography_node_id": "geo-BD20150061",
+      "folder_label_bn": "চট্টগ্রাম/পটিয়া উপজেলা",
+      "facility_ids": [
+        "dghs-facility-25519",
+        "dghs-facility-34548"
+      ],
+      "count": 2
+    },
+    {
+      "geography_node_id": "geo-BD20150074",
+      "folder_label_bn": "চট্টগ্রাম/রাউজান উপজেলা",
+      "facility_ids": [
+        "dghs-facility-38945"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-BD20150008",
+      "folder_label_bn": "চট্টগ্রাম/বাঁশখালী উপজেলা",
+      "facility_ids": [
+        "dghs-facility-38948"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-BD20150082",
+      "folder_label_bn": "চট্টগ্রাম/সাতকানিয়া উপজেলা",
+      "facility_ids": [
+        "dghs-facility-27195",
+        "dghs-facility-28544"
+      ],
+      "count": 2
+    },
+    {
+      "geography_node_id": "geo-BD20150047",
+      "folder_label_bn": "চট্টগ্রাম/লোহাগাড়া উপজেলা",
+      "facility_ids": [
+        "dghs-facility-26729"
+      ],
+      "count": 1
+    },
+    {
+      "geography_node_id": "geo-BD20150033",
+      "folder_label_bn": "চট্টগ্রাম/ফটিকছড়ি উপজেলা",
+      "facility_ids": [
+        "dghs-facility-20882"
+      ],
+      "count": 1
+    }
+  ],
+  "cmc_doctor_mapping": {
+    "geography_node_id": "geo-ctg-area-panchlaish",
+    "folder_label_bn": "চট্টগ্রাম/পাঁচলাইশ",
+    "rule": "workplace_ids_json contains dghs-facility-10000756",
+    "all_matching_doctors": true
+  },
+  "counts": {
+    "facility_id_mappings": 56,
+    "geography_folders": 20,
+    "upazila_ids_used": 11
+  }
+}
