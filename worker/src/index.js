@@ -60,6 +60,9 @@ async function getGa4AccessToken(serviceAccount) {
 export default {
  async fetch(request,env) {
   const url=new URL(request.url);
+  if((url.pathname==="/"||url.pathname==="/medisondhan-preview.html")&&env.ASSETS){
+    return env.ASSETS.fetch(new Request(new URL("/index.html",request.url),request));
+  }
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
   if(url.pathname==="/health-platform/diagnostics"&&request.method==="GET"){
