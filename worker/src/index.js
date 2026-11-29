@@ -92,7 +92,7 @@ export default {
     try{
       const result=await env.MEDISONDHAN_DB.prepare("SELECT * FROM ("+selects+") ORDER BY display_bn LIMIT ?").bind(...args,limit).all();
       return json({ok:true,query:raw,count:result.results?.length||0,results:result.results||[]},200,request);
-    }catch(e){return json({error:"Search service temporarily unavailable",details:String(e.message||e)},502,request)}
+    }catch(e){return json({error:"Search service temporarily unavailable"},502,request)}
   }
   if(url.pathname==="/admin/login"&&request.method==="POST"){
     if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403,request);
