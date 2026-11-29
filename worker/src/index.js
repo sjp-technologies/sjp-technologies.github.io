@@ -61,7 +61,12 @@ export default {
  async fetch(request,env) {
   const url=new URL(request.url);
   if((url.pathname==="/"||url.pathname==="/medisondhan-preview.html")&&env.ASSETS){
-    return env.ASSETS.fetch(new Request(new URL("/index.html",request.url),request));
+    const assetRequest=new Request(new URL("/index.html",request.url),{
+      method:"GET",
+      headers:request.headers
+    });
+    const assetResponse=await env.ASSETS.fetch(assetRequest);
+    return new Response(assetResponse.body,assetResponse);
   }
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
