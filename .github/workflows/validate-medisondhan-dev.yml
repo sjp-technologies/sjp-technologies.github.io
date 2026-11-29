@@ -1,0 +1,87 @@
+name: Validate MediSondhan development Worker
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "worker/src/**"
+      - "worker/migrations/**"
+      - "worker/wrangler.dev.toml"
+      - ".github/workflows/validate-medisondhan-dev.yml"
+  push:
+    branches: [feature/medisondhan-dev-worker]
+    paths:
+      - "worker/src/**"
+      - "worker/migrations/**"
+      - "worker/wrangler.dev.toml"
+      - ".github/workflows/validate-medisondhan-dev.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker JavaScript syntax
+        working-directory: worker
+        run: node --check src/index.js
+      - name: Validate D1 migration and search API schema contract
+        working-directory: worker
+        run: |
+          python3 - <<'PY'
+          import re
+          import sqlite3
+          from pathlib import Path
+
+          migration = Path("migrations/0001_initial.sql").read_text(encoding="utf-8")
+          source = Path("src/index.js").read_text(encoding="utf-8")
+          db = sqlite3.connect(":memory:")
+          db.executescript(migration)
+
+          expected = {
+              "facilities", "doctors", "diagnostic_tests", "medicines",
+              "health_articles", "emergency_services", "search_index",
+              "admin_users", "audit_logs"
+          }
+          actual = {row[0] for row in db.execute(
+              "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+          )}
+          assert actual == expected, f"Unexpected D1 tables: {actual ^ expected}"
+
+          required_index_columns = {
+              "entity_type", "entity_id", "display_bn", "display_en",
+              "aliases_bn_json", "aliases_en_json", "aliases_banglish_json",
+              "district", "area", "specialty_or_category", "searchable_text"
+          }
+          actual_index_columns = {row[1] for row in db.execute("PRAGMA table_info(search_index)")}
+          assert required_index_columns <= actual_index_columns, (
+              f"search_index missing columns: {required_index_columns - actual_index_columns}"
+          )
+
+          for table in ("facilities", "doctors", "diagnostic_tests", "medicines",
+                        "health_articles", "emergency_services"):
+              cols = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
+              assert {"id", "verification_status"} <= cols, f"{table} missing search join columns"
+
+          for entity_type in ("doctor", "facility", "diagnostic_test", "medicine",
+                              "health_article", "emergency_service"):
+              assert f'["{entity_type}"' in source, f"Search API missing entity type {entity_type}"
+
+          assert 'split(/[\\s,;|]+/)' in source, "Search token splitting regex is not whitespace-aware"
+          assert 'e.verification_status=\'verified\'' in source, "Search must return verified records only"
+          print("D1 migration and read-only search API schema contract verified.")
+          PY
+      - name: Validate development Worker configuration isolation
+        run: |
+          grep -q '^name = "sjp-website-api-dev"$' worker/wrangler.dev.toml
+          grep -q '^binding = "MEDISONDHAN_DB"$' worker/wrangler.dev.toml
+          grep -q '^database_name = "medisondhan-dev"$' worker/wrangler.dev.toml
+          ! grep -q 'sjp-website-api"' worker/wrangler.dev.toml
+          echo "Development Worker configuration checks passed."
