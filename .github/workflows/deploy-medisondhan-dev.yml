@@ -1,0 +1,64 @@
+name: Deploy MediSondhan Development Worker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-development-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy-development:
+    # This workflow must only deploy the isolated development branch/config.
+    if: github.ref == 'refs/heads/feature/medisondhan-dev-worker'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/medisondhan-dev-worker
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate development target
+        run: |
+          node --check src/index.js
+          node <<'NODE'
+          const fs = require("node:fs");
+          const config = fs.readFileSync("wrangler.dev.toml", "utf8");
+          for (const required of [
+            'name = "sjp-website-api-dev"',
+            'binding = "MEDISONDHAN_DB"',
+            'database_name = "medisondhan-dev"',
+            'database_id = "15f2d687-0633-4d81-8c71-ed282e390f3b"'
+          ]) {
+            if (!config.includes(required)) throw new Error("Unsafe or incomplete dev config: " + required);
+          }
+          if (config.includes('name = "sjp-website-api"')) throw new Error("Production Worker name is forbidden");
+          NODE
+
+      - name: Deploy isolated development Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing repository secret CLOUDFLARE_API_TOKEN" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing repository secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
+          npx --yes wrangler@4 deploy --config wrangler.dev.toml
+
+      - name: Verify development Worker and D1 binding
+        run: |
+          BASE="https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev"
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 "$BASE/health" \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(r.ok!==true)process.exit(1);console.log("Development Worker health verified")})'
+          curl --fail --silent --show-error "$BASE/health-platform/search?q=paracetamol" \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(r.ok!==true||!Array.isArray(r.results))process.exit(1);console.log("D1 search binding verified; result count:",r.count)})'
