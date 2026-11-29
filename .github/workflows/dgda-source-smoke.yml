@@ -1,0 +1,50 @@
+name: MediSondhan DGDA source smoke test
+
+on:
+  push:
+    branches:
+      - feature/medisondhan-dev-worker
+    paths:
+      - "worker/src/index.js"
+      - "docs/dgda-registry-import-operations.md"
+      - ".github/workflows/dgda-source-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-public-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check DGHS OCL DGDA registry endpoint (read-only)
+        run: |
+          node <<'NODE'
+          const url = "https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit=5&page=1&verbose=true";
+          (async () => {
+            const response = await fetch(url, {
+              headers: { Accept: "application/json", "User-Agent": "MediSondhan-source-check/1.0" },
+              signal: AbortSignal.timeout(30000)
+            });
+            const text = await response.text();
+            if (!response.ok) throw new Error("DGHS OCL returned HTTP " + response.status + ": " + text.slice(0, 500));
+            let payload;
+            try { payload = JSON.parse(text); } catch { throw new Error("DGHS OCL response was not valid JSON: " + text.slice(0, 300)); }
+            const records = Array.isArray(payload) ? payload : payload.results;
+            if (!Array.isArray(records)) throw new Error("Unexpected OCL response shape; expected array or results[]");
+            if (records.length === 0) throw new Error("DGHS OCL returned no concepts on page 1");
+            const valid = records.filter(x =>
+              String(x.id || x.code || "").trim() &&
+              String(x.display_name || x.displayName || x.name || "").trim()
+            );
+            if (!valid.length) throw new Error("No concept has both a registry identifier and display name");
+            console.log(JSON.stringify({
+              ok: true,
+              source: "DGHS OCL / DGDA Registered Drugs ValueSet",
+              httpStatus: response.status,
+              received: records.length,
+              importerCompatible: valid.length,
+              sampleDisplayNames: valid.slice(0, 3).map(x => x.display_name || x.displayName || x.name)
+            }, null, 2));
+          })().catch(e => { console.error(e.stack || e); process.exit(1); });
+          NODE
