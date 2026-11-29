@@ -104,6 +104,17 @@ export default {
       return json({ok:true,propertyId:env.GA4_PROPERTY_ID,startDate,endDate,reports,metricHeaders:[{name:"activeUsers"},{name:"sessions"},{name:"screenPageViews"},{name:"engagementRate"}]},200,request);
     }catch(e){return json({error:"GA4 report failed",details:String(e.message||e)},502,request)}
   }
+  if(url.pathname==="/admin/download-report"&&request.method==="POST"){
+    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+    const startDate=String(body.startDate||"2000-01-01"),endDate=String(body.endDate||new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka"}).format(new Date()));
+    const validDate=s=>/^\\d{4}-\\d{2}-\\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"));
+    if(!validDate(startDate)||!validDate(endDate)||startDate>endDate)return json({error:"তারিখের সীমা সঠিক নয়"},400,request);
+    const id=env.VISITOR_STORE.idFromName("global-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/download-report?startDate="+encodeURIComponent(startDate)+"&endDate="+encodeURIComponent(endDate),request.url),{method:"GET"}));
+    const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,headers});
+  }
   if(url.pathname==="/admin/stats"&&request.method==="GET"){
     if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
@@ -186,7 +197,7 @@ export default {
     for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
-  if(!["/visit","/heartbeat","/stats"].includes(url.pathname))return json({error:"Not found"},404,request);
+  if(!["/visit","/heartbeat","/stats","/download-click","/download-report"].includes(url.pathname))return json({error:"Not found"},404,request);
   const id=env.VISITOR_STORE.idFromName("global-visitor-store");
   return env.VISITOR_STORE.get(id).fetch(request);
  }
@@ -214,6 +225,15 @@ export class VisitorStore {
       )
     `);
     this.ctx.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS app_download_clicks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        app_id TEXT NOT NULL,
+        app_name TEXT NOT NULL,
+        clicked_at INTEGER NOT NULL,
+        download_day TEXT NOT NULL
+      )
+    `);
+    this.ctx.storage.sql.exec(`
       CREATE TABLE IF NOT EXISTS site_config (
         config_key TEXT PRIMARY KEY,
         config_value TEXT NOT NULL,
@@ -231,6 +251,22 @@ export class VisitorStore {
     const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
     const today = `${values.year}-${values.month}-${values.day}`;
 
+    if (url.pathname === "/download-click" && request.method === "POST") {
+      let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400)}
+      const appId=String(body.appId||"").trim().toLowerCase();
+      const appName=String(body.appName||"").trim().slice(0,100);
+      if(!/^[a-z0-9][a-z0-9_-]{1,59}$/.test(appId)||!appName)return json({error:"Valid appId and appName required"},400);
+      this.ctx.storage.sql.exec("INSERT INTO app_download_clicks(app_id,app_name,clicked_at,download_day) VALUES(?,?,?,?)",appId,appName,now,today);
+      return json({ok:true,tracked:true});
+    }
+    if(url.pathname === "/download-report" && request.method === "GET") {
+      const startDate=String(url.searchParams.get("startDate")||"2000-01-01");
+      const endDate=String(url.searchParams.get("endDate")||today);
+      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(endDate)||startDate>endDate)return json({error:"Invalid date range"},400);
+      const rows=this.ctx.storage.sql.exec("SELECT app_id AS appId, app_name AS appName, COUNT(*) AS clicks FROM app_download_clicks WHERE download_day>=? AND download_day<=? GROUP BY app_id,app_name ORDER BY clicks DESC,app_name ASC",startDate,endDate).toArray();
+      const total=this.ctx.storage.sql.exec("SELECT COUNT(*) AS total FROM app_download_clicks WHERE download_day>=? AND download_day<=?",startDate,endDate).one().total;
+      return json({ok:true,startDate,endDate,total:Number(total||0),apps:rows.map(x=>({...x,clicks:Number(x.clicks||0)})),metric:"download_button_clicks",note:"Counts website download-button clicks, not confirmed completed downloads or installs."});
+    }
     if (url.pathname === "/visit" && request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
@@ -307,30 +343,34 @@ export class VisitorStore {
       const siteConfig=this.ctx.storage.sql.exec("SELECT config_key,config_value,updated_at FROM site_config ORDER BY config_key").toArray();
       const visitors=this.ctx.storage.sql.exec("SELECT visitor_id,first_seen,last_seen FROM visitors ORDER BY visitor_id").toArray();
       const dailyVisits=this.ctx.storage.sql.exec("SELECT visitor_id,visit_day FROM daily_visits ORDER BY visit_day,visitor_id").toArray();
+      const appDownloadClicks=this.ctx.storage.sql.exec("SELECT id,app_id,app_name,clicked_at,download_day FROM app_download_clicks ORDER BY id").toArray();
       const audit=this.ctx.storage.sql.exec("SELECT id,action,config_key,changed_at,summary,actor,before_value,after_value FROM admin_audit ORDER BY id").toArray();
-      return json({format:"sjp-website-backup-v2",createdAt:now,timezone:"Asia/Dhaka",scope:["site_config","visitors","daily_visits","admin_audit"],siteConfig,visitors,dailyVisits,audit});
+      return json({format:"sjp-website-backup-v2",createdAt:now,timezone:"Asia/Dhaka",scope:["site_config","visitors","daily_visits","app_download_clicks","admin_audit"],siteConfig,visitors,dailyVisits,appDownloadClicks,audit});
     }
     if(url.pathname==="/restore"&&request.method==="POST"){
       let b;try{b=await request.json()}catch{return json({error:"Invalid JSON"},400)}
-      if(b.format!=="sjp-website-backup-v2"||!Array.isArray(b.siteConfig)||!Array.isArray(b.visitors)||!Array.isArray(b.dailyVisits)||!Array.isArray(b.audit))return json({error:"Backup format invalid or incomplete"},400);
-      if(b.siteConfig.length>500||b.visitors.length>200000||b.dailyVisits.length>500000||b.audit.length>100000)return json({error:"Backup exceeds safe limits"},413);
+      if(b.format!=="sjp-website-backup-v2"||!Array.isArray(b.siteConfig)||!Array.isArray(b.visitors)||!Array.isArray(b.dailyVisits)||!Array.isArray(b.audit)||!(b.appDownloadClicks===undefined||Array.isArray(b.appDownloadClicks)))return json({error:"Backup format invalid or incomplete"},400);
+      const appDownloadClicks=b.appDownloadClicks||[];
+      if(b.siteConfig.length>500||b.visitors.length>200000||b.dailyVisits.length>500000||appDownloadClicks.length>500000||b.audit.length>100000)return json({error:"Backup exceeds safe limits"},413);
       for(const x of b.siteConfig)if(typeof x.config_key!=="string"||typeof x.config_value!=="string"||!Number.isFinite(Number(x.updated_at)))return json({error:"Invalid site config row"},400);
       for(const x of b.visitors)if(typeof x.visitor_id!=="string"||!Number.isFinite(Number(x.first_seen))||!Number.isFinite(Number(x.last_seen)))return json({error:"Invalid visitor row"},400);
       for(const x of b.dailyVisits)if(typeof x.visitor_id!=="string"||typeof x.visit_day!=="string")return json({error:"Invalid daily visit row"},400);
+      for(const x of appDownloadClicks)if(typeof x.app_id!=="string"||typeof x.app_name!=="string"||!Number.isFinite(Number(x.clicked_at))||typeof x.download_day!=="string")return json({error:"Invalid app download click row"},400);
       for(const x of b.audit)if(typeof x.action!=="string"||typeof x.config_key!=="string"||!Number.isFinite(Number(x.changed_at))||typeof x.summary!=="string")return json({error:"Invalid audit row"},400);
       if(b.dryRun===true){
-        return json({ok:true,dryRun:true,validated:true,counts:{siteConfig:b.siteConfig.length,visitors:b.visitors.length,dailyVisits:b.dailyVisits.length,audit:b.audit.length},message:"Backup validated; no database rows were changed."});
+        return json({ok:true,dryRun:true,validated:true,counts:{siteConfig:b.siteConfig.length,visitors:b.visitors.length,dailyVisits:b.dailyVisits.length,appDownloadClicks:appDownloadClicks.length,audit:b.audit.length},message:"Backup validated; no database rows were changed."});
       }
       try{
         this.ctx.storage.sql.exec("BEGIN");
-        this.ctx.storage.sql.exec("DELETE FROM site_config");this.ctx.storage.sql.exec("DELETE FROM visitors");this.ctx.storage.sql.exec("DELETE FROM daily_visits");this.ctx.storage.sql.exec("DELETE FROM admin_audit");
+        this.ctx.storage.sql.exec("DELETE FROM site_config");this.ctx.storage.sql.exec("DELETE FROM visitors");this.ctx.storage.sql.exec("DELETE FROM daily_visits");this.ctx.storage.sql.exec("DELETE FROM app_download_clicks");this.ctx.storage.sql.exec("DELETE FROM admin_audit");
         for(const x of b.siteConfig)this.ctx.storage.sql.exec("INSERT INTO site_config(config_key,config_value,updated_at) VALUES(?,?,?)",x.config_key,x.config_value,Number(x.updated_at));
         for(const x of b.visitors)this.ctx.storage.sql.exec("INSERT INTO visitors(visitor_id,first_seen,last_seen) VALUES(?,?,?)",x.visitor_id,Number(x.first_seen),Number(x.last_seen));
         for(const x of b.dailyVisits)this.ctx.storage.sql.exec("INSERT INTO daily_visits(visitor_id,visit_day) VALUES(?,?)",x.visitor_id,x.visit_day);
+        for(const x of appDownloadClicks)this.ctx.storage.sql.exec("INSERT INTO app_download_clicks(id,app_id,app_name,clicked_at,download_day) VALUES(?,?,?,?,?)",Number(x.id||0)||null,x.app_id,x.app_name,Number(x.clicked_at),x.download_day);
         for(const x of b.audit)this.ctx.storage.sql.exec("INSERT INTO admin_audit(action,config_key,changed_at,summary,actor,before_value,after_value) VALUES(?,?,?,?,?,?,?)",x.action,x.config_key,Number(x.changed_at),x.summary,String(x.actor||"owner"),x.before_value??null,x.after_value??null);
         this.ctx.storage.sql.exec("COMMIT");
         this.ctx.storage.sql.exec("INSERT INTO admin_audit(action,config_key,changed_at,summary,actor,after_value) VALUES(?,?,?,?,?,?)","RESTORE","full_database",now,"Full website database restored from v2 backup","owner",JSON.stringify({siteConfig:b.siteConfig.length,visitors:b.visitors.length,dailyVisits:b.dailyVisits.length,audit:b.audit.length}));
-        return json({ok:true,restored:{siteConfig:b.siteConfig.length,visitors:b.visitors.length,dailyVisits:b.dailyVisits.length,audit:b.audit.length}});
+        return json({ok:true,restored:{siteConfig:b.siteConfig.length,visitors:b.visitors.length,dailyVisits:b.dailyVisits.length,appDownloadClicks:appDownloadClicks.length,audit:b.audit.length}});
       }catch(e){try{this.ctx.storage.sql.exec("ROLLBACK")}catch{};return json({error:"Restore failed; database rollback attempted"},500)}
     }
     if(url.pathname==="/pages"&&request.method==="GET"){
