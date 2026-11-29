@@ -152,11 +152,21 @@ export default {
     }catch(e){console.error("DGDA registry import failed",e);return json({error:"Registry import failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
   if(url.pathname==="/admin/login"&&request.method==="POST"){
+    if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403);
+    const clientIp=request.headers.get("CF-Connecting-IP")||"unknown";
+    const clientKey=[...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(clientIp)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+    const limiterId=env.VISITOR_STORE.idFromName("global-visitor-store"),limiter=env.VISITOR_STORE.get(limiterId);
+    const rateResponse=await limiter.fetch(new Request(new URL("/login-rate-limit",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey,action:"check"})}));
+    if(rateResponse.status===429)return json({error:"অনেকবার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।"},429,request);
     if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403,request);
     if(!env.ADMIN_PASSWORD)return json({error:"Admin password is not configured in Worker secrets"},503,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const supplied=String(body.password||"");
-    if(supplied.length<1||supplied.length>200||supplied!==env.ADMIN_PASSWORD)return json({error:"ভুল পাসওয়ার্ড"},401,request);
+    if(supplied.length<1||supplied.length>200||supplied!==env.ADMIN_PASSWORD){
+      await limiter.fetch(new Request(new URL("/login-rate-limit",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey,action:"failure"})}));
+      return json({error:"ভুল পাসওয়ার্ড"},401,request);
+    }
+    await limiter.fetch(new Request(new URL("/login-rate-limit",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey,action:"success"})}));
     const auditId=env.VISITOR_STORE.idFromName("global-visitor-store");
     await env.VISITOR_STORE.get(auditId).fetch(new Request(new URL("/audit-event",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"LOGIN",config_key:"admin_session",summary:"Owner admin login successful",actor:"owner"})}));
     return json({ok:true,token:await issueToken(env.ADMIN_PASSWORD),expiresIn:28800},200,request);
@@ -298,6 +308,12 @@ export default {
 export class VisitorStore {
   constructor(ctx) {
     this.ctx = ctx;
+    this.ctx.storage.sql.exec(`
+      CREATE TABLE IF NOT EXISTS admin_login_attempts (
+        client_key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0,
+        window_started_at INTEGER NOT NULL, blocked_until INTEGER NOT NULL DEFAULT 0
+      )
+    `);
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS admin_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, config_key TEXT NOT NULL, changed_at INTEGER NOT NULL, summary TEXT NOT NULL, actor TEXT NOT NULL DEFAULT 'owner', before_value TEXT, after_value TEXT)");
     for (const migration of ["ALTER TABLE admin_audit ADD COLUMN actor TEXT NOT NULL DEFAULT 'owner'", "ALTER TABLE admin_audit ADD COLUMN before_value TEXT", "ALTER TABLE admin_audit ADD COLUMN after_value TEXT"]) { try { this.ctx.storage.sql.exec(migration); } catch {} }
     this.ctx.storage.sql.exec(`
@@ -341,6 +357,23 @@ export class VisitorStore {
     const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
     const today = `${values.year}-${values.month}-${values.day}`;
 
+    if (url.pathname === "/login-rate-limit" && request.method === "POST") {
+      let body; try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+      const clientKey = String(body.clientKey || ""), action = String(body.action || "");
+      if (!/^[a-f0-9]{64}$/.test(clientKey) || !["check","failure","success"].includes(action)) return json({ error: "Invalid rate-limit request" }, 400);
+      const row = this.ctx.storage.sql.exec("SELECT failures,window_started_at,blocked_until FROM admin_login_attempts WHERE client_key=?",clientKey).toArray()[0];
+      if (action === "success") { this.ctx.storage.sql.exec("DELETE FROM admin_login_attempts WHERE client_key=?",clientKey); return json({ok:true,allowed:true,reset:true}); }
+      if (action === "check") {
+        if (row && Number(row.blocked_until)>now) return json({ok:true,allowed:false,retryAfterSeconds:Math.ceil((Number(row.blocked_until)-now)/1000)},429);
+        if (row && now-Number(row.window_started_at)>=900000) this.ctx.storage.sql.exec("DELETE FROM admin_login_attempts WHERE client_key=?",clientKey);
+        return json({ok:true,allowed:true});
+      }
+      let failures=row && now-Number(row.window_started_at)<900000?Number(row.failures):0;
+      const started=failures?Number(row.window_started_at):now; failures++;
+      const blocked=failures>=5?now+900000:0;
+      this.ctx.storage.sql.exec("INSERT INTO admin_login_attempts(client_key,failures,window_started_at,blocked_until) VALUES(?,?,?,?) ON CONFLICT(client_key) DO UPDATE SET failures=excluded.failures,window_started_at=excluded.window_started_at,blocked_until=excluded.blocked_until",clientKey,failures,started,blocked);
+      return json({ok:true,allowed:blocked===0,failures,retryAfterSeconds:blocked?900:0},blocked?429:200);
+    }
     if (url.pathname === "/download-click" && request.method === "POST") {
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400)}
       const appId=String(body.appId||"").trim().toLowerCase();
