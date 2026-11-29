@@ -25,7 +25,7 @@ Do not use the default `wrangler.toml` for MediSondhan development. The default 
 - This file is not wired to the production deployment workflow.
 - Do not merge development configuration into `main` or deploy it with the default config.
 - The D1 schema has already been applied and verified separately (9 application tables and 10 indexes).
-- The current Worker source does not yet expose MediSondhan D1 API routes. The binding is prepared only; no D1 records are read or written yet.
+- The development-branch Worker source includes a read-only MediSondhan search route. It is not deployed; no live D1 requests have been made.
 - Admin write routes must not be added until authentication, authorization, validation, and audit handling are designed and tested.
 - Development Worker secrets (if later needed) must be configured separately; production secrets are not copied automatically.
 
@@ -41,3 +41,7 @@ A first public endpoint has been added to `worker/src/index.js`:
 - D1 binding missing returns HTTP 503; invalid query returns HTTP 400.
 
 The endpoint has been committed on the development branch only. It has not been deployed or live-tested against Cloudflare yet. A verified D1 search-index data set is still required for meaningful search results.
+
+## Automated validation
+
+The branch includes `.github/workflows/validate-medisondhan-dev.yml`. On branch pushes and pull requests it checks Worker JavaScript syntax, executes the D1 migration against SQLite, verifies the search-index/source-table schema contract, and checks that the development Worker remains separately named. The first run passed all checks. This validates code and schema consistency, not Cloudflare deployment or live D1 connectivity.
