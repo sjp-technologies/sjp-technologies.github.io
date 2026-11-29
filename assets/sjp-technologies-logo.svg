@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="t d">
-<title id="t">SJP Technologies</title><desc id="d">Digital globe, silver and cyan SJP monogram in custom bold geometric vector lettering, orbit swoosh, and the slogan Innovating Ideas, Empowering Minds.</desc>
+<title id="t">SJP Technologies — New Monogram Concept</title>
+<desc id="d">A redesigned angular SJP monogram with a faceted silver S, cyan J, and squared silver P over a luminous digital globe.</desc>
 <defs>
  <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#071943"/><stop offset="1" stop-color="#020b25"/></linearGradient>
  <radialGradient id="globe"><stop stop-color="#128fff"/><stop offset=".68" stop-color="#0649b9"/><stop offset="1" stop-color="#021b5d"/></radialGradient>
@@ -21,16 +22,11 @@
 <g fill="#00eaff"><rect x="790" y="90" width="52" height="52" rx="4"/><rect x="855" y="40" width="65" height="65" rx="4"/><rect x="930" y="105" width="46" height="46" rx="4"/><rect x="990" y="58" width="74" height="74" rx="4"/><rect x="865" y="160" width="42" height="42" rx="4"/></g>
 <path d="M135 490Q470 650 910 400Q1035 330 1075 385Q1035 485 855 565Q480 730 135 565" fill="none" stroke="#001743" stroke-width="42" opacity=".85"/>
 <path d="M135 485Q470 645 910 395Q1035 325 1075 380Q1035 480 855 560Q480 725 135 560" fill="none" stroke="url(#orbit)" stroke-width="24" stroke-linecap="round" filter="url(#glow)"/>
-<!-- Custom geometric SJP monogram drawn as vector paths; independent of installed fonts -->
-<g fill="none" stroke="#07132f" stroke-width="82" stroke-linecap="round" stroke-linejoin="round">
- <path d="M340 292C310 265 270 252 225 260C165 270 137 305 145 345C152 382 190 397 250 410C315 424 350 445 345 485C340 525 295 548 235 545C190 543 155 526 130 502"/>
- <path d="M430 285H605M565 285V465C565 515 535 545 485 545C450 545 425 532 405 510"/>
- <path d="M690 545V285H805C865 285 900 320 900 370C900 420 865 455 805 455H690"/>
-</g>
-<g fill="none" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
- <path d="M340 292C310 265 270 252 225 260C165 270 137 305 145 345C152 382 190 397 250 410C315 424 350 445 345 485C340 525 295 548 235 545C190 543 155 526 130 502" stroke="url(#silver)"/>
- <path d="M430 285H605M565 285V465C565 515 535 545 485 545C450 545 425 532 405 510" stroke="url(#cyan)"/>
- <path d="M690 545V285H805C865 285 900 320 900 370C900 420 865 455 805 455H690" stroke="url(#silver)"/>
+<!-- New monogram: faceted ribbon S, engineered J, and squared techno P -->
+<g stroke="#07132f" stroke-width="18" stroke-linejoin="bevel">
+ <path d="M365 278H225L165 338L185 390L300 421L320 454L285 488H145L112 530L150 565H315L382 498L365 425L250 394L235 365L258 348H350Z" fill="url(#silver)"/>
+ <path d="M430 278H620V332H558V475L530 525L480 552L425 535L390 500L430 462L470 493L505 475V332H430Z" fill="url(#cyan)"/>
+ <path fill-rule="evenodd" d="M675 565V278H825L890 310L920 365V405L890 460L825 492H740V565Z M740 435H810L850 415L865 385V370L850 345L810 332H740Z" fill="url(#silver)"/>
 </g>
 <path d="M190 625H1010" stroke="url(#orbit)" stroke-width="7"/>
 <text x="600" y="720" text-anchor="middle" font-family="Arial, sans-serif" font-size="83" font-weight="800" letter-spacing="11" fill="url(#silver)">TECHNOLOGIES</text>
