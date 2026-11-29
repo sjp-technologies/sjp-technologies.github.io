@@ -1,7 +1,7 @@
-const SITE_ORIGIN = "https://sjp-technologies.github.io";
+const SITE_ORIGINS = new Set(["https://sjp-technologies.github.io", "https://medisondhan.github.io"]);
 const enc = new TextEncoder();
 const corsHeaders = (request) => ({
-  "Access-Control-Allow-Origin": request.headers.get("Origin") === SITE_ORIGIN ? SITE_ORIGIN : "null",
+  "Access-Control-Allow-Origin": SITE_ORIGINS.has(request.headers.get("Origin")) ? request.headers.get("Origin") : "null",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Vary": "Origin",
