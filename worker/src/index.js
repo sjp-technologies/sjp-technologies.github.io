@@ -69,7 +69,14 @@ export default {
       const expected=["facilities","doctors","diagnostic_tests","medicines","medicine_brands","health_articles","emergency_services","search_index","admin_users","audit_logs"];
       const found=(tables.results||[]).map(x=>x.name);
       const missing=expected.filter(x=>!found.includes(x));
-      return json({ok:missing.length===0,tableCount:found.length,tables:found,missing},200,request);
+      const geoRows=await env.MEDISONDHAN_DB.prepare("SELECT node_type,COUNT(*) AS count FROM geography_nodes GROUP BY node_type").all();
+      const geoCounts=Object.fromEntries((geoRows.results||[]).map(row=>[row.node_type,Number(row.count)]));
+      const mappedFacilities=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM facilities WHERE geography_node_id IS NOT NULL").first();
+      const mappedDoctors=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM doctors WHERE geography_node_id IS NOT NULL").first();
+      const unmappedChattogramFacilities=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM facilities WHERE district='Chattogram' AND geography_node_id IS NULL").first();
+      const unmappedCmcDoctors=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM doctors WHERE workplace_ids_json LIKE '%dghs-facility-10000756%' AND geography_node_id IS NULL").first();
+      const geography={counts:geoCounts,mapped:{facilities:Number(mappedFacilities?.n||0),doctors:Number(mappedDoctors?.n||0)},unmapped:{chattogramFacilities:Number(unmappedChattogramFacilities?.n||0),cmcDoctors:Number(unmappedCmcDoctors?.n||0)}};
+      return json({ok:missing.length===0,tableCount:found.length,tables:found,missing,geography},200,request);
     }catch(e){console.error("MediSondhan D1 diagnostics failed",e);return json({ok:false,error:"D1 diagnostics failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
