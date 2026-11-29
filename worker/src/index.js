@@ -84,7 +84,7 @@ export default {
     if(!tokens.length)return json({error:"অনুসন্ধানের জন্য বৈধ শব্দ দিন"},400,request);
     const searchable="LOWER(COALESCE(si.searchable_text,'')||' '||si.display_bn||' '||COALESCE(si.display_en,'')||' '||COALESCE(si.aliases_bn_json,'')||' '||COALESCE(si.aliases_en_json,'')||' '||COALESCE(si.aliases_banglish_json,''))";
     const match=tokens.map(()=>searchable+" LIKE ?").join(" AND ");
-    const brandSearchable="LOWER(COALESCE(mb.brand_name_bn,'')||' '||COALESCE(mb.brand_name_en,'')||' '||COALESCE(mb.manufacturer_name_bn,'')||' '||COALESCE(mb.manufacturer_name_en,''))";
+    const brandSearchable="LOWER(COALESCE(mb.brand_name_bn,'')||' '||COALESCE(mb.brand_name_en,'')||' '||COALESCE(mb.manufacturer_name_bn,'')||' '||COALESCE(mb.manufacturer_name_en,'')||' '||COALESCE(mb.aliases_bn_json,'')||' '||COALESCE(mb.aliases_en_json,'')||' '||COALESCE(mb.aliases_banglish_json,''))";
     const brandMatch=tokens.map(()=>brandSearchable+" LIKE ?").join(" AND ");
     const typeClause=type?" AND si.entity_type = ?":"";
     const districtClause=district?" AND LOWER(COALESCE(si.district,'')) = LOWER(?)":"";
