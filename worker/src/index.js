@@ -108,6 +108,42 @@ export default {
       return json({ok:true,query:raw,count:results.length,results},200,request);
     }catch(e){console.error("MediSondhan search SQL failed",e);return json({error:"Search service temporarily unavailable",...(url.searchParams.get("debug")==="1"?{detail:String(e?.message||e).slice(0,300)}:{})},502,request)}
   }
+  if(url.pathname==="/admin/medicine-registry/import"&&request.method==="POST"){
+    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
+    let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+    const page=Number(body.page||1),limit=Number(body.limit||50);
+    if(!Number.isInteger(page)||page<1||page>10000||!Number.isInteger(limit)||limit<1||limit>100)return json({error:"page must be 1–10000 and limit 1–100"},400,request);
+    const sourceUrl="https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit="+limit+"&page="+page+"&verbose=true";
+    try{
+      const upstream=await fetch(sourceUrl,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(25000)});
+      const rawText=await upstream.text();
+      if(!upstream.ok)return json({error:"DGHS terminology service request failed",upstreamStatus:upstream.status,detail:rawText.slice(0,300)},502,request);
+      let payload;try{payload=JSON.parse(rawText)}catch{return json({error:"DGHS terminology service returned invalid JSON"},502,request)}
+      const concepts=Array.isArray(payload)?payload:(Array.isArray(payload.results)?payload.results:null);
+      if(!concepts)return json({error:"Unexpected OCL response format; no records imported"},502,request);
+      const now=new Date().toISOString();
+      const statements=[];
+      let skipped=0;
+      for(const c of concepts){
+        const code=String(c.id||c.code||"").trim();
+        const display=String(c.display_name||c.displayName||c.name||"").trim();
+        if(!code||!display){skipped++;continue;}
+        const conceptClass=c.concept_class||c.conceptClass||null;
+        const source=typeof c.source==="string"?c.source:(c.source?.id||null);
+        const owner=typeof c.owner==="string"?c.owner:(c.owner?.id||null);
+        const reference=c.concept_reference_url||c.url||null;
+        statements.push(env.MEDISONDHAN_DB.prepare("INSERT INTO medicine_registry_staging(registry_code,display_name,concept_class,source_name,owner_name,concept_reference_url,source_url,raw_concept_json,import_status,imported_at) VALUES(?,?,?,?,?,?,?,?, 'pending_review',?) ON CONFLICT(registry_code) DO UPDATE SET display_name=excluded.display_name,concept_class=excluded.concept_class,source_name=excluded.source_name,owner_name=excluded.owner_name,concept_reference_url=excluded.concept_reference_url,source_url=excluded.source_url,raw_concept_json=excluded.raw_concept_json,imported_at=excluded.imported_at WHERE medicine_registry_staging.import_status='pending_review'")
+          .bind(code,display,conceptClass,source,owner,reference,sourceUrl,JSON.stringify(c),now));
+      }
+      if(statements.length)await env.MEDISONDHAN_DB.batch(statements);
+      const count=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS total FROM medicine_registry_staging").first();
+      const pending=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS total FROM medicine_registry_staging WHERE import_status='pending_review'").first();
+      await env.MEDISONDHAN_DB.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)")
+        .bind("owner","DGDA_REGISTRY_PAGE_IMPORTED","medicine_registry_staging","page:"+page,JSON.stringify({received:concepts.length,staged:statements.length,skipped,total:count?.total||0,pending:pending?.total||0,sourceUrl})).run();
+      return json({ok:true,source:"DGHS OCL / DGDA Registered Drugs ValueSet",page,limit,received:concepts.length,staged:statements.length,skipped,totalStaged:count?.total||0,pendingReview:pending?.total||0,nextPage:concepts.length===limit?page+1:null,publiclyVisible:false,message:"সব রেকর্ড pending_review অবস্থায় রাখা হয়েছে; কোনো বিকল্প ব্র্যান্ড পাবলিক সার্চে প্রকাশ করা হয়নি।"},200,request);
+    }catch(e){console.error("DGDA registry import failed",e);return json({error:"Registry import failed",detail:String(e?.message||e).slice(0,300)},502,request)}
+  }
   if(url.pathname==="/admin/login"&&request.method==="POST"){
     if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403,request);
     if(!env.ADMIN_PASSWORD)return json({error:"Admin password is not configured in Worker secrets"},503,request);
