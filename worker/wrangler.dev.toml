@@ -20,3 +20,9 @@ new_sqlite_classes = ["VisitorStore"]
 binding = "MEDISONDHAN_DB"
 database_name = "medisondhan-dev"
 database_id = "15f2d687-0633-4d81-8c71-ed282e390f3b"
+
+# Serve the private, noindex MediSondhan browser preview from the dev Worker.
+[assets]
+directory = "../preview-assets"
+binding = "ASSETS"
+run_worker_first = true
