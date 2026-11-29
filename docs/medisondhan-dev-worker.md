@@ -12,9 +12,9 @@ This configuration is intentionally separate from the production website Worker.
 
 ## Deploy the isolated development Worker
 
-A guarded, manual-only GitHub Actions workflow is now available at `.github/workflows/deploy-medisondhan-dev.yml` on `main`. To start it, open the repository Actions tab, choose **Deploy MediSondhan Development Worker**, click **Run workflow**, select branch `feature/medisondhan-dev-worker`, then run it. The workflow refuses to deploy from any other branch and validates the Worker name, D1 database name, and database ID before deploying.
+A guarded GitHub Actions workflow is available at `.github/workflows/deploy-medisondhan-dev.yml` on this development branch and `main`. It deploys automatically when this feature branch changes and can also be started manually. It refuses to deploy from any other branch and validates the Worker name, D1 database name, and database ID before deploying.
 
-It deploys only with `wrangler.dev.toml` and then checks `/health` plus `/health-platform/search?q=paracetamol` to confirm the D1 binding responds. It uses the existing repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; it does not copy or alter production Worker secrets.
+It deploys only with `wrangler.dev.toml` and then checks `/health`, confirms the expected D1 tables exist, and calls `/health-platform/search?q=paracetamol`. It uses the existing repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; it does not copy or alter production Worker secrets.
 
 For a manual local deployment from the `worker/` directory, use only:
 
@@ -26,14 +26,14 @@ Do not use the default `wrangler.toml` for MediSondhan development. The default 
 
 ## Safety notes
 
-- This development deployment has its own manual-only workflow; it is not wired to the production deployment workflow.
+- This development deployment has its own isolated workflow; it is not wired to the production deployment workflow. Automatic deployment is limited to pushes on `feature/medisondhan-dev-worker`.
 - Do not merge development configuration into `main` or deploy it with the default config.
 - The D1 schema has already been applied and verified separately (9 application tables and 10 indexes).
-- The development-branch Worker source includes a read-only MediSondhan search route. It is not deployed; no live D1 requests have been made.
+- The development Worker is deployed at `https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev`. The latest deployment and live D1 search smoke test passed.
 - Admin write routes must not be added until authentication, authorization, validation, and audit handling are designed and tested.
 - Development Worker secrets (if later needed) must be configured separately; production secrets are not copied automatically.
 
-## Read-only search API (prepared, not deployed)
+## Read-only search API (deployed and smoke-tested)
 
 A first public endpoint has been added to `worker/src/index.js`:
 
@@ -44,8 +44,8 @@ A first public endpoint has been added to `worker/src/index.js`:
 - The endpoint is read-only. It does not create, edit, or delete records.
 - D1 binding missing returns HTTP 503; invalid query returns HTTP 400.
 
-The endpoint has been committed on the development branch only. It has not been deployed or live-tested against Cloudflare yet. A verified D1 search-index data set is still required for meaningful search results.
+The endpoint is deployed on the development Worker only. The initial six-way `UNION ALL` query exceeded D1's compound-SELECT limit; it was replaced with a single SELECT using verified-row `EXISTS` checks. Live smoke test now returns a valid response. The current database has no seeded search records, so a zero-result response is expected until reviewed public data is inserted.
 
 ## Automated validation
 
-The branch includes `.github/workflows/validate-medisondhan-dev.yml`. On branch pushes and pull requests it checks Worker JavaScript syntax, executes the D1 migration against SQLite, verifies the search-index/source-table schema contract, and checks that the development Worker remains separately named. The first run passed all checks. This validates code and schema consistency, not Cloudflare deployment or live D1 connectivity.
+The branch includes `.github/workflows/validate-medisondhan-dev.yml`. On branch pushes and pull requests it checks Worker JavaScript syntax, executes the D1 migration against SQLite, verifies the search-index/source-table schema contract, and checks that the development Worker remains separately named. The branch validation and deployment workflows both passed on the latest commit. The deployment workflow verifies live D1 schema visibility and search endpoint response.
