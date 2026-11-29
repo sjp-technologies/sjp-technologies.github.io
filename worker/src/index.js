@@ -108,7 +108,7 @@ export default {
     if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const startDate=String(body.startDate||"2000-01-01"),endDate=String(body.endDate||new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka"}).format(new Date()));
-    const validDate=s=>/^\\d{4}-\\d{2}-\\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"));
+    const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"));
     if(!validDate(startDate)||!validDate(endDate)||startDate>endDate)return json({error:"তারিখের সীমা সঠিক নয়"},400,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
     const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/download-report?startDate="+encodeURIComponent(startDate)+"&endDate="+encodeURIComponent(endDate),request.url),{method:"GET"}));
@@ -262,7 +262,7 @@ export class VisitorStore {
     if(url.pathname === "/download-report" && request.method === "GET") {
       const startDate=String(url.searchParams.get("startDate")||"2000-01-01");
       const endDate=String(url.searchParams.get("endDate")||today);
-      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(endDate)||startDate>endDate)return json({error:"Invalid date range"},400);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(startDate)||!/^\d{4}-\d{2}-\d{2}$/.test(endDate)||startDate>endDate)return json({error:"Invalid date range"},400);
       const rows=this.ctx.storage.sql.exec("SELECT app_id AS appId, app_name AS appName, COUNT(*) AS clicks FROM app_download_clicks WHERE download_day>=? AND download_day<=? GROUP BY app_id,app_name ORDER BY clicks DESC,app_name ASC",startDate,endDate).toArray();
       const total=this.ctx.storage.sql.exec("SELECT COUNT(*) AS total FROM app_download_clicks WHERE download_day>=? AND download_day<=?",startDate,endDate).one().total;
       return json({ok:true,startDate,endDate,total:Number(total||0),apps:rows.map(x=>({...x,clicks:Number(x.clicks||0)})),metric:"download_button_clicks",note:"Counts website download-button clicks, not confirmed completed downloads or installs."});
