@@ -92,6 +92,15 @@ jobs:
             const diag = await get("/health-platform/diagnostics");
             if (diag.ok !== true || !Array.isArray(diag.tables)) throw new Error("D1 diagnostics failed: " + JSON.stringify(diag));
             console.log("D1 schema verified:", diag.tableCount, "tables");
+            const geo = diag.geography || {};
+            const counts = geo.counts || {};
+            if (counts.division !== 8 || counts.district !== 64 || counts.upazila !== 495 ||
+                counts.city_corporation !== 1 || counts.area !== 9 ||
+                (geo.unmapped?.chattogramFacilities || 0) !== 0 ||
+                (geo.unmapped?.cmcDoctors || 0) !== 0) {
+              throw new Error("Geography folder/mapping verification failed: " + JSON.stringify(geo));
+            }
+            console.log("Bangladesh geography verified:", JSON.stringify(geo));
             for (const [label, q, id] of [
               ["English", "paracetamol", "med-paracetamol-generic"],
               ["Bangla", "প্যারাসিটামল", "med-paracetamol-generic"],
