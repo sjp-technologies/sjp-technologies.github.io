@@ -10,9 +10,13 @@ This configuration is intentionally separate from the production website Worker.
 - D1 database ID: `15f2d687-0633-4d81-8c71-ed282e390f3b`
 - Durable Object binding: `VISITOR_STORE` (a new namespace belonging only to the development Worker)
 
-## Deploy manually
+## Deploy the isolated development Worker
 
-From the `worker/` directory, deploy only the development configuration:
+A guarded, manual-only GitHub Actions workflow is now available at `.github/workflows/deploy-medisondhan-dev.yml` on `main`. To start it, open the repository Actions tab, choose **Deploy MediSondhan Development Worker**, click **Run workflow**, select branch `feature/medisondhan-dev-worker`, then run it. The workflow refuses to deploy from any other branch and validates the Worker name, D1 database name, and database ID before deploying.
+
+It deploys only with `wrangler.dev.toml` and then checks `/health` plus `/health-platform/search?q=paracetamol` to confirm the D1 binding responds. It uses the existing repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; it does not copy or alter production Worker secrets.
+
+For a manual local deployment from the `worker/` directory, use only:
 
 ```sh
 npx wrangler@4 deploy --config wrangler.dev.toml
@@ -22,7 +26,7 @@ Do not use the default `wrangler.toml` for MediSondhan development. The default 
 
 ## Safety notes
 
-- This file is not wired to the production deployment workflow.
+- This development deployment has its own manual-only workflow; it is not wired to the production deployment workflow.
 - Do not merge development configuration into `main` or deploy it with the default config.
 - The D1 schema has already been applied and verified separately (9 application tables and 10 indexes).
 - The development-branch Worker source includes a read-only MediSondhan search route. It is not deployed; no live D1 requests have been made.
