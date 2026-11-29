@@ -66,7 +66,7 @@ export default {
     if(!env.MEDISONDHAN_DB)return json({ok:false,error:"D1 binding missing"},503,request);
     try{
       const tables=await env.MEDISONDHAN_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
-      const expected=["facilities","doctors","diagnostic_tests","medicines","health_articles","emergency_services","search_index","admin_users","audit_logs"];
+      const expected=["facilities","doctors","diagnostic_tests","medicines","medicine_brands","health_articles","emergency_services","search_index","admin_users","audit_logs"];
       const found=(tables.results||[]).map(x=>x.name);
       const missing=expected.filter(x=>!found.includes(x));
       return json({ok:missing.length===0,tableCount:found.length,tables:found,missing},200,request);
@@ -84,6 +84,8 @@ export default {
     if(!tokens.length)return json({error:"অনুসন্ধানের জন্য বৈধ শব্দ দিন"},400,request);
     const searchable="LOWER(COALESCE(si.searchable_text,'')||' '||si.display_bn||' '||COALESCE(si.display_en,'')||' '||COALESCE(si.aliases_bn_json,'')||' '||COALESCE(si.aliases_en_json,'')||' '||COALESCE(si.aliases_banglish_json,''))";
     const match=tokens.map(()=>searchable+" LIKE ?").join(" AND ");
+    const brandSearchable="LOWER(COALESCE(mb.brand_name_bn,'')||' '||COALESCE(mb.brand_name_en,'')||' '||COALESCE(mb.manufacturer_name_bn,'')||' '||COALESCE(mb.manufacturer_name_en,''))";
+    const brandMatch=tokens.map(()=>brandSearchable+" LIKE ?").join(" AND ");
     const typeClause=type?" AND si.entity_type = ?":"";
     const districtClause=district?" AND LOWER(COALESCE(si.district,'')) = LOWER(?)":"";
     const verified=[
@@ -95,12 +97,15 @@ export default {
     const verifiedClause=verified.map(([kind,table])=>"(si.entity_type='"+kind+"' AND EXISTS (SELECT 1 FROM "+table+" e WHERE e.id=si.entity_id AND e.verification_status='verified'))").join(" OR ");
     const args=[];
     for(const token of tokens)args.push("%"+token+"%");
+    for(const token of tokens)args.push("%"+token+"%");
     if(type)args.push(type);
     if(district)args.push(district);
     const limit=Math.min(30,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"20",10)||20));
     try{
-      const result=await env.MEDISONDHAN_DB.prepare("SELECT si.entity_type,si.entity_id,si.display_bn,si.display_en,si.district,si.area,si.specialty_or_category FROM search_index si WHERE ("+verifiedClause+") AND "+match+typeClause+districtClause+" ORDER BY si.display_bn LIMIT ?").bind(...args,limit).all();
-      return json({ok:true,query:raw,count:result.results?.length||0,results:result.results||[]},200,request);
+      const sql="SELECT si.entity_type,si.entity_id,si.display_bn,si.display_en,si.district,si.area,si.specialty_or_category,CASE WHEN si.entity_type='medicine' THEN COALESCE((SELECT json_group_array(json_object('id',mb.id,'brand_name_bn',mb.brand_name_bn,'brand_name_en',mb.brand_name_en,'manufacturer_name_bn',mb.manufacturer_name_bn,'manufacturer_name_en',mb.manufacturer_name_en,'dosage_form',mb.dosage_form,'strength',mb.strength,'registration_number',mb.registration_number)) FROM medicine_brands mb WHERE mb.medicine_id=si.entity_id AND mb.verification_status='verified'),'[]') ELSE '[]' END AS alternatives_json FROM search_index si WHERE ("+verifiedClause+") AND ("+match+" OR (si.entity_type='medicine' AND EXISTS (SELECT 1 FROM medicine_brands mb WHERE mb.medicine_id=si.entity_id AND mb.verification_status='verified' AND "+brandMatch+")))"+typeClause+districtClause+" ORDER BY si.display_bn LIMIT ?";
+      const result=await env.MEDISONDHAN_DB.prepare(sql).bind(...args,limit).all();
+      const results=(result.results||[]).map(row=>{let alternatives=[];try{alternatives=JSON.parse(row.alternatives_json||"[]")}catch{}const {alternatives_json,...item}=row;return {...item,alternatives}});
+      return json({ok:true,query:raw,count:results.length,results},200,request);
     }catch(e){console.error("MediSondhan search SQL failed",e);return json({error:"Search service temporarily unavailable",...(url.searchParams.get("debug")==="1"?{detail:String(e?.message||e).slice(0,300)}:{})},502,request)}
   }
   if(url.pathname==="/admin/login"&&request.method==="POST"){
