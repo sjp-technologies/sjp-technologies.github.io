@@ -158,3 +158,21 @@ Before creating resources or changing the deployed Worker:
 2. Create a dedicated development D1 database and bind it to the Worker in a non-production branch/environment.
 3. Add schema migrations, then test read-only public endpoints and authenticated admin writes.
 4. Keep private/patient health records out of scope; seed only a small set of independently verified public information.
+
+
+## 12. Development database provisioned (2026-11-29)
+
+The user created the dedicated Cloudflare D1 database and supplied its dashboard details:
+- Database name: `medisondhan-dev`
+- Database ID: `15f2d687-0633-4d81-8c71-ed282e390f3b`
+- Dashboard reports 0 tables, 0 queries, 0 rows read/written, and 12.29 kB current storage at the time shared.
+- The database is separate from the existing `VISITOR_STORE` Durable Object.
+- The user selected Asia Pacific as the location hint; the pasted overview does not independently expose a location field.
+
+A first SQL migration has been committed at `worker/migrations/0001_initial.sql`. It defines the initial public-information schema and indexes for facilities, doctors, diagnostic tests, medicines, health articles, emergency services, search indexing, admin users and audit logs. It contains no patient-record tables or seed data.
+
+Important status:
+- The migration file is committed but has NOT yet been applied to D1.
+- The Worker has NOT yet been bound to this D1 database or redeployed.
+- No API routes have been changed.
+- Do not deploy or run writes against production Worker until binding and migration application have been reviewed and tested in a controlled step.
