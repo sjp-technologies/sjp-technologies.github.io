@@ -90,18 +90,16 @@ export default {
       ["doctor","doctors"],["facility","facilities"],["diagnostic_test","diagnostic_tests"],
       ["medicine","medicines"],["health_article","health_articles"],["emergency_service","emergency_services"]
     ];
-    const selects=verified.map(([kind,table])=>`SELECT si.entity_type,si.entity_id,si.display_bn,si.display_en,si.district,si.area,si.specialty_or_category
-      FROM search_index si JOIN ${table} e ON e.id=si.entity_id
-      WHERE si.entity_type='${kind}' AND e.verification_status='verified' AND ${match}${typeClause}${districtClause}`).join(" UNION ALL ");
+    // Keep this as one SELECT with EXISTS checks. D1/SQLite enforces a lower
+    // compound-SELECT term limit than desktop SQLite, so a six-way UNION fails.
+    const verifiedClause=verified.map(([kind,table])=>"(si.entity_type='"+kind+"' AND EXISTS (SELECT 1 FROM "+table+" e WHERE e.id=si.entity_id AND e.verification_status='verified'))").join(" OR ");
     const args=[];
-    for(const [kind] of verified){
-      for(const token of tokens)args.push("%"+token+"%");
-      if(type)args.push(type);
-      if(district)args.push(district);
-    }
+    for(const token of tokens)args.push("%"+token+"%");
+    if(type)args.push(type);
+    if(district)args.push(district);
     const limit=Math.min(30,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"20",10)||20));
     try{
-      const result=await env.MEDISONDHAN_DB.prepare("SELECT * FROM ("+selects+") ORDER BY display_bn LIMIT ?").bind(...args,limit).all();
+      const result=await env.MEDISONDHAN_DB.prepare("SELECT si.entity_type,si.entity_id,si.display_bn,si.display_en,si.district,si.area,si.specialty_or_category FROM search_index si WHERE ("+verifiedClause+") AND "+match+typeClause+districtClause+" ORDER BY si.display_bn LIMIT ?").bind(...args,limit).all();
       return json({ok:true,query:raw,count:result.results?.length||0,results:result.results||[]},200,request);
     }catch(e){console.error("MediSondhan search SQL failed",e);return json({error:"Search service temporarily unavailable",...(url.searchParams.get("debug")==="1"?{detail:String(e?.message||e).slice(0,300)}:{})},502,request)}
   }
