@@ -81,7 +81,7 @@ Sources:
 - Pathology: https://www.cmc.gov.bd/Departments/Details/5
 - Otolaryngology & Head Neck Surgery: https://www.cmc.gov.bd/Departments/Details/74
 
-The new records include the faculty designation and the degree exactly as displayed on the CMC department roster. The database fields `designation_bn` and `designation_en` were added, and the public doctor-search response was extended to expose them. BM&DC remains `not_checked`; chamber details are not inferred from these institutional pages. Migration `0061_publish_cmc_orthopaedics_pathology_ent_faculty.sql` adds the 28 records; migration `0062_normalize_cmc_faculty_source_refs.sql` normalizes their source-reference JSON. API change commit: `48531a11d5e3030a40b6324424cebd7701de6212`.
+The new records include the faculty designation and the degree exactly as displayed on the CMC department roster. The database fields `designation_bn` and `designation_en` were added, and the public doctor-search response was extended to expose them. BM&DC remains `not_checked`; chamber details are not inferred from these institutional pages. Migration `0061_publish_cmc_orthopaedics_pathology_ent_faculty.sql` adds the 28 records; migration `0062_normalize_cmc_faculty_source_refs.sql` normalizes their source-reference JSON; migration `0063_map_new_cmc_faculty_to_panchlaish.sql` maps the new profiles and search entries to the Panchlaish geography node. Production CI run `46470700744` completed successfully after applying all three migrations and verifying the production API, schema, doctor search, and geography mapping. API change commit: `48531a11d5e3030a40b6324424cebd7701de6212`.
 
 ## Current totals and caveats
 
