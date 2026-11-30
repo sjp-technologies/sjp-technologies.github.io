@@ -156,7 +156,7 @@ export default {
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
     if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
     const raw=String(url.searchParams.get("q")||"").trim();
-    if(raw.length<2||raw.length>100)return json({error:"অনুসন্ধানে ২ থেকে ১০০ অক্ষর দিন"},400,request);
+    if(raw.length<1||raw.length>100)return json({error:"অনুসন্ধানে ১ থেকে ১০০ অক্ষর দিন"},400,request);
     const allowedTypes=["doctor","facility","diagnostic_test","medicine","health_article","emergency_service"];
     const type=String(url.searchParams.get("type")||"");
     if(type&&!allowedTypes.includes(type))return json({error:"Invalid entity type"},400,request);
@@ -164,9 +164,9 @@ export default {
     const tokens=raw.toLocaleLowerCase().normalize("NFC").split(/[\s,;|]+/).filter(Boolean).slice(0,8);
     if(!tokens.length)return json({error:"অনুসন্ধানের জন্য বৈধ শব্দ দিন"},400,request);
     const searchable="LOWER(COALESCE(si.searchable_text,'')||' '||si.display_bn||' '||COALESCE(si.display_en,'')||' '||COALESCE(si.aliases_bn_json,'')||' '||COALESCE(si.aliases_en_json,'')||' '||COALESCE(si.aliases_banglish_json,''))";
-    const match=tokens.map(()=>searchable+" LIKE ?").join(" AND ");
+    const match=tokens.map(()=>searchable+" LIKE ?").join(" OR ");
     const brandSearchable="LOWER(COALESCE(mb.brand_name_bn,'')||' '||COALESCE(mb.brand_name_en,'')||' '||COALESCE(mb.manufacturer_name_bn,'')||' '||COALESCE(mb.manufacturer_name_en,'')||' '||COALESCE(mb.aliases_bn_json,'')||' '||COALESCE(mb.aliases_en_json,'')||' '||COALESCE(mb.aliases_banglish_json,''))";
-    const brandMatch=tokens.map(()=>brandSearchable+" LIKE ?").join(" AND ");
+    const brandMatch=tokens.map(()=>brandSearchable+" LIKE ?").join(" OR ");
     const typeClause=type?" AND si.entity_type = ?":"";
     const districtClause=district?" AND LOWER(COALESCE(si.district,'')) = LOWER(?)":"";
     const verified=[
