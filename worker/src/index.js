@@ -37,7 +37,7 @@ async function validMediAdminToken(request,db,env) {
   const auth=request.headers.get("Authorization")||"";
   const token=auth.startsWith("Bearer ")?auth.slice(7):"";
   if(!token||token.length>300)return false;
-  if(env.ADMIN_PASSWORD&&await validToken(request,env.ADMIN_PASSWORD))return true;
+  if(env.MEDISONDHAN_ADMIN_PASSWORD&&await validToken(request,env.MEDISONDHAN_ADMIN_PASSWORD))return true;
   try{
     await db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)").run();
     const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
@@ -202,6 +202,27 @@ export default {
         .bind("owner","DGDA_REGISTRY_PAGE_IMPORTED","medicine_registry_staging","page:"+page,JSON.stringify({received:concepts.length,staged:statements.length,skipped,total:count?.total||0,pending:pending?.total||0,sourceUrl})).run();
       return json({ok:true,source:"DGHS OCL / DGDA Registered Drugs ValueSet",page,limit,received:concepts.length,staged:statements.length,skipped,totalStaged:count?.total||0,pendingReview:pending?.total||0,nextPage:concepts.length===limit?page+1:null,publiclyVisible:false,message:"সব রেকর্ড pending_review অবস্থায় রাখা হয়েছে; কোনো বিকল্প ব্র্যান্ড পাবলিক সার্চে প্রকাশ করা হয়নি।"},200,request);
     }catch(e){console.error("DGDA registry import failed",e);return json({error:"Registry import failed",detail:String(e?.message||e).slice(0,300)},502,request)}
+  }
+  if(url.pathname==="/admin/medisondhan-login"&&request.method==="POST"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!env.MEDISONDHAN_ADMIN_PASSWORD)return json({error:"MediSondhan Admin password is not configured in Dev Worker secrets"},503,request);
+    const clientIp=request.headers.get("CF-Connecting-IP")||"unknown";
+    const clientKey=[...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode("medisondhan:"+clientIp)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+    const limiterId=env.VISITOR_STORE.idFromName("global-visitor-store"),limiter=env.VISITOR_STORE.get(limiterId);
+    const rateUrl=new URL("/login-rate-limit",request.url);
+    const check=await limiter.fetch(new Request(rateUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey,action:"check"})}));
+    if(check.status===429)return json({error:"অনেকবার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।"},429,request);
+    let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+    const supplied=String(body.password||"");
+    if(supplied.length<1||supplied.length>200||supplied!==env.MEDISONDHAN_ADMIN_PASSWORD){
+      await limiter.fetch(new Request(rateUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey,action:"failure"})}));
+      return json({error:"ভুল MediSondhan Admin পাসওয়ার্ড"},401,request);
+    }
+    await limiter.fetch(new Request(rateUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey,action:"success"})}));
+    const auditId=env.VISITOR_STORE.idFromName("global-visitor-store");
+    await env.VISITOR_STORE.get(auditId).fetch(new Request(new URL("/audit-event",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"MEDISONDHAN_ADMIN_LOGIN",config_key:"medisondhan_admin_session",summary:"MediSondhan Dev admin login successful",actor:"owner"})}));
+    return json({ok:true,token:await issueToken(env.MEDISONDHAN_ADMIN_PASSWORD),expiresIn:28800,scope:"medisondhan-dev-admin"},200,request);
   }
   if(url.pathname==="/admin/sso/exchange"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
