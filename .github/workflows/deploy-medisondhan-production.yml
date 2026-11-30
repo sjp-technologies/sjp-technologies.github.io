@@ -64,17 +64,16 @@ jobs:
           ')"
           if [ -z "$DB_ID" ]; then
             echo "Dedicated production D1 not found; creating medisondhan-prod."
-            npx --yes wrangler@4 d1 create medisondhan-prod --json > /tmp/d1-create.json
+            npx --yes wrangler@4 d1 create medisondhan-prod > /tmp/d1-create.txt 2>&1
             DB_ID="$(node -e '
-              const fs=require("fs"); const raw=fs.readFileSync("/tmp/d1-create.json","utf8");
-              try { const d=JSON.parse(raw); process.stdout.write(d.uuid||d.database_id||d.id||d.result?.uuid||d.result?.database_id||""); } catch {}
-              if(!process.stdout.length) { const m=raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); if(m) process.stdout.write(m[0]); }
+              const fs=require("fs"); const raw=fs.readFileSync("/tmp/d1-create.txt","utf8");
+              const m=raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); if(m) process.stdout.write(m[0]);
             ')"
           fi
           if ! echo "$DB_ID" | grep -Eq '^[0-9a-fA-F-]{36}$'; then
             echo "Could not safely resolve production D1 database ID."
             cat /tmp/d1-list.json
-            test ! -f /tmp/d1-create.json || cat /tmp/d1-create.json
+            test ! -f /tmp/d1-create.txt || cat /tmp/d1-create.txt
             exit 1
           fi
           echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
