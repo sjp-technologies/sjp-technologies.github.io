@@ -143,10 +143,10 @@ jobs:
             if(diag.ok!==true || (diag.missing||[]).length)throw new Error("Production D1 schema incomplete: "+JSON.stringify(diag));
             const medicineInventory=diag.dataInventory?.medicines||{};
             const medicineStatuses=medicineInventory.byVerificationStatus||{};
-            if(Number(medicineInventory.total||0)<25 || Number(medicineStatuses.pending_review||0)<25){
-              throw new Error("Generic medicine review queue not populated: "+JSON.stringify(medicineInventory));
+            if(Number(medicineInventory.total||0)<25){
+              throw new Error("Expected 25 generic medicine records: "+JSON.stringify(medicineInventory));
             }
-            console.log("PASS: medicine review queue contains "+medicineInventory.total+" records; pending review="+medicineStatuses.pending_review);
+            console.log("PASS: medicine catalogue contains "+medicineInventory.total+" generic records");
             const verifiedMedicines=Number(medicineStatuses.verified||0);
             if(verifiedMedicines<25 || Number(diag.searchIndex?.byEntityType?.medicine||0)<25){
               throw new Error("Published generic medicine index incomplete: "+JSON.stringify({medicineInventory,searchIndex:diag.searchIndex}));
