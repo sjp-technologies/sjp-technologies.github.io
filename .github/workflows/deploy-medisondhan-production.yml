@@ -293,20 +293,20 @@ jobs:
   
   
             } catch(e) { console.warn("WARN: legacy doctor verification needs separate data review; medicine deployment continues:",e.message); }
-  const designationChecks=[
-    ["cmc-anatomy-ishrat-jahan","Ishrat Jahan","Associate Professor"],
-    ["cmc-physiology-shahin-akhter","Shahin Akhter","Associate Professor"],
-    ["cmc-pharmacology-rehnuma-urmi","Rehnuma Urmi","Assistant Professor"],
-    ["cmc-medicine-mohammad-rezaul-karim","Mohammad Rezaul Karim","Associate Professor"]
-  ];
-  for(const [id,name,designation] of designationChecks){
-    const found=await get("/health-platform/search?q="+encodeURIComponent(name)+"&type=doctor&limit=30");
-    const item=(found.results||[]).find(x=>x.entity_id===id);
-    if(!item || item.designation_en!==designation){
-      throw new Error("CMC English designation repair failed for "+id+": "+JSON.stringify(item));
-    }
-  }
-  console.log("PASS: 4 CMC English designations normalized and verified");
+          const designationChecks=[
+            ["cmc-anatomy-ishrat-jahan","Ishrat Jahan","Associate Professor"],
+            ["cmc-physiology-shahin-akhter","Shahin Akhter","Associate Professor"],
+            ["cmc-pharmacology-rehnuma-urmi","Rehnuma Urmi","Assistant Professor"],
+            ["cmc-medicine-mohammad-rezaul-karim","Mohammad Rezaul Karim","Associate Professor"]
+          ];
+          for(const [id,name,designation] of designationChecks){
+            const found=await get("/health-platform/search?q="+encodeURIComponent(name)+"&type=doctor&limit=30");
+            const item=(found.results||[]).find(x=>x.entity_id===id);
+            if(!item || item.designation_en!==designation){
+              throw new Error("CMC English designation repair failed for "+id+": "+JSON.stringify(item));
+            }
+          }
+          console.log("PASS: 4 CMC English designations normalized and verified");
 
             const counts=diag.geography?.counts||{};
             for(const [key,value] of Object.entries({division:8,district:64,upazila:495,city_corporation:9,area:9})){
