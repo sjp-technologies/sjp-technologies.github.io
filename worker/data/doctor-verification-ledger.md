@@ -124,3 +124,17 @@ Sources:
 - Epic Health Care official contact: https://www.epichcl.com/contact
 
 Production publication is pending the deployment and post-deployment API checks for migration 0068.
+
+
+### Verified Parkview chambers added — 1 December 2026
+
+Migration `0069_publish_verified_parkview_chambers_for_cmc_medicine.sql` adds chamber records and designation values for two existing CMC Medicine faculty:
+1. **Dr. Mohammad Jashim Uddin** — Professor; Parkview Hospital Limited, Room 212, 94/103 Katalganj Road, Panchlaish; Saturday/Sunday/Monday, 2:00 PM–8:00 PM; serial 01768219681 (8:00–8:30 AM).
+2. **Prof. Dr. Muhammad Yunus** — Professor; Parkview Hospital Limited, Room 319, same address; Saturday–Monday, 7:00 PM–10:00 PM; serial 01898901214.
+
+Identity and professional affiliation are cross-referenced against the CMC Department of Medicine roster. Chamber schedule and contact are from Parkview's individual official doctor profiles:
+- https://parkview.com.bd/profile/dr-mohammad-jashim-uddin/
+- https://parkview.com.bd/profile/dr-muhammad-yunus/
+- CMC roster: https://cmc.gov.bd/Departments/Details/11
+
+Together with Prof. Dr. Binoy Paul (three chambers), Dr. Mohammad Moinuddin Chowdhury (one Parkview chamber), these updates are expected to give **four doctor profiles with six chamber locations** after migration 0069 is applied. This is not yet the complete chamber coverage requested by the user. Other doctors remain under individual chamber-source verification; no details are fabricated.
