@@ -112,6 +112,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 d1 migrations apply medisondhan-prod --remote --config wrangler.production.toml
 
+      - name: Import and publish Curex Paracetamol catalogue
+        run: |
+          python -m pip install --disable-pip-version-check beautifulsoup4
+          python scripts/import_paracetamol_curex.py
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file paracetamol-curex-import.sql
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
+
       - name: Deploy existing production Worker with isolated D1 binding
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
