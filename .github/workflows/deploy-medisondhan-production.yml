@@ -141,6 +141,12 @@ jobs:
             if(health.ok!==true)throw new Error("Production Worker health failed: "+JSON.stringify(health));
             const diag=await get("/health-platform/diagnostics");
             if(diag.ok!==true || (diag.missing||[]).length)throw new Error("Production D1 schema incomplete: "+JSON.stringify(diag));
+            const medicineInventory=diag.dataInventory?.medicines||{};
+            const medicineStatuses=medicineInventory.byVerificationStatus||{};
+            if(Number(medicineInventory.total||0)<25 || Number(medicineStatuses.pending_review||0)<25){
+              throw new Error("Generic medicine review queue not populated: "+JSON.stringify(medicineInventory));
+            }
+            console.log("PASS: medicine review queue contains "+medicineInventory.total+" records; pending review="+medicineStatuses.pending_review);
             const counts=diag.geography?.counts||{};
             for(const [key,value] of Object.entries({division:8,district:64,upazila:495,city_corporation:9,area:9})){
               if(Number(counts[key]||0)!==value)throw new Error("Geography "+key+" count mismatch: "+JSON.stringify(counts));
