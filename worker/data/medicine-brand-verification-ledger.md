@@ -188,3 +188,42 @@ Source pages:
 - Rejected: 0.
 - Public search: all 11 remain hidden.
 - Next action: obtain exact DAR/concept identity for each locked product from the DGDA registry/OCL or another directly attributable official DGDA export. Do not move to the next generic or publish candidates before Paracetamol is complete.
+
+
+## DAR candidate discovery pass — 2026-12-01
+
+A further targeted search found DAR-number candidates for 10 of the 11 locked products in Bangladesh medicine directories. These are **third-party transcriptions of DAR values**, not records retrieved directly from DGDA/OCL. They improve the match queue but do not pass the current publication gate.
+
+| Brand | DAR candidate(s) found | Source / issue |
+|---|---|---|
+| Napa 500 mg Tablet | 186-0030-006; another directory also reports 186-0479-006 | Conflicting candidate numbers; 186-0479-006 is also shown for Napa DT in a separate listing. Must resolve against official registry. |
+| Pamix 500 mg Tablet | Not found in this pass | Remains pending. |
+| Fap 500 mg Tablet | 341-0014-006 | BD Medicine / ZaraPOS third-party listing. |
+| Nipa 500 mg Tablet | 174-0030-006 | BD Medicine / ZaraPOS third-party listing. |
+| Depol 500 mg Tablet | 268-0004-006 | BD Medicine third-party listing. |
+| Cetam 500 mg Tablet | 160-0025-006 | MedRx / BD Medicine third-party listing. Keep separate from Cetam 65 mg + 500 mg (combination product). |
+| Ace 500 mg Tablet | 012-0049-006 (Square Pabna); 321-0001-006 (Square Gazipur); another separate listing gives 372-0012-006 for Square Formulations Ltd. | Multiple manufacturers/plant records; do not merge into one product or select a code without exact official match. |
+| Fast 500 mg Tablet | 036-0042-006 | BD Medicine / Swastho third-party listing. Distinguish ACME's tablet from suppository and combination presentations. |
+| Xcel 500 mg Tablet | 005-0071-006 | BD Medicine third-party listing. Manufacturer listed as Advanced Chemical Industries Limited. |
+| Reset 500 mg Tablet | 116-0115-006 | BD Medicine / Swastho third-party listing. |
+| Renova 500 mg Tablet | 025-0017-006 | BD Medicine / Swastho third-party listing. Distinguish Renova Max, Renova IV and combination variants. |
+
+DAR candidate source pages:
+- Fap: https://bdmedicines.com/medicine/fap-500-500mg-tablet
+- Nipa: https://bdmedicines.com/medicine/nipa-500mg-tablet
+- Depol: https://bdmedicines.com/medicine/depol-500mg-tablet
+- Cetam: https://bdmedicines.com/medicine/cetam-500mg-tablet
+- Ace (Square Pabna): https://bdmedicines.com/medicine/ace-500mg-tablet
+- Ace (Square Gazipur): https://www.bdmedicines.com/medicine/ace-500mg-tablet-square
+- Fast: https://bdmedicines.com/medicine/fast-500mg-tablet
+- Xcel: https://bdmedicines.com/medicine/xcel-500mg-tablet
+- Reset: https://bdmedicines.com/medicine/reset-500mg-tablet
+- Renova: https://www.bdmedicines.com/medicine/renova-500-500mg-tablet
+- Napa conflicting listings: https://bdmedicines.com/medicine/napa-500mg-tablet and https://www.medrx.bd/brand/napa-500-mg-tablet/
+
+### DAR-candidate audit decision
+- 10/11 products now have at least one third-party DAR candidate; Pamix remains without one.
+- These DAR values are not promoted into the production medicine_brands.registration_number field and are not treated as verified.
+- Napa and Ace have material record ambiguity requiring official resolution.
+- Current verified/published remains 0; pending remains 11; rejected remains 0.
+- Next action: reconcile these candidate DARs against a directly attributable DGDA export/OCL product concept. No public medicine brand publication yet.
