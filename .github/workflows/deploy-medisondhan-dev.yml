@@ -64,29 +64,6 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing repository secret CLOUDFLARE_ACCOUNT_ID" && exit 1)
           npx --yes wrangler@4 deploy --config wrangler.dev.toml
 
-      # Optional repo secret. It must be the exact same signing secret used by
-      # the existing Central Admin Worker. Never print or expose its value.
-      - name: Provision Central Admin signing secret on Dev Worker
-        if: ${{ secrets.ADMIN_PASSWORD != '' }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-        run: |
-          test -n "$ADMIN_PASSWORD"
-          printf '%s' "$ADMIN_PASSWORD" | npx --yes wrangler@4 secret put ADMIN_PASSWORD --config wrangler.dev.toml
-          echo "Central Admin signing secret provisioned to the isolated Dev Worker."
-
-      - name: Report signing secret availability without exposing it
-        env:
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-        run: |
-          if [ -n "$ADMIN_PASSWORD" ]; then
-            echo "Central Admin signing secret source is available to the Dev deployment."
-          else
-            echo "::warning::GitHub Actions repository secret ADMIN_PASSWORD is not configured; Dev SSO exchange cannot validate Central Admin sessions yet."
-          fi
-
       - name: Verify development Worker, D1 binding, and search
         run: |
           node <<'NODE'
