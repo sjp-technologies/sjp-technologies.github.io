@@ -131,6 +131,15 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file ibuprofen-curex-import.sql
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
 
+      - name: Import and publish Curex Cetirizine catalogue
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python scripts/import_cetirizine_curex.py
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file cetirizine-curex-import.sql
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
+
       - name: Deploy existing production Worker with isolated D1 binding
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
