@@ -41,8 +41,9 @@ for tr in table.find_all("tr"):
     if not name or not form or not strength or not company:
         continue
     detail=urljoin(URL,a.get("href","")) if a and a.get("href") else URL
-    low=(company+" "+form).lower()
-    category="veterinary" if "veterinary" in low else ("unknown" if "raw material" in low or "chemical" in company.lower() else "human")
+    low=(company+" "+form+" "+name).lower()
+    category="veterinary" if "vet" in low or "veterinary" in low else ("unknown" if "raw material" in low or "chemical" in company.lower() else "human")
+    ingredients = [] if "+" in strength else ["Paracetamol"]
     # Keep the source listing's brand/product identity, strength, form and maker.
     key="|".join([name.casefold(),strength.casefold(),form.casefold(),company.casefold()])
     ident="curex-para-"+sha256(key.encode()).hexdigest()[:24]
@@ -55,7 +56,7 @@ lines=["BEGIN TRANSACTION;"]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(
       "INSERT INTO medicine_brands (id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,registry_match_status,registry_match_note_bn,last_verified_at,updated_at) VALUES ("
-      + ",".join([q(ident),q("gen-paracetamol"),q(name),q(name),q(company),q(form),q(strength),q("verified"),q(refs),q(json.dumps(["Paracetamol"])),q(category),q(detail),q("not_checked"),q("DGHS/DGDA ডাটাবেজে এই পণ্যের নির্দিষ্ট মিল এখনো যাচাই করা হয়নি।"),"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')"])
+      + ",".join([q(ident),q("gen-paracetamol"),q(name),q(name),q(company),q(form),q(strength),q("verified"),q(refs),q(json.dumps(ingredients)),q(category),q(detail),q("not_checked"),q("DGHS/DGDA ডাটাবেজে এই পণ্যের নির্দিষ্ট মিল এখনো যাচাই করা হয়নি।"),"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')"])
       + ") ON CONFLICT(medicine_id,brand_name_en,strength,dosage_form) DO UPDATE SET "
       + "brand_name_bn=excluded.brand_name_bn,manufacturer_name_en=excluded.manufacturer_name_en,verification_status='verified',source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,product_category=excluded.product_category,source_record_id=excluded.source_record_id,registry_match_status='not_checked',registry_match_note_bn=excluded.registry_match_note_bn,updated_at=excluded.updated_at;"
     )
