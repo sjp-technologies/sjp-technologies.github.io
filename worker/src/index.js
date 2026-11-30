@@ -190,6 +190,24 @@ export default {
       return json({ok:true,source:"DGHS OCL / DGDA Registered Drugs ValueSet",page,limit,received:concepts.length,staged:statements.length,skipped,totalStaged:count?.total||0,pendingReview:pending?.total||0,nextPage:concepts.length===limit?page+1:null,publiclyVisible:false,message:"সব রেকর্ড pending_review অবস্থায় রাখা হয়েছে; কোনো বিকল্প ব্র্যান্ড পাবলিক সার্চে প্রকাশ করা হয়নি।"},200,request);
     }catch(e){console.error("DGDA registry import failed",e);return json({error:"Registry import failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
+  if(url.pathname==="/admin/sso/exchange"&&request.method==="POST"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
+    if(!env.ADMIN_PASSWORD)return json({error:"Dev Worker admin signing secret is not configured"},503,request);
+    const centralAuthorization=request.headers.get("Authorization")||"";
+    if(!centralAuthorization.startsWith("Bearer "))return json({error:"Central Admin session required"},401,request);
+    try{
+      // Validate the existing Central Admin session against its read-only stats endpoint.
+      // No production data is changed; the production Worker only confirms token validity.
+      const check=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/admin/stats",{
+        method:"GET",
+        headers:{Authorization:centralAuthorization,Origin:"https://sjp-technologies.github.io"}
+      });
+      if(!check.ok)return json({error:"Central Admin session is invalid or expired"},401,request);
+      await check.arrayBuffer();
+      const token=await issueToken(env.ADMIN_PASSWORD);
+      return json({ok:true,token,expiresIn:28800,scope:"medisondhan-dev-admin"},200,request);
+    }catch(e){return json({error:"Central Admin session validation unavailable",detail:String(e?.message||e).slice(0,180)},502,request)}
+  }
   if(url.pathname==="/admin/verification-access"&&(request.method==="GET"||request.method==="POST")){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
