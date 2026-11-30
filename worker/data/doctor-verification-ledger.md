@@ -50,8 +50,8 @@ The five pending committee rows were not rejected; they remain held for future m
 - Department of Forensic Medicine: https://cmc.gov.bd/Departments/Details/9
 
 ## Production migration
-Migration: `0056_publish_verified_cmc_faculty.sql`
-The migration sets the 77 canonical records to `verification_status='verified'`, records the verification timestamp, and explicitly retains `bmdc_check_status='not_checked'`. The public search endpoint exposes only records whose institutional data status is `verified`.
+Migrations: `0056_publish_verified_cmc_faculty.sql` and `0057_complete_unique_cmc_doctor_publication.sql`.
+Migration 0056 published the first 77 canonical records; migration 0057 added the remaining 6 unique profiles. Final production total: 83 records with `verification_status='verified'`; all retain `bmdc_check_status='not_checked'`. The public search endpoint exposes only records whose institutional data status is `verified`.
 
 ## Current totals
 | Metric | Count |
@@ -63,12 +63,7 @@ The migration sets the 77 canonical records to `verification_status='verified'`,
 | BM&DC registration independently verified by MediSondhan | 0 |
 | Private chamber/visiting-hour listings verified in this batch | 0 |
 
-CI production verification was expanded to assert the 77 verified doctor count, 16 duplicate rows held pending, sample English/Bengali doctor search, and invisibility of all 11 locked Paracetamol candidates plus the other pending brands.
+CI production verification asserts at least 83 verified doctor records, 5 duplicate committee rows held pending, sample English/Bengali doctor search, and invisibility of all 19 pending medicine-brand candidates.
 
-Production D1 inventory after migration 0057: 88 stored doctor rows; 83 verified/published unique records; 5 duplicate committee rows remain pending. Production CI is set to assert these exact minimum counts and test sample doctor searches.
+Production D1 inventory after migration 0057: 88 stored doctor rows; 83 verified/published unique records; 5 duplicate committee rows remain pending. Production CI verified these counts and sample English/Bengali doctor searches successfully in run 46463581955.
 
-CI search assertion uses the CMC roster's official spelling 'Mohammad Yunus' (not the alternate transliteration 'Mohammed Yunus').
-
-Canonical search-index ID for the Medicine faculty member is `cmc-medicine-mohammad-yunus`; English display spelling is `Mohammad Yunus`.
-
-Final production search-test correction: the public index uses the exact doctor entity ID and display spelling from the official CMC roster.
