@@ -52,7 +52,7 @@ for tr in table.find_all("tr"):
     records.append((ident,name,company,form,strength,category,json.dumps(refs,ensure_ascii=False),detail))
 if len(records)!=491:
     raise SystemExit(f"Expected 491 Curex product rows, parsed {len(records)}; no import performed.")
-lines=["BEGIN TRANSACTION;"]
+lines=[]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(
       "INSERT INTO medicine_brands (id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,registry_match_status,registry_match_note_bn,last_verified_at,updated_at) VALUES ("
@@ -62,7 +62,6 @@ for ident,name,company,form,strength,category,refs,detail in records:
     )
 lines += [
  "UPDATE medicines SET verification_status='verified',last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-paracetamol';",
- "COMMIT;"
-]
+
 with open("paracetamol-curex-import.sql","w",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
 print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"sql_file":"paracetamol-curex-import.sql"},ensure_ascii=False))
