@@ -19,6 +19,21 @@ Candidates already staged privately in production (all `pending_review`, not pub
 | Depol | 500 mg tablet | Desh Pharmaceuticals Ltd. | Third-party generic brand list only; exact product row not confirmed |
 | Cetam | 500 mg tablet | Pacific Pharmaceuticals Ltd. | Third-party corroboration only |
 
+### Product-level cross-check completed (third-party, not official authorization)
+A fresh cross-check of the Paracetamol 500 mg tablet candidates was completed against Curex BD's product pages and generic brand index. The directory consistently lists Depol, Nipa, Fap, Pamix and Cetam as Paracetamol 500 mg tablets with the manufacturers already recorded above; individual Depol and Cetam pages also display DGDA registration status/code. This materially corroborates the product identity and manufacturer, but Curex is an independent directory, not DGDA itself, so this does NOT satisfy the strict official-registry publication gate.
+
+- Depol product page displays DAR 268-0004-006, Paracetamol 500 mg Tablet, Desh Pharmaceuticals Ltd.
+- Pamix product page lists Paracetamol 500 mg Tablet, Ziska Pharmaceuticals Ltd., and marks DGDA registered.
+- Cetam product page lists Paracetamol 500 mg Tablet, Pacific Pharmaceuticals Ltd., and marks DGDA registered.
+- Curex's Paracetamol brand index lists Depol, Nipa, Fap, Cetam, Pamix and Napa with matching 500 mg tablet form and manufacturers.
+
+Sources:
+- Curex Paracetamol brand index: https://curex.bd/generics/10415/paracetamol/brand-names
+- Depol product record: https://mail.curex.bd/brands/200098/depol-500-mg
+- Pamix product record: https://curex.bd/brands/147418/pamix-500-mg
+- Cetam product record: https://curex.bd/brands/147354/cetam-500-mg
+- Oushodh DGDA-import overview and Napa sample record: https://oushodh.dev/
+
 ### Official verification attempts
 DGHS's current FHIR guide (v0.5.0) identifies the DGDA Registered Drugs ValueSet as the national registry vocabulary, containing 39,196 finished-product concepts, and states that exact product validation is performed through the national OCL terminology server using `$lookup` / `$validate-code`; full `$expand` is not supported due to registry size. The OCL collection endpoint and direct lookup could not be retrieved in this session (timeout / inaccessible response). Searches of the official DGDA domain did not return product-level records for these six brands. Therefore none of the six can responsibly be marked verified or published yet.
 
