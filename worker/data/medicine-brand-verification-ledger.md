@@ -70,3 +70,17 @@ All brand candidates remain pending-review and must remain hidden from public se
 Latest passing workflow run: https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/46445727246
 
 No brand has been published as verified in this checkpoint.
+
+
+## Official DGHS OCL API live lookup attempt — 2026-11-30
+A read-only GitHub Actions runner was configured and executed against the documented OCL API collection concepts route for all 11 Paracetamol brands. Workflow run:
+- Run ID: 46453039724
+- Status: completed successfully (the runner and artifact upload succeeded)
+- Run: https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/46453039724
+- Raw response artifact: dgda-ocl-paracetamol-lookup (artifact ID 15395760225)
+
+Result: the OCL concepts endpoint returned HTTP 502 Bad Gateway for every query (Napa, Pamix, Fap, Nipa, Depol, Cetam, Ace, Fast, Xcel, Reset, Renova). No concept records were returned. This is a server/gateway access failure, not a negative match and not evidence that any product is unregistered. No candidate is verified or rejected based on this attempt. All 11 remain pending official product-level confirmation and must remain hidden from public search.
+
+Research automation source:
+- .github/workflows/research-dgda-registry.yml
+- research/dgda-ocl-lookup.py
