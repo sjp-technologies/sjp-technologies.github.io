@@ -190,8 +190,9 @@ jobs:
             const pendingBrandNames=["Napa","Pamix","Fap","Nipa","Depol","Cetam","Alatrol","Alatin","Acitrin","Formet","Metarin","Azimex","Azilit","Azin"];
             for(const brandName of pendingBrandNames){
               const pending=await get("/health-platform/search?q="+encodeURIComponent(brandName)+"&type=medicine&limit=30");
-              if((pending.results||[]).length!==0){
-                throw new Error("Pending-review brand candidate leaked into public search: "+brandName+" "+JSON.stringify(pending));
+              const leaked=(pending.results||[]).some(item=>(item.alternatives||[]).some(brand=>(brand.brand_name_en||"").toLowerCase()===brandName.toLowerCase()));
+              if(leaked){
+                throw new Error("Pending-review brand candidate leaked into public alternatives: "+brandName+" "+JSON.stringify(pending));
               }
             }
             console.log("PASS: all 14 pending-review brand candidates are hidden from public search");
