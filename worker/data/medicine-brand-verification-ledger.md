@@ -84,3 +84,21 @@ Result: the OCL concepts endpoint returned HTTP 502 Bad Gateway for every query 
 Research automation source:
 - .github/workflows/research-dgda-registry.yml
 - research/dgda-ocl-lookup.py
+
+
+## Official OCL route diagnosis — second attempt (2026-11-30)
+A broader read-only probe was run from GitHub Actions against both official hostnames, including the Swagger/OpenAPI document, collection root, collection concepts search, FHIR metadata, and FHIR CodeSystem lookup route.
+- Workflow run: https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/46457800312
+- Run ID: 46457800312 — completed successfully (probe + artifact upload)
+- Artifact ID: 15397332369 — `dgda-ocl-paracetamol-lookup`
+- Commit: 5f017fe66bee20b784d675cdc1d2edc16c066ced
+
+Observed result: every official OCL host/path probe returned HTTP 502 Bad Gateway, including both `api.tr.ocl.dghs.gov.bd` and `tr.ocl.dghs.gov.bd`. The Swagger document was also unavailable (502), so no OpenAPI route definitions could be extracted. All 11 Paracetamol brand queries returned 502 on both hosts. This confirms a current OCL gateway/service outage or access failure across the tested routes; it does not indicate that any brand is absent or unregistered.
+
+The public DGDA homepage search result currently exposes general DGDA services and a Traditional Medicine Database link, but no public allopathic finished-product search endpoint was identified in the reviewed page. The DGHS FHIR guide remains the official documentation source for the national registry and its OCL lookup method. No official product concept/DAR record has been retrieved in this attempt.
+
+### Updated decision
+- Paracetamol candidates: 11 researched; 0 officially product-matched; 11 pending; 0 rejected.
+- Verified/published brands: 0.
+- Public search visibility: all pending candidates remain hidden.
+- Do not publish on the strength of third-party listings or manufacturer pages alone; resume exact product-level DAR matching when the official OCL service becomes reachable or an alternative official DGDA data channel is available.
