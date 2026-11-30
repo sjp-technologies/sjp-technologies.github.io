@@ -69,14 +69,30 @@ The doctor's website announced a temporary closure from 24 November through 6 De
 
 Migration `0058_publish_verified_binoy_paul_chambers.sql` originally added these details. Migration `0059_withdraw_non_government_chamber_data.sql` mistakenly removed them after an overly restrictive interpretation of the user's instruction. Migration `0060_restore_binoy_paul_chamber_details.sql` restores them under the clarified policy. Do not repeat the 0059 withdrawal rule.
 
+## Additional CMC faculty batch — 30 November 2026
+
+Added 28 additional CMC faculty profiles from official department rosters:
+- Orthopaedic Surgery: 8 new profiles (Prof. Dr. Mohammad Qausarul Matin was already present and was not duplicated).
+- Pathology: 14 profiles.
+- Otolaryngology & Head Neck Surgery (ENT): 6 new profiles (Dr. Ahmed Sharif was already present and was not duplicated).
+
+Sources:
+- Orthopaedic Surgery: https://www.cmc.gov.bd/Departments/Details/32
+- Pathology: https://www.cmc.gov.bd/Departments/Details/5
+- Otolaryngology & Head Neck Surgery: https://www.cmc.gov.bd/Departments/Details/74
+
+The new records include the faculty designation and the degree exactly as displayed on the CMC department roster. The database fields `designation_bn` and `designation_en` were added, and the public doctor-search response was extended to expose them. BM&DC remains `not_checked`; chamber details are not inferred from these institutional pages. Migration `0061_publish_cmc_orthopaedics_pathology_ent_faculty.sql` adds the 28 records; migration `0062_normalize_cmc_faculty_source_refs.sql` normalizes their source-reference JSON. API change commit: `48531a11d5e3030a40b6324424cebd7701de6212`.
+
 ## Current totals and caveats
 
 | Metric | Count |
 |---|---:|
 | Unique doctor records in the published baseline | 83 |
+| Additional CMC faculty records added in batch 2 | 28 |
+| Total unique doctor records after this batch | 111 |
 | Duplicate committee rows held pending reconciliation | 5 |
 | BM&DC registration independently verified by MediSondhan | 0 |
 | Doctors with chamber details currently restored by migration 0060 | 1 |
 | Chamber locations for Prof. Dr. Binoy Paul | 3 |
 
-Production migration and API deployment must complete successfully before claiming the restored chamber information is live in public search.
+Production deployment and CI verification are required before claiming newly added doctor profiles and designation fields are live in public search.
