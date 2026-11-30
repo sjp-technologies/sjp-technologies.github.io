@@ -119,9 +119,23 @@ jobs:
         run: |
           node <<'NODE'
           import fs from 'node:fs';
-          const sourceUrl = 'https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit=100&page=1&verbose=true';
-          const response = await fetch(sourceUrl, {headers:{Accept:'application/json'}, signal:AbortSignal.timeout(30000)});
-          if (!response.ok) throw new Error('DGHS OCL registry request failed: HTTP '+response.status);
+          const sourceUrls = [
+            'https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit=100&page=1',
+            'https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit=100&page=1&verbose=true'
+          ];
+          let response, sourceUrl, lastError;
+          for (let attempt=1; attempt<=6; attempt++) {
+            for (const candidate of sourceUrls) {
+              try {
+                const res=await fetch(candidate,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(30000)});
+                if(res.ok){response=res;sourceUrl=candidate;break;}
+                lastError=new Error('DGHS OCL HTTP '+res.status+' at '+candidate);
+              } catch(e){lastError=e;}
+            }
+            if(response)break;
+            await new Promise(resolve=>setTimeout(resolve,attempt*5000));
+          }
+          if (!response) throw new Error('DGHS OCL registry unavailable after retries: '+String(lastError));
           const payload = await response.json();
           const concepts = Array.isArray(payload) ? payload : payload.results;
           if (!Array.isArray(concepts) || concepts.length === 0) throw new Error('DGHS OCL registry returned no concepts');
