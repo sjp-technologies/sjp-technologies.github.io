@@ -136,3 +136,55 @@ Official reference:
 Current limitation: the earlier official OCL API/collection attempts returned HTTP 502 on both official hostnames. No exact DAR concept record has been retrieved yet. Therefore the 11 locked Paracetamol candidates remain pending, and 0 brand products are verified/published. Do not substitute a third-party DAR number or manufacturer product page for an official registry match.
 
 Sequential rule remains unchanged: finish Paracetamol first, then move to Cetirizine, Metformin and Azithromycin. Do not publish any pending brand candidate.
+
+
+## DGDA-derived MedOS cross-check — 2026-12-01
+
+A new source was found for product-level discovery: MedOS describes itself as a national medicine grid and states that its medicine data is published by DGDA. Its Paracetamol generic page lists 50 registered brands, and its brand pages expose trade name, generic, strength, dosage form and manufacturer. This is stronger corroboration than ordinary pharmacy listings, but the pages reviewed do not expose the individual DAR/registry concept identifier. Under the locked publication rule, this is not yet sufficient to mark any of the 11 products verified.
+
+Official-source context:
+- DGHS FHIR guide defines the national DGDA registered-drug value set and states that it contains 39,196 finished-product concepts; exact validation is via OCL lookup/validate-code: https://fhir.dghs.gov.bd/core/ValueSet-dgda-registered-drugs.html
+- MedOS Paracetamol generic page: https://medos.sasthosetu.com/en/generic/paracetamol
+- MedOS Paracetamol brand index: https://medos.sasthosetu.com/en/alternatives/paracetamol
+
+New product-level corroboration captured:
+| Locked candidate | MedOS observation | Assessment |
+|---|---|---|
+| Napa | Napa 500 mg Tablet, Paracetamol, Beximco Pharmaceuticals Ltd. appears in the generic page and an individual product page. | Product identity corroborated; no DAR concept/code shown. |
+| Depol | Depol 500 mg Tablet, Paracetamol, Desh Pharmaceuticals Ltd. individual page. | Product identity corroborated; no DAR concept/code shown. |
+| Nipa | Nipa 500 mg Tablet, Paracetamol, Nipa Pharmaceuticals Ltd. individual page. | Product identity corroborated; no DAR concept/code shown. |
+| Fap | Fap 500 mg Tablet, Paracetamol, Beacon Pharmaceuticals PLC individual page. | Product identity corroborated; no DAR concept/code shown. |
+| Cetam | Cetam 500 mg Tablet, Paracetamol, Pacific Pharmaceuticals Ltd. individual page. | Product identity corroborated; no DAR concept/code shown. |
+| Ace | Ace 500 mg Tablet, Paracetamol, Square Pharmaceuticals individual page; separate index item showed an anomalous Ace 120 mg Tablet entry. | 500 mg tablet corroborated; 120 mg tablet listing is inconsistent and must not be imported. No DAR code shown. |
+| Fast | Fast 500 mg Tablet, Paracetamol, The ACME Laboratories Ltd. individual page; separate 500 mg suppository also exists. | 500 mg tablet corroborated; preserve dosage-form distinction. No DAR code shown. |
+| Xcel | Generic page lists Xcel as a Paracetamol tablet; a separate individual page found was Xcel 120 mg/5 ml syrup. | Tablet corroboration only from generic index; syrup is a different product. No DAR code shown. |
+| Reset | Paracetamol generic page lists Reset / Incepta Pharmaceuticals Ltd. as a tablet brand. | Strength and product-level page not independently confirmed in this pass; pending. |
+| Renova | A Fast 500 mg page lists Renova 500 mg / Opsonin Pharma Limited among matched alternatives. | Third-party page's alternative listing only; pending exact product record and DAR code. |
+| Pamix | Not found in the MedOS Paracetamol brand index search result reviewed. | Existing Curex/MedEx corroboration only; absence from this result is not evidence of non-registration. |
+
+Important disambiguation:
+- Do not confuse Paracetamol-only products with combination products containing Paracetamol + Caffeine (for example Napa Extra / Fast Plus-type products).
+- Do not treat Fast 500 mg suppository as the locked Fast 500 mg tablet.
+- Do not treat Xcel syrup as the locked Xcel 500 mg tablet.
+- Do not infer DAR numbers from third-party pages or prices.
+
+Source pages:
+- Napa 500 mg tablet: https://medos.sasthosetu.com/en/medicine/napa-500mg-tablet-beximco-pharmaceuticals-ltd
+- Depol 500 mg tablet: https://medos.sasthosetu.com/en/medicine/depol-500-mg-tablet-desh-pharmaceuticals-ltd
+- Nipa 500 mg tablet: https://medos.sasthosetu.com/en/medicine/nipa-500-mg-tablet-nipa-pharmaceuticals-ltd
+- Fap 500 mg tablet: https://medos.sasthosetu.com/en/medicine/fap-500-mg-tablet-beacon-pharmaceuticals-plc
+- Cetam 500 mg tablet: https://medos.sasthosetu.com/en/medicine/cetam-500-mg-tablet-pacific-pharmaceuticals-ltd
+- Ace 500 mg tablet: https://medos.sasthosetu.com/en/medicine/ace-500mg-tablet-square-pharmaceuticals
+- Fast 500 mg tablet: https://medos.sasthosetu.com/en/medicine/fast-500-mg-tablet-the-acme-laboratories-ltd-2
+- Xcel 120 mg/5 ml syrup (not the locked tablet): https://medos.sasthosetu.com/en/medicine/xcel-120-mg-5-ml-syrup-advanced-chemical-industries-plc
+- Reset generic listing: https://medos.sasthosetu.com/en/generic/paracetamol
+- Renova 500 mg is only seen in the Fast product page's alternatives list during this pass; exact product page not yet located.
+
+### Revised checkpoint
+- Paracetamol candidate roster remains locked at 11.
+- Official exact DAR/product concept matches retrieved: 0.
+- Verified and published: 0.
+- Pending official product match: 11.
+- Rejected: 0.
+- Public search: all 11 remain hidden.
+- Next action: obtain exact DAR/concept identity for each locked product from the DGDA registry/OCL or another directly attributable official DGDA export. Do not move to the next generic or publish candidates before Paracetamol is complete.
