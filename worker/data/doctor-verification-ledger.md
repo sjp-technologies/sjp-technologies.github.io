@@ -138,3 +138,17 @@ Identity and professional affiliation are cross-referenced against the CMC Depar
 - CMC roster: https://cmc.gov.bd/Departments/Details/11
 
 Together with Prof. Dr. Binoy Paul (three chambers), Dr. Mohammad Moinuddin Chowdhury (one Parkview chamber), these updates are expected to give **four doctor profiles with six chamber locations** after migration 0069 is applied. This is not yet the complete chamber coverage requested by the user. Other doctors remain under individual chamber-source verification; no details are fabricated.
+
+
+### Additional chamber-verified CMC Medicine doctor — 1 December 2026
+
+Migration `0070_publish_mohammad_rezaul_karim_parkview_chamber.sql` adds **Dr. Mohammad Rezaul Karim** as Associate Professor, Medicine, CMC, with a verified Parkview chamber:
+- Parkview Hospital Limited, Room 227, 94/103 Katalganj Road, Panchlaish, Chattogram.
+- Saturday, Monday and Thursday, 4:00 PM–6:00 PM.
+- Appointment: +8809610-818888 (Parkview hotline).
+
+Sources:
+- CMC official Medicine faculty roster: https://cmc.gov.bd/Departments/Details/11
+- Parkview individual doctor profile: https://parkview.com.bd/profile/dr-mohammad-rezaul-karim/
+
+Expected chamber coverage after migration 0070: **five doctor profiles with seven chamber locations** (Binoy Paul: 3; Moinuddin Chowdhury: 1; Jashim Uddin: 1; Muhammad Yunus: 1; Rezaul Karim: 1). This is still partial coverage; continue adding each doctor's chambers only when confirmed by their own/provider official source.
