@@ -102,3 +102,20 @@ The public DGDA homepage search result currently exposes general DGDA services a
 - Verified/published brands: 0.
 - Public search visibility: all pending candidates remain hidden.
 - Do not publish on the strength of third-party listings or manufacturer pages alone; resume exact product-level DAR matching when the official OCL service becomes reachable or an alternative official DGDA data channel is available.
+
+
+## Locked Paracetamol brand candidate roster — 2026-11-30
+The candidate roster is now frozen at 11 names for this audit cycle. No additional names are to be added, and none removed without a deliberate review decision:
+1. Napa — Beximco Pharmaceuticals PLC.
+2. Pamix — Ziska Pharmaceuticals Ltd.
+3. Fap — Beacon Pharmaceuticals PLC.
+4. Nipa — Nipa Pharmaceuticals Ltd.
+5. Depol — Desh Pharmaceuticals Ltd.
+6. Cetam — Pacific Pharmaceuticals Ltd.
+7. Ace — SQUARE Pharmaceuticals PLC.
+8. Fast — The ACME Laboratories Ltd.
+9. Xcel — ACI Limited.
+10. Reset — Incepta Pharmaceuticals Ltd.
+11. Renova — Opsonin Pharma Limited.
+
+All 11 are locked as pending candidates, NOT verified/published medicine brands. Manufacturer product pages were added as corroborating evidence for Ace, Fast, Xcel, Reset and Renova. This confirms product identity/ingredient/500 mg tablet presentation from manufacturer sources, but does not replace exact DGDA/DGHS registry/DAR matching. Public search remains restricted to verified brands. The five newly staged candidates are in migration 0055; the six earlier candidates remain pending.
