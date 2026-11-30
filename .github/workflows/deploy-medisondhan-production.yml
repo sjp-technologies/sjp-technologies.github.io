@@ -118,7 +118,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           node <<'NODE'
-          const fs = require('fs');
+          import fs from 'node:fs';
           const sourceUrl = 'https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit=100&page=1&verbose=true';
           const response = await fetch(sourceUrl, {headers:{Accept:'application/json'}, signal:AbortSignal.timeout(30000)});
           if (!response.ok) throw new Error('DGHS OCL registry request failed: HTTP '+response.status);
