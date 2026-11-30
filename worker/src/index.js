@@ -154,6 +154,7 @@ export default {
     return new Response(response.body,{status:response.status,headers});
   }
   // Public category search, including the verified emergency_service catalogue.
+  // Deployment checkpoint: keep this route available on the production Worker.
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
     if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
     const raw=String(url.searchParams.get("q")||"").trim();
