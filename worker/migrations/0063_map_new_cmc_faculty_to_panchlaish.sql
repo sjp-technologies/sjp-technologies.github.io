@@ -1,0 +1,12 @@
+-- Map the newly published CMC faculty records to their official hospital location in Panchlaish.
+UPDATE doctors SET geography_node_id='geo-ctg-area-panchlaish'
+WHERE id IN ('cmc-ortho-milon-krishna-sarker','cmc-ortho-mahmudur-rahman','cmc-ortho-muhammad-mozaherul-islam','cmc-ortho-mohammed-abdul-hye','cmc-ortho-md-myen-uddin-mozumder','cmc-ortho-jabed-jahangir','cmc-ortho-md-jamal-uddin','cmc-ortho-md-imrose-uddin','cmc-pathology-shahe-systa-mosarrat','cmc-pathology-syeda-asfiya-ara','cmc-pathology-ummeh-habiba','cmc-pathology-mohammad-ismail-hossain','cmc-pathology-rehana-jahan','cmc-pathology-rowshan-akter-mukta','cmc-pathology-anika-sadaf','cmc-pathology-sharmin-ashraf-rima','cmc-pathology-mohammed-fazla-alahi','cmc-pathology-mohammad-saddam-hosen','cmc-pathology-khan-md-abdullah-al-mamun','cmc-pathology-chowdhury-farhana','cmc-pathology-abul-kashem-fazlul-haque','cmc-pathology-md-hasnain-mahbub','cmc-ent-md-mukhlesur-rahman','cmc-ent-mohammad-jamal-hussain','cmc-ent-hs-mubarak-hossain','cmc-ent-pankaj-kumar-chowdhury','cmc-ent-sanjoy-das','cmc-ent-mitan-chakma') AND workplace_ids_json LIKE '%dghs-facility-10000756%';
+
+UPDATE search_index
+SET geography_node_id='geo-ctg-area-panchlaish',
+    updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+WHERE entity_type='doctor' AND entity_id IN ('cmc-ortho-milon-krishna-sarker','cmc-ortho-mahmudur-rahman','cmc-ortho-muhammad-mozaherul-islam','cmc-ortho-mohammed-abdul-hye','cmc-ortho-md-myen-uddin-mozumder','cmc-ortho-jabed-jahangir','cmc-ortho-md-jamal-uddin','cmc-ortho-md-imrose-uddin','cmc-pathology-shahe-systa-mosarrat','cmc-pathology-syeda-asfiya-ara','cmc-pathology-ummeh-habiba','cmc-pathology-mohammad-ismail-hossain','cmc-pathology-rehana-jahan','cmc-pathology-rowshan-akter-mukta','cmc-pathology-anika-sadaf','cmc-pathology-sharmin-ashraf-rima','cmc-pathology-mohammed-fazla-alahi','cmc-pathology-mohammad-saddam-hosen','cmc-pathology-khan-md-abdullah-al-mamun','cmc-pathology-chowdhury-farhana','cmc-pathology-abul-kashem-fazlul-haque','cmc-pathology-md-hasnain-mahbub','cmc-ent-md-mukhlesur-rahman','cmc-ent-mohammad-jamal-hussain','cmc-ent-hs-mubarak-hossain','cmc-ent-pankaj-kumar-chowdhury','cmc-ent-sanjoy-das','cmc-ent-mitan-chakma');
+
+INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot)
+VALUES('system-curation','map_new_cmc_faculty_to_panchlaish_geography','doctor','cmc-faculty-batch-2026-11-30-b',
+'{"records":28,"geography_node_id":"geo-ctg-area-panchlaish","facility":"Chattogram Medical College Hospital","source":"DGHS Facility Registry"}');
