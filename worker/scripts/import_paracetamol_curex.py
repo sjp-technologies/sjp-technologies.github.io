@@ -62,6 +62,7 @@ for ident,name,company,form,strength,category,refs,detail in records:
     )
 lines += [
  "UPDATE medicines SET verification_status='verified',last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-paracetamol';",
+]
 
 with open("paracetamol-curex-import.sql","w",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
 print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"sql_file":"paracetamol-curex-import.sql"},ensure_ascii=False))
