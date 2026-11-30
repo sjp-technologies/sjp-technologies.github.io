@@ -12,7 +12,7 @@ The published batch contains CMC institutional faculty-directory records only. T
 Private chambers, appointment phone numbers, visiting schedules and consultation fees were not present in the CMC source pages used here. They were not invented and are not part of this published batch.
 
 ## Published batch
-- CMC Department of Medicine: 20
+- CMC Department of Medicine: 25
 - CMC Department of Neuro Surgery: 5
 - CMC Department of Radiotherapy: 4
 - CMC Department of Cardiology: 10
@@ -21,16 +21,21 @@ Private chambers, appointment phone numbers, visiting schedules and consultation
 - CMC Department of Gastroenterology: 7
 - CMC Department of Cardiac Surgery: 5
 - CMC Department of Forensic Medicine: 5
-- CMC Medical Education Unit Executive Committee (committee-only, not duplicated in the department batches): 14
+- CMC Medical Education Unit Executive Committee (committee-only, not duplicated in the department batches): 15
 
-**Total published: 77 unique doctor records.**
+**Total published: 83 unique doctor records.**
 
 ## Duplicate handling
-A further 16 records were deliberately left `pending_review` to prevent duplicate public listings:
-- 6 committee entries duplicated by a department-level canonical record (Abdus Sattar, Jashim Uddin, Rashed Mir Jada, Muhammad Habib Hassan, Mohammed Yunus, Mohammad Ibrahim Chowdhury).
-- 10 repeated Medicine seed rows from migration 0031, already represented by the department-level Medicine batch rows in migrations 0020 and 0021.
+Five duplicate committee entries were deliberately left `pending_review` to prevent duplicate public listings:
+- Mohammed Jashim Uddin
+- Md. Abdus Sattar
+- Md. Rashed Mir Jada
+- Muhammad Habib Hassan
+- Mohammed Yunus
 
-These rows were not rejected; they remain held for future merge/reconciliation.
+The canonical Medicine department records for these five doctors are published from migration 0031. Dr. Mohammad Ibrahim Chowdhury is published from the MEU record because the Cardiology seed explicitly excluded him as already seeded in migration 0013. Five repeated INSERT attempts in migration 0031 used IDs already present in migrations 0020/0021; SQLite `INSERT OR IGNORE` ignored those repeats, so they did not create extra database rows.
+
+The five pending committee rows were not rejected; they remain held for future merge/reconciliation.
 
 ## Primary official CMC sources
 - Medical Education Unit Executive Committee: https://cmc.gov.bd/Administration/MedicalEducationUnit
@@ -51,9 +56,10 @@ The migration sets the 77 canonical records to `verification_status='verified'`,
 ## Current totals
 | Metric | Count |
 |---|---:|
-| CMC doctor records gathered in the seed batches | 93 |
-| Unique canonical records published | 77 |
-| Duplicate rows held pending reconciliation | 16 |
+| Doctor INSERT rows across migration sources (including repeated IDs) | 93 |
+| Doctor rows stored in production D1 | 88 |
+| Unique canonical records published | 83 |
+| Duplicate rows held pending reconciliation | 5 |
 | BM&DC registration independently verified by MediSondhan | 0 |
 | Private chamber/visiting-hour listings verified in this batch | 0 |
 
