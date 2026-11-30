@@ -96,3 +96,31 @@ The new records include the faculty designation and the degree exactly as displa
 | Chamber locations for Prof. Dr. Binoy Paul | 3 |
 
 Production deployment and CI verification are required before claiming newly added doctor profiles and designation fields are live in public search.
+
+## Additional CMC faculty and diagnostic-centre batch — 1 December 2026
+
+A further 34 unique CMC faculty profiles have been staged from the college's current official department rosters:
+- Anatomy: 14 faculty/medical-officer records.
+- Physiology: 10 records.
+- Pharmacology & Therapeutics: 10 records.
+
+Every record carries the designation and qualification exactly as displayed on the relevant CMC department page. No chamber location, appointment number, or BM&DC registration status has been inferred. BM&DC remains `not_checked`; chamber data remains empty until verified from a doctor/provider source.
+
+Official source rosters:
+- Anatomy: https://www.cmc.gov.bd/Departments/Details/2
+- Physiology: https://cmc.gov.bd/Departments/Details/3
+- Pharmacology & Therapeutics: https://www.cmc.gov.bd/Departments/Details/8
+
+Migration `0068_cmc_anatomy_physiology_pharmacology_and_epic_east_gate.sql` stages these 34 doctor profiles and the separate diagnostic-centre branch described below. Expected total unique doctor records after successful production migration: **145** (83 original + 28 previous additional + 34 new). This count is a migration expectation until production verification completes.
+
+### Additional diagnostic-centre branch
+- **Epic Health Care Ltd. — East Gate Branch**, 36 K.B. Fazlul Kader Road, Panchlaish, opposite Chittagong Medical College East Gate; public phone 09610800111.
+- DGHS Facility Registry lists “Epic Health Care Ltd. (Chattogram Medical College Purbo Gate Branch)” as facility code 10039422, type Consultancy & Diagnostic Center, Panchlaish.
+- Epic's official branch/contact page confirms the East Gate address and phone.
+- No test prices have been added; no unsupported price claims are made.
+
+Sources:
+- DGHS Facility Registry: https://hrm.dghs.gov.bd/public/facility-registry/reports/organization-list?is_active=1&page=758&submit=Run
+- Epic Health Care official contact: https://www.epichcl.com/contact
+
+Production publication is pending the deployment and post-deployment API checks for migration 0068.
