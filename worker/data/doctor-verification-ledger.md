@@ -53,18 +53,13 @@ The five pending committee rows were not rejected; they remain held for future m
 Migrations: `0056_publish_verified_cmc_faculty.sql` and `0057_complete_unique_cmc_doctor_publication.sql`.
 Migration 0056 published the first 77 canonical records; migration 0057 added the remaining 6 unique profiles. Final production total: 83 records with `verification_status='verified'`; all retain `bmdc_check_status='not_checked'`. The public search endpoint exposes only records whose institutional data status is `verified`.
 
-## Chamber and appointment publication — first verified record
-- Doctor: Prof. Dr. Binoy Paul (CMC Gastroenterology faculty record: `cmc-gastro-binoy-paul`).
-- Primary chamber source: the doctor's own official website, https://www.drbinoypaul.com/ (accessed 2026-11-30).
-- CMC institutional department roster remains the supporting source for his institutional affiliation.
-- Published chamber locations:
-  1. Popular Diagnostic Center, 20/B, K. B. Fazlul Kader Road, Panchlaish, Chattogram — Saturday, Monday, Wednesday 4:00 PM–11:00 PM; Sunday 7:00 PM–11:00 PM; appointment +88018166600063.
-  2. Apollo Imperial Hospitals, 2158/A, Zakir Hossain Road, Khulshi, Chattogram — Sunday, Tuesday, Thursday 4:00 PM–7:00 PM; appointment +8809610847847.
-  3. Max Hospital & Diagnostic, 35/36, Mehedibag Road, Chawkbazar, Chattogram — appointment +8801971903466; hours not published because the doctor's official site did not specify them.
-- The doctor's own website currently notes a temporary chamber closure from 24 November through 6 December 2026, with regular consultations resuming 7 December 2026. Patients should confirm by phone.
-- BM&DC registration remains `not_checked`; this chamber publication does not imply license verification.
-- Migration: `0058_publish_verified_binoy_paul_chambers.sql`.
-- Public search API now returns structured `chambers` and `appointment_phone_public` for verified doctor records.
+## Chamber data review — government-source-only rule (2026-11-30)
+- The earlier chamber details for Prof. Dr. Binoy Paul were gathered from a personal/clinic website, not a government-issued record; they are therefore withdrawn and must not be shown as verified or published.
+- Rollback migration: `0059_withdraw_non_government_chamber_data.sql`.
+- The temporary public-search API extension for chamber fields is retained but will return empty chamber data until supported by government records.
+- New verification policy: use only government-issued documents, government gazettes, official government health-institution directories, DGHS/DGME/Ministry datasets, or other official government records. Private chamber websites, social pages, clinic listings, directories and crowdsourced sources are not verification evidence.
+- BM&DC registration is not a universal eligibility gate for inclusion in the directory. Record BM&DC registration only when an official BM&DC record/document specifically establishes it; otherwise leave `bmdc_check_status='not_checked'` and do not infer non-registration.
+- Institutional affiliation, designation, qualifications and specialty are published only to the extent directly supported by official government records. Chamber address, serial/appointment phone and consultation schedule remain unpublished unless an official government record explicitly confirms them.
 
 ## Current totals
 | Metric | Count |
