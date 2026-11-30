@@ -150,7 +150,7 @@ export default {
     }catch(e){console.error("MediSondhan search SQL failed",e);return json({error:"Search service temporarily unavailable",...(url.searchParams.get("debug")==="1"?{detail:String(e?.message||e).slice(0,300)}:{})},502,request)}
   }
   if(url.pathname==="/admin/medicine-registry/import"&&request.method==="POST"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const page=Number(body.page||1),limit=Number(body.limit||50);
@@ -187,7 +187,7 @@ export default {
   }
   // Owner-only verification workflow for facility and doctor records.
   if(url.pathname==="/admin/verification-queue"&&request.method==="GET"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
     const type=String(url.searchParams.get("type")||"all");
     const allowed={facilities:"facilities",doctors:"doctors"};
@@ -208,7 +208,7 @@ export default {
     }catch(e){return json({error:"Verification queue failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
   if(url.pathname==="/admin/verify-record"&&request.method==="POST"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const table=String(body.entityType||""),id=String(body.id||"").trim(),decision=String(body.decision||"");
@@ -236,13 +236,13 @@ export default {
     }catch(e){return json({error:"Record review failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
   if(url.pathname==="/admin/login"&&request.method==="POST"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403);
     const clientIp=request.headers.get("CF-Connecting-IP")||"unknown";
     const clientKey=[...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(clientIp)))].map(x=>x.toString(16).padStart(2,"0")).join("");
     const limiterId=env.VISITOR_STORE.idFromName("global-visitor-store"),limiter=env.VISITOR_STORE.get(limiterId);
     const rateResponse=await limiter.fetch(new Request(new URL("/login-rate-limit",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey,action:"check"})}));
     if(rateResponse.status===429)return json({error:"অনেকবার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।"},429,request);
-    if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
     if(!env.ADMIN_PASSWORD)return json({error:"Admin password is not configured in Worker secrets"},503,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const supplied=String(body.password||"");
@@ -256,7 +256,7 @@ export default {
     return json({ok:true,token:await issueToken(env.ADMIN_PASSWORD),expiresIn:28800},200,request);
   }
   if(url.pathname==="/admin/audit-event"&&request.method==="POST"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const allowed=["SYSTEM_DIAGNOSTICS","ADMIN_LOGOUT","APP_CONSOLE_OPEN"];
     if(!allowed.includes(String(body.action||"")))return json({error:"Unsupported audit action"},400,request);
@@ -266,7 +266,7 @@ export default {
     return new Response(response.body,{status:response.status,headers});
   }
   if(url.pathname==="/admin/ga4-report"&&request.method==="POST"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     if(!env.GA4_PROPERTY_ID||!env.GA4_SERVICE_ACCOUNT_JSON)return json({error:"GA4_PROPERTY_ID এবং GA4_SERVICE_ACCOUNT_JSON Worker secrets-এ সেট করতে হবে"},503,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const startDate=String(body.startDate||"7daysAgo"),endDate=String(body.endDate||"today");
@@ -288,7 +288,7 @@ export default {
     }catch(e){return json({error:"GA4 report failed",details:String(e.message||e)},502,request)}
   }
   if(url.pathname==="/admin/download-report"&&request.method==="POST"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const startDate=String(body.startDate||"2000-01-01"),endDate=String(body.endDate||new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka"}).format(new Date()));
     const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"));
@@ -299,7 +299,7 @@ export default {
     return new Response(response.body,{status:response.status,headers});
   }
   if(url.pathname==="/admin/stats"&&request.method==="GET"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
     const response = await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/stats",request.url),{method:"GET"}));
     const headers = new Headers(response.headers);
@@ -307,14 +307,14 @@ export default {
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
   if(url.pathname==="/admin/diagnostics"&&request.method==="GET"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
     const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/diagnostics",request.url),{method:"GET"}));
     const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,headers});
   }
   if((url.pathname==="/admin/audit"||url.pathname==="/admin/backup")&&request.method==="GET"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
     const target=url.pathname==="/admin/audit"?"/audit":"/backup";
     if(target==="/backup")await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/audit-event",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"BACKUP_EXPORT",config_key:"website_backup",summary:"Website database backup exported",actor:"owner"})}));
@@ -324,7 +324,7 @@ export default {
     return new Response(response.body,{status:response.status,headers});
   }
   if(url.pathname==="/admin/restore"&&request.method==="POST"){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
     const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/restore",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}));
@@ -332,7 +332,7 @@ export default {
     return new Response(response.body,{status:response.status,headers});
   }
   if(url.pathname==="/admin/site-config"&&(request.method==="GET"||request.method==="POST")){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
     const init={method:request.method,headers:{"Content-Type":"application/json"}};
     if(request.method==="POST")init.body=await request.text();
@@ -342,7 +342,7 @@ export default {
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
   if(url.pathname==="/admin/page-cms"&&(request.method==="GET"||request.method==="POST")){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
     const init={method:request.method,headers:{"Content-Type":"application/json"}};
     if(request.method==="POST")init.body=await request.text();
@@ -357,7 +357,7 @@ export default {
     return new Response(response.body,{status:response.status,headers});
   }
   if(url.pathname==="/admin/site-content"&&(request.method==="GET"||request.method==="POST")){
-    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
     const init={method:request.method,headers:{"Content-Type":"application/json"}};
     if(request.method==="POST")init.body=await request.text();
@@ -380,7 +380,7 @@ export default {
     for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
-  if(url.pathname==="/download-click"&&request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403,request);
+  if(url.pathname==="/download-click"&&!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
   if(!["/visit","/heartbeat","/stats","/download-click","/download-report"].includes(url.pathname))return json({error:"Not found"},404,request);
   const id=env.VISITOR_STORE.idFromName("global-visitor-store");
   return env.VISITOR_STORE.get(id).fetch(request);
