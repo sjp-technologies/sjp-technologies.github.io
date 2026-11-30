@@ -187,7 +187,7 @@ jobs:
               }
             }
             console.log("PASS: 25 generic medicines verified and indexed; 75 Bengali/English/Banglish search checks passed");
-            const pendingBrandNames=["Napa","Pamix","Fap","Nipa","Depol","Cetam","Alatrol","Alatin","Acitrin","Formet","Metarin","Azimex","Azilit","Azin"];
+            const pendingBrandNames=["Napa","Pamix","Fap","Nipa","Depol","Cetam","Ace","Fast","Xcel","Reset","Renova","Alatrol","Alatin","Acitrin","Formet","Metarin","Azimex","Azilit","Azin"];
             for(const brandName of pendingBrandNames){
               const pending=await get("/health-platform/search?q="+encodeURIComponent(brandName)+"&type=medicine&limit=30");
               const leaked=(pending.results||[]).some(item=>(item.alternatives||[]).some(brand=>(brand.brand_name_en||"").toLowerCase()===brandName.toLowerCase()));
@@ -195,7 +195,32 @@ jobs:
                 throw new Error("Pending-review brand candidate leaked into public alternatives: "+brandName+" "+JSON.stringify(pending));
               }
             }
-            console.log("PASS: all 14 pending-review brand candidates are hidden from public search");
+            console.log("PASS: all 19 pending-review brand candidates are hidden from public search");
+
+            const doctorInventory=diag.dataInventory?.doctors||{};
+            const doctorStatuses=doctorInventory.byVerificationStatus||{};
+            if(Number(doctorStatuses.verified||0)<77 || Number(doctorStatuses.pending_review||0)<16){
+              throw new Error("CMC doctor verification counts are incomplete: "+JSON.stringify(doctorInventory));
+            }
+            const doctorChecks=[
+              ["cmc-medicine-aniruddha-ghose","Aniruddha Ghose"],
+              ["cmc-neurosurgery-md-saiful-alam","Md. Saiful Alam"],
+              ["cmc-radiotherapy-sajjad-mohammad-yusuff","Sajjad Mohammad Yusuff"],
+              ["cmc-cardiology-md-nur-uddin-tareq","Nur Uddin Tareq"],
+              ["cmc-gastro-ershad-uddin-ahmed","Ershad Uddin Ahmed"],
+              ["cmc-faculty-tanuja-tanzin","Tanuja Tanzin"]
+            ];
+            for(const [id,name] of doctorChecks){
+              const found=await get("/health-platform/search?q="+encodeURIComponent(name)+"&type=doctor&limit=30");
+              if(!(found.results||[]).some(item=>item.entity_id===id)){
+                throw new Error("Published CMC doctor search failed for "+id+": "+JSON.stringify(found));
+              }
+            }
+            const banglaDoctor=await get("/health-platform/search?q="+encodeURIComponent("অনিরুদ্ধ ঘোষ")+"&type=doctor&limit=30");
+            if(!(banglaDoctor.results||[]).some(item=>item.entity_id==="cmc-medicine-aniruddha-ghose")){
+              throw new Error("Bengali doctor search failed for Aniruddha Ghose: "+JSON.stringify(banglaDoctor));
+            }
+            console.log("PASS: 77 CMC faculty records published; 16 duplicate rows held pending; doctor search tested in English and Bengali");
             const counts=diag.geography?.counts||{};
             for(const [key,value] of Object.entries({division:8,district:64,upazila:495,city_corporation:9,area:9})){
               if(Number(counts[key]||0)!==value)throw new Error("Geography "+key+" count mismatch: "+JSON.stringify(counts));
