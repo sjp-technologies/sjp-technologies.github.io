@@ -205,16 +205,17 @@ export default {
   }
   if(url.pathname==="/admin/sso/exchange"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
-    const centralAuthorization=request.headers.get("Authorization")||"";
-    if(!centralAuthorization.startsWith("Bearer "))return json({error:"Central Admin session required"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
     try{
-      // Validate the existing Central Admin session against a read-only production endpoint.
-      const check=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/admin/stats",{
-        method:"GET",headers:{Authorization:centralAuthorization,Origin:"https://sjp-technologies.github.io"}
+      let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+      const password=String(body.password||"");
+      if(!password||password.length>200)return json({error:"Admin password required"},400,request);
+      const centralLogin=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/admin/login",{
+        method:"POST",headers:{"Content-Type":"application/json",Origin:"https://sjp-technologies.github.io"},
+        body:JSON.stringify({password})
       });
-      if(!check.ok)return json({error:"Central Admin session is invalid or expired"},401,request);
-      await check.arrayBuffer();
+      const loginData=await centralLogin.json();
+      if(!centralLogin.ok||!loginData.token)return json({error:loginData.error||"Central Admin password is incorrect"},centralLogin.status||401,request);
       const bytes=crypto.getRandomValues(new Uint8Array(32));
       const token=b64url(bytes);
       const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
@@ -224,7 +225,7 @@ export default {
       await env.MEDISONDHAN_DB.prepare("DELETE FROM medisondhan_sso_sessions WHERE expires_at<=?").bind(now.toISOString()).run();
       await env.MEDISONDHAN_DB.prepare("INSERT INTO medisondhan_sso_sessions(token_hash,expires_at,created_at,scope) VALUES(?,?,?,'medisondhan-dev-admin')").bind(hash,expiresAt,now.toISOString()).run();
       return json({ok:true,token,expiresIn:28800,scope:"medisondhan-dev-admin"},200,request);
-    }catch(e){return json({error:"Central Admin session exchange failed",detail:String(e?.message||e).slice(0,180)},502,request)}
+    }catch(e){return json({error:"Central Admin password verification failed",detail:String(e?.message||e).slice(0,180)},502,request)}
   }
   if(url.pathname==="/admin/verification-access"&&(request.method==="GET"||request.method==="POST")){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
