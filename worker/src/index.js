@@ -209,17 +209,15 @@ export default {
     let loginStage="parse_request";
     try{
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
-      const password=String(body.password||"");
-      if(!password||password.length>200)return json({error:"Admin password required"},400,request);
-      loginStage="contact_central_login";
-      const centralLogin=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/admin/login",{
-        method:"POST",headers:{"Content-Type":"application/json",Origin:"https://sjp-technologies.github.io"},
-        body:JSON.stringify({password})
+      const centralToken=String(body.centralToken||"");
+      if(!centralToken||centralToken.length>1000)return json({error:"Central Admin session token required"},400,request);
+      loginStage="validate_central_session";
+      const centralCheck=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/admin/stats",{
+        method:"GET",headers:{Authorization:"Bearer "+centralToken,Origin:"https://sjp-technologies.github.io"}
       });
-      loginStage="read_central_response";
-      const responseText=await centralLogin.text();
-      let loginData;try{loginData=JSON.parse(responseText)}catch{return json({error:"Central Admin returned a non-JSON response",detail:"HTTP "+centralLogin.status+"; "+responseText.slice(0,160)},502,request)}
-      if(!centralLogin.ok||!loginData.token)return json({error:loginData.error||"Central Admin password is incorrect",detail:"Central login HTTP "+centralLogin.status},centralLogin.status||401,request);
+      const responseText=await centralCheck.text();
+      let centralData;try{centralData=JSON.parse(responseText)}catch{return json({error:"Central Admin session check returned non-JSON",detail:"HTTP "+centralCheck.status+"; "+responseText.slice(0,180)},502,request)}
+      if(!centralCheck.ok||centralData.error)return json({error:"Central Admin session is invalid or expired",detail:"Central session check HTTP "+centralCheck.status},401,request);
       loginStage="create_dev_session";
       const bytes=crypto.getRandomValues(new Uint8Array(32));
       const token=b64url(bytes);
@@ -230,7 +228,7 @@ export default {
       await env.MEDISONDHAN_DB.prepare("DELETE FROM medisondhan_sso_sessions WHERE expires_at<=?").bind(now.toISOString()).run();
       await env.MEDISONDHAN_DB.prepare("INSERT INTO medisondhan_sso_sessions(token_hash,expires_at,created_at,scope) VALUES(?,?,?,'medisondhan-dev-admin')").bind(hash,expiresAt,now.toISOString()).run();
       return json({ok:true,token,expiresIn:28800,scope:"medisondhan-dev-admin"},200,request);
-    }catch(e){return json({error:"Central Admin password verification failed",detail:"Stage: "+loginStage+"; "+String(e?.message||e).slice(0,180)},502,request)}
+    }catch(e){return json({error:"Central Admin session verification failed",detail:"Stage: "+loginStage+"; "+String(e?.message||e).slice(0,180)},502,request)}
   }
   if(url.pathname==="/admin/verification-access"&&(request.method==="GET"||request.method==="POST")){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
