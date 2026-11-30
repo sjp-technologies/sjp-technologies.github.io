@@ -119,3 +119,20 @@ The candidate roster is now frozen at 11 names for this audit cycle. No addition
 11. Renova — Opsonin Pharma Limited.
 
 All 11 are locked as pending candidates, NOT verified/published medicine brands. Manufacturer product pages were added as corroborating evidence for Ace, Fast, Xcel, Reset and Renova. This confirms product identity/ingredient/500 mg tablet presentation from manufacturer sources, but does not replace exact DGDA/DGHS registry/DAR matching. Public search remains restricted to verified brands. The five newly staged candidates are in migration 0055; the six earlier candidates remain pending.
+
+
+## Medicine verification resumed — 1 December 2026
+
+The official DGHS Bangladesh Core FHIR Implementation Guide v0.5.0 was rechecked. It confirms:
+- The DGDA registered-drug value set contains 39,196 finished-product concepts maintained on the national OCL terminology server.
+- Product concept identifiers use a DAR-number plus trade-name slug.
+- Exact product verification must use OCL FHIR `$lookup` / `$validate-code`; full value-set expansion is unsupported.
+- This provides a precise official matching route, but does not itself verify any of the 11 Paracetamol candidates.
+
+Official reference:
+- https://fhir.dghs.gov.bd/core/ValueSet-dgda-registered-drugs.html
+- https://fhir.dghs.gov.bd/core/0.5.0/artifacts.html
+
+Current limitation: the earlier official OCL API/collection attempts returned HTTP 502 on both official hostnames. No exact DAR concept record has been retrieved yet. Therefore the 11 locked Paracetamol candidates remain pending, and 0 brand products are verified/published. Do not substitute a third-party DAR number or manufacturer product page for an official registry match.
+
+Sequential rule remains unchanged: finish Paracetamol first, then move to Cetirizine, Metformin and Azithromycin. Do not publish any pending brand candidate.
