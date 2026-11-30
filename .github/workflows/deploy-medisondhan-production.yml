@@ -187,11 +187,14 @@ jobs:
               }
             }
             console.log("PASS: 25 generic medicines verified and indexed; 75 Bengali/English/Banglish search checks passed");
-            const pendingBrand=await get("/health-platform/search?q=Napa&type=medicine&limit=30");
-            if((pendingBrand.results||[]).some(item=>(item.alternatives||[]).some(brand=>brand.id==="brand-napa-500-tablet"))){
-              throw new Error("Pending-review Napa brand leaked into public medicine search");
+            const pendingBrandNames=["Napa","Pamix","Fap","Nipa","Depol","Cetam","Alatrol","Alatin","Acitrin","Formet","Metarin","Azimex","Azilit","Azin"];
+            for(const brandName of pendingBrandNames){
+              const pending=await get("/health-platform/search?q="+encodeURIComponent(brandName)+"&type=medicine&limit=30");
+              if((pending.results||[]).length!==0){
+                throw new Error("Pending-review brand candidate leaked into public search: "+brandName+" "+JSON.stringify(pending));
+              }
             }
-            console.log("PASS: pending-review brand candidates remain hidden from public search");
+            console.log("PASS: all 14 pending-review brand candidates are hidden from public search");
             const counts=diag.geography?.counts||{};
             for(const [key,value] of Object.entries({division:8,district:64,upazila:495,city_corporation:9,area:9})){
               if(Number(counts[key]||0)!==value)throw new Error("Geography "+key+" count mismatch: "+JSON.stringify(counts));
