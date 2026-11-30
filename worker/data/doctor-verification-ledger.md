@@ -70,3 +70,5 @@ Production D1 inventory after migration 0057: 88 stored doctor rows; 83 verified
 CI search assertion uses the CMC roster's official spelling 'Mohammad Yunus' (not the alternate transliteration 'Mohammed Yunus').
 
 Canonical search-index ID for the Medicine faculty member is `cmc-medicine-mohammad-yunus`; English display spelling is `Mohammad Yunus`.
+
+Final production search-test correction: the public index uses the exact doctor entity ID and display spelling from the official CMC roster.
