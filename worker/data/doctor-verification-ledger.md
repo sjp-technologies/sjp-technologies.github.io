@@ -152,3 +152,14 @@ Sources:
 - Parkview individual doctor profile: https://parkview.com.bd/profile/dr-mohammad-rezaul-karim/
 
 Expected chamber coverage after migration 0070: **five doctor profiles with seven chamber locations** (Binoy Paul: 3; Moinuddin Chowdhury: 1; Jashim Uddin: 1; Muhammad Yunus: 1; Rezaul Karim: 1). This is still partial coverage; continue adding each doctor's chambers only when confirmed by their own/provider official source.
+
+
+### Production expansion checkpoint — 1 December 2026
+
+The latest migration sequence now includes:
+- 34 additional CMC faculty records from Anatomy, Physiology and Pharmacology & Therapeutics (migration 0068).
+- One additional DGHS-listed, provider-confirmed diagnostic branch: Epic Health Care East Gate (migration 0068).
+- Verified Parkview chamber details for two existing CMC Medicine doctors (migration 0069).
+- One additional CMC Medicine doctor with verified Parkview chamber: Dr. Mohammad Rezaul Karim (migration 0070).
+
+Expected cumulative unique doctor records: **146** (83 baseline + 28 earlier CMC faculty + 34 new faculty + 1 chamber-verified CMC Medicine profile). Expected doctor profiles with chamber information: **5**, covering **7 chamber locations**. These totals are pending final production search verification and must not be described as complete chamber coverage for every doctor.
