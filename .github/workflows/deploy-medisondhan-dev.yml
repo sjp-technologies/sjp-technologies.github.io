@@ -134,3 +134,36 @@ jobs:
             }
           })().catch(e => { console.error(e.stack || e); process.exit(1); });
           NODE
+
+      - name: Smoke-test owner verification API protection and CORS
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://sjp-technologies.github.io";
+          (async () => {
+            const preflight = await fetch(BASE + "/admin/verification-queue", {
+              method: "OPTIONS",
+              headers: {
+                Origin: ORIGIN,
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "authorization,content-type"
+              }
+            });
+            const allowOrigin = preflight.headers.get("access-control-allow-origin");
+            if (!preflight.ok || allowOrigin !== ORIGIN) {
+              throw new Error("Admin CORS preflight failed: HTTP " + preflight.status + ", allow-origin=" + allowOrigin);
+            }
+            console.log("Admin CORS preflight verified:", preflight.status, allowOrigin);
+            const unauth = await fetch(BASE + "/admin/verification-queue", {
+              headers: { Origin: ORIGIN }
+            });
+            const body = await unauth.text();
+            if (unauth.status !== 401) {
+              throw new Error("Unauthenticated verification queue must return 401; got HTTP " + unauth.status + ": " + body.slice(0, 500));
+            }
+            if (unauth.headers.get("access-control-allow-origin") !== ORIGIN) {
+              throw new Error("Admin queue response is missing approved CORS origin");
+            }
+            console.log("Owner-only queue protection verified: HTTP 401 without bearer token");
+          })().catch(e => { console.error(e.stack || e); process.exit(1); });
+          NODE
