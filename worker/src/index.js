@@ -85,7 +85,32 @@ export default {
       const unmappedChattogramFacilities=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM facilities WHERE district='Chattogram' AND geography_node_id IS NULL").first();
       const unmappedCmcDoctors=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM doctors WHERE workplace_ids_json LIKE '%dghs-facility-10000756%' AND geography_node_id IS NULL").first();
       const geography={counts:geoCounts,mapped:{facilities:Number(mappedFacilities?.n||0),doctors:Number(mappedDoctors?.n||0)},unmapped:{chattogramFacilities:Number(unmappedChattogramFacilities?.n||0),cmcDoctors:Number(unmappedCmcDoctors?.n||0)}};
-      return json({ok:missing.length===0,tableCount:found.length,tables:found,missing,geography},200,request);
+      // Read-only content inventory. Table names are fixed/allowlisted; status
+      // breakdowns are included only when the table actually has that column.
+      const contentTables=["facilities","doctors","diagnostic_tests","medicines","medicine_brands","health_articles","emergency_services","medicine_registry_staging"];
+      const inventory={};
+      for(const table of contentTables){
+        if(!found.includes(table))continue;
+        const columns=await env.MEDISONDHAN_DB.prepare("PRAGMA table_info("+table+")").all();
+        const columnNames=(columns.results||[]).map(c=>c.name);
+        const total=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM "+table).first();
+        const item={total:Number(total?.n||0)};
+        if(columnNames.includes("verification_status")){
+          const rows=await env.MEDISONDHAN_DB.prepare("SELECT verification_status,COUNT(*) AS count FROM "+table+" GROUP BY verification_status ORDER BY verification_status").all();
+          item.byVerificationStatus=Object.fromEntries((rows.results||[]).map(row=>[String(row.verification_status??"NULL"),Number(row.count)]));
+        }
+        if(table==="medicine_registry_staging"){
+          const statusColumn=["review_status","status","import_status"].find(name=>columnNames.includes(name));
+          if(statusColumn){
+            const rows=await env.MEDISONDHAN_DB.prepare("SELECT "+statusColumn+" AS status,COUNT(*) AS count FROM medicine_registry_staging GROUP BY "+statusColumn+" ORDER BY "+statusColumn).all();
+            item.byStatus=Object.fromEntries((rows.results||[]).map(row=>[String(row.status??"NULL"),Number(row.count)]));
+          }
+        }
+        inventory[table]=item;
+      }
+      const indexRows=await env.MEDISONDHAN_DB.prepare("SELECT entity_type,COUNT(*) AS count FROM search_index GROUP BY entity_type ORDER BY entity_type").all();
+      const searchIndex={total:(indexRows.results||[]).reduce((sum,row)=>sum+Number(row.count||0),0),byEntityType:Object.fromEntries((indexRows.results||[]).map(row=>[row.entity_type,Number(row.count)]))};
+      return json({ok:missing.length===0,tableCount:found.length,tables:found,missing,geography,dataInventory:inventory,searchIndex},200,request);
     }catch(e){console.error("MediSondhan D1 diagnostics failed",e);return json({ok:false,error:"D1 diagnostics failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
