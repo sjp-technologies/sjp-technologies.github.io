@@ -1,27 +1,57 @@
 # Medicine brand expansion — verification ledger
 
-Date: 2026-11-30
+Updated: 2026-11-30
 
-## Policy
-A product is publishable only after the exact brand + generic composition + strength + dosage form + manufacturer + current DGDA registration identity are matched to the official DGDA/DGHS registry. Manufacturer catalogues and third-party directories can identify candidates, but cannot alone promote a candidate to verified.
+## Publication policy
+A product may be published only after an exact product-level match against the official DGDA/DGHS registry: trade name, generic/active ingredient, strength, dosage form, manufacturer, and current registration identity. Third-party directories are discovery leads only. Do not infer a DAR number or mark a brand verified from a third-party listing.
 
-## First candidate staged (not public)
-- Generic: Paracetamol
-- Brand: Napa (নাপা)
-- Strength/form: 500 mg tablet
-- Manufacturer: Beximco Pharmaceuticals PLC.
-- Candidate DAR shown by independent third-party listings: 186-0030-006
-- Evidence: Oushodh (claims DGDA-register matching; record shown as Napa 500 mg Tablet, Paracetamol, Beximco, DGDA-listed) and Pharmasys public dashboard (shows Napa 500 mg Tablet, Beximco and DAR 186-0030-006).
-- Database status: `pending_review`
-- Public visibility: no
-- Remaining check: retrieve the exact matching concept from the official DGDA/DGHS OCL collection and confirm the registry code, product status and product details before publication.
+## Sequential workflow
+Process one generic at a time. Complete verification and publish each confirmed brand for that generic before moving to the next generic. Keep unresolved candidates private. Maintain cumulative totals by generic and overall.
 
-## Official registry
-DGHS's Bangladesh Core FHIR guide identifies the DGDA Registered Drugs ValueSet as the official DGDA drug-product vocabulary, maintained in the national OCL terminology server, with 39,196 finished-product concepts. The OCL collection endpoint was not reachable during this verification attempt, so no brand has been marked verified on that basis.
+## Current checkpoint: Paracetamol — verification blocked at official registry access
+Candidates already staged privately in production (all `pending_review`, not publicly searchable):
+| Brand | Strength/form candidate | Manufacturer candidate | Evidence status |
+|---|---|---|---|
+| Napa | 500 mg tablet | Beximco Pharmaceuticals PLC. | Third-party corroboration; DAR candidate 186-0030-006 not independently confirmed in official registry |
+| Pamix | 500 mg tablet | Ziska Pharmaceuticals Ltd. | Third-party corroboration only |
+| Fap | 500 mg tablet | Beacon Pharmaceuticals PLC. | Third-party generic brand list only; exact product row not confirmed |
+| Nipa | 500 mg tablet | Nipa Pharmaceuticals Ltd. | Third-party corroboration only |
+| Depol | 500 mg tablet | Desh Pharmaceuticals Ltd. | Third-party generic brand list only; exact product row not confirmed |
+| Cetam | 500 mg tablet | Pacific Pharmaceuticals Ltd. | Third-party corroboration only |
 
-## Sources
-- DGHS FHIR ValueSet: https://fhir.dghs.gov.bd/core/ValueSet-dgda-registered-drugs.html
-- Oushodh: https://oushodh.dev/
-- Pharmasys dashboard: https://www.pharmasys.app/dashboard
+### Official verification attempts
+DGHS's current FHIR guide (v0.5.0) identifies the DGDA Registered Drugs ValueSet as the national registry vocabulary, containing 39,196 finished-product concepts, and states that exact product validation is performed through the national OCL terminology server using `$lookup` / `$validate-code`; full `$expand` is not supported due to registry size. The OCL collection endpoint and direct lookup could not be retrieved in this session (timeout / inaccessible response). Searches of the official DGDA domain did not return product-level records for these six brands. Therefore none of the six can responsibly be marked verified or published yet.
 
-No brand candidates other than the above have been added to the production database in this checkpoint. No brand has been made publicly searchable.
+Official technical reference:
+- DGHS DGDA Registered Drugs ValueSet: https://fhir.dghs.gov.bd/core/ValueSet-dgda-registered-drugs.html
+- OCL collection endpoint: https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/
+- DGHS code system identity: https://fhir.dghs.gov.bd/core/NamingSystem-dgda-drug-registry-bd.html
+
+Third-party discovery references:
+- Pamix: https://curex.bd/brands/147418/pamix-500-mg
+- Cetam: https://curex.bd/brands/147354/cetam-500-mg
+- Paracetamol brand directory: https://medex.com.bd/generics/860/paracetamol/brand-names
+- Paracetamol brand directory: https://curex.bd/generics/10415/paracetamol/brand-names
+- Napa candidate corroboration: https://oushodh.dev/ and https://www.pharmasys.app/dashboard
+
+## Cumulative totals
+| Generic | Candidate brands staged | Verified and published | Pending review | Rejected |
+|---|---:|---:|---:|---:|
+| Paracetamol | 6 | 0 | 6 | 0 |
+| Cetirizine | 3 | 0 | 3 | 0 |
+| Metformin | 2 | 0 | 2 | 0 |
+| Azithromycin | 3 | 0 | 3 | 0 |
+| **Total** | **14** | **0** | **14** | **0** |
+
+Note: only Paracetamol is the active sequential verification target. Candidates for the next generics were staged earlier but must not be treated as verified. Do not start their publication until Paracetamol is completed.
+
+## Production visibility
+The production deployment workflow last passed checks confirming:
+- 25 verified generic records indexed;
+- 75 Bengali/English/Banglish generic-search checks passed;
+- all 14 pending-review brand candidates remain hidden from public search;
+- production Worker health, D1 schema, Bangladesh geography, and emergency 999 search passed.
+
+Latest passing workflow run: https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/46445727246
+
+No brand has been published as verified in this checkpoint.
