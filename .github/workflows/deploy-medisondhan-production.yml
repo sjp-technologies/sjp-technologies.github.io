@@ -1,0 +1,162 @@
+name: Deploy MediSondhan Production
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/**"
+      - ".github/workflows/deploy-medisondhan-production.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout approved production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate Worker source and production baseline
+        run: |
+          node --check src/index.js
+          grep -q '^name = "sjp-website-api"$' wrangler.toml
+          grep -q 'class_name = "VisitorStore"' wrangler.toml
+          test -d migrations
+          test -f migrations/0001_initial.sql
+          test -f migrations/0002_seed_verified_emergency_services.sql
+          test -f migrations/0036_bangladesh_geography_hierarchy.sql
+          test -f migrations/0049_remove_unneeded_chattogram_ward_folders.sql
+          if grep -q 'MEDISONDHAN_DB' wrangler.toml; then
+            echo "Production config already contains a MediSondhan D1 binding; refusing ambiguous duplicate config."
+            exit 1
+          fi
+
+      - name: Resolve or create dedicated production D1 database
+        id: d1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 d1 list --json > /tmp/d1-list.json
+          DB_ID="$(node -e '
+            const fs=require("fs"); const data=JSON.parse(fs.readFileSync("/tmp/d1-list.json","utf8"));
+            const rows=Array.isArray(data)?data:(data.result||data.databases||[]);
+            const db=rows.find(x=>x.name==="medisondhan-prod");
+            if(db) process.stdout.write(db.uuid||db.database_id||db.id||"");
+          ')"
+          if [ -z "$DB_ID" ]; then
+            echo "Dedicated production D1 not found; creating medisondhan-prod."
+            npx --yes wrangler@4 d1 create medisondhan-prod --json > /tmp/d1-create.json
+            DB_ID="$(node -e '
+              const fs=require("fs"); const raw=fs.readFileSync("/tmp/d1-create.json","utf8");
+              try { const d=JSON.parse(raw); process.stdout.write(d.uuid||d.database_id||d.id||d.result?.uuid||d.result?.database_id||""); } catch {}
+              if(!process.stdout.length) { const m=raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); if(m) process.stdout.write(m[0]); }
+            ')"
+          fi
+          if ! echo "$DB_ID" | grep -Eq '^[0-9a-fA-F-]{36}$'; then
+            echo "Could not safely resolve production D1 database ID."
+            cat /tmp/d1-list.json
+            test ! -f /tmp/d1-create.json || cat /tmp/d1-create.json
+            exit 1
+          fi
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+          echo "Production D1 database resolved."
+
+      - name: Build isolated production Wrangler config and migration set
+        env:
+          D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
+        run: |
+          rm -rf migrations-production
+          mkdir -p migrations-production
+          # Exclude the explicitly development-only starter data migration.
+          # All schema, Bangladesh geography, and curated source migrations remain.
+          find migrations -maxdepth 1 -type f -name '*.sql' ! -name '0002_development_seed_records.sql' -print0 | sort -z | while IFS= read -r -d '' file; do
+            cp "$file" migrations-production/
+          done
+          test -f migrations-production/0001_initial.sql
+          test -f migrations-production/0002_seed_verified_emergency_services.sql
+          test ! -f migrations-production/0002_development_seed_records.sql
+          cat wrangler.toml > wrangler.production.toml
+          cat >> wrangler.production.toml <<EOF
+
+          [[d1_databases]]
+          binding = "MEDISONDHAN_DB"
+          database_name = "medisondhan-prod"
+          database_id = "$D1_DATABASE_ID"
+          migrations_dir = "migrations-production"
+          EOF
+          grep -q 'name = "sjp-website-api"' wrangler.production.toml
+          grep -q 'database_name = "medisondhan-prod"' wrangler.production.toml
+          grep -q 'migrations_dir = "migrations-production"' wrangler.production.toml
+
+      - name: Apply production D1 migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 d1 migrations apply medisondhan-prod --remote --config wrangler.production.toml
+
+      - name: Deploy existing production Worker with isolated D1 binding
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --config wrangler.production.toml
+
+      - name: Verify production API, database schema, geography, and search
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://medisondhan.github.io";
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          async function get(path, retries=8) {
+            let last;
+            for(let i=0;i<=retries;i++){
+              try {
+                const res=await fetch(BASE+path,{headers:{Origin:ORIGIN,"Cache-Control":"no-cache"}});
+                const body=await res.text();
+                if(!res.ok) throw new Error(path+" HTTP "+res.status+": "+body.slice(0,500));
+                return JSON.parse(body);
+              } catch(e){last=e;if(i<retries)await sleep(3000);}
+            }
+            throw last;
+          }
+          (async()=>{
+            const health=await get("/health");
+            if(health.ok!==true)throw new Error("Production Worker health failed: "+JSON.stringify(health));
+            const diag=await get("/health-platform/diagnostics");
+            if(diag.ok!==true || (diag.missing||[]).length)throw new Error("Production D1 schema incomplete: "+JSON.stringify(diag));
+            const counts=diag.geography?.counts||{};
+            for(const [key,value] of Object.entries({division:8,district:64,upazila:495,city_corporation:9,area:9})){
+              if(Number(counts[key]||0)!==value)throw new Error("Geography "+key+" count mismatch: "+JSON.stringify(counts));
+            }
+            if(Number(diag.geography?.unmapped?.chattogramFacilities||0)!==0 ||
+               Number(diag.geography?.unmapped?.cmcDoctors||0)!==0) {
+              throw new Error("Chattogram geography mapping incomplete: "+JSON.stringify(diag.geography));
+            }
+            const result=await get("/health-platform/search?q=999&limit=20");
+            if(result.ok!==true || !(result.results||[]).some(x=>x.entity_type==="emergency_service"&&x.entity_id==="emergency-national-999")){
+              throw new Error("Verified emergency 999 search failed: "+JSON.stringify(result));
+            }
+            console.log("PASS: Production Worker health");
+            console.log("PASS: Production D1 tables and schema ("+diag.tableCount+" tables)");
+            console.log("PASS: Bangladesh geography and Chattogram mapping");
+            console.log("PASS: verified-only emergency 999 search");
+          })().catch(e=>{console.error(e.stack||e);process.exit(1)});
+          NODE
