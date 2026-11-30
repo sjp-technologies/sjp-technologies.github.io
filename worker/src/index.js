@@ -33,6 +33,11 @@ async function validToken(request,secret) {
     return payload.scope==="admin"&&Number(payload.exp)>Date.now();
   } catch { return false; }
 }
+async function verificationAccessEnabled(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
+  const row=await db.prepare("SELECT setting_value FROM admin_settings WHERE setting_key='medisondhan_verification_enabled'").first();
+  return row?.setting_value!=="false";
+}
 let ga4TokenCache = { token: "", expiresAt: 0 };
 function pemBytes(pem) {
   const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
@@ -185,10 +190,27 @@ export default {
       return json({ok:true,source:"DGHS OCL / DGDA Registered Drugs ValueSet",page,limit,received:concepts.length,staged:statements.length,skipped,totalStaged:count?.total||0,pendingReview:pending?.total||0,nextPage:concepts.length===limit?page+1:null,publiclyVisible:false,message:"সব রেকর্ড pending_review অবস্থায় রাখা হয়েছে; কোনো বিকল্প ব্র্যান্ড পাবলিক সার্চে প্রকাশ করা হয়নি।"},200,request);
     }catch(e){console.error("DGDA registry import failed",e);return json({error:"Registry import failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
+  if(url.pathname==="/admin/verification-access"&&(request.method==="GET"||request.method==="POST")){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    try{
+      await env.MEDISONDHAN_DB.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
+      if(request.method==="POST"){
+        let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+        if(typeof body.enabled!=="boolean")return json({error:"enabled must be true or false"},400,request);
+        const before=await verificationAccessEnabled(env.MEDISONDHAN_DB),now=new Date().toISOString(),value=body.enabled?"true":"false";
+        await env.MEDISONDHAN_DB.prepare("INSERT INTO admin_settings(setting_key,setting_value,updated_at,updated_by) VALUES('medisondhan_verification_enabled',?,?, 'owner') ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=excluded.updated_at,updated_by=excluded.updated_by").bind(value,now).run();
+        await env.MEDISONDHAN_DB.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","VERIFICATION_ACCESS_CHANGED","admin_settings","medisondhan_verification_enabled",JSON.stringify({enabled:before}),JSON.stringify({enabled:body.enabled,updatedAt:now})).run();
+      }
+      const enabled=await verificationAccessEnabled(env.MEDISONDHAN_DB);
+      return json({ok:true,enabled},200,request);
+    }catch(e){return json({error:"Verification access setting failed",detail:String(e?.message||e).slice(0,250)},502,request)}
+  }
   // Owner-only verification workflow for facility and doctor records.
   if(url.pathname==="/admin/verification-queue"&&request.method==="GET"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!(await verificationAccessEnabled(env.MEDISONDHAN_DB)))return json({error:"MediSondhan verification access is disabled by Central Admin"},403,request);
     const type=String(url.searchParams.get("type")||"all");
     const allowed={facilities:"facilities",doctors:"doctors"};
     if(type!=="all"&&!allowed[type])return json({error:"type must be facilities, doctors, or all"},400,request);
@@ -210,6 +232,7 @@ export default {
   if(url.pathname==="/admin/verify-record"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!(await verificationAccessEnabled(env.MEDISONDHAN_DB)))return json({error:"MediSondhan verification access is disabled by Central Admin"},403,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const table=String(body.entityType||""),id=String(body.id||"").trim(),decision=String(body.decision||"");
     const note=String(body.reviewNote||"").trim();
