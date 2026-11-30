@@ -1,0 +1,29 @@
+name: Research DGDA OCL brand records
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths: ["research/dgda-ocl-lookup.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Query official DGHS OCL registry for Paracetamol brands
+        run: python research/dgda-ocl-lookup.py
+      - name: Upload raw official registry responses
+        uses: actions/upload-artifact@v4
+        with:
+          name: dgda-ocl-paracetamol-lookup
+          path: research/dgda-ocl-results.json
+          if-no-files-found: error
