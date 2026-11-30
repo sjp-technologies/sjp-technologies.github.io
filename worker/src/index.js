@@ -211,13 +211,13 @@ export default {
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
       const centralToken=String(body.centralToken||"");
       if(!centralToken||centralToken.length>1000)return json({error:"Central Admin session token required"},400,request);
-      loginStage="validate_central_session";
-      const centralCheck=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/admin/stats",{
-        method:"GET",headers:{Authorization:"Bearer "+centralToken,Origin:"https://sjp-technologies.github.io"}
-      });
-      const responseText=await centralCheck.text();
-      let centralData;try{centralData=JSON.parse(responseText)}catch{return json({error:"Central Admin session check returned non-JSON",detail:"HTTP "+centralCheck.status+"; "+responseText.slice(0,180)},502,request)}
-      if(!centralCheck.ok||centralData.error)return json({error:"Central Admin session is invalid or expired",detail:"Central session check HTTP "+centralCheck.status},401,request);
+      loginStage="validate_central_session_signature";
+      // Central Admin issues HMAC-signed session tokens. Validate the signature
+      // locally with the same ADMIN_PASSWORD secret; avoid a Worker-to-Worker
+      // request to the production workers.dev endpoint (which can return CF 1042).
+      if(!env.ADMIN_PASSWORD)return json({error:"Central Admin signing secret is not available to the Dev Worker",detail:"Dev Worker ADMIN_PASSWORD secret must match the existing Central Admin secret."},503,request);
+      const centralRequest=new Request("https://local.invalid/admin/session-check",{headers:{Authorization:"Bearer "+centralToken}});
+      if(!(await validToken(centralRequest,env.ADMIN_PASSWORD)))return json({error:"Central Admin session is invalid or expired",detail:"The central token signature did not validate with the Dev Worker signing secret."},401,request);
       loginStage="create_dev_session";
       const bytes=crypto.getRandomValues(new Uint8Array(32));
       const token=b64url(bytes);
