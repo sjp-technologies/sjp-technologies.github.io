@@ -227,3 +227,52 @@ DAR candidate source pages:
 - Napa and Ace have material record ambiguity requiring official resolution.
 - Current verified/published remains 0; pending remains 11; rejected remains 0.
 - Next action: reconcile these candidate DARs against a directly attributable DGDA export/OCL product concept. No public medicine brand publication yet.
+
+
+## Fast reconciliation pass — 2026-12-01 (web cross-check)
+
+A targeted web search located product pages showing exact 500 mg tablet identity, manufacturer and DAR candidate for 9 locked candidates; Napa's candidate DAR 186-0030-006 is also shown in the DGDA-import data example published by Oushodh. Pamix still has no DAR candidate found. These are secondary directory / DGDA-import-derived records, not direct DGDA/OCL concept retrieval; they are recorded as corroboration only and not promoted to verified status.
+
+| Brand | 500 mg Paracetamol tablet DAR candidate | Manufacturer shown | Cross-check |
+|---|---|---|---|
+| Napa | 186-0030-006 | Beximco Pharmaceuticals PLC. | Oushodh DGDA-import sample; prior secondary corroboration |
+| Pamix | Not located | Ziska Pharmaceuticals Ltd. (candidate) | Pending |
+| Fap | 341-0014-006 | Beacon Pharmaceuticals PLC | BD Medicine product page |
+| Nipa | 174-0030-006 | Nipa Pharmaceuticals Ltd. | BD Medicine product page |
+| Depol | 268-0004-006 | Desh Pharmaceuticals Ltd. | BD Medicine and Curex product pages |
+| Cetam | 160-0025-006 | Pacific Pharmaceuticals Ltd. | BD Medicine / MedRx product pages |
+| Ace | 012-0049-006 | Square Pharmaceuticals PLC, Pabna | BD Medicine product page; distinct plant code ambiguity retained |
+| Fast | 036-0042-006 | The ACME Laboratories Ltd. | BD Medicine / ZaraPOS product pages |
+| Xcel | 005-0071-006 | Advanced Chemical Industries Limited | BD Medicine product page |
+| Reset | 116-0115-006 | Incepta Pharmaceuticals Ltd. | BD Medicine / ZaraPOS product pages |
+| Renova | 025-0017-006 | Opsonin Pharma Limited | BD Medicine / ZaraPOS product pages |
+
+Additional caution:
+- Ace code 012-0049-006 is explicitly associated with Square Pharmaceuticals PLC, Pabna. A separate code from a different plant/company must not be merged into this row without primary evidence.
+- Cetam 65 mg + 500 mg, Fast Plus, Reset Plus, Renova 65 mg + 500 mg and similar caffeine combinations are separate generics/products and excluded from this Paracetamol-only roster.
+- Fast 500 mg suppository and other strengths/forms are separate presentations.
+- The product-page DAR values are not being inserted into the medicine_brands registration_number field pending primary registry confirmation.
+
+Source references:
+- Napa DGDA-import sample: https://oushodh.dev/
+- Fap: https://bdmedicines.com/medicine/fap-500-500mg-tablet
+- Nipa: https://bdmedicines.com/medicine/nipa-500mg-tablet
+- Depol: https://bdmedicines.com/medicine/depol-500mg-tablet
+- Cetam: https://bdmedicines.com/medicine/cetam-500mg-tablet
+- Ace: https://bdmedicines.com/medicine/ace-500mg-tablet
+- Fast: https://bdmedicines.com/medicine/fast-500mg-tablet
+- Xcel: https://bdmedicines.com/medicine/xcel-500mg-tablet
+- Reset: https://bdmedicines.com/medicine/reset-500mg-tablet
+- Renova: https://www.bdmedicines.com/medicine/renova-500-500mg-tablet
+- Depol independent corroboration: https://mail.curex.bd/brands/200098/depol-500-mg
+- Cetam independent corroboration: https://medrx.bd/brand/cetam-500-mg-tablet/
+
+### Current checkpoint after reconciliation
+- Locked candidates: 11.
+- Candidates with at least one DAR candidate: 10 (including Napa).
+- Candidates without a DAR candidate found: 1 (Pamix).
+- Exact primary DGDA/OCL concept matches retrieved in this session: 0.
+- Verified and published: 0.
+- Pending primary confirmation: 11.
+- Rejected: 0.
+- Public search visibility: unchanged; pending brands remain hidden.
