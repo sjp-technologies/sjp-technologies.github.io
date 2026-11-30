@@ -227,6 +227,37 @@ jobs:
               throw new Error("Bengali doctor search failed for Aniruddha Ghose: "+JSON.stringify(banglaDoctor));
             }
             console.log("PASS: 83 unique CMC faculty records published; 5 duplicate rows held pending; doctor search tested in English and Bengali");
+            const expandedDoctorChecks=[
+              ["cmc-anatomy-ishrat-jahan","Ishrat Jahan","Associate Professor"],
+              ["cmc-physiology-shahin-akhter","Shahin Akhter","Associate Professor"],
+              ["cmc-pharmacology-rehnuma-urmi","Rehnuma Urmi","Assistant Professor"],
+              ["cmc-medicine-mohammad-rezaul-karim","Mohammad Rezaul Karim","Associate Professor"]
+            ];
+            for(const [id,name,designation] of expandedDoctorChecks){
+              const found=await get("/health-platform/search?q="+encodeURIComponent(name)+"&type=doctor&limit=30");
+              const item=(found.results||[]).find(x=>x.entity_id===id);
+              if(!item || item.designation_en!==designation){
+                throw new Error("Expanded CMC designation/search check failed for "+id+": "+JSON.stringify(item));
+              }
+            }
+            for(const [id,name] of [
+              ["cmc-medicine-mohammed-jashim-uddin","Mohammad Jashim Uddin"],
+              ["cmc-medicine-mohammad-yunus","Muhammad Yunus"],
+              ["cmc-medicine-mohammed-moinuddin-chowdhury","Mohammad Moinuddin Chowdhury"],
+              ["cmc-medicine-mohammad-rezaul-karim","Mohammad Rezaul Karim"]
+            ]){
+              const found=await get("/health-platform/search?q="+encodeURIComponent(name)+"&type=doctor&limit=30");
+              const item=(found.results||[]).find(x=>x.entity_id===id);
+              if(!item || !(item.chambers||[]).length){
+                throw new Error("Verified chamber details missing for "+id+": "+JSON.stringify(item));
+              }
+            }
+            const eastGate=await get("/health-platform/search?q="+encodeURIComponent("Epic East Gate")+"&type=facility&limit=20");
+            if(!(eastGate.results||[]).some(x=>x.entity_id==="ctg-diagnostic-epic-east-gate")){
+              throw new Error("Epic East Gate diagnostic centre missing from public search: "+JSON.stringify(eastGate));
+            }
+            console.log("PASS: expanded CMC faculty designations, 4 chambered CMC doctors, and Epic East Gate diagnostic search");
+
             const counts=diag.geography?.counts||{};
             for(const [key,value] of Object.entries({division:8,district:64,upazila:495,city_corporation:9,area:9})){
               if(Number(counts[key]||0)!==value)throw new Error("Geography "+key+" count mismatch: "+JSON.stringify(counts));
