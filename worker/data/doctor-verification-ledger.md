@@ -56,3 +56,5 @@ The migration sets the 77 canonical records to `verification_status='verified'`,
 | Duplicate rows held pending reconciliation | 16 |
 | BM&DC registration independently verified by MediSondhan | 0 |
 | Private chamber/visiting-hour listings verified in this batch | 0 |
+
+CI production verification was expanded to assert the 77 verified doctor count, 16 duplicate rows held pending, sample English/Bengali doctor search, and invisibility of all 11 locked Paracetamol candidates plus the other pending brands.
