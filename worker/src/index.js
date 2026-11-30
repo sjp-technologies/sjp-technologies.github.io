@@ -131,6 +131,28 @@ export default {
       return json({ok:missing.length===0,tableCount:found.length,tables:found,missing,geography,dataInventory:inventory,searchIndex},200,request);
     }catch(e){console.error("MediSondhan D1 diagnostics failed",e);return json({ok:false,error:"D1 diagnostics failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
+  // MediSondhan has its own Durable Object namespace so its visitor counts
+  // remain separate from the SJP TECHNOLOGIES main website.
+  if(url.pathname==="/health-platform/visit"&&request.method==="POST"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
+    const id=env.VISITOR_STORE.idFromName("medisondhan-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/visit",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:await request.text()}));
+    const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,headers});
+  }
+  if(url.pathname==="/health-platform/heartbeat"&&request.method==="POST"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
+    const id=env.VISITOR_STORE.idFromName("medisondhan-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/heartbeat",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:await request.text()}));
+    const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,headers});
+  }
+  if(url.pathname==="/health-platform/stats"&&request.method==="GET"){
+    const id=env.VISITOR_STORE.idFromName("medisondhan-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/stats",request.url),{method:"GET"}));
+    const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,headers});
+  }
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
     if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
     const raw=String(url.searchParams.get("q")||"").trim();
