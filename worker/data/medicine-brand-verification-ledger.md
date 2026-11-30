@@ -49,6 +49,29 @@ Third-party discovery references:
 - Paracetamol brand directory: https://curex.bd/generics/10415/paracetamol/brand-names
 - Napa candidate corroboration: https://oushodh.dev/ and https://www.pharmasys.app/dashboard
 
+
+## Additional Paracetamol brand research — manufacturer-level evidence (2026-11-30)
+The following five additional brands have now been cross-checked against manufacturer-owned product information and MedEx's Bangladesh Paracetamol directory. This confirms product identity/manufacturer and listed presentations, but it is not a substitute for an exact current DGDA registry match. Therefore these are research-confirmed candidates only; do not publish as DGDA-verified yet.
+
+| Brand | Manufacturer | Manufacturer-confirmed presentations | Evidence status |
+|---|---|---|---|
+| Ace | SQUARE Pharmaceuticals PLC. | Paracetamol 500 mg tablet; 665 mg XR tablet; syrup/suspension and other forms | Official SQUARE product page confirms Paracetamol and tablet 500 mg; MedEx lists Bangladesh presentations. |
+| Fast | The ACME Laboratories Ltd. | Paracetamol 500 mg tablet; 1000 mg tablet; 120 mg/5 ml suspension; 80 mg/ml drops; 125/250/500 mg suppositories; 665 mg XR | Official ACME brand page confirms composition and presentations. |
+| Xcel | Advanced Chemical Industries PLC. (ACI) | Paracetamol 500 mg tablet; 120 mg/5 ml syrup/suspension; 80 mg/ml pediatric drops; dispersible tablet and other forms | Official ACI product PDF confirms composition and manufacturer. |
+| Reset | Incepta Pharmaceuticals Ltd. | Paracetamol 500 mg tablet; 120 mg/5 ml syrup; 80 mg/ml drops; 665 mg ER | Official Incepta product pages confirm Reset and Reset ER compositions. |
+| Renova | Opsonin Pharma Ltd. | Paracetamol 500 mg tablet; 120 mg/5 ml syrup; 80 mg/ml drops; 10 mg/ml infusion; suppositories; 665 mg XR; 1000 mg Max | Official Opsonin product page confirms Renova is Paracetamol; MedEx lists the specific presentations. |
+
+Manufacturer sources:
+- Ace (SQUARE): https://www.squarepharma.com.bd/product-details.php?pid=147
+- Fast (ACME): https://www.acmeglobal.com/products/pharmaceuticals/brand/fast/
+- Xcel (ACI): https://www.aci-bd.com/Generic/Paracetamol.pdf
+- Reset (Incepta): https://inceptapharma.com/product-details.php?pid=111
+- Reset ER (Incepta): https://inceptapharma.com/product-details.php?pid=702
+- Renova (Opsonin): https://www.opsonin-pharma.com/product-details.php?pid=268
+- Bangladesh brand/presentation cross-check (MedEx): https://medex.com.bd/generics/860/paracetamol/brand-names
+
+Correction/precision note: Fast is ACME, not a generic label; Xcel is ACI; Reset is Incepta; Renova is Opsonin. Ace is SQUARE. Ace Plus / Fast Plus / Reset Plus are combination products (Paracetamol + caffeine) and must be recorded separately from Paracetamol-only brands. Do not merge combination products into the Paracetamol-only record.
+
 ## Cumulative totals
 | Generic | Candidate brands staged | Verified and published | Pending review | Rejected |
 |---|---:|---:|---:|---:|
