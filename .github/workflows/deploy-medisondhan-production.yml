@@ -150,7 +150,7 @@ jobs:
               throw new Error("Chattogram geography mapping incomplete: "+JSON.stringify(diag.geography));
             }
             const result=await get("/health-platform/search?q=999&limit=20");
-            if(result.ok!==true || !(result.results||[]).some(x=>x.entity_type==="emergency_service"&&x.entity_id==="emergency-national-999")){
+            if(result.ok!==true || !(result.results||[]).some(x=>x.entity_type==="emergency_service"&&x.entity_id==="bd-national-emergency-999")){
               throw new Error("Verified emergency 999 search failed: "+JSON.stringify(result));
             }
             console.log("PASS: Production Worker health");
