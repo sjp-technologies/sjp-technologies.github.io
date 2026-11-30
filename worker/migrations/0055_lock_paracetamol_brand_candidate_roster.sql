@@ -1,0 +1,16 @@
+-- Lock the Paracetamol candidate roster at 11 entries.
+-- Five manufacturer-sourced products are added as pending candidates so the
+-- database roster matches the frozen audit ledger. None is publicly searchable
+-- until an exact DGDA/DGHS product-registry record is matched.
+INSERT OR IGNORE INTO medicine_brands
+(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,verification_status,source_refs_json,active_ingredients_json,product_category)
+VALUES
+('brand-paracetamol-ace-500','gen-paracetamol','এস','Ace','SQUARE Pharmaceuticals PLC.','Tablet','500 mg','pending_review','[{"title":"Ace — official product information","url":"https://www.squarepharma.com.bd/product-details.php?pid=147","scope":"Manufacturer confirms Ace is Paracetamol; tablet presentation includes 500 mg. Exact DGDA/DGHS registry concept match remains pending.","accessed_at":"2026-11-30"}]','[{"name":"Paracetamol","strength":"500 mg"}]','human'),
+('brand-paracetamol-fast-500','gen-paracetamol','ফাস্ট','Fast','The ACME Laboratories Ltd.','Tablet','500 mg','pending_review','[{"title":"FAST — official product information","url":"https://www.acmeglobal.com/products/pharmaceuticals/brand/fast/","scope":"Manufacturer confirms Paracetamol 500 mg tablet. Exact DGDA/DGHS registry concept match remains pending.","accessed_at":"2026-11-30"}]','[{"name":"Paracetamol","strength":"500 mg"}]','human'),
+('brand-paracetamol-xcel-500','gen-paracetamol','এক্সেল','Xcel','ACI Limited','Tablet','500 mg','pending_review','[{"title":"Xcel — official product information","url":"https://www.aci-bd.com/Generic/Paracetamol.pdf","scope":"Manufacturer confirms Xcel tablet contains Paracetamol BP 500 mg. Exact DGDA/DGHS registry concept match remains pending.","accessed_at":"2026-11-30"}]','[{"name":"Paracetamol","strength":"500 mg"}]','human'),
+('brand-paracetamol-reset-500','gen-paracetamol','রিসেট','Reset','Incepta Pharmaceuticals Ltd.','Tablet','500 mg','pending_review','[{"title":"Reset — official product information","url":"https://inceptapharma.com/product-details.php?pid=111","scope":"Manufacturer confirms Reset Tablet contains Paracetamol BP 500 mg. Exact DGDA/DGHS registry concept match remains pending.","accessed_at":"2026-11-30"}]','[{"name":"Paracetamol","strength":"500 mg"}]','human'),
+('brand-paracetamol-renova-500','gen-paracetamol','রেনোভা','Renova','Opsonin Pharma Limited','Tablet','500 mg','pending_review','[{"title":"Renova — official product information","url":"https://www.opsonin-pharma.com/uploads/pdf/pdf_1761735438.pdf","scope":"Manufacturer confirms Renova 500 mg Tablet contains Paracetamol BP. Exact DGDA/DGHS registry concept match remains pending.","accessed_at":"2026-11-30"}]','[{"name":"Paracetamol","strength":"500 mg"}]','human');
+
+INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot)
+VALUES('system-curation','lock_paracetamol_candidate_roster_pending','medicine_brand','paracetamol-roster-2026-11-30',
+'{"candidate_count":11,"newly_staged":5,"existing_candidates":6,"status":"pending_review","publicly_visible":false,"locked_roster":["Napa","Pamix","Fap","Nipa","Depol","Cetam","Ace","Fast","Xcel","Reset","Renova"],"publication_gate":"Exact DGDA/DGHS product concept match required."}');
