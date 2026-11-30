@@ -29,7 +29,9 @@ async function connect(){
  const btn=document.getElementById("loginBtn");btn.disabled=true;authStatus.textContent="পাসওয়ার্ড যাচাই হচ্ছে…";
  try{
   authStatus.textContent="Central Admin পাসওয়ার্ড যাচাই হচ্ছে…";
-  const exchange=await fetch(API+"/admin/sso/exchange",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password}),cache:"no-store"});
+  const central=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password}),cache:"no-store"});
+  const cd=await central.json();if(!central.ok||!cd.token)throw Error(cd.error||("Central login HTTP "+central.status));
+  const exchange=await fetch(API+"/admin/sso/exchange",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({centralToken:cd.token}),cache:"no-store"});
   const ed=await exchange.json();if(!exchange.ok||!ed.token)throw Error((ed.error||("Session setup HTTP "+exchange.status))+(ed.detail?" · "+ed.detail:""));
   token=ed.token;sessionStorage.setItem("sjp_medisondhan_standalone_session",token);
   document.getElementById("adminPassword").value="";
