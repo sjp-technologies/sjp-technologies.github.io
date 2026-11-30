@@ -1,0 +1,101 @@
+-- Publish CMC institutional faculty directory records verified against official CMC rosters.
+-- Verification scope: name, current CMC faculty/committee listing, department/specialty,
+-- designation and listed degree where the official CMC page provides it.
+-- This is NOT BM&DC registration verification and NOT a private chamber/appointment listing.
+-- Duplicate aliases are intentionally left pending_review so public search does not duplicate doctors.
+UPDATE doctors
+SET verification_status='verified',
+    bmdc_check_status='not_checked',
+    last_verified_at='2026-11-30T00:00:00Z',
+    updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+    updated_by='system-curation'
+WHERE id IN (
+  'cmc-medicine-aniruddha-ghose',
+  'cmc-medicine-abu-shahed-muhammed-zahed',
+  'cmc-medicine-mohammed-abu-yusuf-chowdhury',
+  'cmc-medicine-md-abdur-rouf',
+  'cmc-medicine-abul-mansur-rezaul-karim',
+  'cmc-medicine-mohammed-habibur-rahman',
+  'cmc-medicine-muhammed-syedul-alam',
+  'cmc-medicine-sheikh-khairul-kabir',
+  'cmc-medicine-mohammed-moinuddin-chowdhury',
+  'cmc-medicine-ummay-fatema-khatun',
+  'cmc-medicine-mohammad-abu-naser-siddique',
+  'cmc-medicine-mohammad-mahmudur-rahaman-chowdhury',
+  'cmc-medicine-md-abdur-rob',
+  'cmc-medicine-mohammed-jahedul-islam',
+  'cmc-medicine-md-kamrul-hasan-lohani',
+  'cmc-medicine-enshad-ekram-ullah',
+  'cmc-medicine-muna-islam',
+  'cmc-medicine-mahmud-hassan-arif',
+  'cmc-medicine-mohammed-rezaul-karim',
+  'cmc-medicine-tarek-shams',
+  'cmc-neurosurgery-md-saiful-alam',
+  'cmc-neurosurgery-mohammad-sanaullah',
+  'cmc-neurosurgery-md-omar-faruke',
+  'cmc-neurosurgery-mahfujul-quader',
+  'cmc-neurosurgery-md-ismail-hossain',
+  'cmc-radiotherapy-sajjad-mohammad-yusuff',
+  'cmc-radiotherapy-mohammad-ali-asgar-chowdhury',
+  'cmc-radiotherapy-mohammed-astefchar-hussain',
+  'cmc-radiotherapy-md-rakibul-hasan',
+  'cmc-cardiology-md-nur-uddin-tareq',
+  'cmc-cardiology-mohmmed-saleh-uddin-siddique',
+  'cmc-cardiology-abu-yousuf-nuruddin-jahangir',
+  'cmc-cardiology-muhammad-khurshed-alam',
+  'cmc-cardiology-md-mahfuzur-rahman',
+  'cmc-cardiology-newaz-mohsin-ismail-yousuf',
+  'cmc-cardiology-md-kafil-uddin',
+  'cmc-cardiology-anisul-awal',
+  'cmc-cardiology-bidhan-roy-chowdhury',
+  'cmc-cardiology-mohammed-mostafizur-rahman',
+  'cmc-radiology-kazi-md-alam',
+  'cmc-radiology-shabiha-quadir',
+  'cmc-radiology-kazi-mohmmad-moinuddin',
+  'cmc-radiology-kakoli-chowdhury',
+  'cmc-respiratory-shimul-kumar-bhowmik',
+  'cmc-respiratory-md-hosne-sadat-patwary',
+  'cmc-respiratory-abul-kalam-md-mohiuddin',
+  'cmc-gastro-ershad-uddin-ahmed',
+  'cmc-gastro-binoy-paul',
+  'cmc-gastro-masud-rana',
+  'cmc-gastro-salahuddin-mohammed-ali-haider',
+  'cmc-gastro-mostafa-noor-mohsin',
+  'cmc-gastro-mohammad-abu-faisal',
+  'cmc-gastro-md-ariful-haque',
+  'cmc-cardiac-surgery-quazi-abul-azad',
+  'cmc-cardiac-surgery-mohammad-fazle-maruf',
+  'cmc-cardiac-surgery-abu-sayed-mohammad-iftekher-hossain',
+  'cmc-cardiac-surgery-ahsan-uddin-mahamud',
+  'cmc-cardiac-surgery-mohammad-jahangir-alam',
+  'cmc-forensic-sumon-mutsuddy',
+  'cmc-forensic-khaled-hossain',
+  'cmc-forensic-sumon-das',
+  'cmc-forensic-chinmay-barua',
+  'cmc-forensic-aparna-das',
+  'cmc-faculty-mohammad-qausarul-matin',
+  'cmc-faculty-mohammad-masud-karim',
+  'cmc-faculty-md-shawkat-hossain',
+  'cmc-faculty-kazi-mohammad-monwarul-karim',
+  'cmc-faculty-tanuja-tanzin',
+  'cmc-faculty-ahmed-sharif',
+  'cmc-faculty-mohammed-musa-meah',
+  'cmc-faculty-md-abdur-rab',
+  'cmc-faculty-nayeema-tasnim',
+  'cmc-faculty-ripon-barua',
+  'cmc-faculty-ajoy-deb',
+  'cmc-faculty-fahmida-islam-chowdhury',
+  'cmc-faculty-abdullah-al-mahmood',
+  'cmc-faculty-panchanan-acharjee'
+);
+
+-- Fill qualifications only where a second official CMC department page confirms them.
+UPDATE doctors SET degrees_bn='এমএস', degrees_en='MS' WHERE id='cmc-faculty-mohammad-qausarul-matin';
+UPDATE doctors SET degrees_bn='FCPS', degrees_en='FCPS' WHERE id='cmc-faculty-mohammad-masud-karim';
+UPDATE doctors SET degrees_bn='এমএস', degrees_en='MS' WHERE id='cmc-faculty-kazi-mohammad-monwarul-karim';
+UPDATE doctors SET degrees_bn='এমএস, এমসিপিএস', degrees_en='MS, MCPS' WHERE id='cmc-faculty-tanuja-tanzin';
+UPDATE doctors SET degrees_bn='এমডি', degrees_en='MD' WHERE id='cmc-cardiology-abu-yousuf-nuruddin-jahangir';
+
+INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot)
+VALUES('system-curation','verify_and_publish_cmc_faculty_directory_batch','doctor','cmc-faculty-batch-2026-11-30',
+'{"published_count":77,"duplicate_records_held_pending":16,"source":"Official Chittagong Medical College MEU and department faculty rosters","scope":["name","institutional listing","department","designation","officially listed qualification"],"bmdc_registration":"not_checked","private_chambers":"not_verified","consultation_hours":"not_verified","appointment_phones":"not_verified","public_search":"enabled for verified records only"}');
