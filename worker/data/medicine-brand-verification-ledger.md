@@ -65,9 +65,9 @@ Combination products such as Ace Plus / Fast Plus / Reset Plus contain Paracetam
 Only Paracetamol is the active sequential verification target. Candidates for the next generics were staged earlier but must not be treated as verified. Do not start their publication until Paracetamol is completed.
 
 ## Production visibility
-All brand candidates remain pending-review and must remain hidden from public search until the product-level verification gate is satisfied. The production deployment workflow last passed checks confirming 25 verified generic records, 75 Bengali/English/Banglish generic-search checks, and that the then-existing 14 pending candidates were hidden from public search.
+All brand candidates remain pending-review and must remain hidden from public search until the product-level verification gate is satisfied. The production deployment workflow last passed checks confirming 25 verified generic records, 75 Bengali/English/Banglish generic-search checks, and that all 19 pending candidates are hidden from public search.
 
-Latest passing workflow run: https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/46445727246
+Latest passing workflow run: https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/46463581955
 
 No brand has been published as verified in this checkpoint.
 
