@@ -64,3 +64,5 @@ The migration sets the 77 canonical records to `verification_status='verified'`,
 | Private chamber/visiting-hour listings verified in this batch | 0 |
 
 CI production verification was expanded to assert the 77 verified doctor count, 16 duplicate rows held pending, sample English/Bengali doctor search, and invisibility of all 11 locked Paracetamol candidates plus the other pending brands.
+
+Production D1 inventory after migration 0057: 88 stored doctor rows; 83 verified/published unique records; 5 duplicate committee rows remain pending. Production CI is set to assert these exact minimum counts and test sample doctor searches.
