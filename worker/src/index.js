@@ -33,6 +33,19 @@ async function validToken(request,secret) {
     return payload.scope==="admin"&&Number(payload.exp)>Date.now();
   } catch { return false; }
 }
+async function validMediAdminToken(request,db,env) {
+  const auth=request.headers.get("Authorization")||"";
+  const token=auth.startsWith("Bearer ")?auth.slice(7):"";
+  if(!token||token.length>300)return false;
+  if(env.ADMIN_PASSWORD&&await validToken(request,env.ADMIN_PASSWORD))return true;
+  try{
+    await db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)").run();
+    const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
+    const hash=[...digest].map(b=>b.toString(16).padStart(2,"0")).join("");
+    const row=await db.prepare("SELECT expires_at FROM medisondhan_sso_sessions WHERE token_hash=? AND scope='medisondhan-dev-admin'").bind(hash).first();
+    return !!row&&Date.parse(row.expires_at)>Date.now();
+  }catch{return false}
+}
 async function verificationAccessEnabled(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
   const row=await db.prepare("SELECT setting_value FROM admin_settings WHERE setting_key='medisondhan_verification_enabled'").first();
@@ -192,24 +205,31 @@ export default {
   }
   if(url.pathname==="/admin/sso/exchange"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
-    if(!env.ADMIN_PASSWORD)return json({error:"Dev Worker admin signing secret is not configured"},503,request);
     const centralAuthorization=request.headers.get("Authorization")||"";
     if(!centralAuthorization.startsWith("Bearer "))return json({error:"Central Admin session required"},401,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
     try{
-      // Validate the existing Central Admin session against its read-only stats endpoint.
-      // No production data is changed; the production Worker only confirms token validity.
+      // Validate the existing Central Admin session against a read-only production endpoint.
       const check=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/admin/stats",{
-        method:"GET",
-        headers:{Authorization:centralAuthorization,Origin:"https://sjp-technologies.github.io"}
+        method:"GET",headers:{Authorization:centralAuthorization,Origin:"https://sjp-technologies.github.io"}
       });
       if(!check.ok)return json({error:"Central Admin session is invalid or expired"},401,request);
       await check.arrayBuffer();
-      const token=await issueToken(env.ADMIN_PASSWORD);
+      const bytes=crypto.getRandomValues(new Uint8Array(32));
+      const token=b64url(bytes);
+      const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
+      const hash=[...digest].map(b=>b.toString(16).padStart(2,"0")).join("");
+      const now=new Date(),expiresAt=new Date(now.getTime()+8*60*60*1000).toISOString();
+      await env.MEDISONDHAN_DB.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)").run();
+      await env.MEDISONDHAN_DB.prepare("DELETE FROM medisondhan_sso_sessions WHERE expires_at<=?").bind(now.toISOString()).run();
+      await env.MEDISONDHAN_DB.prepare("INSERT INTO medisondhan_sso_sessions(token_hash,expires_at,created_at,scope) VALUES(?,?,?,'medisondhan-dev-admin')").bind(hash,expiresAt,now.toISOString()).run();
       return json({ok:true,token,expiresIn:28800,scope:"medisondhan-dev-admin"},200,request);
-    }catch(e){return json({error:"Central Admin session validation unavailable",detail:String(e?.message||e).slice(0,180)},502,request)}
+    }catch(e){return json({error:"Central Admin session exchange failed",detail:String(e?.message||e).slice(0,180)},502,request)}
   }
   if(url.pathname==="/admin/verification-access"&&(request.method==="GET"||request.method==="POST")){
-    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!(await validMediAdminToken(request,env.MEDISONDHAN_DB,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
     try{
       await env.MEDISONDHAN_DB.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
@@ -226,7 +246,9 @@ export default {
   }
   // Owner-only verification workflow for facility and doctor records.
   if(url.pathname==="/admin/verification-queue"&&request.method==="GET"){
-    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!(await validMediAdminToken(request,env.MEDISONDHAN_DB,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
     if(!(await verificationAccessEnabled(env.MEDISONDHAN_DB)))return json({error:"MediSondhan verification access is disabled by Central Admin"},403,request);
     const type=String(url.searchParams.get("type")||"all");
@@ -248,7 +270,9 @@ export default {
     }catch(e){return json({error:"Verification queue failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
   if(url.pathname==="/admin/verify-record"&&request.method==="POST"){
-    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!(await validMediAdminToken(request,env.MEDISONDHAN_DB,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
     if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
     if(!(await verificationAccessEnabled(env.MEDISONDHAN_DB)))return json({error:"MediSondhan verification access is disabled by Central Admin"},403,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
