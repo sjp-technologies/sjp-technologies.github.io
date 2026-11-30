@@ -18,7 +18,8 @@ main{max-width:1100px;margin:auto}.top,.row,.head{display:flex;justify-content:s
 </section>
 <p class="foot">SJP TECHNOLOGIES · MediSondhan · সব অনুমোদন/প্রত্যাখ্যান Audit Log-এ সংরক্ষিত হয়।</p>
 </main><script>
-const API="https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev";\nconst CENTRAL_API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+const API="https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev";
+const CENTRAL_API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
 const auth=document.getElementById("auth"),app=document.getElementById("app"),authStatus=document.getElementById("authStatus");
 let token="";
 async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||("HTTP "+r.status));return d}
