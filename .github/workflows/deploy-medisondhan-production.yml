@@ -147,6 +147,46 @@ jobs:
               throw new Error("Generic medicine review queue not populated: "+JSON.stringify(medicineInventory));
             }
             console.log("PASS: medicine review queue contains "+medicineInventory.total+" records; pending review="+medicineStatuses.pending_review);
+            const verifiedMedicines=Number(medicineStatuses.verified||0);
+            if(verifiedMedicines<25 || Number(diag.searchIndex?.byEntityType?.medicine||0)<25){
+              throw new Error("Published generic medicine index incomplete: "+JSON.stringify({medicineInventory,searchIndex:diag.searchIndex}));
+            }
+            const genericChecks=[
+              ["gen-paracetamol","Paracetamol","প্যারাসিটামল","paracetamol"],
+              ["gen-ibuprofen","Ibuprofen","আইবুপ্রোফেন","ibuprofen"],
+              ["gen-cetirizine","Cetirizine","সিটিরিজিন","cetirizine"],
+              ["gen-loratadine","Loratadine","লোরাটাডিন","loratadine"],
+              ["gen-omeprazole","Omeprazole","ওমিপ্রাজল","omeprazole"],
+              ["gen-pantoprazole","Pantoprazole","প্যান্টোপ্রাজল","pantoprazole"],
+              ["gen-famotidine","Famotidine","ফ্যামোটিডিন","famotidine"],
+              ["gen-metformin","Metformin","মেটফরমিন","metformin"],
+              ["gen-amlodipine","Amlodipine","অ্যামলোডিপিন","amlodipine"],
+              ["gen-losartan","Losartan","লোসার্টান","losartan"],
+              ["gen-atorvastatin","Atorvastatin","অ্যাটোরভাস্টাটিন","atorvastatin"],
+              ["gen-salbutamol","Salbutamol","সালবিউটামল","salbutamol"],
+              ["gen-montelukast","Montelukast","মন্টেলুকাস্ট","montelukast"],
+              ["gen-amoxicillin","Amoxicillin","অ্যামোক্সিসিলিন","amoxicillin"],
+              ["gen-azithromycin","Azithromycin","অ্যাজিথ্রোমাইসিন","azithromycin"],
+              ["gen-doxycycline","Doxycycline","ডক্সিসাইক্লিন","doxycycline"],
+              ["gen-ciprofloxacin","Ciprofloxacin","সিপ্রোফ্লক্সাসিন","ciprofloxacin"],
+              ["gen-metronidazole","Metronidazole","মেট্রোনিডাজল","metronidazole"],
+              ["gen-albendazole","Albendazole","অ্যালবেন্ডাজল","albendazole"],
+              ["gen-mebendazole","Mebendazole","মেবেন্ডাজল","mebendazole"],
+              ["gen-ors","Oral Rehydration Salts","খাবার স্যালাইন","oral saline"],
+              ["gen-ferrous-sulfate","Ferrous Sulfate","ফেরাস সালফেট","ferrous sulfate"],
+              ["gen-folic-acid","Folic Acid","ফলিক অ্যাসিড","folic acid"],
+              ["gen-calcium-carbonate","Calcium Carbonate","ক্যালসিয়াম কার্বোনেট","calcium carbonate"],
+              ["gen-vitamin-d3","Cholecalciferol","ভিটামিন ডি৩","vitamin d3"]
+            ];
+            for(const [id,en,bn,banglish] of genericChecks){
+              for(const term of [en,bn,banglish]){
+                const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=medicine&limit=30");
+                if(!(found.results||[]).some(item=>item.entity_id===id)){
+                  throw new Error("Medicine search check failed for "+id+" query="+term+": "+JSON.stringify(found));
+                }
+              }
+            }
+            console.log("PASS: 25 generic medicines verified and indexed; 75 Bengali/English/Banglish search checks passed");
             const counts=diag.geography?.counts||{};
             for(const [key,value] of Object.entries({division:8,district:64,upazila:495,city_corporation:9,area:9})){
               if(Number(counts[key]||0)!==value)throw new Error("Geography "+key+" count mismatch: "+JSON.stringify(counts));
