@@ -19,7 +19,6 @@ main{max-width:1100px;margin:auto}.top,.row,.head{display:flex;justify-content:s
 <p class="foot">SJP TECHNOLOGIES · MediSondhan · সব অনুমোদন/প্রত্যাখ্যান Audit Log-এ সংরক্ষিত হয়।</p>
 </main><script>
 const API="https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev";
-const CENTRAL_API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
 const auth=document.getElementById("auth"),app=document.getElementById("app"),authStatus=document.getElementById("authStatus");
 let token="";
 async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||("HTTP "+r.status));return d}
@@ -29,10 +28,8 @@ async function connect(){
  if(!password){authStatus.textContent="পাসওয়ার্ড লিখুন।";return}
  const btn=document.getElementById("loginBtn");btn.disabled=true;authStatus.textContent="পাসওয়ার্ড যাচাই হচ্ছে…";
  try{
-  const login=await fetch(CENTRAL_API+"/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password}),cache:"no-store"});
-  const ld=await login.json();if(!login.ok||!ld.token)throw Error(ld.error||("Login HTTP "+login.status));
-  authStatus.textContent="লগইন সফল। নিরাপদ Dev সেশন তৈরি হচ্ছে…";
-  const exchange=await fetch(API+"/admin/sso/exchange",{method:"POST",headers:{Authorization:"Bearer "+ld.token},cache:"no-store"});
+  authStatus.textContent="Central Admin পাসওয়ার্ড যাচাই হচ্ছে…";
+  const exchange=await fetch(API+"/admin/sso/exchange",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password}),cache:"no-store"});
   const ed=await exchange.json();if(!exchange.ok||!ed.token)throw Error(ed.error||("Session setup HTTP "+exchange.status));
   token=ed.token;sessionStorage.setItem("sjp_medisondhan_standalone_session",token);
   document.getElementById("adminPassword").value="";
