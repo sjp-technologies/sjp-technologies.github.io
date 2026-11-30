@@ -68,3 +68,5 @@ CI production verification was expanded to assert the 77 verified doctor count, 
 Production D1 inventory after migration 0057: 88 stored doctor rows; 83 verified/published unique records; 5 duplicate committee rows remain pending. Production CI is set to assert these exact minimum counts and test sample doctor searches.
 
 CI search assertion uses the CMC roster's official spelling 'Mohammad Yunus' (not the alternate transliteration 'Mohammed Yunus').
+
+Canonical search-index ID for the Medicine faculty member is `cmc-medicine-mohammad-yunus`; English display spelling is `Mohammad Yunus`.
