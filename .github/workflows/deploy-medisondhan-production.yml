@@ -112,53 +112,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 d1 migrations apply medisondhan-prod --remote --config wrangler.production.toml
 
-      - name: Import official DGDA medicine registry into private review staging
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          node <<'NODE'
-          import fs from 'node:fs';
-          const sourceUrls = [
-            'https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit=100&page=1',
-            'https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit=100&page=1&verbose=true'
-          ];
-          let response, sourceUrl, lastError;
-          for (let attempt=1; attempt<=6; attempt++) {
-            for (const candidate of sourceUrls) {
-              try {
-                const res=await fetch(candidate,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(30000)});
-                if(res.ok){response=res;sourceUrl=candidate;break;}
-                lastError=new Error('DGHS OCL HTTP '+res.status+' at '+candidate);
-              } catch(e){lastError=e;}
-            }
-            if(response)break;
-            await new Promise(resolve=>setTimeout(resolve,attempt*5000));
-          }
-          if (!response) throw new Error('DGHS OCL registry unavailable after retries: '+String(lastError));
-          const payload = await response.json();
-          const concepts = Array.isArray(payload) ? payload : payload.results;
-          if (!Array.isArray(concepts) || concepts.length === 0) throw new Error('DGHS OCL registry returned no concepts');
-          const q = value => value == null ? 'NULL' : "'"+String(value).replace(/'/g,"''")+"'";
-          const statements = [];
-          for (const c of concepts) {
-            const code = String(c.id || c.code || '').trim();
-            const display = String(c.display_name || c.displayName || c.name || '').trim();
-            if (!code || !display) continue;
-            const conceptClass = c.concept_class || c.conceptClass || null;
-            const source = typeof c.source === 'string' ? c.source : (c.source?.id || null);
-            const owner = typeof c.owner === 'string' ? c.owner : (c.owner?.id || null);
-            const reference = c.concept_reference_url || c.url || null;
-            statements.push('INSERT INTO medicine_registry_staging(registry_code,display_name,concept_class,source_name,owner_name,concept_reference_url,source_url,raw_concept_json,import_status) VALUES('+[q(code),q(display),q(conceptClass),q(source),q(owner),q(reference),q(sourceUrl),q(JSON.stringify(c)),"'pending_review'"].join(',')+') ON CONFLICT(registry_code) DO NOTHING;');
-          }
-          if (!statements.length) throw new Error('No valid DGDA registry concepts could be staged');
-          fs.writeFileSync('/tmp/dgda-medicine-staging.sql', statements.join('\n')+'\n');
-          fs.writeFileSync('/tmp/dgda-import-count.txt', String(statements.length));
-          console.log('Prepared '+statements.length+' official DGDA registry concepts for private review staging.');
-          NODE
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --file /tmp/dgda-medicine-staging.sql
-          echo "DGDA_STAGED_COUNT=$(cat /tmp/dgda-import-count.txt)" >> "$GITHUB_ENV"
-
       - name: Deploy existing production Worker with isolated D1 binding
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
