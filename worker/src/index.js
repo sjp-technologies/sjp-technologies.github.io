@@ -185,6 +185,56 @@ export default {
       return json({ok:true,source:"DGHS OCL / DGDA Registered Drugs ValueSet",page,limit,received:concepts.length,staged:statements.length,skipped,totalStaged:count?.total||0,pendingReview:pending?.total||0,nextPage:concepts.length===limit?page+1:null,publiclyVisible:false,message:"সব রেকর্ড pending_review অবস্থায় রাখা হয়েছে; কোনো বিকল্প ব্র্যান্ড পাবলিক সার্চে প্রকাশ করা হয়নি।"},200,request);
     }catch(e){console.error("DGDA registry import failed",e);return json({error:"Registry import failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
+  // Owner-only verification workflow for facility and doctor records.
+  if(url.pathname==="/admin/verification-queue"&&request.method==="GET"){
+    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    const type=String(url.searchParams.get("type")||"all");
+    const allowed={facilities:"facilities",doctors:"doctors"};
+    if(type!=="all"&&!allowed[type])return json({error:"type must be facilities, doctors, or all"},400,request);
+    const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"50",10)||50));
+    const offset=Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0);
+    try{
+      const tables=type==="all"?["facilities","doctors"]:[allowed[type]];
+      const results=[];
+      for(const table of tables){
+        const rows=await env.MEDISONDHAN_DB.prepare("SELECT * FROM "+table+" WHERE verification_status='pending_review' ORDER BY created_at,id LIMIT ? OFFSET ?").bind(limit,offset).all();
+        for(const row of rows.results||[]){
+          let sourceRefs=[];try{sourceRefs=JSON.parse(row.source_refs_json||"[]")}catch{}
+          results.push({entityType:table,record:row,sourceRefs});
+        }
+      }
+      return json({ok:true,status:"pending_review",count:results.length,limit,offset,results},200,request);
+    }catch(e){return json({error:"Verification queue failed",detail:String(e?.message||e).slice(0,250)},502,request)}
+  }
+  if(url.pathname==="/admin/verify-record"&&request.method==="POST"){
+    if(request.headers.get("Origin")!==SITE_ORIGIN||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+    const table=String(body.entityType||""),id=String(body.id||"").trim(),decision=String(body.decision||"");
+    const note=String(body.reviewNote||"").trim();
+    const evidence=Array.isArray(body.evidenceUrls)?body.evidenceUrls.map(x=>String(x).trim()).filter(Boolean):[];
+    if(!["facilities","doctors"].includes(table))return json({error:"Only facility and doctor records can be reviewed here"},400,request);
+    if(!id||id.length>120)return json({error:"Valid record id is required"},400,request);
+    if(!["verified","rejected"].includes(decision))return json({error:"decision must be verified or rejected"},400,request);
+    if(note.length<10||note.length>1000)return json({error:"পর্যালোচনা নোট কমপক্ষে ১০ অক্ষরের হতে হবে"},400,request);
+    if(decision==="verified"&&evidence.length===0)return json({error:"Verified করতে অন্তত একটি নির্ভরযোগ্য প্রমাণের URL দিতে হবে"},400,request);
+    if(evidence.length>10||evidence.some(x=>x.length>1000||!/^https:\/\//i.test(x)))return json({error:"প্রমাণের URL অবশ্যই https দিয়ে শুরু হতে হবে; সর্বোচ্চ ১০টি"},400,request);
+    try{
+      const current=await env.MEDISONDHAN_DB.prepare("SELECT * FROM "+table+" WHERE id=?").bind(id).first();
+      if(!current)return json({error:"Record not found"},404,request);
+      if(current.verification_status!=="pending_review")return json({error:"শুধু pending_review রেকর্ড পর্যালোচনা করা যাবে",currentStatus:current.verification_status},409,request);
+      let oldRefs=[];try{oldRefs=JSON.parse(current.source_refs_json||"[]")}catch{}
+      const refs=[...new Set([...oldRefs,...evidence])];
+      const now=new Date().toISOString();
+      const before=JSON.stringify({verification_status:current.verification_status,source_refs:oldRefs});
+      const after=JSON.stringify({verification_status:decision,source_refs:refs,review_note:note,reviewed_at:now});
+      const update=await env.MEDISONDHAN_DB.prepare("UPDATE "+table+" SET verification_status=?,source_refs_json=?,last_verified_at=?,updated_at=?,updated_by='owner',data_version=data_version+1 WHERE id=? AND verification_status='pending_review'").bind(decision,JSON.stringify(refs),decision==="verified"?now:null,now,id).run();
+      if(Number(update.meta?.changes||0)!==1)return json({error:"Record changed during review; reload the queue"},409,request);
+      await env.MEDISONDHAN_DB.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner",decision==="verified"?"RECORD_VERIFIED":"RECORD_REJECTED",table,id,before,after).run();
+      return json({ok:true,id,entityType:table,verification_status:decision,sourceCount:refs.length,reviewedAt:now},200,request);
+    }catch(e){return json({error:"Record review failed",detail:String(e?.message||e).slice(0,250)},502,request)}
+  }
   if(url.pathname==="/admin/login"&&request.method==="POST"){
     if(request.headers.get("Origin")!==SITE_ORIGIN)return json({error:"Forbidden origin"},403);
     const clientIp=request.headers.get("CF-Connecting-IP")||"unknown";
