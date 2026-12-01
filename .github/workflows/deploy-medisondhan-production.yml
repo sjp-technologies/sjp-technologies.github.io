@@ -149,6 +149,15 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file metformin-curex-import.sql
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
 
+      - name: Import and publish Curex Omeprazole catalogue
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python scripts/import_omeprazole_curex.py
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file omeprazole-curex-import.sql
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
+
       - name: Deploy existing production Worker with isolated D1 binding
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -234,7 +243,11 @@ jobs:
               if(!(metforminBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
                 throw new Error("Metformin brands missing from public search: "+JSON.stringify(metforminBrands));
               }
-              for(const [id,term] of [["rangpur-raihan-ahmad","Raihan Ahmad"],["rangpur-shajadur-rahman","Shajadur Rahman"],["rangpur-abu-md-towab","Abu Md. Towab"]]){
+              const omeprazoleBrands=await get("/health-platform/search?q=Omeprazole&type=medicine&limit=30");
+            if(!(omeprazoleBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
+              throw new Error("Omeprazole brands missing from public search: "+JSON.stringify(omeprazoleBrands));
+            }
+            for(const [id,term] of [["rangpur-raihan-ahmad","Raihan Ahmad"],["rangpur-shajadur-rahman","Shajadur Rahman"],["rangpur-abu-md-towab","Abu Md. Towab"]]){
                 const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=doctor&limit=30");
                 if(!(found.results||[]).some(item=>item.entity_id===id)){
                   throw new Error("Rangpur doctor public search failed for "+id+": "+JSON.stringify(found));
