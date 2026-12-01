@@ -1,10 +1,14 @@
 const SITE_ORIGINS = new Set(["https://sjp-technologies.github.io", "https://medisondhan.github.io"]);
 const enc = new TextEncoder();
 const corsHeaders = (request) => ({
-  "Access-Control-Allow-Origin": SITE_ORIGINS.has(request.headers.get("Origin")) ? request.headers.get("Origin") : "null",
+  // MediSondhan's public search API is intentionally readable from the public
+  // website and browser clients. No cookie-based credentials are used.
+  // Wildcard avoids opaque-origin / mobile WebView origin mismatches that
+  // otherwise surface in browsers only as the unhelpful "Failed to fetch".
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  "Vary": "Origin",
+  "Access-Control-Max-Age": "86400",
   "Content-Type": "application/json; charset=utf-8"
 });
 function json(data,status=200,request=null) { const headers=request?corsHeaders(request):{"Access-Control-Allow-Origin":"*","Content-Type":"application/json; charset=utf-8"}; return new Response(JSON.stringify(data),{status,headers}); }
