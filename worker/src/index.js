@@ -194,6 +194,8 @@ export default {
     // D1 scans for common searches. Short TTL keeps newly published records fresh.
     const cacheUrl=new URL(url.toString());
     cacheUrl.searchParams.set("q",raw.toLocaleLowerCase().normalize("NFC"));
+    // Keep origin-specific CORS headers isolated in the edge cache.
+    cacheUrl.searchParams.set("_cache_origin",request.headers.get("Origin")||"");
     cacheUrl.searchParams.delete("debug");
     const cacheKey=new Request(cacheUrl.toString(),{method:"GET"});
     const searchCache=globalThis.caches?.default;
