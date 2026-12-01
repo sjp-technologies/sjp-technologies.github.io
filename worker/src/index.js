@@ -169,10 +169,11 @@ export default {
     const district=String(url.searchParams.get("district")||"").trim().slice(0,80);const facilityType=String(url.searchParams.get("facility_type")||"").trim();if(facilityType&&!["hospital","clinic","diagnostic_center","other"].includes(facilityType))return json({error:"Invalid facility type"},400,request);if(facilityType&&type!=="facility")return json({error:"facility_type is only valid for facility searches"},400,request);
     const tokens=raw.toLocaleLowerCase().normalize("NFC").split(/[\s,;|]+/).filter(Boolean).slice(0,8);
     if(!tokens.length)return json({error:"অনুসন্ধানের জন্য বৈধ শব্দ দিন"},400,request);
-    const searchable="LOWER(COALESCE(si.searchable_text,'')||' '||si.display_bn||' '||COALESCE(si.display_en,'')||' '||COALESCE(si.aliases_bn_json,'')||' '||COALESCE(si.aliases_en_json,'')||' '||COALESCE(si.aliases_banglish_json,''))";
-    const match=tokens.map(()=>searchable+" LIKE ?").join(" OR ");
-    const brandSearchable="LOWER(COALESCE(mb.brand_name_bn,'')||' '||COALESCE(mb.brand_name_en,'')||' '||COALESCE(mb.manufacturer_name_bn,'')||' '||COALESCE(mb.manufacturer_name_en,'')||' '||COALESCE(mb.aliases_bn_json,'')||' '||COALESCE(mb.aliases_en_json,'')||' '||COALESCE(mb.aliases_banglish_json,''))";
-    const brandMatch=tokens.map(()=>brandSearchable+" LIKE ?").join(" OR ");
+    // FTS5 performs indexed token/prefix lookups instead of scanning every
+    // search_index and medicine_brands row with leading-wildcard LIKE clauses.
+    const ftsQuery=tokens.map(token=>'"'+token.replace(/"/g,'""')+'"*').join(" OR ");
+    const match="si.id IN (SELECT rowid FROM search_index_fts WHERE search_index_fts MATCH ?)";
+    const brandMatch="mb.rowid IN (SELECT rowid FROM medicine_brands_fts WHERE medicine_brands_fts MATCH ?)";
     const typeClause=type?" AND si.entity_type = ?":"";
     const districtClause=district?" AND LOWER(COALESCE(si.district,'')) = LOWER(?)":"";const facilityTypeClause=facilityType?" AND EXISTS (SELECT 1 FROM facilities ff WHERE ff.id=si.entity_id AND ff.facility_type=?)":"";
     const verified=[
@@ -183,8 +184,8 @@ export default {
     // compound-SELECT term limit than desktop SQLite, so a six-way UNION fails.
     const verifiedClause=verified.map(([kind,table])=>"(si.entity_type='"+kind+"' AND EXISTS (SELECT 1 FROM "+table+" e WHERE e.id=si.entity_id AND e.verification_status='verified'))").join(" OR ");
     const args=[raw,raw,"%"+raw+"%","%"+raw+"%","%"+raw+"%","%"+raw+"%"];
-    for(const token of tokens)args.push("%"+token+"%");
-    for(const token of tokens)args.push("%"+token+"%");
+    args.push(ftsQuery);
+    args.push(ftsQuery);
     if(type)args.push(type);
     if(district)args.push(district);if(facilityType)args.push(facilityType);args.push(raw,raw,raw+"%",raw+"%");
     const limit=Math.min(30,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"20",10)||20));
