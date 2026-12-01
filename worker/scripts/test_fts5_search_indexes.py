@@ -63,7 +63,7 @@ def main() -> None:
     expect_match(db, "search_index_fts", '"saleheen"*', True)
 
     db.execute(
-        "UPDATE search_index SET display_en='Dr. Updated Neurologist' WHERE id=?",
+        "UPDATE search_index SET display_en='Dr. Updated Neurologist', aliases_en_json='[]', aliases_banglish_json='[]', normalized_tokens='updated neurologist' WHERE id=?",
         (doctor_id,),
     )
     expect_match(db, "search_index_fts", '"updated"*', True)
@@ -84,7 +84,7 @@ def main() -> None:
     expect_match(db, "medicine_brands_fts", '"eis"*', True)
 
     db.execute(
-        "UPDATE medicine_brands SET brand_name_en='Ace Plus' WHERE rowid=?",
+        "UPDATE medicine_brands SET brand_name_en='Ace Plus', aliases_en_json='[]', aliases_banglish_json='[]' WHERE rowid=?",
         (brand_rowid,),
     )
     expect_match(db, "medicine_brands_fts", '"plus"*', True)
