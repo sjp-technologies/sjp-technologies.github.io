@@ -67,6 +67,7 @@ jobs:
       - name: Validate Worker source and production baseline
         run: |
           node --check src/index.js
+          python scripts/test_fts5_search_indexes.py
           grep -q '^name = "sjp-website-api"$' wrangler.toml
           grep -q 'class_name = "VisitorStore"' wrangler.toml
           test -d migrations
