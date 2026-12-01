@@ -163,3 +163,37 @@ The latest migration sequence now includes:
 - One additional CMC Medicine doctor with verified Parkview chamber: Dr. Mohammad Rezaul Karim (migration 0070).
 
 Expected cumulative unique doctor records: **146** (83 baseline + 28 earlier CMC faculty + 34 new faculty + 1 chamber-verified CMC Medicine profile). Expected doctor profiles with chamber information: **5**, covering **7 chamber locations**. These totals are pending final production search verification and must not be described as complete chamber coverage for every doctor.
+
+
+## Rangpur Medical College Hospital directory — 1 December 2026
+
+### Previously published batch 1 — 3 doctors
+Migration `0073_add_rangpur_doctor_directory_batch1.sql` adds:
+- Dr. Raihan Ahmad — Assistant Professor (Medicine); MBBS, FCPS (Medicine), MD (Neurology), CCD (Diabetology); BMDC A62771 (number shown in the source listing; MediSondhan's independent BMDC check remains `not_checked`).
+- Dr. Md. Shajadur Rahman — Cardiology/Medicine; BMDC number not independently checked.
+- Dr. Abu Md. Towab — Cardiology/Diabetology; BMDC number not independently checked.
+
+The production workflow run `46596069551` completed successfully, including the production D1 migration and public-search checks for all three IDs. These three are therefore part of the published Rangpur directory; they were not merely candidates.
+
+### Additional published batch 2 — 4 doctors
+Migration `0076_add_rangpur_doctor_directory_batch2.sql` adds:
+- Dr. Shafiqus Saleheen — Associate Professor (Neurology); MBBS, BCS (Health), MD (Neurology).
+- Dr. Sukumar Roy — Associate Professor (Neurology); MBBS, BCS (Health), FCPS (Medicine), MD (Neurology).
+- Dr. Ashfaque Ahmmed — Assistant Professor (Neurology); MBBS, BCS (Health), FCPS (Medicine), MD (Neurology).
+- Dr. Rajkumar Roy — Assistant Professor (Neurosurgery); MBBS, MS (Neurosurgery).
+
+Cross-reference sources:
+- healthindex.bd doctor profiles for Shafiqus Saleheen, Sukumar Roy, Ashfaque Ahmmed and Rajkumar Roy.
+- iDoctor.bd for Shafiqus Saleheen and Rajkumar Roy.
+- DoctorBangladesh.bd for Sukumar Roy, Ashfaque Ahmmed and Rajkumar Roy.
+
+For batch 2, BMDC numbers are blank and `bmdc_check_status='not_checked'`; this is not a publication blocker. Chamber locations, visiting schedules and serial numbers have deliberately not been populated because provider-origin confirmation is still needed. Designation/qualification/affiliation are cross-referenced against multiple current professional directory listings; these are not claimed to be official college roster records.
+
+### Rangpur cumulative checkpoint
+- Published Rangpur doctor records before batch 2: 3.
+- Additional records committed in batch 2: 4.
+- Expected Rangpur total after successful production migration and search checks: **7**.
+- Chamber details independently confirmed from provider/doctor-owned sources: 0 in these two Rangpur batches.
+- Batch 2 production deployment and public-search verification: pending workflow completion at the time of this ledger update.
+
+Continue Rangpur research next. Do not start Dhaka Medical College until the Rangpur directory has been completed and reviewed.
