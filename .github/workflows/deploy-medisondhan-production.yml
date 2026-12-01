@@ -261,13 +261,21 @@ jobs:
             if(!(omeprazoleBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
               throw new Error("Omeprazole brands missing from public search: "+JSON.stringify(omeprazoleBrands));
             }
-            for(const [id,term] of [["rangpur-raihan-ahmad","Raihan Ahmad"],["rangpur-shajadur-rahman","Shajadur Rahman"],["rangpur-abu-md-towab","Abu Md. Towab"]]){
+            for(const [id,term] of [
+                ["rangpur-raihan-ahmad","Raihan Ahmad"],
+                ["rangpur-shajadur-rahman","Shajadur Rahman"],
+                ["rangpur-abu-md-towab","Abu Md. Towab"],
+                ["rangpur-shafiqus-saleheen","Shafiqus Saleheen"],
+                ["rangpur-sukumar-roy","Sukumar Roy"],
+                ["rangpur-ashfaque-ahmmed","Ashfaque Ahmmed"],
+                ["rangpur-rajkumar-roy","Rajkumar Roy"]
+              ]){
                 const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=doctor&limit=30");
                 if(!(found.results||[]).some(item=>item.entity_id===id)){
                   throw new Error("Rangpur doctor public search failed for "+id+": "+JSON.stringify(found));
                 }
               }
-              console.log("PASS: Metformin Bengali/English search and three Rangpur doctor records are publicly searchable");
+              console.log("PASS: Metformin Bengali/English search and seven Rangpur doctor records are publicly searchable");
 
             const brandInventory=diag.dataInventory?.medicine_brands||{};
             const publishedBrands=Number(brandInventory.byVerificationStatus?.verified||0);
