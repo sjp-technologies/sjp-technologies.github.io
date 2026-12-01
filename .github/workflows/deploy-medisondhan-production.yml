@@ -8,11 +8,11 @@ on:
       - ".github/workflows/deploy-medisondhan-production.yml"
   workflow_dispatch:
     inputs:
-    publish_catalogue:
-      description: 'Force re-import of all six medicine catalogues'
-      required: false
-      default: false
-      type: boolean
+      publish_catalogue:
+        description: 'Force re-import of all six medicine catalogues'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
