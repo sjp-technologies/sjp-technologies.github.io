@@ -158,6 +158,15 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file omeprazole-curex-import.sql
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
 
+      - name: Import and publish Curex Esomeprazole catalogue
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python scripts/import_esomeprazole_curex.py
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file esomeprazole-curex-import.sql
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
+
       - name: Deploy existing production Worker with isolated D1 binding
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -203,6 +212,7 @@ jobs:
               ["gen-cetirizine","Cetirizine","সিটিরিজিন","cetirizine"],
               ["gen-loratadine","Loratadine","লোরাটাডিন","loratadine"],
               ["gen-omeprazole","Omeprazole","ওমিপ্রাজল","omeprazole"],
+              ["gen-esomeprazole","Esomeprazole","এসোমেপ্রাজল","esomeprazole"],
               ["gen-pantoprazole","Pantoprazole","প্যান্টোপ্রাজল","pantoprazole"],
               ["gen-famotidine","Famotidine","ফ্যামোটিডিন","famotidine"],
               ["gen-metformin","Metformin","মেটফরমিন","metformin"],
@@ -232,7 +242,7 @@ jobs:
                 }
               }
             }
-            console.log("PASS: 25 generic medicines verified and indexed; 75 Bengali/English/Banglish search checks passed");
+            console.log("PASS: "+genericChecks.length+" generic medicines verified and indexed; "+(genericChecks.length*3)+" Bengali/English/Banglish search checks passed");
               for(const term of ["Metformin","মেটফরমিন","metformin"]){
                 const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=medicine&limit=30");
                 if(!(found.results||[]).some(item=>item.entity_id==="gen-metformin")){
@@ -243,7 +253,11 @@ jobs:
               if(!(metforminBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
                 throw new Error("Metformin brands missing from public search: "+JSON.stringify(metforminBrands));
               }
-              const omeprazoleBrands=await get("/health-platform/search?q=Omeprazole&type=medicine&limit=30");
+              const esomeprazoleBrands=await get("/health-platform/search?q=Esomeprazole&type=medicine&limit=30");
+            if(!(esomeprazoleBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
+              throw new Error("Esomeprazole brands missing from public search: "+JSON.stringify(esomeprazoleBrands));
+            }
+            const omeprazoleBrands=await get("/health-platform/search?q=Omeprazole&type=medicine&limit=30");
             if(!(omeprazoleBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
               throw new Error("Omeprazole brands missing from public search: "+JSON.stringify(omeprazoleBrands));
             }
