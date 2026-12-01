@@ -9,7 +9,7 @@ from urllib.parse import urljoin
 from hashlib import sha256
 import json, re
 
-URL = "https://curex.bd/generics/9925/esesomeprazole/brand-names"
+URL = "https://curex.bd/generics/9925/esomeprazole/brand-names"
 req = Request(URL, headers={"User-Agent":"Mozilla/5.0 MediSondhanCatalogueImporter/1.0","Accept":"text/html"})
 with urlopen(req, timeout=45) as response:
     page = response.read()
