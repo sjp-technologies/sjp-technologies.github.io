@@ -7,6 +7,12 @@ on:
       - "worker/**"
       - ".github/workflows/deploy-medisondhan-production.yml"
   workflow_dispatch:
+    inputs:
+      publish_catalogue:
+        description: 'Force re-import of all six medicine catalogues'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -26,15 +32,42 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: production/medisondhan
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
+      - name: Detect whether medicine catalogues need re-importing
+        id: catalogue
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUBLISH_CATALOGUE: ${{ inputs.publish_catalogue }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$PUBLISH_CATALOGUE" = "true" ]; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            CHANGED_FILES="$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")"
+            if printf '%s\n' "$CHANGED_FILES" | grep -Fq 'worker/scripts/import_'; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
       - name: Validate Worker source and production baseline
         run: |
           node --check src/index.js
+          python3 scripts/test_fts5_search_indexes.py
           grep -q '^name = "sjp-website-api"$' wrangler.toml
           grep -q 'class_name = "VisitorStore"' wrangler.toml
           test -d migrations
@@ -113,6 +146,7 @@ jobs:
         run: npx --yes wrangler@4 d1 migrations apply medisondhan-prod --remote --config wrangler.production.toml
 
       - name: Import and publish Curex Paracetamol catalogue
+        if: steps.catalogue.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -123,6 +157,7 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
 
       - name: Import and publish Curex Ibuprofen catalogue
+        if: steps.catalogue.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -132,6 +167,7 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
 
       - name: Import and publish Curex Cetirizine catalogue
+        if: steps.catalogue.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -141,6 +177,7 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
 
       - name: Import and publish Curex Metformin catalogue
+        if: steps.catalogue.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -150,6 +187,7 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
 
       - name: Import and publish Curex Omeprazole catalogue
+        if: steps.catalogue.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -159,6 +197,7 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
 
       - name: Import and publish Curex Esomeprazole catalogue
+        if: steps.catalogue.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
