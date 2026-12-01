@@ -55,7 +55,17 @@ jobs:
             fi
           elif [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" | grep -Eq '^worker/scripts/import_(paracetamol|ibuprofen|cetirizine|metformin|omeprazole|esomeprazole)_curex\\.py
+          else
+            CHANGED_FILES="$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")"
+            if printf '%s\n' "$CHANGED_FILES" | grep -Fq 'worker/scripts/import_'; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Validate Worker source and production baseline
+        run: |
           node --check src/index.js
           grep -q '^name = "sjp-website-api"$' wrangler.toml
           grep -q 'class_name = "VisitorStore"' wrangler.toml
