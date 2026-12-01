@@ -426,9 +426,3 @@ jobs:
             console.log("PASS: verified-only emergency 999 search");
           })().catch(e=>{console.error(e.stack||e);process.exit(1)});
           NODE
-; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-
