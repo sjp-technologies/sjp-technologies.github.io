@@ -224,23 +224,23 @@ jobs:
               }
             }
             console.log("PASS: 25 generic medicines verified and indexed; 75 Bengali/English/Banglish search checks passed");
-  for(const term of ["Metformin","মেটফরমিন","metformin"]){
-    const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=medicine&limit=30");
-    if(!(found.results||[]).some(item=>item.entity_id==="gen-metformin")){
-      throw new Error("Metformin generic search failed: "+term+" "+JSON.stringify(found));
-    }
-  }
-  const metforminBrands=await get("/health-platform/search?q=Metformin&type=medicine&limit=30");
-  if(!(metforminBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
-    throw new Error("Metformin brands missing from public search: "+JSON.stringify(metforminBrands));
-  }
-  for(const [id,term] of [["rangpur-raihan-ahmad","Raihan Ahmad"],["rangpur-shajadur-rahman","Shajadur Rahman"],["rangpur-abu-md-towab","Abu Md. Towab"]]){
-    const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=doctor&limit=30");
-    if(!(found.results||[]).some(item=>item.entity_id===id)){
-      throw new Error("Rangpur doctor public search failed for "+id+": "+JSON.stringify(found));
-    }
-  }
-  console.log("PASS: Metformin Bengali/English search and three Rangpur doctor records are publicly searchable");
+              for(const term of ["Metformin","মেটফরমিন","metformin"]){
+                const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=medicine&limit=30");
+                if(!(found.results||[]).some(item=>item.entity_id==="gen-metformin")){
+                  throw new Error("Metformin generic search failed: "+term+" "+JSON.stringify(found));
+                }
+              }
+              const metforminBrands=await get("/health-platform/search?q=Metformin&type=medicine&limit=30");
+              if(!(metforminBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
+                throw new Error("Metformin brands missing from public search: "+JSON.stringify(metforminBrands));
+              }
+              for(const [id,term] of [["rangpur-raihan-ahmad","Raihan Ahmad"],["rangpur-shajadur-rahman","Shajadur Rahman"],["rangpur-abu-md-towab","Abu Md. Towab"]]){
+                const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=doctor&limit=30");
+                if(!(found.results||[]).some(item=>item.entity_id===id)){
+                  throw new Error("Rangpur doctor public search failed for "+id+": "+JSON.stringify(found));
+                }
+              }
+              console.log("PASS: Metformin Bengali/English search and three Rangpur doctor records are publicly searchable");
 
             const brandInventory=diag.dataInventory?.medicine_brands||{};
             const publishedBrands=Number(brandInventory.byVerificationStatus?.verified||0);
