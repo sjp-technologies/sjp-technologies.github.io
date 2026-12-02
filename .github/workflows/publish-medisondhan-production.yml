@@ -112,3 +112,9 @@ jobs:
             TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" live CORS search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" CORS search OK; results:",x.results.length)'
           done
           echo "Published page + live search CORS verification passed"
+      - name: Audit published production catalogue inventory
+        run: |
+          set -euo pipefail
+          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 "$API/health-platform/diagnostics" -o /tmp/medisondhan-inventory.json
+          node -e 'const x=require("/tmp/medisondhan-inventory.json"); if(!x.ok) throw Error("D1 inventory check failed: "+JSON.stringify(x)); console.log("LIVE PRODUCTION CONTENT INVENTORY"); console.log(JSON.stringify({dataInventory:x.dataInventory,searchIndex:x.searchIndex},null,2));'
