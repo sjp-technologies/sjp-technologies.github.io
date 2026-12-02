@@ -1,1 +1,2 @@
 Final production restore: MediSondhan API is the active Worker deployment; legacy generic Worker must not replace it.
+Route normalization publish request: 2026-12-02T17:00+06:00
