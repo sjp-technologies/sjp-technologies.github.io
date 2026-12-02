@@ -1,4 +1,5 @@
 name: Publish MediSondhan to Production
+# Protected production pipeline: only this workflow may deploy the shared Worker.
 
 on:
   push:
