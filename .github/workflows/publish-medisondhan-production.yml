@@ -99,12 +99,17 @@ jobs:
           SITE="https://medisondhan.github.io"
           API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
           for page in medicines.html doctors.html hospitals.html diagnostic-tests.html; do
-            echo "Checking published page: $page"
-            curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 3 "$SITE/$page" -o "/tmp/$page"
-            grep -q 'health-platform/search\|health-platform/detail' "/tmp/$page"
-            grep -q 'sjp-website-api.shahjalalpramanik-bpl.workers.dev' "/tmp/$page"
-            echo "$page published and contains live API wiring"
+            echo "Checking published information page: $page"
+            curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 "$SITE/$page" -o "/tmp/$page"
+            grep -q "https://medisondhan.github.io/$page" "/tmp/$page"
+            grep -q 'href="/' "/tmp/$page"
+            echo "$page published with canonical URL and homepage search link"
           done
+          echo "Checking homepage contains the live search application"
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 "$SITE/" -o /tmp/primary-index.html
+          grep -q 'health-platform/search' /tmp/primary-index.html
+          grep -q 'sjp-website-api.shahjalalpramanik-bpl.workers.dev' /tmp/primary-index.html
+          echo "Primary homepage live search wiring OK"
           for spec in "medicine:Paracetamol" "doctor:বিনয় পাল" "facility:hospital" "diagnostic_test:CBC"; do
             TYPE="${spec%%:*}"
             QUERY="${spec#*:}"
