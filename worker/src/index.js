@@ -177,7 +177,9 @@ export default {
     // so queries such as "ডাক্তার বিনয় পাল" match the indexed name "বিনয় পাল".
     const normalizedRaw=raw.toLocaleLowerCase().normalize("NFC").replace(/য়/g,"য়").replace(/[।.,]+/g," ");
     const ignoredTerms=new Set(["ডাক্তার","ডা","ডা.","ডক্টর","অধ্যাপক","প্রফেসর","প্রফ","doctor","dr","dr.","prof","prof.","professor"]);
-    const tokens=normalizedRaw.split(/[\s,;|]+/).filter(token=>token&&!ignoredTerms.has(token)).slice(0,8);
+    const allTokens=normalizedRaw.split(/[\s,;|]+/).filter(Boolean);
+    const meaningfulTokens=allTokens.filter(token=>!ignoredTerms.has(token));
+    const tokens=(meaningfulTokens.length?meaningfulTokens:allTokens).slice(0,8);
     if(!tokens.length)return json({error:"অনুসন্ধানের জন্য বৈধ শব্দ দিন"},400,request);
     const searchable="LOWER(COALESCE(si.searchable_text,'')||' '||si.display_bn||' '||COALESCE(si.display_en,'')||' '||COALESCE(si.aliases_bn_json,'')||' '||COALESCE(si.aliases_en_json,'')||' '||COALESCE(si.aliases_banglish_json,''))";
     const match=tokens.map(()=>"instr("+searchable+",?)>0").join(" AND ");
