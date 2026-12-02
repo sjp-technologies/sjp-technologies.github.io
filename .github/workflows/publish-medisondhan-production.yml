@@ -145,7 +145,7 @@ jobs:
             ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
             curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 -D /tmp/doctor-search-headers -o /tmp/doctor-search-body -H "Origin: $ORIGIN" "$API/health-platform/search?q=$ENCODED&type=doctor"
             grep -qi "^access-control-allow-origin: $ORIGIN" /tmp/doctor-search-headers
-            QUERY="$QUERY" node -e 'const x=require("/tmp/doctor-search-body");const ok=x.ok===true&&Array.isArray(x.results);console.log("Doctor search",JSON.stringify({query:process.env.QUERY,http:"200",count:x.count,ok}));if(!ok)throw Error(JSON.stringify(x))'
+            QUERY="$QUERY" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/doctor-search-body","utf8"));const ok=x.ok===true&&Array.isArray(x.results);console.log("Doctor search",JSON.stringify({query:process.env.QUERY,http:"200",count:x.count,ok}));if(!ok)throw Error(JSON.stringify(x))'
           done
           echo "Checking browser preflight"
           curl --silent --show-error -D /tmp/doctor-options-headers -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: accept" "$API/health-platform/search"
