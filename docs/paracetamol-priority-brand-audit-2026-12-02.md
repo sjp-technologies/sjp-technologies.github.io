@@ -1,38 +1,49 @@
-# Paracetamol priority-brand audit — 2026-12-02
+# Paracetamol priority brand audit — 2026-12-02
 
-## Scope
-First-priority user-requested brands: Ace, Fast, Xcel, Reset, Renova. This is a candidate-level audit only. No product is marked verified or published by this note.
+## Scope and outcome
+User-prioritized brand families: **Ace, Fast, Xcel, Reset, Renova**. The audit now follows the approved policy: DGDA registration lookup is not a prerequisite when reliable manufacturer documentation and a trusted medicine directory agree on product identity.
 
-## Findings from current public cross-checks
+- **40 product variants** added to the development database as `verified` in migration `0053_paracetamol_priority_brands_batch1.sql`.
+- Each dosage form and strength is a separate product record.
+- Registration number is left NULL where no independently verified number was recorded.
+- Combination products (for example, Fast Plus / Renova Plus) are excluded because they are not Paracetamol-only products.
+- No claim is made that these 40 records have direct DGDA registry confirmation.
 
-| Brand family | Publicly listed candidate variants | Manufacturer shown by public directory | Evidence status |
-|---|---|---|---|
-| Ace | IV infusion 10 mg/ml; 1 gm/100 ml; other Ace/Ace XR/Ace Power variants require exact per-product review | Square Pharmaceuticals PLC | Third-party candidate evidence only |
-| Fast | Tablet 665 mg; drops 80 mg/ml; syrup 120 mg/5 ml; suppositories 125/250/500 mg; Fast One 1000 mg tablet; other variants need exact review | ACME Laboratories Ltd. | Third-party candidate evidence only |
-| Xcel | Syrup/suspension 120 mg/5 ml; suppository 125 mg; Xcel 500 suppository; Xcel ER 665 mg tablet; Xcel PD drops 80 mg/ml | Advanced Chemical Industries PLC (ACI) | Third-party candidate evidence only |
-| Reset | Tablet 500 mg; suspension/syrup 120 mg/5 ml; paediatric drops 80 mg/ml; IV infusion 10 mg/ml (1 gm/100 ml); Reset ER 665 mg tablet | Incepta Pharmaceuticals Ltd. | Third-party candidate evidence only |
-| Renova | Tablet 500 mg; syrup/suspension 120 mg/5 ml; paediatric drops 80 mg/ml; suppositories 60/125/250/500 mg; IV infusion 10 mg/ml (1 gm/100 ml); Renova Max 1000 mg tablet; Renova XR 665 mg tablet | Opsonin Pharma Ltd. | Third-party candidate evidence only |
+## Product counts by brand family
 
-## Important verification boundary
-- DGHS's Bangladesh Core FHIR IG v0.5.0 identifies the national DGDA Registered Drugs ValueSet as containing 39,196 finished pharmaceutical product concepts maintained in the national OCL terminology server.
-- The official ValueSet page says validation/lookup is performed against the national OCL terminology server and that full ValueSet expansion is not supported due to size.
-- The official OCL collection web UI loads as a JavaScript app in the available browser view; direct concept-query results were not retrievable in this pass.
-- Third-party directories (RxAI Practice, MedEx, Curex BD, DIMS) list the candidate products and, in some cases, display DGDA registration claims/IDs. These are discovery/cross-check leads, not a substitute for a direct national registry concept match.
-- Therefore **0 of these priority brand variants are promoted to verified/published in this pass**. No registration number is inferred or copied as an official confirmation.
+| Brand family | Published variants | Included forms |
+|---|---:|---|
+| Ace / Ace Power / Ace XR | 10 | Tablet 500 mg; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; suppositories 125/250/500 mg; IV infusion 10 mg/ml; Ace Power 1000 mg tablet; Ace XR 665 mg ER tablet |
+| Fast / Fast One / Fast XR | 8 | Tablet 500 mg; Fast One 1000 mg tablet; suspension 120 mg/5 ml; drops 80 mg/ml; suppositories 125/250/500 mg; Fast XR 665 mg ER tablet |
+| Xcel | 7 | Tablet 500 mg; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; dispersible tablet 120 mg; suppositories 125/250 mg |
+| Reset / Reset ER | 5 | Tablet 500 mg; syrup 120 mg/5 ml; drops 80 mg/ml; IV infusion 10 mg/ml; Reset ER 665 mg tablet |
+| Renova / Renova IV | 10 | Tablet 500 mg; XR 665 mg ER tablet; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; suppositories 60/125/250/500 mg; IV infusion 10 mg/ml |
+| **Total** | **40** | |
 
-## Next verification actions
-1. Obtain searchable access to the national OCL concept endpoint or an official DGDA/OCL export.
-2. Search each exact brand and manufacturer; retrieve full concept metadata for every strength/form.
-3. Match generic, active ingredient, strength, dosage form, manufacturer, product identity and registration identifier.
-4. Publish only individually matched records; retain all others as pending_review.
-5. Continue with the remaining Paracetamol candidates only after the five priority brand families have been processed.
+## Variants held back
+These candidates were not included in the 40 verified records because the available cross-check was insufficiently clear or manufacturer evidence did not align on the exact presentation:
+- Xcel ER 665 mg tablet — listed by third-party directories, but not included in this batch without a matching manufacturer product monograph.
+- Renova Max 1000 mg tablet — listed by MedEx; held until exact manufacturer composition/presentation can be confirmed from its product insert.
 
-## Sources consulted
-- DGHS DGDA Registered Drugs ValueSet: https://fhir.dghs.gov.bd/core/ValueSet-dgda-registered-drugs.html
-- National OCL collection: https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/
-- OCL collections API reference: https://docs.openconceptlab.org/en/latest/oclapi/apireference/collections.html
-- OCL concepts API reference: https://docs.openconceptlab.org/en/latest/oclapi/apireference/concepts.html
-- RxAI Practice Paracetamol brand listings: https://practice.rxai.bd/drugs/brands/41692-reset and https://practice.rxai.bd/drugs/brands/33251-paracetamol
-- MedEx Paracetamol brand listings: https://medex.com.bd/index.php/generics/860/paracetamol/brand-names
-- Curex BD Reset IV listing: https://curex.bd/brands/147479/reset-10-mgml
-- Curex BD Renova IV listing: https://curex.bd/brands/212638/renova-iv-1-gm100-ml
+These are pending candidates, not rejected products.
+
+## Verification sources
+Manufacturer sources used as primary product evidence:
+- Square Pharmaceuticals — Ace composition leaflet: https://squarepharma.com.bd/downloads/AceXR.pdf
+- ACME Laboratories — Fast composition leaflet: https://www.acmeglobal.com/wp-content/uploads/2025/01/Fast-Final.pdf
+- ACME Laboratories — Fast XR product page: https://www.acmeglobal.com/products/pharmaceuticals/brand/fast-xr/
+- ACI — Xcel Paracetamol product leaflet: https://www.aci-bd.com/Generic/Paracetamol.pdf
+- ACI — product portfolio confirming Xcel dispersible tablet and suppositories: https://www.aci-bd.com/ACIProductList.pdf
+- Incepta Pharmaceuticals — Reset: https://www.inceptapharma.com/product-details.php?pid=111
+- Incepta Pharmaceuticals — Reset ER: https://www.inceptapharma.com/product-details.php?pid=702
+- Incepta Pharmaceuticals — Reset IV: https://www.inceptapharma.com/product-details.php?pid=490
+- Opsonin Pharma — Renova composition leaflet: https://www.opsonin-pharma.com/uploads/pdf/pdf_1613639592.pdf
+- Opsonin Pharma — Renova IV composition leaflet: https://www.opsonin-pharma.com/uploads/pdf/pdf_1765190217.pdf
+- MedEx Bangladesh — cross-check of brand names, dosage forms, strengths and manufacturers: https://medex.com.bd/generics/860/paracetamol/brand-names
+
+## Development deployment
+Migration: `worker/migrations/0053_paracetamol_priority_brands_batch1.sql`
+Branch: `feature/medisondhan-dev-worker`
+Commit: `2cd066518efc6144828a2db5a4a6c9a09ba28e60`
+
+Deployment is not yet reported as complete in this audit note; verify the isolated development D1 migration and medicine search before calling the records live in the development preview. Production remains untouched.
