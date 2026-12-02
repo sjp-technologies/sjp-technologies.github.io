@@ -9,7 +9,7 @@ INSERT OR IGNORE INTO medicines
 VALUES
 ('med-paracetamol-generic','প্যারাসিটামল','Paracetamol',
 '["এস","এস পাওয়ার","এস এক্সআর","ফাস্ট","ফাস্ট ওয়ান","ফাস্ট এক্সআর","এক্সসেল","রিসেট","রিসেট ইআর","রেনোভা","রেনোভা আইভি"]',
-'["Ace","Ace Power","Ace XR","Fast","Fast One","Fast XR","Xcel","Reset","Reset ER","Renova","Renova IV"]',
+'["Ace","Ace Power","Ace XR","Fast","Fast One","Fast XR","Xcel","Reset","Reset ER","Renova","Renova IV","Renova Max"]',
 'verified',
 '[{"title":"Bangladesh manufacturer product monographs and MedEx cross-check","publisher":"Square Pharmaceuticals; ACME Laboratories; ACI; Incepta Pharmaceuticals; Opsonin Pharma; MedEx","source_url":"https://medex.com.bd/generics/860/paracetamol/brand-names","accessed_at":"2026-12-02"}]',
 '2026-12-02','system-seed','system-seed');
@@ -79,4 +79,25 @@ SET aliases_bn_json='["প্যারাসিটামল","এস","ফাস
     aliases_banglish_json='["paracetamol","parasitamol","ace","fast","xcel","reset","renova"]',
     normalized_tokens='প্যারাসিটামল paracetamol acetaminophen ace fast xcel reset renova',
     searchable_text='প্যারাসিটামল Paracetamol acetaminophen Ace Fast Xcel Reset Renova'
+WHERE entity_type='medicine' AND entity_id='med-paracetamol-generic';
+
+
+-- Added after direct manufacturer leaflet confirmation (Opsonin Renova Max insert).
+INSERT OR IGNORE INTO medicine_brands
+(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,dosage_form,strength,registration_number,verification_status,source_refs_json,last_verified_at,active_ingredients_json,product_category)
+VALUES
+('paracetamol-renova-max-tablet-1000-mg','med-paracetamol-generic','রেনোভা ম্যাক্স','Renova Max','অপসোনিন ফার্মা লিমিটেড','Opsonin Pharma Limited','Tablet','1000 mg',NULL,'verified','[{"title":"Renova Max 1000 mg tablet composition insert","publisher":"Opsonin Pharma Limited","source_url":"https://www.opsonin-pharma.com/uploads/pdf/pdf_1765190522.pdf","accessed_at":"2026-12-02"},{"title":"Renova Max manufacturer and presentation cross-check","publisher":"RxAI Practice","source_url":"https://practice.rxai.bd/drugs/brands/29248-atp","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human');
+
+UPDATE medicines
+SET brand_names_bn_json='["এস","এস পাওয়ার","এস এক্সআর","ফাস্ট","ফাস্ট ওয়ান","ফাস্ট এক্সআর","এক্সসেল","রিসেট","রিসেট ইআর","রেনোভা","রেনোভা আইভি","রেনোভা ম্যাক্স"]',
+    brand_names_en_json='["Ace","Ace Power","Ace XR","Fast","Fast One","Fast XR","Xcel","Reset","Reset ER","Renova","Renova IV","Renova Max"]',
+    updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+WHERE id='med-paracetamol-generic';
+
+UPDATE search_index
+SET aliases_bn_json='["প্যারাসিটামল","এস","ফাস্ট","এক্সসেল","রিসেট","রেনোভা","রেনোভা ম্যাক্স"]',
+    aliases_en_json='["paracetamol","acetaminophen","Ace","Fast","Xcel","Reset","Renova","Renova Max"]',
+    aliases_banglish_json='["paracetamol","parasitamol","ace","fast","xcel","reset","renova","renova max"]',
+    normalized_tokens='প্যারাসিটামল paracetamol acetaminophen ace fast xcel reset renova renova max',
+    searchable_text='প্যারাসিটামল Paracetamol acetaminophen Ace Fast Xcel Reset Renova Renova Max'
 WHERE entity_type='medicine' AND entity_id='med-paracetamol-generic';
