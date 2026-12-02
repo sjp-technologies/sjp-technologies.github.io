@@ -44,6 +44,6 @@ Manufacturer sources used as primary product evidence:
 ## Development deployment
 Migration: `worker/migrations/0053_paracetamol_priority_brands_batch1.sql`
 Branch: `feature/medisondhan-dev-worker`
-Commit: `2cd066518efc6144828a2db5a4a6c9a09ba28e60`
+Commit: `956c156e99c7adf81d66d0256e313aa101b7bd12`
 
-Deployment is not yet reported as complete in this audit note; verify the isolated development D1 migration and medicine search before calling the records live in the development preview. Production remains untouched.
+The latest migration commit is on the development branch and matches the isolated development deployment workflow's push trigger. The connected GitHub status endpoint has not yet exposed a run/check result, so D1 application and live search are **not yet confirmed**. Production remains untouched.
