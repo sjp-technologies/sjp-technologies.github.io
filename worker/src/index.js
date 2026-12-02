@@ -80,6 +80,11 @@ export default {
   const url=new URL(request.url);
   // Normalize trailing slashes so browser/proxy URL variants reach the same API routes.
   url.pathname=url.pathname.replace(/\/+$/,"")||"/";
+  // Accept category-site/proxy prefixes as well as the canonical API path.
+  // Some static-hosting/browser entry paths can preserve a /medisondhan prefix.
+  for (const route of ["/health-platform/search","/health-platform/detail"]) {
+    if (url.pathname !== route && url.pathname.endsWith(route)) { url.pathname = route; break; }
+  }
   if(url.pathname==="/"&&env.ASSETS){
     return env.ASSETS.fetch(request);
   }
