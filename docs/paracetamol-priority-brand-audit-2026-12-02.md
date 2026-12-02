@@ -3,7 +3,7 @@
 ## Scope and outcome
 User-prioritized brand families: **Ace, Fast, Xcel, Reset, Renova**. The audit now follows the approved policy: DGDA registration lookup is not a prerequisite when reliable manufacturer documentation and a trusted medicine directory agree on product identity.
 
-- **40 product variants** added to the development database as `verified` in migration `0053_paracetamol_priority_brands_batch1.sql`.
+- **41 product variants** added to the development database as `verified` in migration `0053_paracetamol_priority_brands_batch1.sql`.
 - Each dosage form and strength is a separate product record.
 - Registration number is left NULL where no independently verified number was recorded.
 - Combination products (for example, Fast Plus / Renova Plus) are excluded because they are not Paracetamol-only products.
@@ -17,15 +17,15 @@ User-prioritized brand families: **Ace, Fast, Xcel, Reset, Renova**. The audit n
 | Fast / Fast One / Fast XR | 8 | Tablet 500 mg; Fast One 1000 mg tablet; suspension 120 mg/5 ml; drops 80 mg/ml; suppositories 125/250/500 mg; Fast XR 665 mg ER tablet |
 | Xcel | 7 | Tablet 500 mg; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; dispersible tablet 120 mg; suppositories 125/250 mg |
 | Reset / Reset ER | 5 | Tablet 500 mg; syrup 120 mg/5 ml; drops 80 mg/ml; IV infusion 10 mg/ml; Reset ER 665 mg tablet |
-| Renova / Renova IV | 10 | Tablet 500 mg; XR 665 mg ER tablet; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; suppositories 60/125/250/500 mg; IV infusion 10 mg/ml |
-| **Total** | **40** | |
+| Renova / Renova IV / Renova Max | 11 | Tablet 500 mg; XR 665 mg ER tablet; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; suppositories 60/125/250/500 mg; IV infusion 10 mg/ml |
+| **Total** | **41** | |
 
 ## Variants held back
 These candidates were not included in the 40 verified records because the available cross-check was insufficiently clear or manufacturer evidence did not align on the exact presentation:
 - Xcel ER 665 mg tablet — listed by third-party directories, but not included in this batch without a matching manufacturer product monograph.
-- Renova Max 1000 mg tablet — listed by MedEx; held until exact manufacturer composition/presentation can be confirmed from its product insert.
 
-These are pending candidates, not rejected products.
+
+Xcel ER 665 mg remains a pending candidate, not a rejected product. Renova Max 1000 mg has now been added after its manufacturer insert confirmed Paracetamol BP 1000 mg per tablet.
 
 ## Verification sources
 Manufacturer sources used as primary product evidence:
@@ -39,6 +39,7 @@ Manufacturer sources used as primary product evidence:
 - Incepta Pharmaceuticals — Reset IV: https://www.inceptapharma.com/product-details.php?pid=490
 - Opsonin Pharma — Renova composition leaflet: https://www.opsonin-pharma.com/uploads/pdf/pdf_1613639592.pdf
 - Opsonin Pharma — Renova IV composition leaflet: https://www.opsonin-pharma.com/uploads/pdf/pdf_1765190217.pdf
+- Opsonin Pharma — Renova Max 1000 mg tablet composition insert: https://www.opsonin-pharma.com/uploads/pdf/pdf_1765190522.pdf
 - MedEx Bangladesh — cross-check of brand names, dosage forms, strengths and manufacturers: https://medex.com.bd/generics/860/paracetamol/brand-names
 
 ## Development deployment
@@ -51,3 +52,10 @@ The latest migration commit is on the development branch and matches the isolate
 
 ## Deployment retry trigger — 2026-12-02
 A new development-branch commit was created to re-trigger the isolated development deployment workflow for migration 0053. This is a deployment request/retry record only; it does not itself prove that the migration ran. Confirm the workflow result and live D1/search before calling the records published.
+
+
+## Latest catalogue addition
+- Added **Renova Max 1000 mg tablet** as product row `paracetamol-renova-max-tablet-1000-mg` in migration 0053.
+- Manufacturer insert confirms each tablet contains Paracetamol BP 1000 mg; manufacturer: Opsonin Pharma Limited.
+- Registration number remains NULL because no independently verified registration number was recorded.
+- Migration commit: `7d70a9147ff9b4e11a1806a884e8291fe7d58d6b`.
