@@ -1,0 +1,86 @@
+name: MediSondhan Live Browser Regression
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "medicines.html"
+      - "doctors.html"
+      - "hospitals.html"
+      - "diagnostic-tests.html"
+      - "record.html"
+      - ".github/workflows/publish-medisondhan-production.yml"
+      - ".github/workflows/medisondhan-browser-regression.yml"
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-live-browser-regression
+  cancel-in-progress: false
+
+jobs:
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout published site
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test all live category searches and detail pages
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const base = 'https://sjp-technologies.github.io';
+          const cases = [
+            {name:'medicine', path:'/medicines.html', query:'Paracetamol', expectResult:true, detailType:'medicine'},
+            {name:'doctor', path:'/doctors.html', query:'বিনয় পাল', expectResult:true, detailType:'doctor'},
+            {name:'facility', path:'/hospitals.html', query:'hospital', expectResult:true, detailType:'facility'},
+            {name:'diagnostic_test', path:'/diagnostic-tests.html', query:'CBC', expectResult:false}
+          ];
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const errors=[];
+            try {
+              for (const item of cases) {
+                const page=await browser.newPage();
+                page.on('pageerror',e=>errors.push(item.name+' pageerror: '+e.message));
+                page.on('requestfailed',r=>errors.push(item.name+' requestfailed: '+r.url()+' '+(r.failure()?.errorText||'')));
+                const apiStatuses=[];
+                page.on('response',r=>{if(r.url().includes('/health-platform/'))apiStatuses.push(r.status())});
+                await page.goto(base+item.path,{waitUntil:'domcontentloaded',timeout:45000});
+                await page.locator('#q').fill(item.query);
+                await page.locator('#f button').click();
+                await page.waitForFunction(()=>{const s=document.querySelector('#s')?.textContent||'';return s.includes('যাচাইকৃত')||s.includes('কোনো যাচাইকৃত')||s.includes('অনুসন্ধান ব্যর্থ')},{timeout:35000});
+                const status=(await page.locator('#s').innerText()).trim();
+                const cards=await page.locator('#r a').count();
+                console.log('SEARCH',JSON.stringify({category:item.name,status,cards,apiStatuses}));
+                if(status.includes('অনুসন্ধান ব্যর্থ')) throw Error(item.name+' search failed: '+status);
+                if(item.expectResult && cards<1) throw Error(item.name+' expected result card, got none: '+status);
+                if(!item.expectResult && cards!==0) throw Error(item.name+' expected empty result state, got '+cards+' cards');
+                if(item.expectResult && item.detailType) {
+                  const href=await page.locator('#r a').first().getAttribute('href');
+                  if(!href || !href.includes('record.html?type='+item.detailType)) throw Error(item.name+' detail link missing/incorrect: '+href);
+                  await page.goto(new URL(href,base).toString(),{waitUntil:'domcontentloaded',timeout:45000});
+                  await page.waitForFunction(()=>{const t=document.querySelector('#content')?.innerText||'';return t.length>20&&!t.includes('তথ্য লোড হচ্ছে')},{timeout:30000});
+                  const detail=(await page.locator('#content').innerText()).trim();
+                  if(detail.includes('বিস্তারিত তথ্য লোড করা যায়নি')) throw Error(item.name+' detail failed: '+detail.slice(0,300));
+                  console.log('DETAIL_OK',item.name,detail.slice(0,180).replace(/\\s+/g,' '));
+                }
+                await page.close();
+              }
+              if(errors.length) throw Error('Browser/network errors: '+JSON.stringify(errors));
+              console.log('MEDISONDHAN_ALL_CATEGORY_BROWSER_REGRESSION_OK');
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
