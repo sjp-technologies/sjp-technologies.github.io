@@ -17,3 +17,4 @@ Route alias fix source commit: eb1e0e9dfba37b48161e3fef1b65bade058f7798
 
 Inventory audit workflow commit: 5dbc59f7a8ded3fe268e236a4d1e9abdbb0ae382
 Publish existing verified MediSondhan catalogue and rerun live search smoke tests: 2026-12-02T2026-12-02T14:58:41.021Z
+Republish Worker after search retry fix: 2026-12-02T21:13:00+06:00
