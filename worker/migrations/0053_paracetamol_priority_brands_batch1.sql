@@ -154,3 +154,28 @@ VALUES
 '["paracetamol caffeine","napa extra","napaextra"]',
 'প্যারাসিটামল paracetamol caffeine ক্যাফেইন napa extra','Medicine',
 'প্যারাসিটামল + ক্যাফেইন Paracetamol + Caffeine Napa Extra');
+
+
+-- Additional Beximco Paracetamol-only Napa family products confirmed by manufacturer portfolio.
+INSERT OR IGNORE INTO medicine_brands
+(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,dosage_form,strength,registration_number,verification_status,source_refs_json,last_verified_at,active_ingredients_json,product_category)
+VALUES
+('paracetamol-napa-iv-infusion-10-mg-ml','med-paracetamol-generic','নাপা আইভি','Napa IV','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals PLC','IV infusion','10 mg/ml',NULL,'verified','[{"title":"Beximco leading brands portfolio","publisher":"Beximco Pharmaceuticals PLC","source_url":"https://beximco-pharma.com/investor/annual-report-2023-24.pdf","accessed_at":"2026-12-02"},{"title":"Napa IV product listing","publisher":"MedEx Bangladesh","source_url":"https://medex.com.bd/brands/28444/napa-10-mg-ml-injection","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-one-tablet-1000-mg','med-paracetamol-generic','নাপা ওয়ান','Napa One','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals PLC','Tablet','1000 mg',NULL,'verified','[{"title":"Napa One official product monograph","publisher":"Beximco Pharmaceuticals PLC","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa-One.pdf","accessed_at":"2026-12-02"},{"title":"Beximco leading brands portfolio","publisher":"Beximco Pharmaceuticals PLC","source_url":"https://beximco-pharma.com/investor/annual-report-2023-24.pdf","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-extend-er-tablet-665-mg','med-paracetamol-generic','নাপা এক্সটেন্ড','Napa Extend','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals PLC','Extended-release tablet','665 mg',NULL,'verified','[{"title":"Beximco leading brands portfolio","publisher":"Beximco Pharmaceuticals PLC","source_url":"https://beximco-pharma.com/investor/annual-report-2023-24.pdf","accessed_at":"2026-12-02"},{"title":"Napa Extend product listing","publisher":"MedEx Bangladesh","source_url":"https://medex.com.bd/brands/28441/napa-extend-665-mg-tablet","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-rapid-tablet-500-mg','med-paracetamol-generic','নাপা র‍্যাপিড','Napa Rapid','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals PLC','Rapid tablet','500 mg',NULL,'verified','[{"title":"Beximco leading brands portfolio","publisher":"Beximco Pharmaceuticals PLC","source_url":"https://beximco-pharma.com/investor/annual-report-2023-24.pdf","accessed_at":"2026-12-02"},{"title":"Napa Rapid product listing","publisher":"MedEx Bangladesh","source_url":"https://medex.com.bd/brands/28443/napa-rapid-500-mg-tablet","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-dt-dispersible-tablet-500-mg','med-paracetamol-generic','নাপা ডিটি','Napa DT','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals PLC','Dispersible tablet','500 mg',NULL,'verified','[{"title":"Napa DT product listing","publisher":"RxAI Practice","source_url":"https://practice.rxai.bd/drugs/brands?letter=N&page=3","accessed_at":"2026-12-02"},{"title":"Beximco Pharmaceuticals brand listing","publisher":"MedEx Bangladesh","source_url":"https://medex.com.bd/index.php/companies/14/beximco-pharmaceuticals-plc/brands/n","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human');
+
+UPDATE medicines
+SET brand_names_bn_json='["এস","এস পাওয়ার","এস এক্সআর","ফাস্ট","ফাস্ট ওয়ান","ফাস্ট এক্সআর","এক্সসেল","রিসেট","রিসেট ইআর","রেনোভা","রেনোভা আইভি","রেনোভা ম্যাক্স","নাপা","নাপা আইভি","নাপা ওয়ান","নাপা এক্সটেন্ড","নাপা র‍্যাপিড","নাপা ডিটি"]',
+    brand_names_en_json='["Ace","Ace Power","Ace XR","Fast","Fast One","Fast XR","Xcel","Reset","Reset ER","Renova","Renova IV","Renova Max","Napa","Napa IV","Napa One","Napa Extend","Napa Rapid","Napa DT"]',
+    updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+WHERE id='med-paracetamol-generic';
+
+UPDATE search_index
+SET aliases_bn_json='["প্যারাসিটামল","এস","ফাস্ট","এক্সসেল","রিসেট","রেনোভা","রেনোভা ম্যাক্স","নাপা","নাপা ওয়ান","নাপা এক্সটেন্ড","নাপা র‍্যাপিড","নাপা ডিটি","নাপা আইভি"]',
+    aliases_en_json='["paracetamol","acetaminophen","Ace","Fast","Xcel","Reset","Renova","Renova Max","Napa","Napa IV","Napa One","Napa Extend","Napa Rapid","Napa DT"]',
+    aliases_banglish_json='["paracetamol","parasitamol","ace","fast","xcel","reset","renova","renova max","napa","napa iv","napa one","napa extend","napa rapid","napa dt"]',
+    normalized_tokens='প্যারাসিটামল paracetamol acetaminophen ace fast xcel reset renova renova max napa napaiv napaone napaextend naparapid napadt',
+    searchable_text='প্যারাসিটামল Paracetamol acetaminophen Ace Fast Xcel Reset Renova Renova Max Napa Napa IV Napa One Napa Extend Napa Rapid Napa DT'
+WHERE entity_type='medicine' AND entity_id='med-paracetamol-generic';
