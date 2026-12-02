@@ -79,7 +79,7 @@ export default {
  async fetch(request,env) {
   const url=new URL(request.url);
   // Normalize trailing slashes so browser/proxy URL variants reach the same API routes.
-  url.pathname=url.pathname.replace(/\\/+$/,"")||"/";
+  url.pathname=url.pathname.replace(/\/+$/,"")||"/";
   if(url.pathname==="/"&&env.ASSETS){
     return env.ASSETS.fetch(request);
   }
