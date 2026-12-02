@@ -155,3 +155,15 @@ Added 25 product variants in migration `0056_paracetamol_additional_brands_batch
 Source: [MedEx Bangladesh Paracetamol brand list](https://medex.com.bd/generics/860/paracetamol/brand-names), accessed 2026-12-02. DGDA numbers are NULL where not independently sourced. These records are committed to the development migration; remote D1 application is not yet confirmed.
 
 Updated code/migration totals: **89 Paracetamol-only variants + 3 separately catalogued combination products** (Napa Extra, NapaDol, Napa Soft) = **92 product records** across these categories. Migration commit: `e435f2daaeeb57feb36a719d4196808f5a8149fc`.
+
+
+## Final Paracetamol brand-index completion — 2026-12-02
+Completed the remaining brand/presentation rows found in the full MedEx Bangladesh Paracetamol index snapshot in two final migrations:
+- `0057_paracetamol_final_brand_completion.sql`: 81 product presentations, including Acep, Aceta, Alkaparol, Ampol, Analpain, Asta, Atopen, ATP, Enyl, Fap, Feva, Fevac, Fevimol, Fevnil-P, Fibi, G-Paracetamol, Gesic, Hepa, Longpara, Nofeva, Nova, Painil, Pamix, Panol, Para, Paret, PM, Pol, Prefer, Premol, Promel, Pyrac, Pyralgin, Pyrenol XR, Pyrex, Tydenol, Tylen, Ucet, Windol, X-mol ER and Xpa.
+- `0058_paracetamol_final_residual_brands.sql`: 7 remaining presentations — Parajor tablet and suspension, Parajor XR, Paramol suspension, Parasic XR, Paratam Extend and Paratop tablet.
+
+The two migrations add 88 further product rows. Together with earlier Paracetamol-only migrations 0053 (53), 0055 (11) and 0056 (25), the committed catalogue now contains **177 Paracetamol-only product presentation rows**. The 3 combination products (Napa Extra, NapaDol and Napa Soft) remain separate generics, bringing the total across these groups to **180 records**.
+
+Source index: [MedEx Bangladesh — Paracetamol available brands](https://medex.com.bd/generics/860/paracetamol/brand-names), accessed 2026-12-02. Combination products were excluded from the Paracetamol-only count. Registration numbers are optional and left NULL when not independently found. This completion means the indexed MedEx brand/presentation list has been transcribed into committed development migrations; it does not assert that every product is currently marketed or in stock, and it does not establish remote D1 deployment. All changes are confined to the development branch; production remains untouched.
+
+Migration commits: `5fb06f672803129a8f399b221b42eec44e84a430` (0057) and `d8e8bb8d49eb4a32e483049ea19f63b27165e402` (0058).
