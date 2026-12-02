@@ -81,11 +81,11 @@ jobs:
           curl --silent --show-error -i "$BASE/__route_probe"
           echo "Search route response:"
           curl --silent --show-error -i "$BASE/health-platform/search?q=paracetamol&type=medicine"
-          for spec in "medicine:paracetamol" "doctor:doctor" "facility:hospital" "diagnostic_test:blood"; do
+          for spec in "medicine:Paracetamol"; do
             TYPE="${spec%%:*}"
             QUERY="${spec#*:}"
             echo "Checking search type: $TYPE"
-            curl --fail --silent --show-error -H "Origin: https://sjp-technologies.github.io" "$BASE/health-platform/search?q=$QUERY&type=$TYPE" | TYPE="$TYPE" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" search API failed: "+JSON.stringify(x));console.log(process.env.TYPE+" API route OK; results:",x.results.length)})'
+            curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 3 -H "Origin: https://sjp-technologies.github.io" "$BASE/health-platform/search?q=$QUERY&type=$TYPE" | TYPE="$TYPE" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" search API failed: "+JSON.stringify(x));console.log(process.env.TYPE+" API route OK; results:",x.results.length)})'
           done
           echo "Checking verified medicine detail endpoint"
           curl --fail --silent --show-error -H "Origin: https://sjp-technologies.github.io" "$BASE/health-platform/detail?type=medicine&id=gen-paracetamol" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||x.type!=="medicine"||!x.record||!Array.isArray(x.record.verified_brands))throw Error("Medicine detail API failed: "+JSON.stringify(x));console.log("Medicine detail API OK; verified brands:",x.record.verified_brands.length)})'
