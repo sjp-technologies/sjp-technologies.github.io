@@ -1,0 +1,79 @@
+name: Publish MediSondhan to Production
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-medisondhan-production.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-production-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout approved MediSondhan implementation
+        uses: actions/checkout@v4
+        with:
+          ref: feature/medisondhan-dev-worker
+          path: source
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configure production Worker and D1
+        working-directory: source/worker
+        run: |
+          cat > wrangler.production.toml <<'EOF'
+          name = "sjp-website-api"
+          main = "src/index.js"
+          compatibility_date = "2026-11-28"
+
+          [vars]
+          GA4_PROPERTY_ID = "566065632"
+
+          [[durable_objects.bindings]]
+          name = "VISITOR_STORE"
+          class_name = "VisitorStore"
+
+          [[migrations]]
+          tag = "v1"
+          new_sqlite_classes = ["VisitorStore"]
+
+          [[d1_databases]]
+          binding = "MEDISONDHAN_DB"
+          database_name = "medisondhan-prod"
+          database_id = "84035c0c-87bf-4f6f-802c-200d3b388c7f"
+          EOF
+          node --check src/index.js
+
+      - name: Apply MediSondhan database schema and catalogue
+        working-directory: source/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 d1 migrations apply medisondhan-prod --remote --config wrangler.production.toml
+
+      - name: Deploy production Worker API
+        working-directory: source/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --config wrangler.production.toml
+
+      - name: Verify live Paracetamol search API
+        run: |
+          BASE="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 "$BASE/health"             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true)process.exit(1);console.log("Production Worker health OK")})'
+          curl --fail --silent --show-error "$BASE/health-platform/search?q=paracetamol&type=medicine"             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||!Array.isArray(x.results))throw Error("Medicine search API failed: "+JSON.stringify(x));const n=x.results.reduce((a,r)=>a+(Array.isArray(r.alternatives)?r.alternatives.length:0),0);if(n<1)throw Error("No verified Paracetamol brands returned");console.log("Live Paracetamol API verified; brands:",n)})'
