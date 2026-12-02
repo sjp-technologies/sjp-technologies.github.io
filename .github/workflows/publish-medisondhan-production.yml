@@ -112,6 +112,14 @@ jobs:
             TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" live CORS search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" CORS search OK; results:",x.results.length)'
           done
           echo "Published page + live search CORS verification passed"
+      - name: Diagnose Binoy Pal doctor record and search index
+        working-directory: source/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT d.id,d.name_bn,d.name_en,d.verification_status,si.display_bn AS indexed_bn,si.display_en AS indexed_en,si.searchable_text,si.aliases_bn_json,si.aliases_en_json,si.aliases_banglish_json FROM doctors d LEFT JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id WHERE d.name_bn LIKE '%বিনয়%' OR d.name_bn LIKE '%বিনয়%' OR d.name_en LIKE '%Binoy%' OR d.name_en LIKE '%Vinay%' OR si.display_bn LIKE '%বিনয়%' OR si.display_bn LIKE '%বিনয়%' OR si.display_en LIKE '%Binoy%' OR si.display_en LIKE '%Vinay%' ORDER BY d.name_bn" --json
       - name: Audit published production catalogue inventory
         run: |
           set -euo pipefail
