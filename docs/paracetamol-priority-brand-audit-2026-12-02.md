@@ -78,3 +78,22 @@ A new development-branch commit was created to re-trigger the isolated developme
 - Source links: https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf ; https://www.mimsbangladesh.com/brands/napa-extra ; https://practice.rxai.bd/drugs/brands/23810-napa-extra
 - This is **one separate combination product**, not an addition to the 48 Paracetamol-only variants.
 - Migration commit: `16ea20eb148b53be37860228edf492ada2eb339b`.
+
+
+## Additional Napa family additions
+Added five further Beximco Paracetamol-only product records in migration 0053:
+1. Napa IV — IV infusion 10 mg/ml.
+2. Napa One — tablet 1000 mg.
+3. Napa Extend — extended-release tablet 665 mg.
+4. Napa Rapid — rapid tablet 500 mg.
+5. Napa DT — dispersible tablet 500 mg.
+
+Evidence: Beximco Pharmaceuticals Annual Report 2023-24 (official portfolio) confirms Napa IV, Napa One, Napa Extend and Napa Rapid; Napa One also has its own official monograph. RxAI Practice and MedEx corroborate Napa DT and brand/product identities.
+Sources:
+- https://beximco-pharma.com/investor/annual-report-2023-24.pdf
+- https://beximco-pharma.com/cdn/bpl/product/pdf/napa-One.pdf
+- https://practice.rxai.bd/drugs/brands?letter=N&page=3
+- https://medex.com.bd/index.php/companies/14/beximco-pharmaceuticals-plc/brands/n
+
+Current count: 53 Paracetamol-only product variants (48 prior + 5 additional) and 1 separately catalogued Paracetamol + Caffeine combination product (Napa Extra). This is a code/migration count, not a confirmed live D1 count.
+Migration commit: 421c1e49acf8b075536efade17dc730d92a560c5.
