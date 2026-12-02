@@ -20,3 +20,5 @@ Publish existing verified MediSondhan catalogue and rerun live search smoke test
 Republish Worker after search retry fix: 2026-12-02T21:13:00+06:00
 
 search-path-normalization=49d3a08a8f9c66241c1b800d4845e028eff70625
+
+Doctor search diagnosis 2026-12-02: 20098e4855ba41a1679fd0d61f1918f0daa8545a
