@@ -40,3 +40,5 @@ Four-category search API, verified detail lookup, and browser CORS verification 
 Browser E2E test trigger 2026-12-03
 
 Controlled production verification run: deploy the approved Worker and execute the newly added real Chromium doctor-search test; 2026-12-03
+
+Protected deployment rerun after disabling legacy deploy-worker workflow: 2026-12-03
