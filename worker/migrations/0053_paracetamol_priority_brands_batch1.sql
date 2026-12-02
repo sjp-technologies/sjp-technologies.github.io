@@ -128,3 +128,29 @@ SET aliases_bn_json='["প্যারাসিটামল","এস","ফাস
     normalized_tokens='প্যারাসিটামল paracetamol acetaminophen ace fast xcel reset renova renova max napa',
     searchable_text='প্যারাসিটামল Paracetamol acetaminophen Ace Fast Xcel Reset Renova Renova Max Napa'
 WHERE entity_type='medicine' AND entity_id='med-paracetamol-generic';
+
+
+-- Combination generic is catalogued separately from Paracetamol-only products.
+INSERT OR IGNORE INTO medicines
+(id,generic_name_bn,generic_name_en,brand_names_bn_json,brand_names_en_json,verification_status,source_refs_json,last_verified_at,created_by,updated_by)
+VALUES
+('med-paracetamol-caffeine-generic','প্যারাসিটামল + ক্যাফেইন','Paracetamol + Caffeine',
+'["নাপা এক্সট্রা"]','["Napa Extra"]','verified',
+'[{"title":"Napa Extra official product monograph","publisher":"Beximco Pharmaceuticals PLC","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa Extra brand details","publisher":"MIMS Bangladesh","source_url":"https://www.mimsbangladesh.com/brands/napa-extra","accessed_at":"2026-12-02"},{"title":"Napa Extra product identity cross-check","publisher":"RxAI Practice","source_url":"https://practice.rxai.bd/drugs/brands/23810-napa-extra","accessed_at":"2026-12-02"}]',
+'2026-12-02','system-seed','system-seed');
+
+INSERT OR IGNORE INTO medicine_brands
+(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,dosage_form,strength,registration_number,verification_status,source_refs_json,last_verified_at,active_ingredients_json,product_category)
+VALUES
+('napa-extra-tablet-paracetamol-500-caffeine-65-mg','med-paracetamol-caffeine-generic','নাপা এক্সট্রা','Napa Extra','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals PLC','Tablet','Paracetamol 500 mg + Caffeine 65 mg',NULL,'verified',
+'[{"title":"Napa Extra composition and commercial pack","publisher":"Beximco Pharmaceuticals PLC","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa Extra composition cross-check","publisher":"MIMS Bangladesh","source_url":"https://www.mimsbangladesh.com/brands/napa-extra","accessed_at":"2026-12-02"},{"title":"Napa Extra brand identity cross-check","publisher":"RxAI Practice","source_url":"https://practice.rxai.bd/drugs/brands/23810-napa-extra","accessed_at":"2026-12-02"}]',
+'2026-12-02','["Paracetamol","Caffeine"]','human');
+
+INSERT OR IGNORE INTO search_index
+(entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,aliases_banglish_json,normalized_tokens,specialty_or_category,searchable_text)
+VALUES
+('medicine','med-paracetamol-caffeine-generic','প্যারাসিটামল + ক্যাফেইন','Paracetamol + Caffeine',
+'["প্যারাসিটামল ক্যাফেইন","নাপা এক্সট্রা"]','["paracetamol caffeine","Napa Extra"]',
+'["paracetamol caffeine","napa extra","napaextra"]',
+'প্যারাসিটামল paracetamol caffeine ক্যাফেইন napa extra','Medicine',
+'প্যারাসিটামল + ক্যাফেইন Paracetamol + Caffeine Napa Extra');
