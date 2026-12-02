@@ -10,3 +10,5 @@ Verified public record detail API deployment request: 2026-12-02T18:00+06:00
 Production detail endpoint smoke-test update: 2026-12-02T18:10+06:00
 
 Fix intermittent search route verification: serialize production deployments and exact Paracetamol query.
+
+Verify doctor facility diagnostic search routes
