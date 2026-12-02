@@ -77,6 +77,10 @@ jobs:
         run: |
           BASE="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 "$BASE/health"             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true)process.exit(1);console.log("Production Worker health OK")})'
+          echo "Route probe:"
+          curl --silent --show-error -i "$BASE/__route_probe"
+          echo "Search route response:"
+          curl --silent --show-error -i "$BASE/health-platform/search?q=paracetamol&type=medicine"
           for spec in "medicine:paracetamol" "doctor:doctor" "facility:hospital" "diagnostic_test:blood"; do
             TYPE="${spec%%:*}"
             QUERY="${spec#*:}"
