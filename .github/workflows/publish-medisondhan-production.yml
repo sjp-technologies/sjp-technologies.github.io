@@ -87,5 +87,7 @@ jobs:
             echo "Checking search type: $TYPE"
             curl --fail --silent --show-error -H "Origin: https://sjp-technologies.github.io" "$BASE/health-platform/search?q=$QUERY&type=$TYPE" | TYPE="$TYPE" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" search API failed: "+JSON.stringify(x));console.log(process.env.TYPE+" API route OK; results:",x.results.length)})'
           done
+          echo "Checking verified medicine detail endpoint"
+          curl --fail --silent --show-error -H "Origin: https://sjp-technologies.github.io" "$BASE/health-platform/detail?type=medicine&id=gen-paracetamol" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||x.type!=="medicine"||!x.record||!Array.isArray(x.record.verified_brands))throw Error("Medicine detail API failed: "+JSON.stringify(x));console.log("Medicine detail API OK; verified brands:",x.record.verified_brands.length)})'
           curl --silent --show-error -D /tmp/cors-headers -o /dev/null -H "Origin: https://sjp-technologies.github.io" "$BASE/health"
           grep -qi '^access-control-allow-origin: https://sjp-technologies.github.io' /tmp/cors-headers
