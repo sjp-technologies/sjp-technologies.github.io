@@ -3,7 +3,7 @@ const enc = new TextEncoder();
 const corsHeaders = (request) => ({
   "Access-Control-Allow-Origin": SITE_ORIGINS.has(request.headers.get("Origin")) ? request.headers.get("Origin") : "null",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Headers": "Accept, Content-Type, Authorization",
   "Vary": "Origin",
   "Content-Type": "application/json; charset=utf-8"
 });
