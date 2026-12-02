@@ -80,10 +80,14 @@ export default {
   const url=new URL(request.url);
   // Normalize trailing slashes so browser/proxy URL variants reach the same API routes.
   url.pathname=url.pathname.replace(/\/+$/,"")||"/";
-  // Accept category-site/proxy prefixes as well as the canonical API path.
-  // Some static-hosting/browser entry paths can preserve a /medisondhan prefix.
-  for (const route of ["/health-platform/search","/health-platform/detail"]) {
-    if (url.pathname !== route && url.pathname.endsWith(route)) { url.pathname = route; break; }
+  // Normalize API routes even if a browser, cached page, or hosting layer adds
+  // an unexpected prefix to the Worker path. Search requests are identified by
+  // their allow-listed type plus q parameter; no data is exposed by this rewrite.
+  const searchTypes = ["doctor","facility","diagnostic_test","medicine","health_article","emergency_service"];
+  if (request.method === "GET" && url.searchParams.has("q") && searchTypes.includes(String(url.searchParams.get("type") || ""))) {
+    url.pathname = "/health-platform/search";
+  } else if (request.method === "GET" && url.searchParams.has("id") && ["doctor","facility","diagnostic_test","medicine","health_article","emergency_service"].includes(String(url.searchParams.get("type") || "")) && url.pathname.endsWith("/detail")) {
+    url.pathname = "/health-platform/detail";
   }
   if(url.pathname==="/"&&env.ASSETS){
     return env.ASSETS.fetch(request);
