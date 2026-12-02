@@ -153,3 +153,39 @@ jobs:
           grep -qi "^access-control-allow-origin: $ORIGIN" /tmp/doctor-options-headers
           grep -qi "access-control-allow-headers:.*accept" /tmp/doctor-options-headers
           echo "All four search routes + browser CORS preflight passed"
+      - name: Real Chromium browser test for published doctor search and detail
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node --input-type=commonjs <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage();
+            const failures = [];
+            page.on('requestfailed', r => failures.push({url:r.url(),error:r.failure()?.errorText}));
+            page.on('response', r => { if (r.url().includes('/health-platform/')) console.log('API_RESPONSE',r.status(),r.url()); });
+            try {
+              await page.goto('https://sjp-technologies.github.io/doctors.html', {waitUntil:'domcontentloaded',timeout:45000});
+              await page.locator('#q').fill('বিনয় পাল');
+              await page.locator('#f button').click();
+              await page.waitForFunction(() => {
+                const s=document.querySelector('#s')?.textContent||'';
+                return s.includes('যাচাইকৃত') || s.includes('অনুসন্ধান ব্যর্থ') || s.includes('কোনো যাচাইকৃত');
+              }, {timeout:30000});
+              const status=await page.locator('#s').innerText();
+              const href=await page.locator('#r a').first().getAttribute('href').catch(()=>null);
+              console.log('DOCTOR_SEARCH_STATUS',status);
+              console.log('DOCTOR_DETAIL_HREF',href);
+              console.log('FAILED_REQUESTS',JSON.stringify(failures));
+              if(status.includes('অনুসন্ধান ব্যর্থ') || !href) throw new Error('Published doctor page browser search did not render a result');
+              await page.goto(new URL(href,'https://sjp-technologies.github.io').toString(), {waitUntil:'domcontentloaded',timeout:45000});
+              await page.waitForTimeout(1000);
+              const detailText=await page.locator('body').innerText();
+              console.log('DOCTOR_DETAIL_TEXT',detailText.slice(0,1200));
+              if(!detailText.includes('বিনয়') && !detailText.includes('Binoy')) throw new Error('Doctor detail page did not show the expected doctor');
+              console.log('REAL_BROWSER_DOCTOR_SEARCH_AND_DETAIL_OK');
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
