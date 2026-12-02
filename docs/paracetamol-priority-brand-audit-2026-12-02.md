@@ -47,3 +47,7 @@ Branch: `feature/medisondhan-dev-worker`
 Commit: `956c156e99c7adf81d66d0256e313aa101b7bd12`
 
 The latest migration commit is on the development branch and matches the isolated development deployment workflow's push trigger. The connected GitHub status endpoint has not yet exposed a run/check result, so D1 application and live search are **not yet confirmed**. Production remains untouched.
+
+
+## Deployment retry trigger — 2026-12-02
+A new development-branch commit was created to re-trigger the isolated development deployment workflow for migration 0053. This is a deployment request/retry record only; it does not itself prove that the migration ran. Confirm the workflow result and live D1/search before calling the records published.
