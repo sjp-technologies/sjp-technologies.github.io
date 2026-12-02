@@ -127,7 +127,7 @@ jobs:
           for QUERY in "বিনয় পাল" "বিনয় পাল" "ডাক্তার বিনয় পাল" "Binoy Paul" "Prof. Dr. Binoy Paul"; do
             ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
             BODY="$(curl --fail --silent --show-error "$API?q=$ENCODED&type=doctor")"
-            QUERY="$QUERY" BODY="$BODY" node -e 'const x=JSON.parse(process.env.BODY);console.log(JSON.stringify({query:process.env.QUERY,count:x.count,results:(x.results||[]).map(r=>({id:r.entity_id,name_bn:r.display_bn,name_en:r.display_en}))}))'
+            QUERY="$QUERY" BODY="$BODY" node -e 'const x=JSON.parse(process.env.BODY);const found=(x.results||[]).some(r=>r.entity_id==="cmc-gastro-binoy-paul");console.log(JSON.stringify({query:process.env.QUERY,count:x.count,foundBinoyPaul:found}));if(["বিনয় পাল","বিনয় পাল","ডাক্তার বিনয় পাল"].includes(process.env.QUERY)&&!found)throw Error("Bengali doctor search failed for "+process.env.QUERY)'
           done
       - name: Audit published production catalogue inventory
         run: |
