@@ -32,3 +32,5 @@ Doctor title-only fallback fix: 5a4c2ac8bc11e8c14f3db70da6eb7bb17377ee44
 Force production redeploy + doctor search/CORS live verification: 2026-12-02T18:20+06:00
 
 Doctor smoke-test JSON parse correction + CORS Accept allow-list publish: 2026-12-02T18:45+06:00
+
+Retry production publish after fixing smoke-test JSON parsing and confirming CORS Accept allow-list: 2026-12-03T00:04+06:00
