@@ -3,7 +3,7 @@
 ## Scope and outcome
 User-prioritized brand families: **Ace, Fast, Xcel, Reset, Renova**. The audit now follows the approved policy: DGDA registration lookup is not a prerequisite when reliable manufacturer documentation and a trusted medicine directory agree on product identity.
 
-- **41 product variants** added to the development database as `verified` in migration `0053_paracetamol_priority_brands_batch1.sql`.
+- **48 product variants** added to the development database as `verified` in migration `0053_paracetamol_priority_brands_batch1.sql`.
 - Each dosage form and strength is a separate product record.
 - Registration number is left NULL where no independently verified number was recorded.
 - Combination products (for example, Fast Plus / Renova Plus) are excluded because they are not Paracetamol-only products.
@@ -18,7 +18,8 @@ User-prioritized brand families: **Ace, Fast, Xcel, Reset, Renova**. The audit n
 | Xcel | 7 | Tablet 500 mg; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; dispersible tablet 120 mg; suppositories 125/250 mg |
 | Reset / Reset ER | 5 | Tablet 500 mg; syrup 120 mg/5 ml; drops 80 mg/ml; IV infusion 10 mg/ml; Reset ER 665 mg tablet |
 | Renova / Renova IV / Renova Max | 11 | Tablet 500 mg; XR 665 mg ER tablet; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; suppositories 60/125/250/500 mg; IV infusion 10 mg/ml |
-| **Total** | **41** | |
+| Napa | 7 | Tablet 500 mg; syrup and suspension 120 mg/5 ml; drops 80 mg/ml; suppositories 125/250/500 mg |
+| **Total** | **48** | |
 
 ## Variants held back
 These candidates were not included in the 40 verified records because the available cross-check was insufficiently clear or manufacturer evidence did not align on the exact presentation:
@@ -59,3 +60,11 @@ A new development-branch commit was created to re-trigger the isolated developme
 - Manufacturer insert confirms each tablet contains Paracetamol BP 1000 mg; manufacturer: Opsonin Pharma Limited.
 - Registration number remains NULL because no independently verified registration number was recorded.
 - Migration commit: `7d70a9147ff9b4e11a1806a884e8291fe7d58d6b`.
+
+
+## Napa addition — 2026-12-02
+- Added 7 Beximco Napa Paracetamol-only product presentations to migration 0053: tablet 500 mg; syrup 120 mg/5 ml; oral suspension 120 mg/5 ml; paediatric drops 80 mg/ml; suppositories 125 mg, 250 mg and 500 mg.
+- Primary source: Beximco official Napa monograph: https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf
+- Secondary cross-checks: RxAI Practice, MedEx Bangladesh and Medicine.info.bd (links recorded per product row).
+- Napa Extra was excluded because it contains caffeine in addition to paracetamol. Napa IV, Napa One and Napa Extend are separate named variants and will be added as separate product entries in a subsequent pass if included in the user's requested Napa family scope.
+- Migration update commit: `576a946a30c610f4b8b8c09ec6b7441806fbe2a9`.
