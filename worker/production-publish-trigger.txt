@@ -1,1 +1,1 @@
-Republish MediSondhan production Worker to restore and verify the medicine search endpoint.
+Final production restore: MediSondhan API is the active Worker deployment; legacy generic Worker must not replace it.
