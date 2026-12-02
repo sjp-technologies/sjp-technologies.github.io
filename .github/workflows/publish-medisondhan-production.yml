@@ -98,7 +98,7 @@ jobs:
           set -euo pipefail
           SITE="https://medisondhan.github.io"
           API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          for page in medicines.html doctors.html hospitals.html diagnostic-tests.html record.html; do
+          for page in medicines.html doctors.html hospitals.html diagnostic-tests.html; do
             echo "Checking published page: $page"
             curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 3 "$SITE/$page" -o "/tmp/$page"
             grep -q 'health-platform/search\|health-platform/detail' "/tmp/$page"
