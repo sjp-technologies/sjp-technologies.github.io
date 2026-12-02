@@ -2,3 +2,5 @@ Final production restore: MediSondhan API is the active Worker deployment; legac
 Route normalization publish request: 2026-12-02T17:00+06:00
 
 Route normalization regex syntax corrected; production republish requested: 2026-12-02T17:05+06:00
+
+Temporary route probe deployment request: 2026-12-02T17:10+06:00
