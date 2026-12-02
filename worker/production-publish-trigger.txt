@@ -47,3 +47,4 @@ Protected deployment rerun after disabling legacy deploy-worker workflow: 2026-1
 Emergency production republish: restore /health-platform/search route after live HTTP 404 reported on doctors page; deploy approved feature/medisondhan-dev-worker Worker to medisondhan-prod: 2026-12-03
 
 Deploy Worker with MediSondhan primary GitHub Pages CORS origin and validate that origin: 2026-12-03T02:45+06:00
+Primary MediSondhan domain end-to-end verification after Worker redeployment: 2026-12-02T19:45:56.860Z
