@@ -9,7 +9,7 @@ INSERT OR IGNORE INTO medicines
 VALUES
 ('med-paracetamol-generic','প্যারাসিটামল','Paracetamol',
 '["এস","এস পাওয়ার","এস এক্সআর","ফাস্ট","ফাস্ট ওয়ান","ফাস্ট এক্সআর","এক্সসেল","রিসেট","রিসেট ইআর","রেনোভা","রেনোভা আইভি"]',
-'["Ace","Ace Power","Ace XR","Fast","Fast One","Fast XR","Xcel","Reset","Reset ER","Renova","Renova IV","Renova Max"]',
+'["Ace","Ace Power","Ace XR","Fast","Fast One","Fast XR","Xcel","Reset","Reset ER","Renova","Renova IV","Renova Max","Napa"]',
 'verified',
 '[{"title":"Bangladesh manufacturer product monographs and MedEx cross-check","publisher":"Square Pharmaceuticals; ACME Laboratories; ACI; Incepta Pharmaceuticals; Opsonin Pharma; MedEx","source_url":"https://medex.com.bd/generics/860/paracetamol/brand-names","accessed_at":"2026-12-02"}]',
 '2026-12-02','system-seed','system-seed');
@@ -100,4 +100,31 @@ SET aliases_bn_json='["প্যারাসিটামল","এস","ফাস
     aliases_banglish_json='["paracetamol","parasitamol","ace","fast","xcel","reset","renova","renova max"]',
     normalized_tokens='প্যারাসিটামল paracetamol acetaminophen ace fast xcel reset renova renova max',
     searchable_text='প্যারাসিটামল Paracetamol acetaminophen Ace Fast Xcel Reset Renova Renova Max'
+WHERE entity_type='medicine' AND entity_id='med-paracetamol-generic';
+
+
+-- Napa (Beximco) core Paracetamol-only presentations; combination products excluded.
+INSERT OR IGNORE INTO medicine_brands
+(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,dosage_form,strength,registration_number,verification_status,source_refs_json,last_verified_at,active_ingredients_json,product_category)
+VALUES
+('paracetamol-napa-tablet-500-mg','med-paracetamol-generic','নাপা','Napa','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals Ltd.','Tablet','500 mg',NULL,'verified','[{"title":"Napa product monograph","publisher":"Beximco Pharmaceuticals Ltd.","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa product listing cross-check","publisher":"RxAI Practice","source_url":"https://practice.rxai.bd/drugs/brands/27074-napa","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-syrup-120-mg-5-ml','med-paracetamol-generic','নাপা','Napa','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals Ltd.','Syrup','120 mg/5 ml',NULL,'verified','[{"title":"Napa product monograph","publisher":"Beximco Pharmaceuticals Ltd.","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa syrup listing cross-check","publisher":"MedEx Bangladesh","source_url":"https://medex.com.bd/brands/28439/napa-120-mg-syrup","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-suspension-120-mg-5-ml','med-paracetamol-generic','নাপা','Napa','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals Ltd.','Oral suspension','120 mg/5 ml',NULL,'verified','[{"title":"Napa product monograph","publisher":"Beximco Pharmaceuticals Ltd.","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa product variants","publisher":"Medicine.info.bd","source_url":"https://medicine.info.bd/generic/860","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-paediatric-drops-80-mg-ml','med-paracetamol-generic','নাপা','Napa','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals Ltd.','Paediatric drops','80 mg/ml',NULL,'verified','[{"title":"Napa product monograph","publisher":"Beximco Pharmaceuticals Ltd.","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa drops listing cross-check","publisher":"RxAI Practice","source_url":"https://practice.rxai.bd/drugs/brands/27074-napa","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-suppository-125-mg','med-paracetamol-generic','নাপা','Napa','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals Ltd.','Suppository','125 mg',NULL,'verified','[{"title":"Napa product monograph","publisher":"Beximco Pharmaceuticals Ltd.","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa suppository listing","publisher":"MedEx Bangladesh","source_url":"https://medex.com.bd/brands/10459/napa-125-mg-suppository","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-suppository-250-mg','med-paracetamol-generic','নাপা','Napa','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals Ltd.','Suppository','250 mg',NULL,'verified','[{"title":"Napa product monograph","publisher":"Beximco Pharmaceuticals Ltd.","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa suppository listing","publisher":"MedEx Bangladesh","source_url":"https://medex.com.bd/brands/10460/napa-250-mg-suppository","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human'),
+('paracetamol-napa-suppository-500-mg','med-paracetamol-generic','নাপা','Napa','বেক্সিমকো ফার্মাসিউটিক্যালস লিমিটেড','Beximco Pharmaceuticals Ltd.','Suppository','500 mg',NULL,'verified','[{"title":"Napa product monograph","publisher":"Beximco Pharmaceuticals Ltd.","source_url":"https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf","accessed_at":"2026-12-02"},{"title":"Napa suppository listing","publisher":"MedEx Bangladesh","source_url":"https://medex.com.bd/brands/23402/napa-500-mg-suppository","accessed_at":"2026-12-02"}]','2026-12-02','["Paracetamol"]','human');
+
+UPDATE medicines
+SET brand_names_bn_json='["এস","এস পাওয়ার","এস এক্সআর","ফাস্ট","ফাস্ট ওয়ান","ফাস্ট এক্সআর","এক্সসেল","রিসেট","রিসেট ইআর","রেনোভা","রেনোভা আইভি","রেনোভা ম্যাক্স","নাপা"]',
+    brand_names_en_json='["Ace","Ace Power","Ace XR","Fast","Fast One","Fast XR","Xcel","Reset","Reset ER","Renova","Renova IV","Renova Max","Napa"]',
+    updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+WHERE id='med-paracetamol-generic';
+
+UPDATE search_index
+SET aliases_bn_json='["প্যারাসিটামল","এস","ফাস্ট","এক্সসেল","রিসেট","রেনোভা","রেনোভা ম্যাক্স","নাপা"]',
+    aliases_en_json='["paracetamol","acetaminophen","Ace","Fast","Xcel","Reset","Renova","Renova Max","Napa"]',
+    aliases_banglish_json='["paracetamol","parasitamol","ace","fast","xcel","reset","renova","renova max","napa"]',
+    normalized_tokens='প্যারাসিটামল paracetamol acetaminophen ace fast xcel reset renova renova max napa',
+    searchable_text='প্যারাসিটামল Paracetamol acetaminophen Ace Fast Xcel Reset Renova Renova Max Napa'
 WHERE entity_type='medicine' AND entity_id='med-paracetamol-generic';
