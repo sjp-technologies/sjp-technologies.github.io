@@ -134,6 +134,28 @@ export default {
       return json({ok:missing.length===0,tableCount:found.length,tables:found,missing,geography,dataInventory:inventory,searchIndex},200,request);
     }catch(e){console.error("MediSondhan D1 diagnostics failed",e);return json({ok:false,error:"D1 diagnostics failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
+  if(url.pathname==="/health-platform/detail"&&request.method==="GET"){
+    if(!env.MEDISONDHAN_DB)return json({ok:false,error:"MediSondhan D1 binding is not configured"},503,request);
+    const type=String(url.searchParams.get("type")||"");
+    const id=String(url.searchParams.get("id")||"").trim();
+    const tables={
+      doctor:{table:"doctors",fields:"id,name_bn,name_en,degrees_bn,degrees_en,specialties_json,workplace_ids_json,chamber_locations_json,appointment_phone_public,profile_image,last_verified_at"},
+      facility:{table:"facilities",fields:"id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district,phone_public_json,website,services_json,opening_hours_json,latitude,longitude,last_verified_at"},
+      diagnostic_test:{table:"diagnostic_tests",fields:"id,name_bn,name_en,category_id,description_bn,description_en,preparation_bn,preparation_en,price_amount,currency,price_source,price_checked_at,available_facility_ids_json,last_verified_at"},
+      medicine:{table:"medicines",fields:"id,generic_name_bn,generic_name_en,dosage_form,strength,general_information_bn,general_information_en,warnings_bn,warnings_en,last_verified_at"}
+    };
+    if(!tables[type]||!id||id.length>160||!/^[a-zA-Z0-9._:-]+$/.test(id))return json({ok:false,error:"Invalid record type or id"},400,request);
+    try{
+      const spec=tables[type];
+      const record=await env.MEDISONDHAN_DB.prepare("SELECT "+spec.fields+" FROM "+spec.table+" WHERE id=? AND verification_status='verified'").bind(id).first();
+      if(!record)return json({ok:false,error:"Verified record not found"},404,request);
+      if(type==="medicine"){
+        const brands=await env.MEDISONDHAN_DB.prepare("SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,dosage_form,strength,registration_number,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn").bind(id).all();
+        record.verified_brands=brands.results||[];
+      }
+      return json({ok:true,type,record},200,request);
+    }catch(e){console.error("MediSondhan detail lookup failed",e);return json({ok:false,error:"Detail service temporarily unavailable"},502,request)}
+  }
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
     if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
     const raw=String(url.searchParams.get("q")||"").trim();
