@@ -4,7 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "worker/**"
+      - "worker/src/**"
+      - "worker/wrangler.toml"
+      - "worker/package.json"
+      - "worker/package-lock.json"
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 
