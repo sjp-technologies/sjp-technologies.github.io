@@ -42,3 +42,6 @@ Browser E2E test trigger 2026-12-03
 Controlled production verification run: deploy the approved Worker and execute the newly added real Chromium doctor-search test; 2026-12-03
 
 Protected deployment rerun after disabling legacy deploy-worker workflow: 2026-12-03
+
+
+Emergency production republish: restore /health-platform/search route after live HTTP 404 reported on doctors page; deploy approved feature/medisondhan-dev-worker Worker to medisondhan-prod: 2026-12-03
