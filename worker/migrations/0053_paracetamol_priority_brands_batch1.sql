@@ -62,3 +62,21 @@ INSERT OR IGNORE INTO search_index
 (entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,aliases_banglish_json,normalized_tokens,specialty_or_category,searchable_text)
 VALUES
 ('medicine','med-paracetamol-generic','প্যারাসিটামল','Paracetamol','["প্যারাসিটামল"]','["paracetamol","acetaminophen"]','["paracetamol","acetaminophen"]','প্যারাসিটামল paracetamol acetaminophen ace fast xcel reset renova','Medicine','প্যারাসিটামল Paracetamol acetaminophen Ace Fast Xcel Reset Renova');
+
+
+-- Refresh the existing generic record and search aliases (the generic seed predates this batch).
+UPDATE medicines
+SET brand_names_bn_json='["এস","এস পাওয়ার","এস এক্সআর","ফাস্ট","ফাস্ট ওয়ান","ফাস্ট এক্সআর","এক্সসেল","রিসেট","রিসেট ইআর","রেনোভা","রেনোভা আইভি"]',
+    brand_names_en_json='["Ace","Ace Power","Ace XR","Fast","Fast One","Fast XR","Xcel","Reset","Reset ER","Renova","Renova IV"]',
+    verification_status='verified',
+    last_verified_at='2026-12-02',
+    updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+WHERE id='med-paracetamol-generic';
+
+UPDATE search_index
+SET aliases_bn_json='["প্যারাসিটামল","এস","ফাস্ট","এক্সসেল","রিসেট","রেনোভা"]',
+    aliases_en_json='["paracetamol","acetaminophen","Ace","Fast","Xcel","Reset","Renova"]',
+    aliases_banglish_json='["paracetamol","parasitamol","ace","fast","xcel","reset","renova"]',
+    normalized_tokens='প্যারাসিটামল paracetamol acetaminophen ace fast xcel reset renova',
+    searchable_text='প্যারাসিটামল Paracetamol acetaminophen Ace Fast Xcel Reset Renova'
+WHERE entity_type='medicine' AND entity_id='med-paracetamol-generic';
