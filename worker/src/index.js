@@ -90,6 +90,7 @@ export default {
     }));
   }
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
+  if(url.pathname==="/__route_probe")return json({ok:true,path:url.pathname,method:request.method,hasDatabase:!!env.MEDISONDHAN_DB,build:"route-probe-20261202"},200,request);
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
   if(url.pathname==="/health-platform/diagnostics"&&request.method==="GET"){
     if(!env.MEDISONDHAN_DB)return json({ok:false,error:"D1 binding missing"},503,request);
