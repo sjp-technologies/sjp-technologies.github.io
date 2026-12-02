@@ -120,6 +120,15 @@ jobs:
         run: |
           set -euo pipefail
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT d.id,d.name_bn,d.name_en,d.verification_status,si.display_bn AS indexed_bn,si.display_en AS indexed_en,si.searchable_text,si.aliases_bn_json,si.aliases_en_json,si.aliases_banglish_json FROM doctors d LEFT JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id WHERE d.name_bn LIKE '%বিনয়%' OR d.name_bn LIKE '%বিনয়%' OR d.name_en LIKE '%Binoy%' OR d.name_en LIKE '%Vinay%' OR si.display_bn LIKE '%বিনয়%' OR si.display_bn LIKE '%বিনয়%' OR si.display_en LIKE '%Binoy%' OR si.display_en LIKE '%Vinay%' ORDER BY d.name_bn" --json
+      - name: Test Binoy Pal search spellings and title-prefixed query
+        run: |
+          set -euo pipefail
+          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search"
+          for QUERY in "বিনয় পাল" "বিনয় পাল" "ডাক্তার বিনয় পাল" "Binoy Paul" "Prof. Dr. Binoy Paul"; do
+            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
+            BODY="$(curl --fail --silent --show-error "$API?q=$ENCODED&type=doctor")"
+            QUERY="$QUERY" BODY="$BODY" node -e 'const x=JSON.parse(process.env.BODY);console.log(JSON.stringify({query:process.env.QUERY,count:x.count,results:(x.results||[]).map(r=>({id:r.entity_id,name_bn:r.display_bn,name_en:r.display_en}))}))'
+          done
       - name: Audit published production catalogue inventory
         run: |
           set -euo pipefail
