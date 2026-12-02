@@ -24,3 +24,5 @@ search-path-normalization=49d3a08a8f9c66241c1b800d4845e028eff70625
 Doctor search diagnosis 2026-12-02: 20098e4855ba41a1679fd0d61f1918f0daa8545a
 
 Binoy search variant tests: f1f29bb197f82dcd534b678931e9bb6df1a1dc4e
+
+Bengali doctor search fix: 6438c64f105c3afc31d8b9139f31e760ca37c604
