@@ -30,3 +30,5 @@ Bengali doctor search fix: 6438c64f105c3afc31d8b9139f31e760ca37c604
 Doctor title-only fallback fix: 5a4c2ac8bc11e8c14f3db70da6eb7bb17377ee44
 
 Force production redeploy + doctor search/CORS live verification: 2026-12-02T18:20+06:00
+
+Doctor smoke-test JSON parse correction + CORS Accept allow-list publish: 2026-12-02T18:45+06:00
