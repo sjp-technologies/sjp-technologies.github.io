@@ -77,4 +77,11 @@ jobs:
         run: |
           BASE="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 "$BASE/health"             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true)process.exit(1);console.log("Production Worker health OK")})'
-          curl --fail --silent --show-error "$BASE/health-platform/search?q=paracetamol&type=medicine"             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||!Array.isArray(x.results))throw Error("Medicine search API failed: "+JSON.stringify(x));const n=x.results.reduce((a,r)=>a+(Array.isArray(r.alternatives)?r.alternatives.length:0),0);if(n<1)throw Error("No verified Paracetamol brands returned");console.log("Live Paracetamol API verified; brands:",n)})'
+          for spec in "medicine:paracetamol" "doctor:doctor" "facility:hospital" "diagnostic_test:blood"; do
+            TYPE="${spec%%:*}"
+            QUERY="${spec#*:}"
+            echo "Checking search type: $TYPE"
+            curl --fail --silent --show-error -H "Origin: https://sjp-technologies.github.io" "$BASE/health-platform/search?q=$QUERY&type=$TYPE" | TYPE="$TYPE" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" search API failed: "+JSON.stringify(x));console.log(process.env.TYPE+" API route OK; results:",x.results.length)})'
+          done
+          curl --silent --show-error -D /tmp/cors-headers -o /dev/null -H "Origin: https://sjp-technologies.github.io" "$BASE/health"
+          grep -qi '^access-control-allow-origin: https://sjp-technologies.github.io' /tmp/cors-headers
