@@ -73,25 +73,25 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --config wrangler.production.toml
 
-      - name: Verify live Paracetamol search API
+      - name: Verify all four live search APIs and a real detail record
         run: |
+          set -euo pipefail
           BASE="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 "$BASE/health"             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true)process.exit(1);console.log("Production Worker health OK")})'
-          echo "Route probe:"
-          curl --silent --show-error -i "$BASE/__route_probe"
-          echo "Search route response:"
-          curl --silent --show-error -i "$BASE/health-platform/search?q=paracetamol&type=medicine"
-          for spec in "medicine:Paracetamol" "doctor:doctor" "facility:hospital" "diagnostic_test:test"; do
+          ORIGIN="https://sjp-technologies.github.io"
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 3 "$BASE/health" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true)process.exit(1);console.log("Production Worker health OK")})'
+          for spec in "medicine:Paracetamol" "doctor:বিনয় পাল" "facility:hospital" "diagnostic_test:CBC"; do
             TYPE="${spec%%:*}"
             QUERY="${spec#*:}"
-            echo "Checking search type: $TYPE"
-            curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 3 -H "Origin: https://sjp-technologies.github.io" "$BASE/health-platform/search?q=$QUERY&type=$TYPE" | TYPE="$TYPE" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" search API failed: "+JSON.stringify(x));console.log(process.env.TYPE+" API route OK; results:",x.results.length)})'
+            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
+            echo "Checking $TYPE search"
+            curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 -H "Origin: $ORIGIN" "$BASE/health-platform/search?q=$ENCODED&type=$TYPE" -o "/tmp/$TYPE-search.json"
+            TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-search.json","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" search API OK; results:",x.results.length);if(process.env.TYPE==="doctor"&&!x.results.some(r=>r.entity_id==="cmc-gastro-binoy-paul"))throw Error("Expected verified doctor was not found")'
           done
-          echo "Checking verified medicine detail endpoint"
-          curl --fail --silent --show-error -H "Origin: https://sjp-technologies.github.io" "$BASE/health-platform/detail?type=medicine&id=gen-paracetamol" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const x=JSON.parse(s);if(x.ok!==true||x.type!=="medicine"||!x.record||!Array.isArray(x.record.verified_brands))throw Error("Medicine detail API failed: "+JSON.stringify(x));console.log("Medicine detail API OK; verified brands:",x.record.verified_brands.length)})'
-          curl --silent --show-error -D /tmp/cors-headers -o /dev/null -H "Origin: https://sjp-technologies.github.io" "$BASE/health"
-          grep -qi '^access-control-allow-origin: https://sjp-technologies.github.io' /tmp/cors-headers
-          grep -qi '^access-control-allow-origin: https://sjp-technologies.github.io' /tmp/cors-headers
+          MEDICINE_ID="$(node -e 'const x=require("/tmp/medicine-search.json");if(!x.results?.length)process.exit(2);process.stdout.write(x.results[0].entity_id)')"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 -H "Origin: $ORIGIN" "$BASE/health-platform/detail?type=medicine&id=$MEDICINE_ID" -o /tmp/medicine-detail.json
+          node -e 'const x=require("/tmp/medicine-detail.json");if(x.ok!==true||x.type!=="medicine"||!x.record||!Array.isArray(x.record.verified_brands))throw Error("Medicine detail API failed: "+JSON.stringify(x));console.log("Medicine detail API OK; verified brands:",x.record.verified_brands.length)'
+          curl --silent --show-error -D /tmp/cors-headers -o /dev/null -H "Origin: $ORIGIN" "$BASE/health"
+          grep -qi "^access-control-allow-origin: $ORIGIN" /tmp/cors-headers
       - name: Verify published search pages and live search CORS
         run: |
           set -euo pipefail
