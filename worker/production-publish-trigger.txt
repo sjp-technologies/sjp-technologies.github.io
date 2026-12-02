@@ -12,3 +12,5 @@ Production detail endpoint smoke-test update: 2026-12-02T18:10+06:00
 Fix intermittent search route verification: serialize production deployments and exact Paracetamol query.
 
 Verify doctor facility diagnostic search routes
+
+Route alias fix source commit: eb1e0e9dfba37b48161e3fef1b65bade058f7798
