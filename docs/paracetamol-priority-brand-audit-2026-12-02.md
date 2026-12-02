@@ -68,3 +68,13 @@ A new development-branch commit was created to re-trigger the isolated developme
 - Secondary cross-checks: RxAI Practice, MedEx Bangladesh and Medicine.info.bd (links recorded per product row).
 - Napa Extra was excluded because it contains caffeine in addition to paracetamol. Napa IV, Napa One and Napa Extend are separate named variants and will be added as separate product entries in a subsequent pass if included in the user's requested Napa family scope.
 - Migration update commit: `576a946a30c610f4b8b8c09ec6b7441806fbe2a9`.
+
+
+## Napa Extra — separate combination generic added
+- Added **Napa Extra Tablet** as a separate medicine generic, not under Paracetamol-only: `med-paracetamol-caffeine-generic`.
+- Composition: Paracetamol 500 mg + Caffeine 65 mg; dosage form: tablet; manufacturer: Beximco Pharmaceuticals PLC.
+- Added brand record: `napa-extra-tablet-paracetamol-500-caffeine-65-mg`.
+- Manufacturer's official monograph confirms both ingredients and strengths; MIMS Bangladesh and RxAI Practice independently cross-check the product identity.
+- Source links: https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf ; https://www.mimsbangladesh.com/brands/napa-extra ; https://practice.rxai.bd/drugs/brands/23810-napa-extra
+- This is **one separate combination product**, not an addition to the 48 Paracetamol-only variants.
+- Migration commit: `16ea20eb148b53be37860228edf492ada2eb339b`.
