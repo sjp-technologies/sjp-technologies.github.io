@@ -135,3 +135,20 @@ jobs:
           API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 "$API/health-platform/diagnostics" -o /tmp/medisondhan-inventory.json
           node -e 'const x=require("/tmp/medisondhan-inventory.json"); if(!x.ok) throw Error("D1 inventory check failed: "+JSON.stringify(x)); console.log("LIVE PRODUCTION CONTENT INVENTORY"); console.log(JSON.stringify({dataInventory:x.dataInventory,searchIndex:x.searchIndex},null,2));'
+      - name: Verify doctor search route and browser preflight
+        run: |
+          set -euo pipefail
+          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
+          ORIGIN="https://sjp-technologies.github.io"
+          echo "Checking doctor endpoint from production Worker"
+          for QUERY in "বিনয় পাল" "Binoy Paul"; do
+            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
+            curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 -D /tmp/doctor-search-headers -o /tmp/doctor-search-body -H "Origin: $ORIGIN" "$API/health-platform/search?q=$ENCODED&type=doctor"
+            grep -qi "^access-control-allow-origin: $ORIGIN" /tmp/doctor-search-headers
+            QUERY="$QUERY" node -e 'const x=require("/tmp/doctor-search-body");const ok=x.ok===true&&Array.isArray(x.results);console.log("Doctor search",JSON.stringify({query:process.env.QUERY,http:"200",count:x.count,ok}));if(!ok)throw Error(JSON.stringify(x))'
+          done
+          echo "Checking browser preflight"
+          curl --silent --show-error -D /tmp/doctor-options-headers -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: accept" "$API/health-platform/search"
+          grep -qi "^access-control-allow-origin: $ORIGIN" /tmp/doctor-options-headers
+          grep -qi "access-control-allow-headers:.*accept" /tmp/doctor-options-headers
+          echo "Doctor API + CORS preflight passed"
