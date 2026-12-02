@@ -173,12 +173,16 @@ export default {
     const type=String(url.searchParams.get("type")||"");
     if(type&&!allowedTypes.includes(type))return json({error:"Invalid entity type"},400,request);
     const district=String(url.searchParams.get("district")||"").trim().slice(0,80);
-    const tokens=raw.toLocaleLowerCase().normalize("NFC").split(/[\s,;|]+/).filter(Boolean).slice(0,8);
+    // Normalize common Bengali spelling variants and ignore doctor-title words
+    // so queries such as "ডাক্তার বিনয় পাল" match the indexed name "বিনয় পাল".
+    const normalizedRaw=raw.toLocaleLowerCase().normalize("NFC").replace(/য়/g,"য়").replace(/[।.,]+/g," ");
+    const ignoredTerms=new Set(["ডাক্তার","ডা","ডা.","ডক্টর","অধ্যাপক","প্রফেসর","প্রফ","doctor","dr","dr.","prof","prof.","professor"]);
+    const tokens=normalizedRaw.split(/[\s,;|]+/).filter(token=>token&&!ignoredTerms.has(token)).slice(0,8);
     if(!tokens.length)return json({error:"অনুসন্ধানের জন্য বৈধ শব্দ দিন"},400,request);
     const searchable="LOWER(COALESCE(si.searchable_text,'')||' '||si.display_bn||' '||COALESCE(si.display_en,'')||' '||COALESCE(si.aliases_bn_json,'')||' '||COALESCE(si.aliases_en_json,'')||' '||COALESCE(si.aliases_banglish_json,''))";
-    const match=tokens.map(()=>searchable+" LIKE ?").join(" AND ");
+    const match=tokens.map(()=>"instr("+searchable+",?)>0").join(" AND ");
     const brandSearchable="LOWER(COALESCE(mb.brand_name_bn,'')||' '||COALESCE(mb.brand_name_en,'')||' '||COALESCE(mb.manufacturer_name_bn,'')||' '||COALESCE(mb.manufacturer_name_en,'')||' '||COALESCE(mb.aliases_bn_json,'')||' '||COALESCE(mb.aliases_en_json,'')||' '||COALESCE(mb.aliases_banglish_json,''))";
-    const brandMatch=tokens.map(()=>brandSearchable+" LIKE ?").join(" AND ");
+    const brandMatch=tokens.map(()=>"instr("+brandSearchable+",?)>0").join(" AND ");
     const typeClause=type?" AND si.entity_type = ?":"";
     const districtClause=district?" AND LOWER(COALESCE(si.district,'')) = LOWER(?)":"";
     const verified=[
@@ -189,8 +193,8 @@ export default {
     // compound-SELECT term limit than desktop SQLite, so a six-way UNION fails.
     const verifiedClause=verified.map(([kind,table])=>"(si.entity_type='"+kind+"' AND EXISTS (SELECT 1 FROM "+table+" e WHERE e.id=si.entity_id AND e.verification_status='verified'))").join(" OR ");
     const args=[];
-    for(const token of tokens)args.push("%"+token+"%");
-    for(const token of tokens)args.push("%"+token+"%");
+    for(const token of tokens)args.push(token);
+    for(const token of tokens)args.push(token);
     if(type)args.push(type);
     if(district)args.push(district);
     const limit=Math.min(30,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"20",10)||20));
