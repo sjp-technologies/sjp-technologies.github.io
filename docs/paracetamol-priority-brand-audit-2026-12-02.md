@@ -97,3 +97,18 @@ Sources:
 
 Current count: 53 Paracetamol-only product variants (48 prior + 5 additional) and 1 separately catalogued Paracetamol + Caffeine combination product (Napa Extra). This is a code/migration count, not a confirmed live D1 count.
 Migration commit: 421c1e49acf8b075536efade17dc730d92a560c5.
+
+
+## Napa combination products — 2026-12-02
+Added two additional Napa-family combination product records in migration 0054, each under its own generic (not counted as Paracetamol-only):
+1. **NapaDol Tablet** — Paracetamol 325 mg + Tramadol Hydrochloride 37.5 mg; Beximco Pharmaceuticals PLC. Official Beximco Annual Report 2023-24 confirms the brand, form and composition; MedEx cross-checks the same strength.
+2. **Napa Soft Tablet** — Paracetamol 500 mg + DL-Methionine 100 mg; Beximco Pharmaceuticals Ltd. Official Beximco Therapeutic Guide confirms the composition and commercial pack. The guide is historical; current retail availability is not established, so this is verified product identity, not a claim of current stock/marketing.
+
+Both records have NULL registration numbers because no reliable registration number was found; this does not block catalogue inclusion. NapaDol and Napa Soft have separate generic records and searchable aliases.
+
+Sources:
+- Beximco Annual Report 2023-24: https://beximco-pharma.com/investor/annual-report-2023-24.pdf
+- Beximco Therapeutic Guide (Napa Soft): https://beximco-pharma.com/cdn/bpl/publications/pdf/bexinfo_Therapeutic_Index.pdf
+- MedEx NapaDol cross-check: https://medex.com.bd/brands/10768/napadol-325-mg-tablet
+
+Updated code/migration totals: **53 Paracetamol-only product variants + 3 separately catalogued combination products** (Napa Extra, NapaDol, Napa Soft) = **56 product records** across these categories. Migration 0054 commit: ea17b3ae02e97d47d178f5a4f67680e4bce59292. This is a committed development migration count, not a confirmed live D1 count.
