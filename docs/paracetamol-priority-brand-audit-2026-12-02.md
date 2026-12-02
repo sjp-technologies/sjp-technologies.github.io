@@ -112,3 +112,22 @@ Sources:
 - MedEx NapaDol cross-check: https://medex.com.bd/brands/10768/napadol-325-mg-tablet
 
 Updated code/migration totals: **53 Paracetamol-only product variants + 3 separately catalogued combination products** (Napa Extra, NapaDol, Napa Soft) = **56 product records** across these categories. Migration 0054 commit: ea17b3ae02e97d47d178f5a4f67680e4bce59292. This is a committed development migration count, not a confirmed live D1 count.
+
+
+## Additional Paracetamol brands — batch 2 (2026-12-02)
+Added 11 product variants under the existing Paracetamol generic in migration 0055:
+- Momodol suppositories: 125 mg, 250 mg, 500 mg (Drug International Ltd.)
+- Momodol XR extended-release tablet: 665 mg (Drug International Ltd.)
+- M-Pol tablet 500 mg and oral suspension 120 mg/5 ml (Modern Pharmaceuticals Ltd.)
+- Nebs oral suspension 120 mg/5 ml (Ethical Drugs Limited)
+- Neopara tablet 500 mg (Bristol Pharmaceuticals Ltd.)
+- Nipa tablet 500 mg, oral suspension 120 mg/5 ml, paediatric drops 80 mg/ml (Nipa Pharmaceuticals Ltd.)
+
+Each product row records MedEx and RxAI Practice as cross-check sources for product name, manufacturer, strength and form. DGDA registration numbers remain NULL where not independently found; this does not block inclusion.
+
+Sources:
+- MedEx Bangladesh Paracetamol brand list: https://medex.com.bd/generics/860/paracetamol/brand-names
+- RxAI Practice Paracetamol brand index: https://practice.rxai.bd/drugs/brands/33251-paracetamol
+- RxAI Nebs entry: https://practice.rxai.bd/drugs/brands/33696-nebs
+
+Updated code/migration totals: **64 Paracetamol-only product variants + 3 separately catalogued combination products** (Napa Extra, NapaDol, Napa Soft) = **67 product records** across these categories. Migration 0055 commit: 9e539b0de0dd141ed87a48232fe74411af22a6f9. This is committed development migration data, not a confirmed live D1 count.
