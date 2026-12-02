@@ -81,7 +81,7 @@ jobs:
           curl --silent --show-error -i "$BASE/__route_probe"
           echo "Search route response:"
           curl --silent --show-error -i "$BASE/health-platform/search?q=paracetamol&type=medicine"
-          for spec in "medicine:Paracetamol"; do
+          for spec in "medicine:Paracetamol" "doctor:doctor" "facility:hospital" "diagnostic_test:test"; do
             TYPE="${spec%%:*}"
             QUERY="${spec#*:}"
             echo "Checking search type: $TYPE"
