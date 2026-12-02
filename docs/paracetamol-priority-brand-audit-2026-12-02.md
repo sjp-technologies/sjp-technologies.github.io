@@ -131,3 +131,27 @@ Sources:
 - RxAI Nebs entry: https://practice.rxai.bd/drugs/brands/33696-nebs
 
 Updated code/migration totals: **64 Paracetamol-only product variants + 3 separately catalogued combination products** (Napa Extra, NapaDol, Napa Soft) = **67 product records** across these categories. Migration 0055 commit: 9e539b0de0dd141ed87a48232fe74411af22a6f9. This is committed development migration data, not a confirmed live D1 count.
+
+
+## Additional Paracetamol brands — batch 3 (2026-12-02)
+Added 25 product variants in migration `0056_paracetamol_additional_brands_batch3.sql`, using the current MedEx Bangladesh Paracetamol brand index for exact listed brand, dosage form, strength and manufacturer:
+- A-One suspension 120 mg/5 ml; A-One XR extended-release tablet 665 mg (Apex Pharma Ltd.)
+- Aceto tablet 500 mg (Reliance Pharmaceuticals Ltd.)
+- Act tablet 500 mg, suspension 120 mg/5 ml and paediatric drops 80 mg/ml (Ambee Pharmaceuticals PLC.)
+- Action XR extended-release tablet 665 mg (Albion Laboratories Limited)
+- Actol suspension 120 mg/5 ml (Somatec Pharmaceuticals Ltd.)
+- Adol tablet 500 mg and suspension 120 mg/5 ml (Union Pharmaceuticals Ltd.)
+- Benalgin XR extended-release tablet 665 mg (Benham Pharmaceuticals Ltd.)
+- Bepol suspension 120 mg/5 ml (Bengal Drugs Ltd.)
+- Centamol tablet 500 mg and suspension 120 mg/5 ml (Central Pharmaceuticals Ltd.)
+- Cetal suspension 120 mg/5 ml (Supreme Pharmaceutical Ltd.)
+- Cetam tablet 500 mg and suspension 120 mg/5 ml (Pacific Pharmaceuticals Ltd.)
+- Cetol tablet 500 mg and suspension 120 mg/5 ml (Aztec Pharmaceuticals Ltd.)
+- Cpmol tablet 500 mg (Cosmo Pharma Laboratories Ltd.)
+- D-Cetamol tablet 500 mg and suspension 120 mg/5 ml (Decent Pharma Laboratories Ltd.)
+- Depol Extended tablet 665 mg (Desh Pharmaceuticals Ltd.)
+- Dola tablet 500 mg and suspension 120 mg/5 ml (Millat Pharmaceuticals Ltd.)
+
+Source: [MedEx Bangladesh Paracetamol brand list](https://medex.com.bd/generics/860/paracetamol/brand-names), accessed 2026-12-02. DGDA numbers are NULL where not independently sourced. These records are committed to the development migration; remote D1 application is not yet confirmed.
+
+Updated code/migration totals: **89 Paracetamol-only variants + 3 separately catalogued combination products** (Napa Extra, NapaDol, Napa Soft) = **92 product records** across these categories. Migration commit: `e435f2daaeeb57feb36a719d4196808f5a8149fc`.
