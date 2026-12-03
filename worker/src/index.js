@@ -157,6 +157,38 @@ export default {
     const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,headers});
   }
+  // Public single-record detail endpoint used by record.html. Return only
+  // explicitly whitelisted public fields and verified records/brand products.
+  if(url.pathname==="/health-platform/detail"&&request.method==="GET"){
+    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan database binding is not configured"},503,request);
+    const type=String(url.searchParams.get("type")||"");
+    const id=String(url.searchParams.get("id")||"").trim();
+    if(!id||id.length>120)return json({error:"Valid record ID required"},400,request);
+    const records={
+      doctor:{table:"doctors",columns:["id","name_bn","name_en","degrees_bn","degrees_en","specialties_json","workplace_ids_json","chamber_locations_json","appointment_phone_public","profile_image","last_verified_at"]},
+      facility:{table:"facilities",columns:["id","facility_type","name_bn","name_en","address_bn","address_en","area","city","district","phone_public_json","website","services_json","opening_hours_json","latitude","longitude","last_verified_at"]},
+      diagnostic_test:{table:"diagnostic_tests",columns:["id","name_bn","name_en","category_id","description_bn","description_en","preparation_bn","preparation_en","price_amount","currency","price_source","price_checked_at","available_facility_ids_json","sample_type_bn","clinical_purpose_bn","result_context_bn","reference_range_bn","report_time_bn","last_verified_at"]},
+      medicine:{table:"medicines",columns:["id","generic_name_bn","generic_name_en","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en","last_verified_at"]}
+    };
+    const spec=records[type];
+    if(!spec)return json({error:"Invalid record type"},400,request);
+    try{
+      const record=await env.MEDISONDHAN_DB.prepare(
+        "SELECT "+spec.columns.join(",")+" FROM "+spec.table+" WHERE id=? AND verification_status='verified' LIMIT 1"
+      ).bind(id).first();
+      if(!record)return json({ok:false,error:"Record not found or not verified"},404,request);
+      if(type==="medicine"){
+        const brands=await env.MEDISONDHAN_DB.prepare(
+          "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,price_amount,currency,price_source,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn LIMIT 50"
+        ).bind(id).all();
+        record.verified_brands=brands.results||[];
+      }
+      return json({ok:true,record},200,request);
+    }catch(error){
+      console.error("MediSondhan detail SQL failed",String(error?.message||error).slice(0,250));
+      return json({error:"Detail service temporarily unavailable"},502,request);
+    }
+  }
   // Public category search, including the verified emergency_service catalogue.
   // Deployment checkpoint: keep this route available on the production Worker.
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
