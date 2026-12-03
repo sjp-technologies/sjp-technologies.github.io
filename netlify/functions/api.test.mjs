@@ -72,7 +72,7 @@ test("protected MediSondhan backup route exports its separate visitor namespace"
   assert.equal(data.visitors.some((item) => item.visitor_id === "backup-med-user-1"), true);
 });
 
-test("dedicated API host root returns a small service status document", async () => { // also exercise YAML linted deploy workflow in CI
+test("dedicated API host root returns a small service status document", async () => { // CI also lints both production deployment workflows
   const response = await handler(new Request("https://api.test/"), { ip: "203.0.113.14" });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true, service: "MediSondhan API", health: "/health" });
