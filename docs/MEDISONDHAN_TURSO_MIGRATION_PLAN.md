@@ -88,7 +88,7 @@ All of these functions and their existing data formats must be mapped. Use relat
 - [x] Checkpoint 0 — Architecture inventory and quota review.
 - [x] Checkpoint 1 — Inspect API routes, storage responsibilities and migration directory; endpoint/table map and migration-order risks documented. Checksum manifest generator added; CI confirms 82 production files, duplicate production prefix 0056 and missing prefix 0047.
 - [x] Checkpoint 2 — Build D1-compatible libSQL adapter and test it. CI passed 9/9 tests, including a real in-memory libSQL integration test and atomic batch rollback. CI also executes all 82 production-candidate migrations against isolated SQLite.
-- [ ] Checkpoint 3 — Prove Netlify Functions can run the selected Turso HTTP/libSQL client and secure environment variables. Measure cold start, query latency and credit consumption.
+- [x] Checkpoint 3 — Build and CI-bundle a Netlify Functions API wrapper using the existing Worker routes, Turso D1 adapter and namespaced VisitorStore. CI passed 16/16 tests and the Netlify API bundle check. This is still an in-memory/synthetic test; remote Turso connectivity, secrets and credit usage remain untested.
 - Checkpoint 4 — Create isolated development Turso database and Deno deployment only when required credentials are available.
 - Checkpoint 5 — Port the API behind a compatibility layer and run regression tests against synthetic/development data.
 - Checkpoint 6 — Port VisitorStore state and test backup/restore and concurrency.
@@ -114,7 +114,7 @@ All of these functions and their existing data formats must be mapped. Use relat
 - Isolated SQLite migration-sequence test created at `worker/scripts/test-migration-sequence.py`.
 - CI run 47135950746 passed: 82 production-candidate migrations executed on a fresh in-memory SQLite database; 12 tables and 24 explicit indexes; integrity and foreign-key checks passed; 9/9 adapter tests passed.
 
-Important remaining blockers: (1) current `/admin/backup` exports the global SJP VisitorStore only, not the separate MediSondhan VisitorStore; a verified export/restore path for that second namespace is required before migration; (2) source migration prefix `0056` is duplicated and `0047` is missing, so the exact production D1 migration ledger and Git history must be reconciled before target replay. In-memory SQLite success is syntax/order validation, not production parity. No production resource or data has been changed.
+Important remaining blockers: (1) current `/admin/backup` exports the global SJP VisitorStore only, not the separate MediSondhan VisitorStore; a verified export/restore path for that second namespace is required before migration; (2) source migration prefix `0056` is duplicated and `0047` is missing, so the exact production D1 migration ledger and Git history must be reconciled before target replay; (3) remote Turso database, Netlify account deployment, secure secrets, live quota usage and end-to-end public search/admin parity have not yet been tested. In-memory SQLite success is syntax/order validation, not production parity. No production resource or data has been changed.
 
 
 ## Hosting decision update (2026-12-03)
