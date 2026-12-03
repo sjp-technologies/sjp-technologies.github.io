@@ -173,8 +173,8 @@ export default {
       diagnostic_test:{table:"diagnostic_tests",columns:["id","name_bn","name_en","category_id","description_bn","description_en","preparation_bn","preparation_en","price_amount","currency","price_source","price_checked_at","available_facility_ids_json","sample_type_bn","clinical_purpose_bn","result_context_bn","reference_range_bn","report_time_bn","last_verified_at"]},
       medicine:{table:"medicines",columns:["id","generic_name_bn","generic_name_en","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en","last_verified_at"]}
     };
+    if(!Object.prototype.hasOwnProperty.call(records,type))return json({error:"Invalid record type"},400,request);
     const spec=records[type];
-    if(!spec)return json({error:"Invalid record type"},400,request);
     try{
       const record=await env.MEDISONDHAN_DB.prepare(
         "SELECT "+spec.columns.join(",")+" FROM "+spec.table+" WHERE id=? AND verification_status='verified' LIMIT 1"
