@@ -85,6 +85,9 @@ export default {
   if(url.pathname==="/"&&env.ASSETS){
     return env.ASSETS.fetch(request);
   }
+  if(url.pathname==="/"&&request.method==="GET"&&!env.ASSETS){
+    return json({ok:true,service:"MediSondhan API",health:"/health"},200,request);
+  }
   if(url.pathname==="/medisondhan-preview.html"&&env.ASSETS){
     return env.ASSETS.fetch(new Request(new URL("/",request.url),{
       method:"GET",
@@ -156,6 +159,38 @@ export default {
     const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/stats",request.url),{method:"GET"}));
     const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,headers});
+  }
+  // Public single-record detail endpoint used by record.html. Return only
+  // explicitly whitelisted public fields and verified records/brand products.
+  if(url.pathname==="/health-platform/detail"&&request.method==="GET"){
+    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan database binding is not configured"},503,request);
+    const type=String(url.searchParams.get("type")||"");
+    const id=String(url.searchParams.get("id")||"").trim();
+    if(!id||id.length>120)return json({error:"Valid record ID required"},400,request);
+    const records={
+      doctor:{table:"doctors",columns:["id","name_bn","name_en","degrees_bn","degrees_en","specialties_json","workplace_ids_json","chamber_locations_json","appointment_phone_public","profile_image","last_verified_at"]},
+      facility:{table:"facilities",columns:["id","facility_type","name_bn","name_en","address_bn","address_en","area","city","district","phone_public_json","website","services_json","opening_hours_json","latitude","longitude","last_verified_at"]},
+      diagnostic_test:{table:"diagnostic_tests",columns:["id","name_bn","name_en","category_id","description_bn","description_en","preparation_bn","preparation_en","price_amount","currency","price_source","price_checked_at","available_facility_ids_json","sample_type_bn","clinical_purpose_bn","result_context_bn","reference_range_bn","report_time_bn","last_verified_at"]},
+      medicine:{table:"medicines",columns:["id","generic_name_bn","generic_name_en","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en","last_verified_at"]}
+    };
+    if(!Object.prototype.hasOwnProperty.call(records,type))return json({error:"Invalid record type"},400,request);
+    const spec=records[type];
+    try{
+      const record=await env.MEDISONDHAN_DB.prepare(
+        "SELECT "+spec.columns.join(",")+" FROM "+spec.table+" WHERE id=? AND verification_status='verified' LIMIT 1"
+      ).bind(id).first();
+      if(!record)return json({ok:false,error:"Record not found or not verified"},404,request);
+      if(type==="medicine"){
+        const brands=await env.MEDISONDHAN_DB.prepare(
+          "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,price_amount,currency,price_source,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn LIMIT 50"
+        ).bind(id).all();
+        record.verified_brands=brands.results||[];
+      }
+      return json({ok:true,record},200,request);
+    }catch(error){
+      console.error("MediSondhan detail SQL failed",String(error?.message||error).slice(0,250));
+      return json({error:"Detail service temporarily unavailable"},502,request);
+    }
   }
   // Public category search, including the verified emergency_service catalogue.
   // Deployment checkpoint: keep this route available on the production Worker.
@@ -440,6 +475,16 @@ export default {
     const headers=new Headers(response.headers);
     for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,headers});
+  }
+  // Export the separate MediSondhan visitor Durable Object for a safe migration backup.
+  // The existing /admin/backup route exports only global-visitor-store.
+  if(url.pathname==="/admin/medisondhan-backup"&&request.method==="GET"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    const id=env.VISITOR_STORE.idFromName("medisondhan-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/backup",request.url),{method:"GET"}));
+    const headers=new Headers(response.headers);
+    for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
   if(url.pathname==="/admin/restore"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);

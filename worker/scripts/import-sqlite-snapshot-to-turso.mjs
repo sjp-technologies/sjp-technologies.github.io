@@ -1,0 +1,171 @@
+/**
+ * Copy a restored SQLite snapshot into an EMPTY Turso development database.
+ * This script never creates, drops, or resets a remote database.
+ */
+function quoteIdentifier(value) {
+  return '"' + String(value).replace(/"/g, '""') + '"';
+}
+function quoteLiteral(value) {
+  return "'" + String(value).replace(/'/g, "''") + "'";
+}
+function resultRows(result) {
+  return (result?.rows || []).map((row) => row);
+}
+async function scalar(client, sql, args = []) {
+  const result = await client.execute({ sql, args });
+  return result.rows?.[0]?.[0] ?? 0;
+}
+async function executeBatched(tx, statements, chunkSize) {
+  for (let offset = 0; offset < statements.length; offset += chunkSize) {
+    await tx.batch(statements.slice(offset, offset + chunkSize));
+  }
+}
+
+/**
+ * Import all user tables and rows, then indexes/views/triggers.
+ * Source and target are @libsql/client Client instances. Source may be local
+ * file SQLite; target must be a disposable empty Turso development DB.
+ */
+export async function importSqliteSnapshot(source, target, { chunkSize = 100 } = {}) {
+  if (!source || typeof source.execute !== "function" || !target || typeof target.execute !== "function") {
+    throw new TypeError("Source and target libSQL clients are required");
+  }
+  if (!Number.isInteger(chunkSize) || chunkSize < 1 || chunkSize > 500) {
+    throw new RangeError("chunkSize must be between 1 and 500");
+  }
+
+  const existing = resultRows(await target.execute(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'libsql_%'"
+  ));
+  if (existing.length) {
+    throw new Error("Target database is not empty; refusing to overwrite existing tables");
+  }
+
+  const objects = resultRows(await source.execute(
+    "SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 WHEN 'view' THEN 2 WHEN 'trigger' THEN 3 ELSE 4 END, name"
+  ));
+  const tables = objects.filter((item) => item[0] === "table");
+  const indexes = objects.filter((item) => item[0] === "index");
+  const views = objects.filter((item) => item[0] === "view");
+  const triggers = objects.filter((item) => item[0] === "trigger");
+  if (!tables.length) throw new Error("Source SQLite snapshot has no user tables");
+  if (tables.some((item) => /^\s*CREATE\s+VIRTUAL\s+TABLE/i.test(item[2] || ""))) {
+    throw new Error("Source contains a virtual table; export and rebuild it separately before import");
+  }
+
+  // DDL for all tables is created first; SQLite permits FK references to tables
+  // that are created later. Indexes/views/triggers are added after row transfer.
+  for (const item of tables) await target.execute(item[2]);
+
+  const tx = await target.transaction("write");
+  const tableCounts = {};
+  try {
+    await tx.execute("PRAGMA defer_foreign_keys=ON");
+    for (const item of tables) {
+      const tableName = String(item[1]);
+      const info = resultRows(await source.execute("PRAGMA table_xinfo(" + quoteLiteral(tableName) + ")"));
+      const columns = info.filter((column) => Number(column[6] || 0) === 0).map((column) => String(column[1]));
+      if (!columns.length) {
+        tableCounts[tableName] = 0;
+        continue;
+      }
+      const selected = columns.map(quoteIdentifier).join(",");
+      const tableSql = quoteIdentifier(tableName);
+      const total = Number(await scalar(source, "SELECT COUNT(*) FROM " + tableSql));
+      const insertSql = "INSERT INTO " + tableSql + " (" + selected + ") VALUES (" + columns.map(() => "?").join(",") + ")";
+      for (let offset = 0; offset < total; offset += chunkSize) {
+        const page = resultRows(await source.execute({
+          sql: "SELECT " + selected + " FROM " + tableSql + " LIMIT ? OFFSET ?",
+          args: [chunkSize, offset],
+        }));
+        const statements = page.map((row) => ({
+          sql: insertSql,
+          args: columns.map((_, index) => row[index]),
+        }));
+        await executeBatched(tx, statements, chunkSize);
+      }
+      tableCounts[tableName] = total;
+    }
+
+    // Preserve AUTOINCREMENT counters even if the source previously deleted
+    // rows above the current maximum ID.
+    try {
+      const sequences = resultRows(await source.execute("SELECT name,seq FROM sqlite_sequence"));
+      for (const sequence of sequences) {
+        await tx.execute({ sql: "UPDATE sqlite_sequence SET seq=? WHERE name=?", args: [sequence[1], sequence[0]] });
+        const updated = await scalar(tx, "SELECT changes()");
+        if (!Number(updated)) {
+          await tx.execute({ sql: "INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)", args: [sequence[0], sequence[1]] });
+        }
+      }
+    } catch (error) {
+      if (!/no such table/i.test(String(error?.message || error))) throw error;
+    }
+    await tx.commit();
+  } catch (error) {
+    try { await tx.rollback(); } catch {}
+    throw error;
+  } finally {
+    try { tx.close(); } catch {}
+  }
+
+  for (const item of indexes) await target.execute(item[2]);
+  for (const item of views) await target.execute(item[2]);
+  for (const item of triggers) await target.execute(item[2]);
+
+  const foreignKeyErrors = resultRows(await target.execute("PRAGMA foreign_key_check"));
+  if (foreignKeyErrors.length) {
+    throw new Error("Imported snapshot has " + foreignKeyErrors.length + " foreign-key violations");
+  }
+
+  const targetCounts = {};
+  for (const item of tables) {
+    const tableName = String(item[1]);
+    const count = await scalar(target, "SELECT COUNT(*) FROM " + quoteIdentifier(tableName));
+    targetCounts[tableName] = Number(count);
+    if (targetCounts[tableName] !== tableCounts[tableName]) {
+      throw new Error("Row-count mismatch for " + tableName + ": source=" + tableCounts[tableName] + ", target=" + targetCounts[tableName]);
+    }
+  }
+
+  return {
+    tables: tables.length,
+    indexes: indexes.length,
+    views: views.length,
+    triggers: triggers.length,
+    rowCounts: tableCounts,
+    totalRows: Object.values(tableCounts).reduce((sum, count) => sum + count, 0),
+    foreignKeyErrors: 0,
+  };
+}
+
+async function main() {
+  const sourcePath = process.env.SOURCE_SQLITE_PATH;
+  const targetUrl = process.env.TURSO_DATABASE_URL;
+  const authToken = process.env.TURSO_AUTH_TOKEN;
+  if (!sourcePath || !targetUrl || !authToken) {
+    throw new Error("SOURCE_SQLITE_PATH, TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required");
+  }
+  if (process.env.TURSO_TARGET_ROLE !== "development") {
+    throw new Error("Refusing import: set TURSO_TARGET_ROLE=development only for a disposable dev database");
+  }
+
+  const { createClient } = await import("@libsql/client");
+  const source = createClient({ url: "file:" + sourcePath, intMode: "bigint" });
+  const target = createClient({ url: targetUrl, authToken, intMode: "bigint" });
+  try {
+    const report = await importSqliteSnapshot(source, target);
+    console.log("PASS: SQLite snapshot imported into disposable Turso development database");
+    console.log(JSON.stringify(report, null, 2));
+  } finally {
+    source.close();
+    target.close();
+  }
+}
+
+if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
+  main().catch((error) => {
+    console.error("Snapshot import failed:", String(error?.message || error));
+    process.exitCode = 1;
+  });
+}

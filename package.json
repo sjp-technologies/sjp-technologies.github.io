@@ -1,0 +1,12 @@
+{
+  "name": "medisondhan-independent-api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Isolated Netlify Functions API runtime for MediSondhan migration pilot",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0"
+  }
+}
