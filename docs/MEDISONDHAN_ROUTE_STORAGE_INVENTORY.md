@@ -85,3 +85,12 @@ The source currently contains about 30 `.prepare()` call sites and uses D1-style
 - [ ] Build/test D1 compatibility adapter.
 - [ ] Verify Deno + Turso client pilot.
 - [ ] Create and validate isolated target backup/restore.
+
+
+## Backup coverage gap discovered during migration review
+
+The Worker creates two distinct Durable Object namespaces by using different object IDs:
+- `medisondhan-visitor-store` — MediSondhan visit, heartbeat and online-statistics state.
+- `global-visitor-store` — main SJP website visitors, download metrics, CMS/config, audit, rate limiting and admin reports.
+
+The current `/admin/backup` route exports only `global-visitor-store` and its `sjp-website-backup-v2` payload. It does **not** export the MediSondhan-specific visitor object. Therefore there is currently no verified backup path for MediSondhan visitor IDs, first/last seen timestamps and daily visit records. This is a hard migration blocker: before moving either namespace, add a protected export/dry-run/restore path for the MediSondhan namespace (or obtain an equivalent trusted Cloudflare Durable Object export), then validate it on isolated storage. Do not claim a complete backup until both namespaces are covered.
