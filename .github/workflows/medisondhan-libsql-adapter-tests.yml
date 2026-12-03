@@ -36,6 +36,8 @@ jobs:
           node-version: "22"
       - name: Build checksum-pinned migration manifest
         run: python worker/scripts/build-production-migration-manifest.py --output /tmp/production-migration-manifest.json
+      - name: Test D1 export restore helper
+        run: python -m unittest worker/scripts/test_restore_d1_export.py
       - name: Validate production migration sequence on isolated SQLite
         run: python worker/scripts/test-migration-sequence.py
       - name: Install libSQL client for local integration test
