@@ -389,7 +389,7 @@ jobs:
             ];
             for(const [id,terms] of diagnosticChecks){
               for(const term of terms){
-                const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30");
+                const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30&debug=1");
                 if(!(found.results||[]).some(item=>item.entity_id===id)){
                   throw new Error("Diagnostic test search failed for "+id+" query="+term+": "+JSON.stringify(found));
                 }
