@@ -21,6 +21,7 @@ on:
       - "worker/migrations/**"
       - "worker/scripts/**"
       - ".github/workflows/medisondhan-libsql-adapter-tests.yml"
+      - ".github/workflows/deploy-medisondhan-worker-code-only.yml"
   workflow_dispatch:
 
 permissions:
@@ -48,3 +49,5 @@ jobs:
         run: node --test worker/src/libsql-d1-adapter.test.js worker/src/libsql-d1-adapter.integration.test.js worker/src/turso-visitor-store.test.js worker/src/turso-snapshot-import.test.js worker/src/detail-route.test.js netlify/functions/api.test.mjs
       - name: Bundle Netlify API entry point
         run: npx --yes esbuild@0.25.12 netlify/functions/api.mjs --bundle --platform=node --target=node22 --packages=external --outfile=/tmp/medisondhan-api-bundle.mjs
+      - name: Validate guarded Worker-only workflow YAML
+        run: npx --yes prettier@3.5.3 --parser yaml .github/workflows/deploy-medisondhan-worker-code-only.yml > /tmp/worker-code-only-workflow.yml
