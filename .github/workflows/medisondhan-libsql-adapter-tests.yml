@@ -13,6 +13,7 @@ on:
       - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
       - "worker/src/turso-snapshot-import.test.js"
       - "worker/src/detail-route.test.js"
+      - "worker/src/index.js"
       - "netlify/functions/**"
       - "package.json"
       - "netlify.toml"
