@@ -1,0 +1,87 @@
+# MediSondhan route and storage inventory (migration checkpoint 1)
+
+Date: 2026-12-03
+Source inspected: `worker/src/index.js` on `production/medisondhan` at commit `1aae8a59a77d2b52e788c47527beae4bbf4330b4`.
+This is a source-code inventory only; no runtime data was read or changed.
+
+## Runtime bindings currently used
+
+- `MEDISONDHAN_DB`: D1 relational database. Search, catalogues, provider records, admin accounts/sessions, verification queue, audit and diagnostics.
+- `VISITOR_STORE`: Durable Object singleton `global-visitor-store`. Visitor tracking, online heartbeat, rate limiting, CMS/config, backup/restore, download clicks, audit events and admin statistics.
+- `ADMIN_PASSWORD`, `MEDISONDHAN_ADMIN_PASSWORD`: server-side admin credential inputs; inspect exact use and secret precedence during security port.
+- `GA4_PROPERTY_ID`, `GA4_SERVICE_ACCOUNT_JSON`: Google Analytics reporting.
+- `ASSETS`: Cloudflare static-asset binding for API-root/preview handling; public site is independently on GitHub Pages.
+
+The source currently contains about 30 `.prepare()` call sites and uses D1-style `.bind()`, `.first()`, `.all()`, `.run()` and `.batch()`. This confirms that a tested compatibility adapter is safer than rewriting every query while also migrating business logic.
+
+## HTTP route inventory
+
+### Public search and platform endpoints
+- `GET /health` — lightweight API health.
+- `GET /health-platform/diagnostics` — D1 schema/inventory/geography diagnostics.
+- `GET /health-platform/search` — unified public search; main relational DB.
+- `POST /health-platform/visit`, `POST /visit` — visitor tracking; VisitorStore.
+- `POST /health-platform/heartbeat`, `POST /heartbeat` — online presence; VisitorStore.
+- `GET /health-platform/stats`, `GET /stats` — visitor counts; VisitorStore.
+- `GET /site-config`, `GET /config` — public announcement/config; VisitorStore.
+- `GET /site-content`, `GET /content` — public homepage content; VisitorStore.
+- `GET /pages` — public page CMS content; VisitorStore.
+- `POST /download-click` — download click metric; VisitorStore.
+- `GET /download-report` — download report; VisitorStore.
+- `GET /medisondhan-preview.html`, `GET /` — current Cloudflare asset passthrough; confirm whether these are still needed once API is hosted independently.
+
+### Admin authentication and verification
+- `POST /admin/login` — central admin login; DB + rate-limit state.
+- `POST /admin/medisondhan-login` — MediSondhan admin login; DB + rate-limit state.
+- `POST /admin/sso/exchange` — SSO exchange; DB session storage.
+- `POST /admin/verification-access` — verification access control; DB.
+- `GET /admin/verification-queue` — pending verification queue; DB.
+- `POST /admin/verify-record` — review/publish/reject records; DB.
+- `POST /admin/medicine-registry/import` — medicine catalogue import; DB.
+
+### Admin reporting, audit and content management
+- `GET /admin/ga4-report` — GA4 external API + audit event in VisitorStore.
+- `POST /admin/download-report` — VisitorStore report.
+- `GET /admin/stats` — VisitorStore visitor stats.
+- `GET /admin/diagnostics` — VisitorStore diagnostics.
+- `GET /admin/audit`, `GET /admin/backup`, `GET /audit`, `GET /backup` — VisitorStore audit/export.
+- `POST /admin/restore`, `POST /restore` — VisitorStore restore; destructive operation must be protected and tested on isolated data only.
+- `GET/POST /admin/site-config`, `GET /site-config` — VisitorStore config.
+- `GET/POST /admin/page-cms`, `GET /pages` — VisitorStore page CMS.
+- `GET/POST /admin/site-content`, `GET /site-content` — VisitorStore homepage content.
+- `POST /admin/audit-event`, `POST /audit-event` — VisitorStore audit.
+- `POST /login-rate-limit` — VisitorStore login rate limiting.
+
+## Storage migration map
+
+| Existing store/table group | Target |
+|---|---|
+| D1 domain tables, search index, geography, provider/catalogue records | Turso/libSQL |
+| D1 admin users, SSO sessions, verification settings/queue and audit tables | Turso/libSQL |
+| VisitorStore visitors, daily_visits, app_download_clicks | Turso/libSQL |
+| VisitorStore site_config (announcement, page_cms, homepage_content) | Turso/libSQL |
+| VisitorStore admin_audit | Turso/libSQL |
+| VisitorStore admin_login_attempts | Turso/libSQL with atomic upsert/transaction; concurrency tests required |
+| GA4 service-account credential | Deno Deploy encrypted environment secret |
+| Public static website | Keep GitHub Pages unchanged for the pilot |
+
+## Risks to close before writing the port
+
+1. Verify all remaining DB helper abstractions and dynamic SQL call sites; this inventory's call counts are static source counts, not a complete query inventory.
+2. Enumerate every SQL migration in exact order and classify schema-only vs data seed vs production catalogue import. Existing production workflow excludes a development-only seed migration; preserve that distinction.
+3. Obtain private encrypted backups for both D1 and VisitorStore and test restore before target seeding.
+4. Verify Turso/libSQL transaction and batch semantics for the adapter, including atomic login-rate updates and multi-row restore.
+5. Verify Deno Deploy supports the chosen Turso HTTP client using standard HTTPS fetch; no Cloudflare bindings or Durable Object APIs may remain.
+6. Inspect frontend source for all hard-coded API-base references before any cutover.
+7. Preserve response contracts and public verified-only rules exactly.
+
+## Completion status
+
+- [x] Read production source and current production runbook.
+- [x] Enumerate 43 literal route paths in the Worker source.
+- [x] Identify all 7 runtime environment binding names.
+- [x] Confirm D1 and Durable Object responsibilities are both in migration scope.
+- [ ] Enumerate and classify the full migration directory.
+- [ ] Build/test D1 compatibility adapter.
+- [ ] Verify Deno + Turso client pilot.
+- [ ] Create and validate isolated target backup/restore.
