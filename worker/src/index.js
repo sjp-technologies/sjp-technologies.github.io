@@ -85,6 +85,9 @@ export default {
   if(url.pathname==="/"&&env.ASSETS){
     return env.ASSETS.fetch(request);
   }
+  if(url.pathname==="/"&&request.method==="GET"&&!env.ASSETS){
+    return json({ok:true,service:"MediSondhan API",health:"/health"},200,request);
+  }
   if(url.pathname==="/medisondhan-preview.html"&&env.ASSETS){
     return env.ASSETS.fetch(new Request(new URL("/",request.url),{
       method:"GET",
