@@ -5,19 +5,20 @@ Status: Planning branch only. No production resource, database, secret, DNS, or 
 
 ## Decision
 
-Prepare a staged move from Cloudflare D1 to Turso (libSQL), with Deno Deploy as the first free API-hosting candidate. Do not migrate production until every gate below passes.
+Prepare a staged move from Cloudflare D1 to Turso (libSQL), with Netlify Functions Free as the first independent API-hosting candidate for a measured pilot. Do not migrate production until every gate below passes.
 
 Why this route:
 - Turso currently advertises a $0 Free plan with 5 GB storage, 500 million rows read/month, 10 million rows written/month, 3 GB monthly sync, and 100 databases. Confirm current limits and overage/billing controls at account setup; free quotas are not unlimited.
-- Deno Deploy currently advertises a $0 Free plan with 1 million inbound requests/month, 20 GiB egress, 10 active CPU hours and 150 GiB-hours memory. Its documentation says the public beta has no uptime guarantee. Therefore it is a candidate for a controlled pilot, not a promise of uninterrupted production service.
-- Vercel Hobby is explicitly aimed at personal projects; it is not the preferred host for a public health-information service. Netlify's credit-based Free plan needs a separate workload/credit calculation.
+- Netlify Functions Free currently uses a 300-credit monthly hard cap with no auto-recharge; compute, bandwidth, requests and production deploys all consume credits. This strict cap can stop service, so a measured budget with at least 30% headroom is mandatory.
+- Vercel Hobby is explicitly aimed at personal/non-commercial use; it is not selected for this public service.
 - Cloudflare D1's free-tier daily row-read/write enforcement is the immediate operational blocker. Cloudflare Workers also has a 100,000 requests/day Free limit, so merely changing D1 would not remove every Cloudflare limit.
 
 Official references:
 - Turso pricing: https://turso.tech/pricing
-- Deno Deploy pricing: https://deno.com/deploy/pricing
-- Deno Deploy pricing/limits: https://docs.deno.com/deploy/pricing_and_limits/
-- Deno Deploy beta reliability note: https://docs.deno.com/deploy/pricing_and_limits/
+- Netlify pricing: https://www.netlify.com/pricing/
+- Netlify credit metering: https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/
+- Vercel Hobby acceptable-use scope: https://vercel.com/docs/plans/hobby
+- Deno Deploy sunset notice: https://docs.deno.com/deploy/
 - Cloudflare D1 free-tier enforcement: https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/
 - Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/
 
@@ -62,7 +63,7 @@ The existing Durable Object owns more than visitor counts. It also stores:
 All of these functions and their existing data formats must be mapped. Use relational Turso tables with transactions and uniqueness constraints for durable records. Evaluate Deno KV only for ephemeral coordination/rate limiting if required; do not split durable state across stores without a clear recovery plan. Preserve Bangladesh timezone behaviour and current API response shapes.
 
 ### C. Runtime and deployment
-- Rebuild the API entry point for Deno Deploy (or another verified free host) without depending on Cloudflare Worker bindings, Durable Objects, or Cloudflare-only APIs.
+- Rebuild the API entry point for Netlify Functions (or another verified free host) without depending on Cloudflare Worker bindings, Durable Objects, or Cloudflare-only APIs.
 - Keep static website hosting on GitHub Pages initially; change only its API base URL after the replacement API passes all tests.
 - Keep GA4 reporting and secrets in server-side environment variables. Never put secrets in frontend code or public repository files.
 - Do not change public DNS or the current API endpoint during the pilot.
@@ -87,7 +88,7 @@ All of these functions and their existing data formats must be mapped. Use relat
 - Checkpoint 0 — Architecture inventory and quota review. (This document)
 - Checkpoint 1 — Inspect all D1 call patterns, Durable Object routes/state, migrations, import scripts and frontend API references; produce an endpoint/table map.
 - Checkpoint 2 — Create local adapter prototype and tests; no external account needed.
-- Checkpoint 3 — Prove Deno Deploy can run the selected Turso HTTP/libSQL client and secure environment variables. Measure cold start and query latency.
+- Checkpoint 3 — Prove Netlify Functions can run the selected Turso HTTP/libSQL client and secure environment variables. Measure cold start, query latency and credit consumption.
 - Checkpoint 4 — Create isolated development Turso database and Deno deployment only when required credentials are available.
 - Checkpoint 5 — Port the API behind a compatibility layer and run regression tests against synthetic/development data.
 - Checkpoint 6 — Port VisitorStore state and test backup/restore and concurrency.
@@ -108,3 +109,22 @@ All of these functions and their existing data formats must be mapped. Use relat
 ## First technical deliverable
 
 Produce a complete route-to-storage map and a local D1-compatibility adapter test suite. This is the safest first coding step and avoids moving live data or changing the public service prematurely.
+
+
+## Hosting decision update (2026-12-03)
+
+**Do not use Deno Deploy for this migration.** Current official Deno documentation states Deno Deploy will be sunset in April 2027. It is not a sensible long-lived production target. Reference: https://docs.deno.com/deploy/.
+
+**First independent-host candidate: Netlify Functions Free, subject to a strict pilot.** The current Free plan is $0/month, has a hard limit of 300 credits/month and no auto-recharge; when the limit is reached, usage stops rather than generating a bill. Current meter rates: 15 credits per production deploy, 10 credits per GB-hour of function compute, 20 credits per GB of bandwidth, and 2 credits per 10,000 web requests. Default Netlify Function memory is 1 GB, so compute consumption must be measured. References: https://www.netlify.com/pricing/ and https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/.
+
+Netlify is a pilot candidate, not automatic production approval. A hard 300-credit cap could stop API calls until the next cycle, so model and measure expected search/admin traffic first. Keep auto-recharge disabled. Require at least 30% credit headroom; if the workload cannot fit, do not cut over or enable billing.
+
+Vercel Hobby is not selected because its official policy describes it as personal/non-commercial use, while MediSondhan is a public service project: https://vercel.com/docs/plans/hobby.
+
+Turso remains the database candidate. Its official Free plan currently lists $0/month without a credit card, 5 GB storage, 500 million monthly rows read, 10 million monthly rows written and 3 GB monthly sync. Verify overage settings before use: https://turso.tech/pricing.
+
+### Updated hosting gates
+- [ ] Netlify Free account terms and 300-credit hard cap verified at setup; no auto-recharge/payment activation.
+- [ ] Calculate realistic request, compute and bandwidth budget from measured MediSondhan traffic; retain at least 30% free-credit headroom.
+- [ ] Prove API cold starts, function timeouts, CORS, secrets and Turso HTTP access in a private/branch deployment.
+- [ ] If the Free budget or reliability is inadequate, do not cut over; compare other free hosting options.
