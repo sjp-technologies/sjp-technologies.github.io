@@ -3,9 +3,12 @@ name: Deploy MediSondhan Production
 on:
   push:
     branches: [production/medisondhan]
+    # Schema/data and catalogue changes use the full migration workflow.
+    # Worker source-only changes use deploy-medisondhan-worker-code-only.yml.
     paths:
-      - "worker/**"
-      - ".github/workflows/deploy-medisondhan-production.yml"
+      - "worker/migrations/**"
+      - "worker/scripts/import_*.py"
+      - "worker/wrangler.toml"
   workflow_dispatch:
 
 permissions:
