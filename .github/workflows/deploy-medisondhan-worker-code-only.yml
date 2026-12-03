@@ -29,6 +29,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: production/medisondhan
+          fetch-depth: 0
 
       - name: Skip if this push also changes schema or catalogue data
         id: changes
