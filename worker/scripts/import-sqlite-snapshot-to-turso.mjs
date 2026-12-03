@@ -104,9 +104,9 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
     try { tx.close(); } catch {}
   }
 
-  for (const [, , sql] of indexes) await target.execute(sql);
-  for (const [, , sql] of views) await target.execute(sql);
-  for (const [, , sql] of triggers) await target.execute(sql);
+  for (const item of indexes) await target.execute(item[2]);
+  for (const item of views) await target.execute(item[2]);
+  for (const item of triggers) await target.execute(item[2]);
 
   const foreignKeyErrors = resultRows(await target.execute("PRAGMA foreign_key_check"));
   if (foreignKeyErrors.length) {
