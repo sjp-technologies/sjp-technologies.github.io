@@ -71,15 +71,20 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
       }
       const selected = columns.map(quoteIdentifier).join(",");
       const tableSql = quoteIdentifier(tableName);
-      const sourceResult = await source.execute("SELECT " + selected + " FROM " + tableSql);
-      const sourceRows = resultRows(sourceResult);
+      const total = Number(await scalar(source, "SELECT COUNT(*) FROM " + tableSql));
       const insertSql = "INSERT INTO " + tableSql + " (" + selected + ") VALUES (" + columns.map(() => "?").join(",") + ")";
-      const statements = sourceRows.map((row) => ({
-        sql: insertSql,
-        args: columns.map((_, index) => row[index]),
-      }));
-      await executeBatched(tx, statements, chunkSize);
-      tableCounts[tableName] = sourceRows.length;
+      for (let offset = 0; offset < total; offset += chunkSize) {
+        const page = resultRows(await source.execute({
+          sql: "SELECT " + selected + " FROM " + tableSql + " LIMIT ? OFFSET ?",
+          args: [chunkSize, offset],
+        }));
+        const statements = page.map((row) => ({
+          sql: insertSql,
+          args: columns.map((_, index) => row[index]),
+        }));
+        await executeBatched(tx, statements, chunkSize);
+      }
+      tableCounts[tableName] = total;
     }
 
     // Preserve AUTOINCREMENT counters even if the source previously deleted
