@@ -23,5 +23,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Validate production migration sequence on isolated SQLite
+        run: python worker/scripts/test-migration-sequence.py
       - name: Run D1 compatibility adapter tests
         run: node --test worker/src/libsql-d1-adapter.test.js
