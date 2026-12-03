@@ -5,5 +5,3 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
-[functions.api]
-  node_bundler = "esbuild"
