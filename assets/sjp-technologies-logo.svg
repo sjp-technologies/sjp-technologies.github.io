@@ -1,34 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="t d">
-<title id="t">SJP Technologies — New Monogram Concept</title>
-<desc id="d">A redesigned angular SJP monogram with a faceted silver S, cyan J, and squared silver P over a luminous digital globe.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="title desc">
+<title id="title">SJP Technologies</title>
+<desc id="desc">An original interlocking SJP monogram built from angular digital pathways, with a cyan signal node and clean technology wordmark.</desc>
 <defs>
- <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#071943"/><stop offset="1" stop-color="#020b25"/></linearGradient>
- <radialGradient id="globe"><stop stop-color="#128fff"/><stop offset=".68" stop-color="#0649b9"/><stop offset="1" stop-color="#021b5d"/></radialGradient>
- <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#d9e6f6"/><stop offset="1" stop-color="#7c9ab8"/></linearGradient>
- <linearGradient id="cyan" x2="0" y2="1"><stop stop-color="#62ffff"/><stop offset=".55" stop-color="#00bfff"/><stop offset="1" stop-color="#1261db"/></linearGradient>
- <linearGradient id="orbit"><stop stop-color="#008bff"/><stop offset=".5" stop-color="#00f4ff"/><stop offset="1" stop-color="#1475ff"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.2" fill="#70eaff" opacity=".85"/></pattern>
+ <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101d36"/><stop offset="1" stop-color="#07101f"/></linearGradient>
+ <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fbff"/><stop offset="1" stop-color="#8da9c8"/></linearGradient>
+ <linearGradient id="aqua" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8affef"/><stop offset=".55" stop-color="#22d6d0"/><stop offset="1" stop-color="#378cff"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="1200" height="900" rx="38" fill="url(#bg)"/>
-<g opacity=".35" fill="none" stroke="#0878e9" stroke-width="4"><path d="M0 95H170L260 5M0 155H105L205 55M1200 90H1060L980 10M1200 160H1110L1030 80"/><path d="M0 830H130L210 900M1200 820H1080L1000 900"/></g>
-<circle cx="480" cy="300" r="235" fill="url(#globe)" stroke="#11d9ff" stroke-width="7" filter="url(#glow)"/>
-<ellipse cx="480" cy="300" rx="235" ry="82" fill="none" stroke="#45dfff" stroke-width="4" opacity=".7"/>
-<ellipse cx="480" cy="300" rx="108" ry="235" fill="none" stroke="#45dfff" stroke-width="4" opacity=".6"/>
-<path d="M255 300H705M285 205H675M285 395H675" stroke="#45dfff" stroke-width="3" opacity=".48"/>
-<path d="M350 135Q480 85 610 135M350 465Q480 515 610 465" stroke="#45dfff" stroke-width="3" fill="none" opacity=".45"/>
-<path d="M325 180Q370 140 405 175T470 175T540 180T635 175L660 240Q620 270 585 250T510 260T430 255T340 255Z" fill="url(#dots)" opacity=".95"/>
-<path d="M300 300Q350 270 390 300T470 300T550 300T660 300L640 375Q580 405 540 380T455 390T360 380Z" fill="url(#dots)" opacity=".85"/>
-<g fill="#00eaff"><rect x="790" y="90" width="52" height="52" rx="4"/><rect x="855" y="40" width="65" height="65" rx="4"/><rect x="930" y="105" width="46" height="46" rx="4"/><rect x="990" y="58" width="74" height="74" rx="4"/><rect x="865" y="160" width="42" height="42" rx="4"/></g>
-<path d="M135 490Q470 650 910 400Q1035 330 1075 385Q1035 485 855 565Q480 730 135 565" fill="none" stroke="#001743" stroke-width="42" opacity=".85"/>
-<path d="M135 485Q470 645 910 395Q1035 325 1075 380Q1035 480 855 560Q480 725 135 560" fill="none" stroke="url(#orbit)" stroke-width="24" stroke-linecap="round" filter="url(#glow)"/>
-<!-- New monogram: faceted ribbon S, engineered J, and squared techno P -->
-<g stroke="#07132f" stroke-width="18" stroke-linejoin="bevel">
- <path d="M365 278H225L165 338L185 390L300 421L320 454L285 488H145L112 530L150 565H315L382 498L365 425L250 394L235 365L258 348H350Z" fill="url(#silver)"/>
- <path d="M430 278H620V332H558V475L530 525L480 552L425 535L390 500L430 462L470 493L505 475V332H430Z" fill="url(#cyan)"/>
- <path fill-rule="evenodd" d="M675 565V278H825L890 310L920 365V405L890 460L825 492H740V565Z M740 435H810L850 415L865 385V370L850 345L810 332H740Z" fill="url(#silver)"/>
+<rect x="8" y="8" width="884" height="404" rx="42" fill="url(#panel)" stroke="#29435f" stroke-width="3"/>
+<path d="M48 82H116L145 53H215M685 365H758L790 333H850" fill="none" stroke="#2e6682" stroke-width="5" opacity=".65"/>
+<path d="M80 340H130L160 310M760 78H805L835 108" fill="none" stroke="#25cbd1" stroke-width="5" opacity=".65"/>
+<!-- Three linked letterforms: S, J and P share one continuous circuit-like structure. -->
+<g fill="none" stroke-linecap="square" stroke-linejoin="bevel">
+ <path d="M315 115H205L164 156V188L205 219H275L315 258V280L275 320H150" stroke="#eaf5ff" stroke-width="43"/>
+ <path d="M385 115H535V160H475V276L438 320H385" stroke="url(#aqua)" stroke-width="43"/>
+ <path d="M600 320V115H710L755 160V205L710 250H600" stroke="#eaf5ff" stroke-width="43"/>
 </g>
-<path d="M190 625H1010" stroke="url(#orbit)" stroke-width="7"/>
-<text x="600" y="720" text-anchor="middle" font-family="Arial, sans-serif" font-size="83" font-weight="800" letter-spacing="11" fill="url(#silver)">TECHNOLOGIES</text>
-<text x="600" y="815" text-anchor="middle" font-family="Arial, sans-serif" font-size="43" font-style="italic" fill="#eaf8ff">Innovating Ideas, Empowering Minds</text>
+<!-- Shared circuit bridge -->
+<path d="M315 219H365L385 199M535 219H575L600 199" fill="none" stroke="url(#aqua)" stroke-width="13" stroke-linecap="round"/>
+<circle cx="365" cy="219" r="11" fill="#7affeb" filter="url(#soft)"/>
+<circle cx="575" cy="219" r="11" fill="#7affeb" filter="url(#soft)"/>
+<path d="M145 365H755" stroke="#29445f" stroke-width="3"/>
+<text x="450" y="390" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="13" fill="#b8d4e8">TECHNOLOGIES</text>
 </svg>
