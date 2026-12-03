@@ -61,7 +61,8 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
   const tableCounts = {};
   try {
     await tx.execute("PRAGMA defer_foreign_keys=ON");
-    for (const item of tables) {\n      const tableName = String(item[1]);
+    for (const item of tables) {
+      const tableName = String(item[1]);
       const info = resultRows(await source.execute("PRAGMA table_xinfo(" + quoteLiteral(tableName) + ")"));
       const columns = info.filter((column) => Number(column[6] || 0) === 0).map((column) => String(column[1]));
       if (!columns.length) {
