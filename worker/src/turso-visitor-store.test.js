@@ -74,8 +74,15 @@ test("CMS, announcement, audit, backup dry-run and restore preserve namespace", 
     const after = await request(store, "global-visitor-store", "/config");
     assert.equal(after.body.announcement.enabled, true);
 
+    await request(store, "medisondhan-visitor-store", "/visit", "POST", { visitorId: "med-restore-user-1" });
     const medBackup = await request(store, "medisondhan-visitor-store", "/backup");
     assert.equal(medBackup.body.storeId, "medisondhan-visitor-store");
+    assert.equal(medBackup.body.visitors.length, 1);
+    await request(store, "medisondhan-visitor-store", "/visit", "POST", { visitorId: "med-restore-user-2" });
+    const medRestore = await request(store, "medisondhan-visitor-store", "/restore", "POST", medBackup.body);
+    assert.equal(medRestore.body.ok, true);
+    const medStats = await request(store, "medisondhan-visitor-store", "/stats");
+    assert.equal(medStats.body.totalVisitors, 1);
     const wrongStore = await request(store, "medisondhan-visitor-store", "/restore", "POST", backup.body);
     assert.equal(wrongStore.status, 400);
   } finally { client.close(); }
