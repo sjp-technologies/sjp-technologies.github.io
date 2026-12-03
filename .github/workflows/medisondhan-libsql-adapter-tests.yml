@@ -10,6 +10,8 @@ on:
       - "worker/src/libsql-d1-adapter.integration.test.js"
       - "worker/src/turso-visitor-store.js"
       - "worker/src/turso-visitor-store.test.js"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
+      - "worker/src/turso-snapshot-import.test.js"
       - "netlify/functions/**"
       - "package.json"
       - "netlify.toml"
@@ -39,6 +41,6 @@ jobs:
       - name: Install libSQL client for local integration test
         run: npm install --no-save @libsql/client
       - name: Run D1 compatibility adapter tests
-        run: node --test worker/src/libsql-d1-adapter.test.js worker/src/libsql-d1-adapter.integration.test.js worker/src/turso-visitor-store.test.js netlify/functions/api.test.mjs
+        run: node --test worker/src/libsql-d1-adapter.test.js worker/src/libsql-d1-adapter.integration.test.js worker/src/turso-visitor-store.test.js worker/src/turso-snapshot-import.test.js netlify/functions/api.test.mjs
       - name: Bundle Netlify API entry point
         run: npx --yes esbuild@0.25.12 netlify/functions/api.mjs --bundle --platform=node --target=node22 --packages=external --outfile=/tmp/medisondhan-api-bundle.mjs
