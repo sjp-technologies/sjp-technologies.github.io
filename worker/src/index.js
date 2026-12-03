@@ -805,3 +805,5 @@ export class VisitorStore {
 }
 
 // Deployment checkpoint: additive backup and verified-detail routes are ready for Production.
+
+// Code-only deployment checkpoint after detail-route validation ordering fix.
