@@ -122,3 +122,5 @@ jobs:
             console.log("PASS: Worker healthy; backup route protected; detail route registered.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
+
+# Deployment workflow checkpoint: detail request validation is checked before D1 access.
