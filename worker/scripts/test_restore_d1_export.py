@@ -3,6 +3,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
+# CI validates this helper against a synthetic D1-style SQL export only.
+
 SCRIPT = Path(__file__).with_name("restore-d1-export-to-sqlite.py")
 SPEC = importlib.util.spec_from_file_location("restore_d1_export", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
