@@ -467,3 +467,17 @@ export function createTursoVisitorStore(client) {
     },
   };
 }
+
+/** Adapter matching the subset of Cloudflare's Durable Object namespace API
+ * used by the existing Worker: idFromName() and get(id).fetch(request).
+ */
+export function createTursoVisitorStoreBinding(store) {
+  if (!store || typeof store.fetch !== "function") throw new TypeError("Turso VisitorStore instance required");
+  return {
+    idFromName(name) { return { name: String(name) }; },
+    get(id) {
+      const storeId = typeof id === "string" ? id : String(id?.name || "");
+      return { fetch(request) { return store.fetch(storeId, request); } };
+    },
+  };
+}
