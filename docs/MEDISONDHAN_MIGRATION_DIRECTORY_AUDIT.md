@@ -139,3 +139,25 @@ The current workflow's lexicographic sort orders these files deterministically b
 - Applies the result with Wrangler against `medisondhan-prod`.
 - Then imports several external medicine catalogues and deploys the existing Worker.
 - Therefore the production workflow must never be used to test this migration branch; it is a live deployment workflow with data mutations.
+
+
+## Reconciled migration history using production deployment logs (2026-12-03)
+
+The repository history and successful Production workflow logs clarify the earlier filename anomalies:
+
+### Prefix 0047 was a deliberately removed geography seed
+- Created as `0047_chattogram_official_ward_folders.sql` in commit `7bd3f0d4e0aa2597c33918ac932fd8c7df294b3b`. It inserted 41 Chattogram City Corporation ward folders, all with `verification_status='pending_review'`.
+- Deleted in commit `e2dd5f09dbd069b17914fa1878705825f275b862` when the project removed the unnecessary ward-level dataset.
+- The follow-up `0049_remove_unneeded_chattogram_ward_folders.sql` deletes rows with parent `geo-ctg-city-corporation` and source code `CTG-CCC-WARD-%`. Its SQL comment explicitly says it is safe whether 0047 was applied or not.
+- Therefore the missing 0047 is not a current-data blocker: 0049 neutralizes those records either way. For the Turso baseline, do not reintroduce the 41 pending ward folders. The exact historical D1 ledger may still contain or omit 0047; that distinction is not needed to reconstruct current data after 0049.
+
+### Duplicate prefix 0056 was accepted in Production
+- Both `0056_publish_verified_cmc_faculty.sql` and `0056_paracetamol_registry_match_status.sql` are present in the current production migration directory.
+- Successful Production run **47055287767** (commit `62067e38`) ran `wrangler d1 migrations apply` and returned `No migrations to apply!` while both 0056 files were in the production migration set. This confirms Wrangler recognizes the current 0056 files as already applied; duplicate numeric prefixes are not a reason to renumber or rewrite them.
+
+### Current Production migration baseline and pending 0082
+- Successful Production run **47055287767**, created 2026-12-03 07:06 UTC at commit `62067e38`, completed all migration/import/deploy/regression steps. Its migration apply output was `No migrations to apply!`; the branch at that commit contained migrations through `0081_index_verified_diagnostic_tests.sql`.
+- Migration `0082_import_chattogram_diagnostic_candidates.sql` was added later in commit `1aae8a59`. The next Production run **47078105628** stopped at the migration-apply step with Cloudflare D1 error 7500 (daily row-read quota). Its log shows the quota error before any migration list or SQL execution output.
+- Thus the safe working baseline for the data migration is Production D1 through **0081**. Treat **0082** as pending and apply it only to the isolated Turso target after data parity/validation; do not assume it was applied to Production.
+
+These findings supersede the earlier broad warning: 0047 is safely superseded by 0049, and duplicate 0056 is accepted by the existing Wrangler production workflow. The remaining source-of-truth check before copying live data is a fresh private D1 export/backup and verification of the current schema/data counts; no need to replay historical migrations over a live data import.
