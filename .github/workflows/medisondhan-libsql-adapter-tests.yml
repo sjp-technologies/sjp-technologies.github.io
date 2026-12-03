@@ -1,0 +1,27 @@
+name: MediSondhan libSQL adapter tests
+
+on:
+  push:
+    branches:
+      - feature/medisondhan-turso-migration-plan
+    paths:
+      - "worker/src/libsql-d1-adapter.js"
+      - "worker/src/libsql-d1-adapter.test.js"
+      - ".github/workflows/medisondhan-libsql-adapter-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  adapter-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run D1 compatibility adapter tests
+        run: node --test worker/src/libsql-d1-adapter.test.js
