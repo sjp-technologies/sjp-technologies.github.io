@@ -25,11 +25,12 @@ Set these in Netlify site configuration under runtime Functions scope. Use secre
 Do not configure production database credentials in a preview/branch deploy. Do not copy secrets into repository files, build logs, test fixtures, or client-side code.
 
 ## Free-plan safety
-- Keep Netlify Free plan hard cap at 300 credits/month.
+- Netlify Free has a hard cap of **300 credits/month** and no auto-recharge. When the limit is reached, projects pause until the next billing cycle.
+- Meter rates: web requests 2 credits per 10,000 requests; bandwidth 20 credits/GB; Functions compute 10 credits/GB-hour; each production deploy 15 credits.
+- Therefore 300 credits equals at most 1.5 million web requests only if compute, bandwidth and production deploys consume zero credits. Actual API capacity will be lower because Functions compute and response bandwidth also consume credits.
 - Do not enable auto-recharge, paid add-ons, paid plan, or billing overage.
 - Keep the first deploy private/branch-only; do not point a custom domain at it.
-- A Netlify Free hard cap can stop API functions when credits are exhausted. Require at least 30% credit headroom after measured traffic before considering production.
-- Default function memory is 1 GB; compute consumption is 10 credits per GB-hour. Include request and bandwidth credits in the forecast.
+- A Netlify Free hard cap can pause the API and other projects on the same team when exhausted. Require at least 30% credit headroom after measured traffic before considering production. If the forecast cannot maintain this margin, do not use Netlify Free for production.
 
 ## Deployment acceptance checks
 1. Build succeeds using Node.js 22 and `@libsql/client@0.18.0`.
