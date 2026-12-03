@@ -91,11 +91,15 @@ jobs:
           MEDICINE_ID="$(node -e 'const x=require("/tmp/medicine-search.json");if(!x.results?.length)process.exit(2);process.stdout.write(x.results[0].entity_id)')"
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 -H "Origin: $ORIGIN" "$BASE/health-platform/detail?type=medicine&id=$MEDICINE_ID" -o /tmp/medicine-detail.json
           node -e 'const x=require("/tmp/medicine-detail.json");if(x.ok!==true||x.type!=="medicine"||!x.record||!Array.isArray(x.record.verified_brands))throw Error("Medicine detail API failed: "+JSON.stringify(x));console.log("Medicine detail API OK; verified brands:",x.record.verified_brands.length)'
-          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 -D /tmp/doctor-detail-headers -H "Origin: $ORIGIN" "$BASE/health-platform/detail?type=doctor&id=cmc-gastro-binoy-paul" -o /tmp/doctor-detail.json
-          grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io)          curl --silent --show-error -D /tmp/cors-headers -o /dev/null -H "Origin: $ORIGIN" "$BASE/health"
+          curl --silent --show-error -D /tmp/cors-headers -o /dev/null -H "Origin: $ORIGIN" "$BASE/health"
           grep -Eqi "^access-control-allow-origin: (\\*|$ORIGIN)$" /tmp/cors-headers
-      - name: Verify all four published pages and search CORS
+      - name: Verify live doctor detail API
         run: |
+          set -euo pipefail
+          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
+          ORIGIN="https://medisondhan.github.io"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 2 -D /tmp/doctor-detail-headers -H "Origin: $ORIGIN" "$API/health-platform/detail?type=doctor&id=cmc-gastro-binoy-paul" -o /tmp/doctor-detail.json
+          grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io)        run: |
           set -euo pipefail
           SITE="https://medisondhan.github.io"
           API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
@@ -116,7 +120,7 @@ jobs:
             QUERY="${spec#*:}"
             ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
             curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 2 -D "/tmp/${TYPE}-headers" -o "/tmp/${TYPE}-body" -H "Origin: https://medisondhan.github.io" "$API/health-platform/search?q=$ENCODED&type=$TYPE"
-            grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io)
+            grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io) "/tmp/${TYPE}-headers" "/tmp/${TYPE}-headers"
             TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" live CORS search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" CORS search OK; results:",x.results.length)'
           done
           echo "All four published page + live search CORS checks passed"
@@ -158,108 +162,6 @@ jobs:
           done
           curl --silent --show-error -D /tmp/doctor-options-headers -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: accept" "$API/health-platform/search"
           grep -Eqi "^access-control-allow-origin: (\\*|$ORIGIN)$" /tmp/doctor-options-headers
-          grep -qi "access-control-allow-headers:.*accept" /tmp/doctor-options-headers
-          echo "All four search routes + browser CORS preflight passed"
-      - name: Real Chromium browser test on primary MediSondhan domain
-        run: |
-          set -euo pipefail
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-          node --input-type=commonjs <<'NODE'
-          const { chromium } = require('playwright');
-          (async () => {
-            const browser = await chromium.launch({headless:true});
-            const page = await browser.newPage();
-            const failures = [];
-            page.on('requestfailed', r => failures.push({url:r.url(),error:r.failure()?.errorText}));
-            page.on('response', async r => {
-              if (r.url().includes('/health-platform/')) {
-                let body=''; try { body=(await r.text()).slice(0,500); } catch {}
-                console.log('API_RESPONSE',r.status(),r.url(),'BODY',body);
-              }
-            });
-            try {
-              await page.goto('https://medisondhan.github.io/', {waitUntil:'domcontentloaded',timeout:45000});
-              await page.locator('[data-type="doctor"]').click();
-              await page.locator('#query').fill('বিনয় পাল');
-              await page.locator('#searchForm').evaluate(form => form.requestSubmit());
-              await page.waitForFunction(() => {
-                const s=document.querySelector('#status')?.textContent||'';
-                return s.includes('টি ফলাফল পাওয়া গেছে') || s.includes('অনুসন্ধান ব্যর্থ') || s.includes('কোনো তথ্য পাওয়া যায়নি') || s.includes('সংযোগ/CORS') || s.includes('সার্ভার ত্রুটি');
-              }, {timeout:30000});
-              const status=await page.locator('#status').innerText();
-              const result=page.locator('#results .result-name').first();
-              const hasResult=await result.count()>0;
-              console.log('PRIMARY_DOMAIN_DOCTOR_SEARCH_STATUS',status);
-              console.log('PRIMARY_DOMAIN_RESULT_FOUND',hasResult);
-              console.log('FAILED_REQUESTS',JSON.stringify(failures));
-              if(status.includes('অনুসন্ধান ব্যর্থ') || status.includes('সংযোগ/CORS') || status.includes('সার্ভার ত্রুটি') || !hasResult) {
-                throw new Error('Primary-domain doctor search did not render a result: '+status);
-              }
-              await result.click();
-              const detailText=await page.locator('#detailPage').innerText();
-              console.log('PRIMARY_DOMAIN_DOCTOR_DETAIL',detailText.slice(0,1200));
-              if(!detailText.includes('বিনয়') && !detailText.includes('Binoy')) throw new Error('Doctor detail page did not show the expected doctor');
-              console.log('PRIMARY_DOMAIN_REAL_BROWSER_DOCTOR_SEARCH_AND_DETAIL_OK');
-              await page.goto('https://medisondhan.github.io/record.html?type=doctor&id=cmc-gastro-binoy-paul', {waitUntil:'domcontentloaded',timeout:45000});
-              await page.waitForFunction(() => {
-                const t=document.querySelector('#content')?.textContent||'';
-                return !t.includes('তথ্য লোড হচ্ছে');
-              }, {timeout:15000});
-              const standalone=await page.locator('#content').innerText();
-              console.log('STANDALONE_DOCTOR_RECORD_PAGE',standalone.slice(0,1000));
-              if(standalone.includes('Failed to fetch')||!standalone.includes('বিনয়')) throw new Error('Standalone doctor record page failed to load verified doctor');
-              console.log('STANDALONE_DOCTOR_RECORD_PAGE_OK');
-              await page.goto('https://medisondhan.github.io/record.html?type=doctor&id=cmc-ortho-mahmudur-rahman', {waitUntil:'domcontentloaded',timeout:45000});
-              await page.waitForTimeout(1500);
-              const requested=await page.locator('#content').innerText();
-              console.log('REQUESTED_DOCTOR_RECORD_PAGE',requested.slice(0,1000));
-              if(requested.includes('Failed to fetch')) throw new Error('Requested doctor page still has a network/CORS failure');
-            } finally { await browser.close(); }
-          })().catch(e=>{console.error(e);process.exit(1)});
-          NODE
- "/tmp/${TYPE}-headers"
-            TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" live CORS search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" CORS search OK; results:",x.results.length)'
-          done
-          echo "All four published page + live search CORS checks passed"
-      - name: Diagnose Binoy Pal doctor record and search index
-        working-directory: source/worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT d.id,d.name_bn,d.name_en,d.verification_status,si.display_bn AS indexed_bn,si.display_en AS indexed_en,si.searchable_text,si.aliases_bn_json,si.aliases_en_json,si.aliases_banglish_json FROM doctors d LEFT JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id WHERE d.name_bn LIKE '%বিনয়%' OR d.name_bn LIKE '%বিনয়%' OR d.name_en LIKE '%Binoy%' OR d.name_en LIKE '%Vinay%' OR si.display_bn LIKE '%বিনয়%' OR si.display_bn LIKE '%বিনয়%' OR si.display_en LIKE '%Binoy%' OR si.display_en LIKE '%Vinay%' ORDER BY d.name_bn" --json
-      - name: Test Binoy Pal search spellings and title-prefixed query
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search"
-          for QUERY in "বিনয় পাল" "বিনয় পাল" "ডাক্তার বিনয় পাল" "Binoy Paul" "Prof. Dr. Binoy Paul"; do
-            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
-            BODY="$(curl --fail --silent --show-error "$API?q=$ENCODED&type=doctor")"
-            QUERY="$QUERY" BODY="$BODY" node -e 'const x=JSON.parse(process.env.BODY);const found=(x.results||[]).some(r=>r.entity_id==="cmc-gastro-binoy-paul");console.log(JSON.stringify({query:process.env.QUERY,count:x.count,foundBinoyPaul:found}));if(["বিনয় পাল","বিনয় পাল","ডাক্তার বিনয় পাল"].includes(process.env.QUERY)&&!found)throw Error("Bengali doctor search failed for "+process.env.QUERY)'
-          done
-      - name: Audit published production catalogue inventory
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 "$API/health-platform/diagnostics" -o /tmp/medisondhan-inventory.json
-          node -e 'const x=require("/tmp/medisondhan-inventory.json"); if(!x.ok) throw Error("D1 inventory check failed: "+JSON.stringify(x)); console.log("LIVE PRODUCTION CONTENT INVENTORY"); console.log(JSON.stringify({dataInventory:x.dataInventory,searchIndex:x.searchIndex},null,2));'
-      - name: Verify all four search routes and browser preflight
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          ORIGIN="https://medisondhan.github.io"
-          for spec in "medicine:Paracetamol" "doctor:বিনয় পাল" "facility:hospital" "diagnostic_test:CBC"; do
-            TYPE="${spec%%:*}"
-            QUERY="${spec#*:}"
-            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
-            curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 2 -D "/tmp/${TYPE}-final-headers" -o "/tmp/${TYPE}-final-body" -H "Origin: $ORIGIN" "$API/health-platform/search?q=$ENCODED&type=$TYPE"
-            grep -qi "^access-control-allow-origin: $ORIGIN" "/tmp/${TYPE}-final-headers"
-            TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-final-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" final search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" final verification OK; results:",x.results.length)'
-          done
-          curl --silent --show-error -D /tmp/doctor-options-headers -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: accept" "$API/health-platform/search"
-          grep -qi "^access-control-allow-origin: $ORIGIN" /tmp/doctor-options-headers
           grep -qi "access-control-allow-headers:.*accept" /tmp/doctor-options-headers
           echo "All four search routes + browser CORS preflight passed"
       - name: Real Chromium browser test on primary MediSondhan domain
@@ -308,11 +210,8 @@ jobs:
           NODE
  /tmp/doctor-detail-headers
           node -e 'const x=require("/tmp/doctor-detail.json");if(x.ok!==true||x.type!=="doctor"||!x.record?.name_bn)throw Error("Verified doctor detail API failed: "+JSON.stringify(x));console.log("Verified doctor detail API OK:",x.record.name_bn)'
-          curl --silent --show-error -D /tmp/target-doctor-headers -H "Origin: $ORIGIN" "$BASE/health-platform/detail?type=doctor&id=cmc-ortho-mahmudur-rahman" -o /tmp/target-doctor.json
-          grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io)          curl --silent --show-error -D /tmp/cors-headers -o /dev/null -H "Origin: $ORIGIN" "$BASE/health"
-          grep -Eqi "^access-control-allow-origin: (\\*|$ORIGIN)$" /tmp/cors-headers
-      - name: Verify all four published pages and search CORS
-        run: |
+          curl --silent --show-error -D /tmp/requested-doctor-headers -H "Origin: $ORIGIN" "$API/health-platform/detail?type=doctor&id=cmc-ortho-mahmudur-rahman" -o /tmp/requested-doctor.json
+          grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io)        run: |
           set -euo pipefail
           SITE="https://medisondhan.github.io"
           API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
@@ -333,7 +232,7 @@ jobs:
             QUERY="${spec#*:}"
             ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
             curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 2 -D "/tmp/${TYPE}-headers" -o "/tmp/${TYPE}-body" -H "Origin: https://medisondhan.github.io" "$API/health-platform/search?q=$ENCODED&type=$TYPE"
-            grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io)
+            grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io) "/tmp/${TYPE}-headers" "/tmp/${TYPE}-headers"
             TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" live CORS search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" CORS search OK; results:",x.results.length)'
           done
           echo "All four published page + live search CORS checks passed"
@@ -421,99 +320,9 @@ jobs:
             } finally { await browser.close(); }
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
- "/tmp/${TYPE}-headers"
-            TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" live CORS search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" CORS search OK; results:",x.results.length)'
-          done
-          echo "All four published page + live search CORS checks passed"
-      - name: Diagnose Binoy Pal doctor record and search index
-        working-directory: source/worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT d.id,d.name_bn,d.name_en,d.verification_status,si.display_bn AS indexed_bn,si.display_en AS indexed_en,si.searchable_text,si.aliases_bn_json,si.aliases_en_json,si.aliases_banglish_json FROM doctors d LEFT JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id WHERE d.name_bn LIKE '%বিনয়%' OR d.name_bn LIKE '%বিনয়%' OR d.name_en LIKE '%Binoy%' OR d.name_en LIKE '%Vinay%' OR si.display_bn LIKE '%বিনয়%' OR si.display_bn LIKE '%বিনয়%' OR si.display_en LIKE '%Binoy%' OR si.display_en LIKE '%Vinay%' ORDER BY d.name_bn" --json
-      - name: Test Binoy Pal search spellings and title-prefixed query
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search"
-          for QUERY in "বিনয় পাল" "বিনয় পাল" "ডাক্তার বিনয় পাল" "Binoy Paul" "Prof. Dr. Binoy Paul"; do
-            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
-            BODY="$(curl --fail --silent --show-error "$API?q=$ENCODED&type=doctor")"
-            QUERY="$QUERY" BODY="$BODY" node -e 'const x=JSON.parse(process.env.BODY);const found=(x.results||[]).some(r=>r.entity_id==="cmc-gastro-binoy-paul");console.log(JSON.stringify({query:process.env.QUERY,count:x.count,foundBinoyPaul:found}));if(["বিনয় পাল","বিনয় পাল","ডাক্তার বিনয় পাল"].includes(process.env.QUERY)&&!found)throw Error("Bengali doctor search failed for "+process.env.QUERY)'
-          done
-      - name: Audit published production catalogue inventory
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 "$API/health-platform/diagnostics" -o /tmp/medisondhan-inventory.json
-          node -e 'const x=require("/tmp/medisondhan-inventory.json"); if(!x.ok) throw Error("D1 inventory check failed: "+JSON.stringify(x)); console.log("LIVE PRODUCTION CONTENT INVENTORY"); console.log(JSON.stringify({dataInventory:x.dataInventory,searchIndex:x.searchIndex},null,2));'
-      - name: Verify all four search routes and browser preflight
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          ORIGIN="https://medisondhan.github.io"
-          for spec in "medicine:Paracetamol" "doctor:বিনয় পাল" "facility:hospital" "diagnostic_test:CBC"; do
-            TYPE="${spec%%:*}"
-            QUERY="${spec#*:}"
-            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
-            curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 2 -D "/tmp/${TYPE}-final-headers" -o "/tmp/${TYPE}-final-body" -H "Origin: $ORIGIN" "$API/health-platform/search?q=$ENCODED&type=$TYPE"
-            grep -qi "^access-control-allow-origin: $ORIGIN" "/tmp/${TYPE}-final-headers"
-            TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-final-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" final search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" final verification OK; results:",x.results.length)'
-          done
-          curl --silent --show-error -D /tmp/doctor-options-headers -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: accept" "$API/health-platform/search"
-          grep -qi "^access-control-allow-origin: $ORIGIN" /tmp/doctor-options-headers
-          grep -qi "access-control-allow-headers:.*accept" /tmp/doctor-options-headers
-          echo "All four search routes + browser CORS preflight passed"
-      - name: Real Chromium browser test on primary MediSondhan domain
-        run: |
-          set -euo pipefail
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-          node --input-type=commonjs <<'NODE'
-          const { chromium } = require('playwright');
-          (async () => {
-            const browser = await chromium.launch({headless:true});
-            const page = await browser.newPage();
-            const failures = [];
-            page.on('requestfailed', r => failures.push({url:r.url(),error:r.failure()?.errorText}));
-            page.on('response', async r => {
-              if (r.url().includes('/health-platform/')) {
-                let body=''; try { body=(await r.text()).slice(0,500); } catch {}
-                console.log('API_RESPONSE',r.status(),r.url(),'BODY',body);
-              }
-            });
-            try {
-              await page.goto('https://medisondhan.github.io/', {waitUntil:'domcontentloaded',timeout:45000});
-              await page.locator('[data-type="doctor"]').click();
-              await page.locator('#query').fill('বিনয় পাল');
-              await page.locator('#searchForm').evaluate(form => form.requestSubmit());
-              await page.waitForFunction(() => {
-                const s=document.querySelector('#status')?.textContent||'';
-                return s.includes('টি ফলাফল পাওয়া গেছে') || s.includes('অনুসন্ধান ব্যর্থ') || s.includes('কোনো তথ্য পাওয়া যায়নি') || s.includes('সংযোগ/CORS') || s.includes('সার্ভার ত্রুটি');
-              }, {timeout:30000});
-              const status=await page.locator('#status').innerText();
-              const result=page.locator('#results .result-name').first();
-              const hasResult=await result.count()>0;
-              console.log('PRIMARY_DOMAIN_DOCTOR_SEARCH_STATUS',status);
-              console.log('PRIMARY_DOMAIN_RESULT_FOUND',hasResult);
-              console.log('FAILED_REQUESTS',JSON.stringify(failures));
-              if(status.includes('অনুসন্ধান ব্যর্থ') || status.includes('সংযোগ/CORS') || status.includes('সার্ভার ত্রুটি') || !hasResult) {
-                throw new Error('Primary-domain doctor search did not render a result: '+status);
-              }
-              await result.click();
-              const detailText=await page.locator('#detailPage').innerText();
-              console.log('PRIMARY_DOMAIN_DOCTOR_DETAIL',detailText.slice(0,1200));
-              if(!detailText.includes('বিনয়') && !detailText.includes('Binoy')) throw new Error('Doctor detail page did not show the expected doctor');
-              console.log('PRIMARY_DOMAIN_REAL_BROWSER_DOCTOR_SEARCH_AND_DETAIL_OK');
-            } finally { await browser.close(); }
-          })().catch(e=>{console.error(e);process.exit(1)});
-          NODE
- /tmp/target-doctor-headers
+ /tmp/requested-doctor-headers
           echo "Requested doctor ID response:"
-          cat /tmp/target-doctor.json
-          curl --silent --show-error -D /tmp/cors-headers -o /dev/null -H "Origin: $ORIGIN" "$BASE/health"
-          grep -Eqi "^access-control-allow-origin: (\\*|$ORIGIN)$" /tmp/cors-headers
+          cat /tmp/requested-doctor.json
       - name: Verify all four published pages and search CORS
         run: |
           set -euo pipefail
@@ -536,7 +345,7 @@ jobs:
             QUERY="${spec#*:}"
             ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
             curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 2 -D "/tmp/${TYPE}-headers" -o "/tmp/${TYPE}-body" -H "Origin: https://medisondhan.github.io" "$API/health-platform/search?q=$ENCODED&type=$TYPE"
-            grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io)
+            grep -Eqi '^access-control-allow-origin: (\\*|https://medisondhan.github.io) "/tmp/${TYPE}-headers" "/tmp/${TYPE}-headers"
             TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" live CORS search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" CORS search OK; results:",x.results.length)'
           done
           echo "All four published page + live search CORS checks passed"
@@ -578,94 +387,6 @@ jobs:
           done
           curl --silent --show-error -D /tmp/doctor-options-headers -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: accept" "$API/health-platform/search"
           grep -Eqi "^access-control-allow-origin: (\\*|$ORIGIN)$" /tmp/doctor-options-headers
-          grep -qi "access-control-allow-headers:.*accept" /tmp/doctor-options-headers
-          echo "All four search routes + browser CORS preflight passed"
-      - name: Real Chromium browser test on primary MediSondhan domain
-        run: |
-          set -euo pipefail
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
-          node --input-type=commonjs <<'NODE'
-          const { chromium } = require('playwright');
-          (async () => {
-            const browser = await chromium.launch({headless:true});
-            const page = await browser.newPage();
-            const failures = [];
-            page.on('requestfailed', r => failures.push({url:r.url(),error:r.failure()?.errorText}));
-            page.on('response', async r => {
-              if (r.url().includes('/health-platform/')) {
-                let body=''; try { body=(await r.text()).slice(0,500); } catch {}
-                console.log('API_RESPONSE',r.status(),r.url(),'BODY',body);
-              }
-            });
-            try {
-              await page.goto('https://medisondhan.github.io/', {waitUntil:'domcontentloaded',timeout:45000});
-              await page.locator('[data-type="doctor"]').click();
-              await page.locator('#query').fill('বিনয় পাল');
-              await page.locator('#searchForm').evaluate(form => form.requestSubmit());
-              await page.waitForFunction(() => {
-                const s=document.querySelector('#status')?.textContent||'';
-                return s.includes('টি ফলাফল পাওয়া গেছে') || s.includes('অনুসন্ধান ব্যর্থ') || s.includes('কোনো তথ্য পাওয়া যায়নি') || s.includes('সংযোগ/CORS') || s.includes('সার্ভার ত্রুটি');
-              }, {timeout:30000});
-              const status=await page.locator('#status').innerText();
-              const result=page.locator('#results .result-name').first();
-              const hasResult=await result.count()>0;
-              console.log('PRIMARY_DOMAIN_DOCTOR_SEARCH_STATUS',status);
-              console.log('PRIMARY_DOMAIN_RESULT_FOUND',hasResult);
-              console.log('FAILED_REQUESTS',JSON.stringify(failures));
-              if(status.includes('অনুসন্ধান ব্যর্থ') || status.includes('সংযোগ/CORS') || status.includes('সার্ভার ত্রুটি') || !hasResult) {
-                throw new Error('Primary-domain doctor search did not render a result: '+status);
-              }
-              await result.click();
-              const detailText=await page.locator('#detailPage').innerText();
-              console.log('PRIMARY_DOMAIN_DOCTOR_DETAIL',detailText.slice(0,1200));
-              if(!detailText.includes('বিনয়') && !detailText.includes('Binoy')) throw new Error('Doctor detail page did not show the expected doctor');
-              console.log('PRIMARY_DOMAIN_REAL_BROWSER_DOCTOR_SEARCH_AND_DETAIL_OK');
-            } finally { await browser.close(); }
-          })().catch(e=>{console.error(e);process.exit(1)});
-          NODE
- "/tmp/${TYPE}-headers"
-            TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" live CORS search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" CORS search OK; results:",x.results.length)'
-          done
-          echo "All four published page + live search CORS checks passed"
-      - name: Diagnose Binoy Pal doctor record and search index
-        working-directory: source/worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT d.id,d.name_bn,d.name_en,d.verification_status,si.display_bn AS indexed_bn,si.display_en AS indexed_en,si.searchable_text,si.aliases_bn_json,si.aliases_en_json,si.aliases_banglish_json FROM doctors d LEFT JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id WHERE d.name_bn LIKE '%বিনয়%' OR d.name_bn LIKE '%বিনয়%' OR d.name_en LIKE '%Binoy%' OR d.name_en LIKE '%Vinay%' OR si.display_bn LIKE '%বিনয়%' OR si.display_bn LIKE '%বিনয়%' OR si.display_en LIKE '%Binoy%' OR si.display_en LIKE '%Vinay%' ORDER BY d.name_bn" --json
-      - name: Test Binoy Pal search spellings and title-prefixed query
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search"
-          for QUERY in "বিনয় পাল" "বিনয় পাল" "ডাক্তার বিনয় পাল" "Binoy Paul" "Prof. Dr. Binoy Paul"; do
-            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
-            BODY="$(curl --fail --silent --show-error "$API?q=$ENCODED&type=doctor")"
-            QUERY="$QUERY" BODY="$BODY" node -e 'const x=JSON.parse(process.env.BODY);const found=(x.results||[]).some(r=>r.entity_id==="cmc-gastro-binoy-paul");console.log(JSON.stringify({query:process.env.QUERY,count:x.count,foundBinoyPaul:found}));if(["বিনয় পাল","বিনয় পাল","ডাক্তার বিনয় পাল"].includes(process.env.QUERY)&&!found)throw Error("Bengali doctor search failed for "+process.env.QUERY)'
-          done
-      - name: Audit published production catalogue inventory
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 "$API/health-platform/diagnostics" -o /tmp/medisondhan-inventory.json
-          node -e 'const x=require("/tmp/medisondhan-inventory.json"); if(!x.ok) throw Error("D1 inventory check failed: "+JSON.stringify(x)); console.log("LIVE PRODUCTION CONTENT INVENTORY"); console.log(JSON.stringify({dataInventory:x.dataInventory,searchIndex:x.searchIndex},null,2));'
-      - name: Verify all four search routes and browser preflight
-        run: |
-          set -euo pipefail
-          API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          ORIGIN="https://medisondhan.github.io"
-          for spec in "medicine:Paracetamol" "doctor:বিনয় পাল" "facility:hospital" "diagnostic_test:CBC"; do
-            TYPE="${spec%%:*}"
-            QUERY="${spec#*:}"
-            ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
-            curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 2 -D "/tmp/${TYPE}-final-headers" -o "/tmp/${TYPE}-final-body" -H "Origin: $ORIGIN" "$API/health-platform/search?q=$ENCODED&type=$TYPE"
-            grep -qi "^access-control-allow-origin: $ORIGIN" "/tmp/${TYPE}-final-headers"
-            TYPE="$TYPE" node -e 'const fs=require("fs");const x=JSON.parse(fs.readFileSync("/tmp/"+process.env.TYPE+"-final-body","utf8"));if(x.ok!==true||!Array.isArray(x.results))throw Error(process.env.TYPE+" final search failed: "+JSON.stringify(x));console.log(process.env.TYPE+" final verification OK; results:",x.results.length)'
-          done
-          curl --silent --show-error -D /tmp/doctor-options-headers -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: accept" "$API/health-platform/search"
-          grep -qi "^access-control-allow-origin: $ORIGIN" /tmp/doctor-options-headers
           grep -qi "access-control-allow-headers:.*accept" /tmp/doctor-options-headers
           echo "All four search routes + browser CORS preflight passed"
       - name: Real Chromium browser test on primary MediSondhan domain
