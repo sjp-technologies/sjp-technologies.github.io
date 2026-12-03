@@ -78,7 +78,7 @@ test("batch() runs atomically in write mode and returns D1-shaped results", asyn
 test("batch rejects statements from another adapter/client", async () => {
   const dbA = createD1Compat(makeClient());
   const dbB = createD1Compat(makeClient());
-  assert.throws(() => dbA.batch([dbB.prepare("SELECT 1")]), /only statements prepared/);
+  await assert.rejects(dbA.batch([dbB.prepare("SELECT 1")]), /only statements prepared/);
 });
 
 test("prepare rejects empty SQL", () => {
