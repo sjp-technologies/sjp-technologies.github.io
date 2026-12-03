@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+// CI also validates the full production migration sequence on an isolated SQLite database.
 import { createD1Compat } from "./libsql-d1-adapter.js";
 
 function makeClient() {
