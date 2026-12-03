@@ -54,6 +54,7 @@ jobs:
         run: |
           node --check src/index.js
           grep -q 'url.pathname==="/admin/medisondhan-backup"' src/index.js
+          grep -q 'url.pathname==="/admin/medisondhan-restore"' src/index.js
           grep -q 'url.pathname==="/health-platform/detail"' src/index.js
           grep -q '^name = "sjp-website-api"$' wrangler.toml
           grep -q 'class_name = "VisitorStore"' wrangler.toml
@@ -117,9 +118,11 @@ jobs:
             if (!health.ok || !(await health.json()).ok) throw new Error("Worker health failed");
             const backup = await fetch(BASE + "/admin/medisondhan-backup", { headers: { Origin: ORIGIN } });
             if (backup.status !== 401) throw new Error("Protected MediSondhan backup route did not reject unauthenticated access");
+            const restore = await fetch(BASE + "/admin/medisondhan-restore", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" }, body: "{}" });
+            if (restore.status !== 401) throw new Error("MediSondhan restore route did not reject unauthenticated access");
             const detail = await fetch(BASE + "/health-platform/detail?type=unknown&id=x", { headers: { Origin: ORIGIN } });
             if (detail.status !== 400) throw new Error("Detail route validation did not respond as expected");
-            console.log("PASS: Worker healthy; backup route protected; detail route registered.");
+            console.log("PASS: Worker healthy; backup and restore routes protected; detail route registered.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
