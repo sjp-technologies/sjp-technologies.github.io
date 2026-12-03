@@ -8,7 +8,7 @@ Status: prepared, not executed. No production database has been exported, import
 - Wrangler output in that run: `No migrations to apply!`.
 - Therefore the last successfully deployed migration baseline is through `0081_index_verified_diagnostic_tests.sql`.
 - `0082_import_chattogram_diagnostic_candidates.sql` was added later and its next Production run stopped at the migration step with Cloudflare D1 Error 7500 (daily row-read limit). Treat 0082 as pending, not live.
-- CI run `47138870560` reproduced 81 migrations through 0081 on an isolated SQLite database, then applied 0082 separately and verified exactly 17 `pending_review` facility records plus 17 search-index rows. All integrity and foreign-key checks passed. The local SQLite-to-Turso importer also passed tests for foreign keys, generated columns, indexes, views, triggers, autoincrement sequence preservation, and refusing non-empty targets. These are in-memory/local tests; a remote Turso import has not yet been performed.
+- CI run `47140298429` reproduced 81 migrations through 0081 on an isolated SQLite database, then applied 0082 separately and verified exactly 17 `pending_review` facility records plus 17 search-index rows. All integrity and foreign-key checks passed. The local SQLite-to-Turso importer also passed tests for foreign keys, generated columns, indexes, views, triggers, autoincrement sequence preservation, and refusing non-empty targets. These are in-memory/local tests; a remote Turso import has not yet been performed.
 
 ## Critical maintenance warning
 
