@@ -114,7 +114,7 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
   }
 
   const targetCounts = {};
-  for (const [tableName] of tables) {
+  for (const item of tables) {\n    const tableName = String(item[1]);
     const count = await scalar(target, "SELECT COUNT(*) FROM " + quoteIdentifier(tableName));
     targetCounts[tableName] = Number(count);
     if (targetCounts[tableName] !== tableCounts[tableName]) {
