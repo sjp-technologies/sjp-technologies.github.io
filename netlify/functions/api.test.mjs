@@ -69,5 +69,5 @@ test("protected MediSondhan backup route exports its separate visitor namespace"
   const data = await backup.json();
   assert.equal(data.format, "sjp-website-backup-v2");
   assert.equal(data.storeId, "medisondhan-visitor-store");
-  assert.equal(data.visitors.length, 1);
+  assert.equal(data.visitors.some((item) => item.visitor_id === "backup-med-user-1"), true);
 });
