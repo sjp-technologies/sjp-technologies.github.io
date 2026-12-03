@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 process.env.TURSO_DATABASE_URL = ":memory:";
+process.env.ADMIN_PASSWORD = "unit-admin-secret";
 const { default: handler } = await import("./api.mjs");
 
 test("Netlify API wrapper reuses Worker health endpoint", async () => { // isolated in-memory runtime
@@ -37,4 +38,36 @@ test("Netlify API wrapper rejects a disallowed origin for MediSondhan visit", as
     body: JSON.stringify({ visitorId: "bad-origin-visitor" }),
   }), { ip: "203.0.113.12" });
   assert.equal(response.status, 403);
+});
+
+test("protected MediSondhan backup route exports its separate visitor namespace", async () => {
+  const origin = "https://medisondhan.github.io";
+  const login = await handler(new Request("https://api.test/admin/login", {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify({ password: "unit-admin-secret" }),
+  }), { ip: "203.0.113.13" });
+  assert.equal(login.status, 200);
+  const { token } = await login.json();
+
+  const visit = await handler(new Request("https://api.test/health-platform/visit", {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify({ visitorId: "backup-med-user-1" }),
+  }), { ip: "203.0.113.13" });
+  assert.equal(visit.status, 200);
+
+  const denied = await handler(new Request("https://api.test/admin/medisondhan-backup", {
+    headers: { Origin: origin },
+  }), { ip: "203.0.113.13" });
+  assert.equal(denied.status, 401);
+
+  const backup = await handler(new Request("https://api.test/admin/medisondhan-backup", {
+    headers: { Origin: origin, Authorization: "Bearer " + token },
+  }), { ip: "203.0.113.13" });
+  assert.equal(backup.status, 200);
+  const data = await backup.json();
+  assert.equal(data.format, "sjp-website-backup-v2");
+  assert.equal(data.storeId, "medisondhan-visitor-store");
+  assert.equal(data.visitors.length, 1);
 });
