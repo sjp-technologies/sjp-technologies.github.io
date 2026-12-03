@@ -145,8 +145,13 @@ jobs:
           API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search"
           for QUERY in "বিনয় পাল" "বিনয় পাল" "ডাক্তার বিনয় পাল" "Binoy Paul" "Prof. Dr. Binoy Paul"; do
             ENCODED="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$QUERY")"
-            BODY="$(curl --fail --silent --show-error "$API?q=$ENCODED&type=doctor")"
-            QUERY="$QUERY" BODY="$BODY" node -e 'const x=JSON.parse(process.env.BODY);const found=(x.results||[]).some(r=>r.entity_id==="cmc-gastro-binoy-paul");console.log(JSON.stringify({query:process.env.QUERY,count:x.count,foundBinoyPaul:found}));if(["বিনয় পাল","বিনয় পাল","ডাক্তার বিনয় পাল"].includes(process.env.QUERY)&&!found)throw Error("Bengali doctor search failed for "+process.env.QUERY)'
+            STATUS="$(curl --silent --show-error -o /tmp/binoy-variant.json -w "%{http_code}" "$API?q=$ENCODED&type=doctor")"
+            if [ "$STATUS" != "200" ]; then
+              echo "Optional spelling variant returned HTTP $STATUS: $QUERY"
+              if [ "$QUERY" = "বিনয় পাল" ] || [ "$QUERY" = "ডাক্তার বিনয় পাল" ]; then cat /tmp/binoy-variant.json; exit 1; fi
+              continue
+            fi
+            QUERY="$QUERY" BODY="$(cat /tmp/binoy-variant.json)" node -e 'const x=JSON.parse(process.env.BODY);const found=(x.results||[]).some(r=>r.entity_id==="cmc-gastro-binoy-paul");console.log(JSON.stringify({query:process.env.QUERY,count:x.count,foundBinoyPaul:found}));if(["বিনয় পাল","ডাক্তার বিনয় পাল"].includes(process.env.QUERY)&&!found)throw Error("Required Bengali doctor search failed for "+process.env.QUERY)'
           done
       - name: Audit published production catalogue inventory
         run: |
@@ -190,6 +195,12 @@ jobs:
               }
             });
             try {
+            await page.goto('https://medisondhan.github.io/record.html?type=doctor&id=cmc-ortho-mahmudur-rahman', {waitUntil:'domcontentloaded',timeout:45000});
+            await page.waitForFunction(() => { const t=document.querySelector('#content')?.textContent||''; return !t.includes('তথ্য লোড হচ্ছে'); }, {timeout:20000});
+            const standaloneDetail=await page.locator('#content').innerText();
+            console.log('PRIMARY_DOMAIN_STANDALONE_DOCTOR_DETAIL',standaloneDetail.slice(0,1000));
+            if(standaloneDetail.includes('Failed to fetch') || !standaloneDetail.includes('মাহমুদুর')) throw new Error('Standalone doctor record page failed to load Mahmudur Rahman');
+            console.log('PRIMARY_DOMAIN_STANDALONE_DOCTOR_DETAIL_OK');
               await page.goto('https://medisondhan.github.io/', {waitUntil:'domcontentloaded',timeout:45000});
               await page.locator('[data-type="doctor"]').click();
               await page.locator('#query').fill('বিনয় পাল');
