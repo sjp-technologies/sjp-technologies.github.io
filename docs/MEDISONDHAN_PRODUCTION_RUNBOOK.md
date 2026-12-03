@@ -79,6 +79,12 @@ Search supports Bengali, English and Banglish aliases. Search matching uses SQLi
 
 CORS currently permits public browser access with wildcard origin. Public search does not rely on cookie credentials. Admin endpoints must continue to enforce token/session validation; do not weaken authorization while changing CORS.
 
+## 5A. VisitorStore backup and restore routes
+
+- `GET /admin/medisondhan-backup`: separately exports the `medisondhan-visitor-store` Durable Object.
+- `POST /admin/medisondhan-restore`: separately restores only `medisondhan-visitor-store`; requires the same Central Admin-signed `ADMIN_PASSWORD` bearer token and an allowed site Origin. This is distinct from `POST /admin/restore`, which targets only `global-visitor-store`.
+- Both visitor-store restore endpoints accept the backup JSON payload; perform `dryRun: true` validation first and restore only into the intended namespace. Never test restore against Production data; use a disposable local/development store.
+
 ## 6. Public website and frontend
 
 - Repository: `medisondhan/medisondhan.github.io`
