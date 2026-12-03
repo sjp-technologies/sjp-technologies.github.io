@@ -494,6 +494,16 @@ export default {
     const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,headers});
   }
+  // Restore only the MediSondhan visitor Durable Object. This is deliberately
+  // separate from /admin/restore, which targets global-visitor-store.
+  if(url.pathname==="/admin/medisondhan-restore"&&request.method==="POST"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+    const id=env.VISITOR_STORE.idFromName("medisondhan-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/restore",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}));
+    const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,headers});
+  }
   if(url.pathname==="/admin/site-config"&&(request.method==="GET"||request.method==="POST")){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
