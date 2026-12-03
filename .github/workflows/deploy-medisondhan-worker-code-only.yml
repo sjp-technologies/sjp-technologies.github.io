@@ -1,0 +1,100 @@
+name: Deploy MediSondhan Worker code only (no D1 migrations)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-worker-code-only:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Require approved Production branch
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/production/medisondhan" ]; then
+            echo "This workflow may run only from production/medisondhan after an approved merge."
+            exit 1
+          fi
+
+      - name: Checkout Production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate additive Worker routes
+        run: |
+          node --check src/index.js
+          grep -q 'url.pathname==="/admin/medisondhan-backup"' src/index.js
+          grep -q 'url.pathname==="/health-platform/detail"' src/index.js
+          grep -q '^name = "sjp-website-api"$' wrangler.toml
+          grep -q 'class_name = "VisitorStore"' wrangler.toml
+
+      - name: Resolve existing Production D1 binding (read-only list)
+        id: d1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 d1 list --json > /tmp/d1-list.json
+          DB_ID="$(node -e '
+            const fs=require("fs"); const data=JSON.parse(fs.readFileSync("/tmp/d1-list.json","utf8"));
+            const rows=Array.isArray(data)?data:(data.result||data.databases||[]);
+            const db=rows.find(x=>x.name==="medisondhan-prod");
+            if(db) process.stdout.write(db.uuid||db.database_id||db.id||"");
+          ')"
+          if ! echo "$DB_ID" | grep -Eq '^[0-9a-fA-F-]{36}$'; then
+            echo "Could not safely resolve the existing Production D1 ID; aborting."
+            exit 1
+          fi
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Build code-only Wrangler config
+        env:
+          D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
+        run: |
+          cp wrangler.toml wrangler.production-code-only.toml
+          cat >> wrangler.production-code-only.toml <<EOF
+
+          [[d1_databases]]
+          binding = "MEDISONDHAN_DB"
+          database_name = "medisondhan-prod"
+          database_id = "$D1_DATABASE_ID"
+          EOF
+          grep -q 'database_name = "medisondhan-prod"' wrangler.production-code-only.toml
+
+      - name: Deploy Worker code only — no migrations, no catalogue imports
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --config wrangler.production-code-only.toml
+
+      - name: Verify additive routes without querying D1
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://medisondhan.github.io";
+          (async () => {
+            const health = await fetch(BASE + "/health");
+            if (!health.ok || !(await health.json()).ok) throw new Error("Worker health failed");
+            const backup = await fetch(BASE + "/admin/medisondhan-backup", { headers: { Origin: ORIGIN } });
+            if (backup.status !== 401) throw new Error("Protected MediSondhan backup route did not reject unauthenticated access");
+            const detail = await fetch(BASE + "/health-platform/detail?type=unknown&id=x", { headers: { Origin: ORIGIN } });
+            if (detail.status !== 400) throw new Error("Detail route validation did not respond as expected");
+            console.log("PASS: Worker healthy; backup route protected; detail route registered.");
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
