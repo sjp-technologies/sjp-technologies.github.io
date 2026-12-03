@@ -85,10 +85,10 @@ All of these functions and their existing data formats must be mapped. Use relat
 
 ## Implementation order (small, reversible checkpoints)
 
-- Checkpoint 0 — Architecture inventory and quota review. (This document)
-- Checkpoint 1 — Inspect all D1 call patterns, Durable Object routes/state, migrations, import scripts and frontend API references; produce an endpoint/table map.
-- Checkpoint 2 — Create local adapter prototype and tests; no external account needed.
-- Checkpoint 3 — Prove Netlify Functions can run the selected Turso HTTP/libSQL client and secure environment variables. Measure cold start, query latency and credit consumption.
+- [x] Checkpoint 0 — Architecture inventory and quota review.
+- [x] Checkpoint 1 — Inspect API routes, storage responsibilities and migration directory; endpoint/table map and migration-order risks documented.
+- [x] Checkpoint 2 — Build D1-compatible libSQL adapter and test it. CI passed 9/9 tests, including a real in-memory libSQL integration test and atomic batch rollback.
+- [ ] Checkpoint 3 — Prove Netlify Functions can run the selected Turso HTTP/libSQL client and secure environment variables. Measure cold start, query latency and credit consumption.
 - Checkpoint 4 — Create isolated development Turso database and Deno deployment only when required credentials are available.
 - Checkpoint 5 — Port the API behind a compatibility layer and run regression tests against synthetic/development data.
 - Checkpoint 6 — Port VisitorStore state and test backup/restore and concurrency.
@@ -106,9 +106,15 @@ All of these functions and their existing data formats must be mapped. Use relat
 - If any free-tier provider requires a payment method or can incur automatic charges, stop and report before enabling it.
 - If Deno Deploy's beta reliability is unacceptable after pilot testing, compare another genuinely free host before cutover; do not silently choose a paid plan.
 
-## First technical deliverable
+## First technical deliverables — completed
 
-Produce a complete route-to-storage map and a local D1-compatibility adapter test suite. This is the safest first coding step and avoids moving live data or changing the public service prematurely.
+- Route-to-storage map created in `docs/MEDISONDHAN_ROUTE_STORAGE_INVENTORY.md`.
+- Migration directory audit created in `docs/MEDISONDHAN_MIGRATION_DIRECTORY_AUDIT.md`.
+- D1-shaped libSQL adapter created at `worker/src/libsql-d1-adapter.js` with mock and real-client tests.
+- Isolated SQLite migration-sequence test created at `worker/scripts/test-migration-sequence.py`.
+- CI run 47135950746 passed: 82 production-candidate migrations executed on a fresh in-memory SQLite database; 12 tables and 24 explicit indexes; integrity and foreign-key checks passed; 9/9 adapter tests passed.
+
+Important remaining blocker: current `/admin/backup` exports the global SJP VisitorStore only, not the separate MediSondhan VisitorStore. A verified export/restore path for that second namespace is required before migration. No production resource or data has been changed.
 
 
 ## Hosting decision update (2026-12-03)
