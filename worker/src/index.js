@@ -441,6 +441,16 @@ export default {
     for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,headers});
   }
+  // Export the separate MediSondhan visitor Durable Object for a safe migration backup.
+  // The existing /admin/backup route exports only global-visitor-store.
+  if(url.pathname==="/admin/medisondhan-backup"&&request.method==="GET"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    const id=env.VISITOR_STORE.idFromName("medisondhan-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/backup",request.url),{method:"GET"}));
+    const headers=new Headers(response.headers);
+    for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+  }
   if(url.pathname==="/admin/restore"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
