@@ -19,6 +19,7 @@ The source currently contains about 30 `.prepare()` call sites and uses D1-style
 ### Public search and platform endpoints
 - `GET /health` — lightweight API health.
 - `GET /health-platform/diagnostics` — D1 schema/inventory/geography diagnostics.
+- `GET /health-platform/detail` — verified-only public record details for doctors, facilities, diagnostic tests and medicines; newly staged in the migration branch because the current frontend already calls it but Production Worker does not implement it.
 - `GET /health-platform/search` — unified public search; main relational DB.
 - `POST /health-platform/visit`, `POST /visit` — visitor tracking; VisitorStore.
 - `POST /health-platform/heartbeat`, `POST /heartbeat` — online presence; VisitorStore.
@@ -45,6 +46,7 @@ The source currently contains about 30 `.prepare()` call sites and uses D1-style
 - `GET /admin/stats` — VisitorStore visitor stats.
 - `GET /admin/diagnostics` — VisitorStore diagnostics.
 - `GET /admin/audit`, `GET /admin/backup`, `GET /audit`, `GET /backup` — VisitorStore audit/export.
+- `GET /admin/medisondhan-backup` — newly staged protected export for the separate MediSondhan VisitorStore; not yet live.
 - `POST /admin/restore`, `POST /restore` — VisitorStore restore; destructive operation must be protected and tested on isolated data only.
 - `GET/POST /admin/site-config`, `GET /site-config` — VisitorStore config.
 - `GET/POST /admin/page-cms`, `GET /pages` — VisitorStore page CMS.
@@ -78,7 +80,7 @@ The source currently contains about 30 `.prepare()` call sites and uses D1-style
 ## Completion status
 
 - [x] Read production source and current production runbook.
-- [x] Enumerate 43 literal route paths in the Worker source.
+- [x] Enumerate 43 original literal route paths in the Worker source.
 - [x] Identify all 7 runtime environment binding names.
 - [x] Confirm D1 and Durable Object responsibilities are both in migration scope.
 - [ ] Enumerate and classify the full migration directory.
@@ -103,6 +105,7 @@ The migration branch now contains:
 - `worker/src/turso-visitor-store.js` — async Turso replacement for the VisitorStore routes, with explicit `global-visitor-store` and `medisondhan-visitor-store` namespaces.
 - `netlify/functions/api.mjs` — Netlify Functions wrapper that reuses the existing Worker route logic and injects Netlify's trusted `context.ip` into the Worker-compatible client-IP header.
 - `GET /admin/medisondhan-backup` — protected route staged in the migration branch to export the separate MediSondhan Durable Object. It uses the existing Central Admin token check and the `medisondhan-visitor-store` object ID.
+- `GET /health-platform/detail` — public verified-only record details using explicit public column allowlists; pending records and unverified medicine brands are excluded.
 
 CI run **47137175641** passed 17/17 tests and bundled the Netlify API entry point. It includes a test for the protected MediSondhan backup route against an isolated in-memory Turso-compatible store. **This route exists only in the migration branch; it is not live on the current Cloudflare Worker.** The actual old Durable Object data cannot be exported until this additive route (or an equivalent trusted export method) is deployed to the old Worker and the backup is downloaded and restore-tested. Production has not been changed.
 
