@@ -161,3 +161,14 @@ The repository history and successful Production workflow logs clarify the earli
 - Thus the safe working baseline for the data migration is Production D1 through **0081**. Treat **0082** as pending and apply it only to the isolated Turso target after data parity/validation; do not assume it was applied to Production.
 
 These findings supersede the earlier broad warning: 0047 is safely superseded by 0049, and duplicate 0056 is accepted by the existing Wrangler production workflow. The remaining source-of-truth check before copying live data is a fresh private D1 export/backup and verification of the current schema/data counts; no need to replay historical migrations over a live data import.
+
+
+## Baseline-versus-pending migration validation
+
+CI run **47137938056** now builds the current live baseline separately from the pending migration:
+- 81 production migrations through 0081 executed in isolated SQLite.
+- 0082 executed only after that baseline and verified exactly 17 facility candidates, all `pending_review`, with exactly 17 search-index rows.
+- SQLite integrity and foreign-key checks passed after both stages.
+- The full CI suite passed 17/17 adapter, VisitorStore and Netlify API tests, and the Netlify API bundle check.
+
+This is the correct target preparation sequence: restore a private Production D1 snapshot (baseline through 0081) first, then apply pending 0082 on the isolated Turso target. Do not replay the 81 historical migrations over an already-restored live-data dump.
