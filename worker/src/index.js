@@ -163,7 +163,6 @@ export default {
   // Public single-record detail endpoint used by record.html. Return only
   // explicitly whitelisted public fields and verified records/brand products.
   if(url.pathname==="/health-platform/detail"&&request.method==="GET"){
-    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan database binding is not configured"},503,request);
     const type=String(url.searchParams.get("type")||"");
     const id=String(url.searchParams.get("id")||"").trim();
     if(!id||id.length>120)return json({error:"Valid record ID required"},400,request);
@@ -174,6 +173,7 @@ export default {
       medicine:{table:"medicines",columns:["id","generic_name_bn","generic_name_en","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en","last_verified_at"]}
     };
     if(!Object.prototype.hasOwnProperty.call(records,type))return json({error:"Invalid record type"},400,request);
+    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan database binding is not configured"},503,request);
     const spec=records[type];
     try{
       const record=await env.MEDISONDHAN_DB.prepare(
