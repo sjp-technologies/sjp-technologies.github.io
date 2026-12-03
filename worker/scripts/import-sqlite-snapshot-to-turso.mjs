@@ -55,13 +55,13 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
 
   // DDL for all tables is created first; SQLite permits FK references to tables
   // that are created later. Indexes/views/triggers are added after row transfer.
-  for (const [, , sql] of tables) await target.execute(sql);
+  for (const item of tables) await target.execute(item[2]);
 
   const tx = await target.transaction("write");
   const tableCounts = {};
   try {
     await tx.execute("PRAGMA defer_foreign_keys=ON");
-    for (const [, tableName] of tables) {
+    for (const item of tables) {\n      const tableName = String(item[1]);
       const info = resultRows(await source.execute("PRAGMA table_xinfo(" + quoteLiteral(tableName) + ")"));
       const columns = info.filter((column) => Number(column[6] || 0) === 0).map((column) => String(column[1]));
       if (!columns.length) {
