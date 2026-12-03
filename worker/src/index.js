@@ -803,3 +803,5 @@ export class VisitorStore {
     return json({ error: "Not found" }, 404);
   }
 }
+
+// Deployment checkpoint: additive backup and verified-detail routes are ready for Production.
