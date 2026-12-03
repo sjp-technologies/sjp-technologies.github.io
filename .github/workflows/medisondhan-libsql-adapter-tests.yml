@@ -25,5 +25,7 @@ jobs:
           node-version: "22"
       - name: Validate production migration sequence on isolated SQLite
         run: python worker/scripts/test-migration-sequence.py
+      - name: Install libSQL client for local integration test
+        run: npm install --no-save @libsql/client
       - name: Run D1 compatibility adapter tests
-        run: node --test worker/src/libsql-d1-adapter.test.js
+        run: node --test worker/src/libsql-d1-adapter.test.js worker/src/libsql-d1-adapter.integration.test.js
