@@ -1,10 +1,12 @@
 const SITE_ORIGINS = new Set(["https://sjp-technologies.github.io", "https://medisondhan.github.io"]);
 const enc = new TextEncoder();
-const corsHeaders = (request) => ({
-  "Access-Control-Allow-Origin": SITE_ORIGINS.has(request.headers.get("Origin")) ? request.headers.get("Origin") : "null",
+// Public MediSondhan catalogue/search endpoints are intentionally readable cross-origin.
+// Admin mutations remain protected by server-side bearer-token validation.
+const corsHeaders = (_request) => ({
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Accept, Content-Type, Authorization",
-  "Vary": "Origin",
+  "Access-Control-Max-Age": "86400",
   "Content-Type": "application/json; charset=utf-8"
 });
 function json(data,status=200,request=null) { const headers=request?corsHeaders(request):{"Access-Control-Allow-Origin":"*","Content-Type":"application/json; charset=utf-8"}; return new Response(JSON.stringify(data),{status,headers}); }
@@ -511,9 +513,17 @@ export default {
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
   if(url.pathname==="/download-click"&&!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
-  if(!["/visit","/heartbeat","/stats","/download-click","/download-report"].includes(url.pathname))return json({error:"Not found"},404,request);
+  const visitorRouteAliases={
+    "/health-platform/visit":"/visit",
+    "/health-platform/heartbeat":"/heartbeat",
+    "/health-platform/stats":"/stats"
+  };
+  const visitorPath=visitorRouteAliases[url.pathname]||url.pathname;
+  if(!["/visit","/heartbeat","/stats","/download-click","/download-report"].includes(visitorPath))return json({error:"Not found"},404,request);
   const id=env.VISITOR_STORE.idFromName("global-visitor-store");
-  return env.VISITOR_STORE.get(id).fetch(request);
+  const visitorUrl=new URL(request.url);
+  visitorUrl.pathname=visitorPath;
+  return env.VISITOR_STORE.get(id).fetch(new Request(visitorUrl,request));
  }
 };
 
