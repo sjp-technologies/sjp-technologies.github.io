@@ -22,6 +22,7 @@ on:
       - "worker/scripts/**"
       - ".github/workflows/medisondhan-libsql-adapter-tests.yml"
       - ".github/workflows/deploy-medisondhan-worker-code-only.yml"
+      - ".github/workflows/deploy-medisondhan-production.yml"
   workflow_dispatch:
 
 permissions:
@@ -51,3 +52,5 @@ jobs:
         run: npx --yes esbuild@0.25.12 netlify/functions/api.mjs --bundle --platform=node --target=node22 --packages=external --outfile=/tmp/medisondhan-api-bundle.mjs
       - name: Validate guarded Worker-only workflow YAML
         run: npx --yes prettier@3.5.3 --parser yaml .github/workflows/deploy-medisondhan-worker-code-only.yml > /tmp/worker-code-only-workflow.yml
+      - name: Validate full Production workflow YAML
+        run: npx --yes prettier@3.5.3 --parser yaml .github/workflows/deploy-medisondhan-production.yml > /tmp/production-workflow.yml
