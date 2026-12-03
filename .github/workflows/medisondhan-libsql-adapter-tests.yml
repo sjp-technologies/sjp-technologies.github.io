@@ -8,6 +8,8 @@ on:
       - "worker/src/libsql-d1-adapter.js"
       - "worker/src/libsql-d1-adapter.test.js"
       - "worker/src/libsql-d1-adapter.integration.test.js"
+      - "worker/src/turso-visitor-store.js"
+      - "worker/src/turso-visitor-store.test.js"
       - "worker/migrations/**"
       - "worker/scripts/**"
       - ".github/workflows/medisondhan-libsql-adapter-tests.yml"
@@ -33,4 +35,4 @@ jobs:
       - name: Install libSQL client for local integration test
         run: npm install --no-save @libsql/client
       - name: Run D1 compatibility adapter tests
-        run: node --test worker/src/libsql-d1-adapter.test.js worker/src/libsql-d1-adapter.integration.test.js
+        run: node --test worker/src/libsql-d1-adapter.test.js worker/src/libsql-d1-adapter.integration.test.js worker/src/turso-visitor-store.test.js
