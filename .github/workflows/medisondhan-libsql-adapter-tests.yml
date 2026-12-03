@@ -12,6 +12,8 @@ on:
       - "worker/src/turso-visitor-store.test.js"
       - "netlify/functions/**"
       - "package.json"
+      - "netlify.toml"
+      - ".nvmrc"
       - "worker/migrations/**"
       - "worker/scripts/**"
       - ".github/workflows/medisondhan-libsql-adapter-tests.yml"
