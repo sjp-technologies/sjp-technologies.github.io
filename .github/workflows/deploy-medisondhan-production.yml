@@ -377,6 +377,25 @@ jobs:
             if(Number(diag.geography?.unmapped?.chattogramFacilities||0)!==0) {
               throw new Error("Chattogram geography mapping incomplete: "+JSON.stringify(diag.geography));
             }
+            const diagnosticChecks=[
+              ["test-cbc",["Complete Blood Count","সম্পূর্ণ রক্ত গণনা","cbc"]],
+              ["test-fbs",["Fasting Blood Glucose","খালি পেটে সুগার","fbs"]],
+              ["test-rbs",["Random Blood Glucose","র‍্যান্ডম ব্লাড সুগার","rbs"]],
+              ["test-hba1c",["Hemoglobin A1c","এইচবিএ১সি","hba1c"]],
+              ["test-lipid-profile",["Lipid Profile","কোলেস্টেরল পরীক্ষা","cholesterol test"]],
+              ["test-serum-creatinine",["Serum Creatinine","ক্রিয়েটিনিন পরীক্ষা","kidney test"]],
+              ["test-lft",["Liver Function Test","লিভার পরীক্ষা","lft"]],
+              ["test-urine-re",["Urine R/E","প্রস্রাব পরীক্ষা","urine test"]]
+            ];
+            for(const [id,terms] of diagnosticChecks){
+              for(const term of terms){
+                const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30");
+                if(!(found.results||[]).some(item=>item.entity_id===id)){
+                  throw new Error("Diagnostic test search failed for "+id+" query="+term+": "+JSON.stringify(found));
+                }
+              }
+            }
+            console.log("PASS: 8 diagnostic tests searchable in Bengali, English and Banglish (24 checks)");
             const result=await get("/health-platform/search?q=999&limit=20");
             if(result.ok!==true || !(result.results||[]).some(x=>x.entity_type==="emergency_service"&&x.entity_id==="bd-national-emergency-999")){
               throw new Error("Verified emergency 999 search failed: "+JSON.stringify(result));
