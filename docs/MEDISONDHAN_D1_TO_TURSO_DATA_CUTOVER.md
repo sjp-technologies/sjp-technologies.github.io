@@ -8,7 +8,7 @@ Status: prepared, not executed. No production database has been exported, import
 - Wrangler output in that run: `No migrations to apply!`.
 - Therefore the last successfully deployed migration baseline is through `0081_index_verified_diagnostic_tests.sql`.
 - `0082_import_chattogram_diagnostic_candidates.sql` was added later and its next Production run stopped at the migration step with Cloudflare D1 Error 7500 (daily row-read limit). Treat 0082 as pending, not live.
-- CI run `47137938056` reproduced 81 migrations through 0081 on an isolated SQLite database, then applied 0082 separately and verified exactly 17 `pending_review` facility records plus 17 search-index rows. All integrity and foreign-key checks passed.
+- CI run `47138870560` reproduced 81 migrations through 0081 on an isolated SQLite database, then applied 0082 separately and verified exactly 17 `pending_review` facility records plus 17 search-index rows. All integrity and foreign-key checks passed. The local SQLite-to-Turso importer also passed tests for foreign keys, generated columns, indexes, views, triggers, autoincrement sequence preservation, and refusing non-empty targets. These are in-memory/local tests; a remote Turso import has not yet been performed.
 
 ## Critical maintenance warning
 
@@ -41,7 +41,7 @@ The existing `/admin/backup` only exports the global store. A protected `/admin/
 
 1. Create a separate Turso development database; do not use a production database token in tests.
 2. Confirm the database is within the Turso Free storage and request budget; disable any paid overage/auto-billing options.
-3. Import the restored D1 SQL into the isolated Turso database using a controlled importer. `@libsql/client` supports `executeMultiple`, but it is sequential and not automatically transactional; use explicit transactions or bounded table/chunk batches after validating the dump's SQL format.
+3. Import the restored local SQLite file into the isolated Turso database using `worker/scripts/import-sqlite-snapshot-to-turso.mjs`. It requires `TURSO_TARGET_ROLE=development`, refuses a non-empty target, creates schema first, streams rows in bounded batches within a write transaction, then creates indexes/views/triggers and checks row counts and foreign keys. It never drops or resets a target database.
 4. Keep the live source schema/data baseline through 0081. Apply 0082 only after the D1 snapshot is restored and schema parity is confirmed. This adds 17 Chattogram facility candidates as `pending_review`; they must remain unpublished until separate verification.
 5. Restore both VisitorStore namespace backups through the Turso-backed VisitorStore restore endpoint. Verify each namespace independently.
 
