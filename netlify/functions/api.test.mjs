@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 process.env.TURSO_DATABASE_URL = ":memory:";
 const { default: handler } = await import("./api.mjs");
 
-test("Netlify API wrapper reuses Worker health endpoint", async () => {
+test("Netlify API wrapper reuses Worker health endpoint", async () => { // isolated in-memory runtime
   const response = await handler(new Request("https://api.test/health"), { ip: "203.0.113.10" });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true, service: "sjp-website-api" });
