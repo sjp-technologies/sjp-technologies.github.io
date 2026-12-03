@@ -23,6 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Build checksum-pinned migration manifest
+        run: python worker/scripts/build-production-migration-manifest.py --output /tmp/production-migration-manifest.json
       - name: Validate production migration sequence on isolated SQLite
         run: python worker/scripts/test-migration-sequence.py
       - name: Install libSQL client for local integration test
