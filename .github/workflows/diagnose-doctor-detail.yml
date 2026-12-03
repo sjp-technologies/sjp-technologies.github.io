@@ -11,21 +11,20 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Check live detail API and CORS
+      - name: Inspect live Worker routes and doctor detail responses
         shell: bash
         run: |
-          set -euo pipefail
+          set -u
           API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
           SITE="https://medisondhan.github.io"
-          ID="cmc-ortho-mahmudur-rahman"
-          curl --silent --show-error -D /tmp/detail.headers -o /tmp/detail.json -H "Origin: $SITE" "$API/health-platform/detail?type=doctor&id=$ID"
-          echo "=== HTTP and CORS headers ==="
-          head -n 1 /tmp/detail.headers
-          grep -iE '^(access-control-allow-origin|content-type|vary):' /tmp/detail.headers || true
-          echo "=== API response ==="
-          cat /tmp/detail.json
-          grep -qi "^access-control-allow-origin: $SITE" /tmp/detail.headers
-          node -e 'const x=require("/tmp/detail.json"); if(x.ok!==true||x.type!=="doctor"||!x.record?.name_bn) throw Error("Doctor detail API returned invalid/missing record: "+JSON.stringify(x)); console.log("API_DETAIL_OK",x.record.name_bn,x.record.name_en||"")'
+          for path in "/__route_probe" "/health" "/health-platform/detail?type=doctor&id=cmc-ortho-mahmudur-rahman" "/health-platform/detail?type=doctor&id=cmc-gastro-binoy-paul" "/health-platform/search?q=%E0%A6%AC%E0%A6%BF%E0%A6%A8%E0%A7%9F%20%E0%A6%AA%E0%A6%BE%E0%A6%B2&type=doctor&limit=20"; do
+            echo "=== $path ==="
+            curl --silent --show-error -D /tmp/headers -o /tmp/body -H "Origin: $SITE" "$API$path" || true
+            head -n 1 /tmp/headers
+            grep -iE '^(access-control-allow-origin|content-type|vary):' /tmp/headers || true
+            cat /tmp/body
+            echo
+          done
       - name: Browser test standalone detail page and legacy redirect
         run: |
           set -euo pipefail
