@@ -50,3 +50,4 @@ Deploy Worker with MediSondhan primary GitHub Pages CORS origin and validate tha
 Primary MediSondhan domain end-to-end verification after Worker redeployment: 2026-12-02T19:45:56.860Z
 Production verification after primary Pages deployment workflow and page-check correction: 2026-12-03T03:10+06:00
 Validate actual MediSondhan page navigation and homepage-only live search wiring: 2026-12-03T03:25+06:00
+Doctor standalone detail API 404/CORS null confirmed by isolated live regression; republish approved Worker source and verify doctor detail route: 2026-12-03T09:33+06:00
