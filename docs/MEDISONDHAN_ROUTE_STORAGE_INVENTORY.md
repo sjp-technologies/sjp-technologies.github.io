@@ -94,3 +94,14 @@ The Worker creates two distinct Durable Object namespaces by using different obj
 - `global-visitor-store` — main SJP website visitors, download metrics, CMS/config, audit, rate limiting and admin reports.
 
 The current `/admin/backup` route exports only `global-visitor-store` and its `sjp-website-backup-v2` payload. It does **not** export the MediSondhan-specific visitor object. Therefore there is currently no verified backup path for MediSondhan visitor IDs, first/last seen timestamps and daily visit records. This is a hard migration blocker: before moving either namespace, add a protected export/dry-run/restore path for the MediSondhan namespace (or obtain an equivalent trusted Cloudflare Durable Object export), then validate it on isolated storage. Do not claim a complete backup until both namespaces are covered.
+
+
+## Migration-branch implementation update
+
+The migration branch now contains:
+- `worker/src/libsql-d1-adapter.js` — D1-style `prepare/bind/first/all/run/batch` adapter over `@libsql/client`.
+- `worker/src/turso-visitor-store.js` — async Turso replacement for the VisitorStore routes, with explicit `global-visitor-store` and `medisondhan-visitor-store` namespaces.
+- `netlify/functions/api.mjs` — Netlify Functions wrapper that reuses the existing Worker route logic and injects Netlify's trusted `context.ip` into the Worker-compatible client-IP header.
+- `GET /admin/medisondhan-backup` — protected route staged in the migration branch to export the separate MediSondhan Durable Object. It uses the existing Central Admin token check and the `medisondhan-visitor-store` object ID.
+
+CI run **47137175641** passed 17/17 tests and bundled the Netlify API entry point. It includes a test for the protected MediSondhan backup route against an isolated in-memory Turso-compatible store. **This route exists only in the migration branch; it is not live on the current Cloudflare Worker.** The actual old Durable Object data cannot be exported until this additive route (or an equivalent trusted export method) is deployed to the old Worker and the backup is downloaded and restore-tested. Production has not been changed.
