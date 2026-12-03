@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-// CI validates the migration manifest, SQLite sequence, and all libSQL-backed storage adapters.
+// CI validates migration manifests, database adapters, VisitorStore, and the Netlify API wrapper.
 import { createD1Compat } from "./libsql-d1-adapter.js";
 
 function makeClient() {
