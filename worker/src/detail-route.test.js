@@ -91,6 +91,8 @@ test("detail endpoint validates type and identifier", async () => {
   try {
     const invalidType = await worker.fetch(new Request("https://api.test/health-platform/detail?type=admin&id=x"), env);
     assert.equal(invalidType.status, 400);
+    const prototypeType = await worker.fetch(new Request("https://api.test/health-platform/detail?type=__proto__&id=x"), env);
+    assert.equal(prototypeType.status, 400);
     const invalidId = await worker.fetch(new Request("https://api.test/health-platform/detail?type=doctor&id="), env);
     assert.equal(invalidId.status, 400);
   } finally { client.close(); }
