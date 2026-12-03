@@ -105,3 +105,17 @@ The migration branch now contains:
 - `GET /admin/medisondhan-backup` — protected route staged in the migration branch to export the separate MediSondhan Durable Object. It uses the existing Central Admin token check and the `medisondhan-visitor-store` object ID.
 
 CI run **47137175641** passed 17/17 tests and bundled the Netlify API entry point. It includes a test for the protected MediSondhan backup route against an isolated in-memory Turso-compatible store. **This route exists only in the migration branch; it is not live on the current Cloudflare Worker.** The actual old Durable Object data cannot be exported until this additive route (or an equivalent trusted export method) is deployed to the old Worker and the backup is downloaded and restore-tested. Production has not been changed.
+
+
+## Frontend/API contract audit
+
+The public frontend is in the separate `medisondhan/medisondhan.github.io` repository. The current Cloudflare API host is hard-coded in three places:
+- `index.html` — unified search, facility detail fallback, visitor tracking, heartbeat and stats.
+- `record.html` — public single-record detail fetch.
+- `android/app/src/main/java/com/sjptechnologies/medisondhan/MainActivity.kt` — WebView API-host allowlist (`API_HOST`).
+
+No frontend API URL or Android allowlist has been changed. All three must be updated together only after the new API passes every migration gate and the user approves cutover.
+
+### Existing detail-route mismatch found
+
+The public website's `index.html` and `record.html` call `GET /health-platform/detail?type=...&id=...`, but the current Production Worker source does not contain this route. This is a pre-existing frontend/backend mismatch. The migration branch now adds a verified-only detail endpoint that returns an explicit public-field whitelist and includes only verified medicine brand products. CI tests doctors, facilities, diagnostic tests, medicines, pending-record rejection and invalid parameters. This route is staged only; it is not live on the current Worker. Include this additive endpoint in the old Worker backup-route deployment before cutover, then verify the public record page.
