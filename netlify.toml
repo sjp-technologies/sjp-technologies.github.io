@@ -1,0 +1,9 @@
+[build]
+  publish = "netlify/public"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[functions.api]
+  node_bundler = "esbuild"
