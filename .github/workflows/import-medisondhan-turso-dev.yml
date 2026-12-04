@@ -33,12 +33,18 @@ jobs:
         env:
           SNAPSHOT_URL: ${{ secrets.TURSO_SOURCE_SNAPSHOT_URL }}
           EXPECTED_SHA256: ${{ secrets.TURSO_SOURCE_SHA256 }}
+          SNAPSHOT_TOKEN: ${{ secrets.TURSO_SOURCE_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
           test -n "$SNAPSHOT_URL" || { echo "Missing TURSO_SOURCE_SNAPSHOT_URL secret"; exit 1; }
           test -n "$EXPECTED_SHA256" || { echo "Missing TURSO_SOURCE_SHA256 secret"; exit 1; }
           case "$SNAPSHOT_URL" in https://*) ;; *) echo "Snapshot URL must use HTTPS"; exit 1;; esac
-          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$SNAPSHOT_URL" --output /tmp/medisondhan-prod-restored.sqlite
+          CURL_ARGS=(--fail --silent --show-error --location --proto '=https' --tlsv1.2)
+          if [ -n "${SNAPSHOT_TOKEN:-}" ]; then
+            CURL_ARGS+=(--header "Authorization: Bearer $SNAPSHOT_TOKEN")
+            CURL_ARGS+=(--header "Accept: application/vnd.github.raw")
+          fi
+          curl "${CURL_ARGS[@]}" "$SNAPSHOT_URL" --output /tmp/medisondhan-prod-restored.sqlite
           echo "$EXPECTED_SHA256  /tmp/medisondhan-prod-restored.sqlite" | sha256sum --check --status
           echo "Private snapshot downloaded and SHA-256 verified."
 
