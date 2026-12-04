@@ -1,0 +1,56 @@
+name: Import MediSondhan snapshot to Turso development
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-turso-development-import
+  cancel-in-progress: false
+
+jobs:
+  import-development-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: medisondhan-turso-development
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/medisondhan-turso-migration-plan
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Download private SQLite snapshot
+        env:
+          SNAPSHOT_URL: ${{ secrets.TURSO_SOURCE_SNAPSHOT_URL }}
+          EXPECTED_SHA256: ${{ secrets.TURSO_SOURCE_SHA256 }}
+        run: |
+          set -euo pipefail
+          test -n "$SNAPSHOT_URL" || { echo "Missing TURSO_SOURCE_SNAPSHOT_URL secret"; exit 1; }
+          test -n "$EXPECTED_SHA256" || { echo "Missing TURSO_SOURCE_SHA256 secret"; exit 1; }
+          case "$SNAPSHOT_URL" in https://*) ;; *) echo "Snapshot URL must use HTTPS"; exit 1;; esac
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$SNAPSHOT_URL" --output /tmp/medisondhan-prod-restored.sqlite
+          echo "$EXPECTED_SHA256  /tmp/medisondhan-prod-restored.sqlite" | sha256sum --check --status
+          echo "Private snapshot downloaded and SHA-256 verified."
+
+      - name: Import into empty Turso development database
+        env:
+          SOURCE_SQLITE_PATH: /tmp/medisondhan-prod-restored.sqlite
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_TARGET_ROLE: development
+        run: node worker/scripts/import-sqlite-snapshot-to-turso.mjs
+
+      - name: Remove snapshot from runner
+        if: always()
+        run: rm -f /tmp/medisondhan-prod-restored.sqlite
