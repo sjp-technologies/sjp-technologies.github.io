@@ -387,3 +387,9 @@ body.home-page{--bg:#f5f4fb!important;--panel:#fff!important;--line:#e1dced!impo
 .home-page .menu-toggle{background:linear-gradient(145deg,#7048d8,#258fbd)!important;border-color:#fff!important}.home-page .menu-toggle span{background:#fff!important}
 @media(max-width:800px){.home-page .nav{min-height:78px!important}.home-page .brand-logo{width:154px!important;height:70px!important;flex-basis:154px!important}.home-page .nav-links{top:78px!important;background:#fff!important;border-bottom:1px solid #e5dfef!important}}
 @media(max-width:420px){.home-page .brand-logo{width:138px!important;height:63px!important;flex-basis:138px!important}}
+
+/* Seamless logo: image itself sits directly in the header, no card or box */
+.home-page .brand{display:flex!important;align-items:center!important;gap:0!important;flex:0 0 auto!important}
+.home-page .brand-logo-img{display:block!important;width:190px!important;height:86px!important;max-width:190px!important;max-height:86px!important;object-fit:contain!important;object-position:left center!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;filter:none!important}
+@media(max-width:800px){.home-page .brand-logo-img{width:154px!important;height:70px!important;max-width:154px!important;max-height:70px!important}}
+@media(max-width:420px){.home-page .brand-logo-img{width:138px!important;height:63px!important;max-width:138px!important;max-height:63px!important}}
