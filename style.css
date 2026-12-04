@@ -359,3 +359,31 @@ body.home-page{
  .home-page .nav-links{top:88px!important;background:#091727!important;border-bottom:1px solid #ffffff22!important}
 }
 @media(max-width:420px){.home-page .brand-logo{width:100px!important;height:75px!important}}
+
+/* SJP FINAL BRAND DIRECTION — light mixed corporate palette; no dark navy theme */
+body.home-page{--bg:#f5f4fb!important;--panel:#fff!important;--line:#e1dced!important;--text:#24213b!important;--muted:#625f78!important;background:linear-gradient(128deg,#fbf9ff 0%,#eef6fc 52%,#fff5ed 100%)!important;color:#24213b!important}
+.home-page:before{opacity:.13!important;background-image:radial-gradient(#8b83aa .7px,transparent .7px)!important;background-size:26px 26px!important}
+.home-page .site-header{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e5dfef!important;box-shadow:0 5px 22px rgba(53,45,85,.06)!important}
+.home-page .nav-links{color:#4d4964!important}.home-page .nav-links a:hover,.home-page .nav-links a.active{color:#6848c8!important}
+.home-page .brand-logo{width:190px!important;height:86px!important;flex:0 0 190px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;overflow:visible!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.home-page .brand-logo img,.home-page .brand-logo .official-logo-svg{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:left center!important;padding:0!important;margin:0!important;background:transparent!important;filter:none!important}
+.home-page .nav{min-height:96px!important}
+.home-page .nav-cta,.home-page .btn-primary{background:linear-gradient(115deg,#7048d8,#258fbd)!important;color:#fff!important;box-shadow:0 8px 22px rgba(91,70,180,.18)!important}
+.home-page .btn-secondary{border:1px solid #d6d0e5!important;background:#fff!important;color:#403b58!important}
+.home-page .eyebrow,.home-page .app-label{color:#6848c8!important}
+.home-page .lead,.home-page .section-copy,.home-page .feature-card p,.home-page .info-card p,.home-page .banner p{color:#625f78!important}
+.home-page .hero-note{color:#817b94!important}
+.home-page .feature-card{border:1px solid #e0dced!important;background:linear-gradient(145deg,#fff 0%,#f3efff 55%,#edf8fc 100%)!important;box-shadow:0 22px 55px rgba(55,49,91,.09)!important}
+.home-page .feature-card:before{background:#8e78e51a!important}
+.home-page .app-bn{color:#a96d1d!important}.home-page .chip{border:1px solid #e0dced!important;color:#4d4964!important;background:#fff!important}
+.home-page .info-card{border:1px solid #e3deed!important;background:linear-gradient(145deg,#fff,#faf9fd)!important;box-shadow:0 10px 28px rgba(55,49,91,.05)!important}
+.home-page .info-card:hover{border-color:#b9a9e8!important;background:#fff!important}
+.home-page .highlight{border:1px solid #dcd4ef!important;background:linear-gradient(130deg,#eee8ff,#e4f4fb)!important;box-shadow:0 16px 42px rgba(55,49,91,.08)!important}
+.home-page .list{color:#625f78!important}.home-page .list li:before{color:#6848c8!important}
+.home-page .banner{border:1px solid #ded6ef!important;background:linear-gradient(115deg,#e7ddff 0%,#e0f1fb 62%,#fff0e4 100%)!important;box-shadow:0 16px 42px rgba(55,49,91,.08)!important}
+.home-page .site-footer{background:#eeeaf5!important;border-top:1px solid #e0dced!important;color:#625f78!important}
+.home-page .site-footer strong{color:#292541!important}.home-page .copyright{color:#817b94!important}
+.home-page .footer-links a:hover{color:#6848c8!important}
+.home-page .menu-toggle{background:linear-gradient(145deg,#7048d8,#258fbd)!important;border-color:#fff!important}.home-page .menu-toggle span{background:#fff!important}
+@media(max-width:800px){.home-page .nav{min-height:78px!important}.home-page .brand-logo{width:154px!important;height:70px!important;flex-basis:154px!important}.home-page .nav-links{top:78px!important;background:#fff!important;border-bottom:1px solid #e5dfef!important}}
+@media(max-width:420px){.home-page .brand-logo{width:138px!important;height:63px!important;flex-basis:138px!important}}
