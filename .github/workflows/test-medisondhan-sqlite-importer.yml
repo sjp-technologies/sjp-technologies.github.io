@@ -1,0 +1,31 @@
+name: Test MediSondhan SQLite to Turso importer
+
+on:
+  push:
+    branches:
+      - feature/medisondhan-turso-migration-plan
+    paths:
+      - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.test.mjs"
+      - "package.json"
+      - ".github/workflows/test-medisondhan-sqlite-importer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-importer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/medisondhan-turso-migration-plan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run isolated SQLite importer tests
+        run: node --test worker/scripts/import-sqlite-snapshot-to-turso.test.mjs
