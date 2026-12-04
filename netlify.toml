@@ -4,4 +4,4 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-
+  excluded_patterns = ["**/*.test.mjs", "**/*.test.js"]
