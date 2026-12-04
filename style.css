@@ -7,7 +7,7 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* Directly embedded official logo: avoids asset path/cache failures */
-.brand-logo{width:132px;height:99px;overflow:hidden;flex:0 0 auto;background:#071943;border:1px solid #5de6df55;border-radius:12px;display:grid;place-items:center}
+.brand-logo{width:132px;height:99px;overflow:hidden;flex:0 0 auto;background:#ffffff;border:1px solid #5de6df55;border-radius:12px;display:grid;place-items:center}
 .brand-logo .official-logo-svg{display:block;width:100%;height:100%;object-fit:contain}
 @media(max-width:800px){.brand-logo{width:100px;height:75px}}
 @media(max-width:420px){.brand-logo{width:92px;height:69px}}
