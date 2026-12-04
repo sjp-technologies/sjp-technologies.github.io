@@ -393,3 +393,8 @@ body.home-page{--bg:#f5f4fb!important;--panel:#fff!important;--line:#e1dced!impo
 .home-page .brand-logo-img{display:block!important;width:190px!important;height:86px!important;max-width:190px!important;max-height:86px!important;object-fit:contain!important;object-position:left center!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;filter:none!important}
 @media(max-width:800px){.home-page .brand-logo-img{width:154px!important;height:70px!important;max-width:154px!important;max-height:70px!important}}
 @media(max-width:420px){.home-page .brand-logo-img{width:138px!important;height:63px!important;max-width:138px!important;max-height:63px!important}}
+
+/* Final logo sizing: keep the mark visually balanced with the homepage header */
+.home-page .brand-logo-img{width:118px!important;height:56px!important;max-width:118px!important;max-height:56px!important;object-fit:contain!important;object-position:left center!important}
+@media(max-width:800px){.home-page .brand-logo-img{width:102px!important;height:48px!important;max-width:102px!important;max-height:48px!important}}
+@media(max-width:420px){.home-page .brand-logo-img{width:92px!important;height:44px!important;max-width:92px!important;max-height:44px!important}}
