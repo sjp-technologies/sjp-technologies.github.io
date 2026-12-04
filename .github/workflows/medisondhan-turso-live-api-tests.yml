@@ -6,6 +6,7 @@ on:
       - feature/medisondhan-turso-migration-plan
     paths:
       - "netlify/functions/api.remote.test.mjs"
+      - "netlify/functions/visitor-store.remote.test.mjs"
       - "netlify/functions/api.mjs"
       - "worker/src/**"
       - "worker/turso-visitor-store.js"
@@ -39,4 +40,4 @@ jobs:
       - name: Install pinned dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Run read-only integration tests against Turso Development
-        run: node --test netlify/functions/api.remote.test.mjs
+        run: node --test netlify/functions/api.remote.test.mjs netlify/functions/visitor-store.remote.test.mjs
