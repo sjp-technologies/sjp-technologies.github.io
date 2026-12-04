@@ -1,0 +1,102 @@
+name: Verify MediSondhan Turso development data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-medisondhan-turso-dev.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-turso-development-verify
+  cancel-in-progress: false
+
+jobs:
+  verify-development-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: medisondhan-turso-development
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/medisondhan-turso-migration-plan
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Read-only verify Turso development database
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_TARGET_ROLE: development
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+
+          if (process.env.TURSO_TARGET_ROLE !== "development") {
+            throw new Error("Refusing to verify a non-development target");
+          }
+          const client = createClient({
+            url: process.env.TURSO_DATABASE_URL,
+            authToken: process.env.TURSO_AUTH_TOKEN,
+          });
+          const expected = {
+            admin_users: 0,
+            audit_logs: 61,
+            d1_migrations: 92,
+            diagnostic_tests: 8,
+            doctors: 193,
+            emergency_services: 4,
+            facilities: 63,
+            geography_nodes: 585,
+            health_articles: 0,
+            medicine_brands: 2259,
+            medicine_registry_staging: 0,
+            medicines: 31,
+            search_index: 298,
+          };
+          try {
+            const tableResult = await client.execute(
+              "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            );
+            const actualTables = tableResult.rows.map((r) => String(r.name));
+            const expectedTables = Object.keys(expected).sort();
+            if (JSON.stringify(actualTables) !== JSON.stringify(expectedTables)) {
+              throw new Error("Table list mismatch: " + JSON.stringify(actualTables));
+            }
+
+            const counts = {};
+            for (const [table, expectedCount] of Object.entries(expected)) {
+              const result = await client.execute("SELECT COUNT(*) AS n FROM \"" + table + "\"");
+              const actual = Number(result.rows[0].n);
+              counts[table] = actual;
+              if (actual !== expectedCount) {
+                throw new Error(table + " count mismatch: expected " + expectedCount + ", got " + actual);
+              }
+            }
+            const total = Object.values(counts).reduce((a, b) => a + b, 0);
+            if (total !== 3594) throw new Error("Total row mismatch: " + total);
+
+            const fk = await client.execute("PRAGMA foreign_key_check");
+            if (fk.rows.length !== 0) throw new Error("Foreign key violations: " + fk.rows.length);
+
+            const indexResult = await client.execute(
+              "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'"
+            );
+            const indexes = Number(indexResult.rows[0].n);
+            if (indexes !== 24) throw new Error("Index count mismatch: expected 24, got " + indexes);
+
+            console.log(JSON.stringify({ result: "PASS", environment: "development", tables: actualTables.length, indexes, totalRows: total, rowCounts: counts, foreignKeyErrors: fk.rows.length }, null, 2));
+          } finally {
+            client.close();
+          }
+          NODE
