@@ -277,3 +277,7 @@ body.home-page{
  .home-page .cloudflare-stat{padding:9px 3px;gap:7px}
  .home-page .cloudflare-stat strong{min-width:68px;min-height:38px;padding:4px 8px}
 }
+
+/* FIX: original blue logo needs a white canvas; override all older dark rules. */
+.home-page .brand-logo{background:#fff!important;border:1px solid #d5deed!important;box-shadow:0 4px 16px rgba(20,45,90,.10)!important;padding:5px!important}
+.home-page .brand-logo .official-logo-svg{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#fff!important}
