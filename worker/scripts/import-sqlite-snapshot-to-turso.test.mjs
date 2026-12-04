@@ -18,15 +18,14 @@ test("imports schema, generated columns, rows, indexes, views, triggers and FK d
     await source.execute({ sql: "INSERT INTO children(id,parent_id,label) VALUES (?,?,?)", args: [7, 1, "hospital"] });
     await source.execute("CREATE INDEX idx_children_parent ON children(parent_id)");
     await source.execute("CREATE VIEW child_summary AS SELECT p.name, c.label FROM parents p JOIN children c ON c.parent_id=p.id");
-    await source.execute("CREATE TABLE audit_trigger_test (message TEXT)");
-    await source.execute("CREATE TRIGGER trg_child_insert AFTER INSERT ON children BEGIN INSERT INTO audit_trigger_test(message) VALUES ('child-added'); END");
+    await source.execute("CREATE TRIGGER trg_child_insert AFTER INSERT ON children BEGIN UPDATE parents SET name='trigger-fired' WHERE id=NEW.parent_id; END");
 
     const report = await importSqliteSnapshot(source, target);
-    assert.equal(report.tables, 3);
+    assert.equal(report.tables, 2);
     assert.equal(report.indexes, 1);
     assert.equal(report.views, 1);
     assert.equal(report.triggers, 1);
-    assert.equal(report.totalRows, 3);
+    assert.equal(report.totalRows, 2);
     assert.equal(report.foreignKeyErrors, 0);
     const generated = await target.execute("SELECT name_upper FROM parents WHERE id=1");
     assert.equal(generated.rows[0][0], "CHATTOGRAM");
@@ -35,8 +34,8 @@ test("imports schema, generated columns, rows, indexes, views, triggers and FK d
     const seq = await target.execute("SELECT seq FROM sqlite_sequence WHERE name='parents'");
     assert.equal(Number(seq.rows[0][0]), 1);
     await target.execute("INSERT INTO children(id,parent_id,label) VALUES (8,1,'clinic')");
-    const trigger = await target.execute("SELECT COUNT(*) FROM audit_trigger_test");
-    assert.equal(Number(trigger.rows[0][0]), 1);
+    const trigger = await target.execute("SELECT name,name_upper FROM parents WHERE id=1");
+    assert.deepEqual(trigger.rows[0], ["trigger-fired", "TRIGGER-FIRED"]);
   } finally {
     source.close();
     target.close();
