@@ -64,8 +64,8 @@ test("MediSondhan admin login, protected queue and verified publish flow", async
     const queue = await call("/admin/verification-queue?type=facilities", "GET", undefined, token);
     assert.equal(queue.status, 200);
     const queueData = await queue.json();
-    assert.equal(queueData.items.length, 1);
-    assert.equal(queueData.items[0].record.id, "ci-publish-facility");
+    assert.equal(queueData.results.length, 1);
+    assert.equal(queueData.results[0].record.id, "ci-publish-facility");
 
     const invalidEvidence = await call("/admin/verify-record", "POST", {
       entityType: "facilities", id: "ci-publish-facility", decision: "verified",
