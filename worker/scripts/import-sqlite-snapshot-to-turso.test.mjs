@@ -30,12 +30,14 @@ test("imports schema, generated columns, rows, indexes, views, triggers and FK d
     const generated = await target.execute("SELECT name_upper FROM parents WHERE id=1");
     assert.equal(generated.rows[0][0], "CHATTOGRAM");
     const view = await target.execute("SELECT name,label FROM child_summary");
-    assert.deepEqual(view.rows[0], ["Chattogram", "hospital"]);
+    assert.equal(view.rows[0].name, "Chattogram");
+    assert.equal(view.rows[0].label, "hospital");
     const seq = await target.execute("SELECT seq FROM sqlite_sequence WHERE name='parents'");
     assert.equal(Number(seq.rows[0][0]), 1);
     await target.execute("INSERT INTO children(id,parent_id,label) VALUES (8,1,'clinic')");
     const trigger = await target.execute("SELECT name,name_upper FROM parents WHERE id=1");
-    assert.deepEqual(trigger.rows[0], ["trigger-fired", "TRIGGER-FIRED"]);
+    assert.equal(trigger.rows[0].name, "trigger-fired");
+    assert.equal(trigger.rows[0].name_upper, "TRIGGER-FIRED");
   } finally {
     source.close();
     target.close();
