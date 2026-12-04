@@ -1,0 +1,42 @@
+name: MediSondhan live Turso development API tests
+
+on:
+  push:
+    branches:
+      - feature/medisondhan-turso-migration-plan
+    paths:
+      - "netlify/functions/api.remote.test.mjs"
+      - "netlify/functions/api.mjs"
+      - "worker/src/**"
+      - "worker/turso-visitor-store.js"
+      - ".github/workflows/medisondhan-turso-live-api-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-turso-live-api-tests
+  cancel-in-progress: false
+
+jobs:
+  live-read-only-api:
+    runs-on: ubuntu-latest
+    environment: medisondhan-turso-development
+    timeout-minutes: 10
+    env:
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/medisondhan-turso-migration-plan
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Run read-only integration tests against Turso Development
+        run: node --test netlify/functions/api.remote.test.mjs
