@@ -53,14 +53,17 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
     throw new Error("Source contains a virtual table; export and rebuild it separately before import");
   }
 
-  // DDL for all tables is created first; SQLite permits FK references to tables
-  // that are created later. Indexes/views/triggers are added after row transfer.
-  for (const item of tables) await target.execute(item[2]);
-
+  // Keep schema creation, row transfer, secondary objects and validation in
+  // one write transaction. A failed import therefore rolls back cleanly and
+  // does not strand a partially-created, non-empty development database.
   const tx = await target.transaction("write");
   const tableCounts = {};
+  const targetCounts = {};
   try {
     await tx.execute("PRAGMA defer_foreign_keys=ON");
+    // SQLite permits FK references to tables that are created later.
+    for (const item of tables) await tx.execute(item[2]);
+
     for (const item of tables) {
       const tableName = String(item[1]);
       const info = resultRows(await source.execute("PRAGMA table_xinfo(" + quoteLiteral(tableName) + ")"));
@@ -87,8 +90,8 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
       tableCounts[tableName] = total;
     }
 
-    // Preserve AUTOINCREMENT counters even if the source previously deleted
-    // rows above the current maximum ID.
+    // Preserve AUTOINCREMENT counters even if source rows were deleted above
+    // the current maximum ID.
     try {
       const sequences = resultRows(await source.execute("SELECT name,seq FROM sqlite_sequence"));
       for (const sequence of sequences) {
@@ -101,31 +104,30 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
     } catch (error) {
       if (!/no such table/i.test(String(error?.message || error))) throw error;
     }
+
+    for (const item of indexes) await tx.execute(item[2]);
+    for (const item of views) await tx.execute(item[2]);
+    for (const item of triggers) await tx.execute(item[2]);
+
+    const foreignKeyErrors = resultRows(await tx.execute("PRAGMA foreign_key_check"));
+    if (foreignKeyErrors.length) {
+      throw new Error("Imported snapshot has " + foreignKeyErrors.length + " foreign-key violations");
+    }
+
+    for (const item of tables) {
+      const tableName = String(item[1]);
+      const count = await scalar(tx, "SELECT COUNT(*) FROM " + quoteIdentifier(tableName));
+      targetCounts[tableName] = Number(count);
+      if (targetCounts[tableName] !== tableCounts[tableName]) {
+        throw new Error("Row-count mismatch for " + tableName + ": source=" + tableCounts[tableName] + ", target=" + targetCounts[tableName]);
+      }
+    }
     await tx.commit();
   } catch (error) {
     try { await tx.rollback(); } catch {}
     throw error;
   } finally {
     try { tx.close(); } catch {}
-  }
-
-  for (const item of indexes) await target.execute(item[2]);
-  for (const item of views) await target.execute(item[2]);
-  for (const item of triggers) await target.execute(item[2]);
-
-  const foreignKeyErrors = resultRows(await target.execute("PRAGMA foreign_key_check"));
-  if (foreignKeyErrors.length) {
-    throw new Error("Imported snapshot has " + foreignKeyErrors.length + " foreign-key violations");
-  }
-
-  const targetCounts = {};
-  for (const item of tables) {
-    const tableName = String(item[1]);
-    const count = await scalar(target, "SELECT COUNT(*) FROM " + quoteIdentifier(tableName));
-    targetCounts[tableName] = Number(count);
-    if (targetCounts[tableName] !== tableCounts[tableName]) {
-      throw new Error("Row-count mismatch for " + tableName + ": source=" + tableCounts[tableName] + ", target=" + targetCounts[tableName]);
-    }
   }
 
   return {
