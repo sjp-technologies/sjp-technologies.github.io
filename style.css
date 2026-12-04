@@ -316,3 +316,46 @@ body.home-page:before{opacity:.12;background-image:radial-gradient(#8bc8ff .7px,
 .home-page .brand-logo{background:#fff!important;border:1px solid #5de6df55!important;box-shadow:0 8px 28px #168fff22!important;padding:5px!important}
 .home-page .brand-logo .official-logo-svg{background:#fff!important;object-fit:contain!important}
 @media(max-width:800px){.home-page .nav-links{background:#091727!important;border-bottom:1px solid #ffffff18!important}}
+
+
+/* FINAL STABLE RESTORE: SJP homepage dark corporate theme + original Blue Corporate logo */
+body.home-page{
+  --bg:#060e1b!important;--panel:#0d1d30!important;--line:#ffffff22!important;
+  --text:#eff8ff!important;--muted:#a9bbcc!important;--cyan:#5de6df!important;
+  --blue:#6ba8ff!important;--gold:#ffd17c!important;
+  background:radial-gradient(ellipse at 78% -5%,#1a4168 0,transparent 34%),radial-gradient(ellipse at 0 45%,#103b45 0,transparent 32%),#060e1b!important;
+  color:#eff8ff!important;
+}
+.home-page:before{opacity:.12!important;background-image:radial-gradient(#8bc8ff .7px,transparent .7px)!important;background-size:28px 28px!important}
+.home-page .site-header{background:rgba(6,14,27,.94)!important;border-bottom:1px solid #ffffff22!important;box-shadow:none!important}
+.home-page .nav-links{color:#c0cfdd!important}
+.home-page .nav-links a:hover,.home-page .nav-links a.active{color:#5de6df!important}
+.home-page .brand-logo{width:150px!important;height:112px!important;display:grid!important;place-items:center!important;overflow:hidden!important;flex:0 0 auto!important;background:#fff!important;border:1px solid #5de6df55!important;border-radius:12px!important;box-shadow:0 8px 28px #168fff22!important;padding:4px!important}
+.home-page .brand-logo img,.home-page .brand-logo .official-logo-svg{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;background:#fff!important;filter:none!important}
+.home-page .nav-cta,.home-page .btn-primary{background:linear-gradient(120deg,#5de6df,#a8f1d6)!important;color:#08202a!important;box-shadow:0 10px 28px #5de6df20!important}
+.home-page .btn-secondary{border:1px solid #ffffff35!important;background:#ffffff09!important;color:#eff8ff!important}
+.home-page .eyebrow,.home-page .app-label{color:#5de6df!important}
+.home-page .lead,.home-page .section-copy,.home-page .feature-card p,.home-page .info-card p,.home-page .banner p{color:#a9bbcc!important}
+.home-page .hero-note{color:#8ea6ba!important}
+.home-page .feature-card{border:1px solid #ffffff25!important;background:linear-gradient(145deg,#ffffff1c,#ffffff07)!important;box-shadow:0 30px 90px #0007!important}
+.home-page .feature-card:before{background:#5de6df20!important}
+.home-page .app-bn{color:#ffd17c!important}
+.home-page .chip{border:1px solid #ffffff27!important;color:#d9e8f5!important;background:#ffffff08!important}
+.home-page .info-card{border:1px solid #ffffff18!important;background:linear-gradient(145deg,#ffffff0d,#ffffff05)!important;box-shadow:none!important}
+.home-page .info-card:hover{border-color:#5de6df66!important;background:linear-gradient(145deg,#5de6df12,#ffffff08)!important}
+.home-page .highlight{border:1px solid #5de6df35!important;background:linear-gradient(135deg,#5de6df14,#6ba8ff0c)!important;box-shadow:0 22px 70px #0003!important}
+.home-page .list{color:#a9bbcc!important}
+.home-page .list li:before{color:#5de6df!important}
+.home-page .banner{border:1px solid #ffffff25!important;background:radial-gradient(circle at 90% 10%,#5de6df20,transparent 30%),linear-gradient(115deg,#163c4c,#172a4b)!important;box-shadow:0 20px 60px #0003!important}
+.home-page .site-footer{border-top:1px solid #ffffff18!important;background:#030a14!important;color:#a9bbcc!important}
+.home-page .site-footer strong{color:#eff8ff!important}
+.home-page .copyright{color:#7890a5!important}
+.home-page .footer-links a:hover{color:#5de6df!important}
+.home-page .menu-toggle{background:#0d1d30!important;border-color:#5de6df!important}
+.home-page .menu-toggle span{background:#5de6df!important}
+@media(max-width:800px){
+ .home-page .nav{min-height:88px!important}
+ .home-page .brand-logo{width:112px!important;height:84px!important}
+ .home-page .nav-links{top:88px!important;background:#091727!important;border-bottom:1px solid #ffffff22!important}
+}
+@media(max-width:420px){.home-page .brand-logo{width:100px!important;height:75px!important}}
