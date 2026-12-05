@@ -455,3 +455,23 @@ Next generic in the locked sequential queue: Metformin (Formet, Metarin). Do not
 Production migration workflow 47541175109 completed successfully. Production Worker acceptance workflow 47541298317 completed successfully and verified the two canonical Metformin records, all required English details, pregnancy category and registry status, unique product identity, and Formet search resolution.
 
 Next generic in the locked sequential queue: Azithromycin (Azimex, Azilit, Azin).
+
+
+## Azithromycin publication checkpoint — 2026-12-05 (migration 0092)
+
+- Azin 500 mg Tablet — verified and live-published. MIMS identifies Azin as an ACME brand and lists the 500 mg tablet variant; MedEx confirms the exact Azithromycin Dihydrate 500 mg tablet, ACME Laboratories Ltd., unit price BDT 55 and 12-tablet pack BDT 660.
+- Full English detail fields added: adult dose regimens (clearly labelled as infection-specific reference information), paediatric weight-based regimen with suspension-only caveat, pregnancy category B and cautious pregnancy/lactation note, mechanism, effectiveness, approved uses, therapeutic class, side effects, precautions, warnings, contraindications and interactions. DGDA registry match remains `not_checked`.
+- Azimex 500 mg Tablet (Drug International Ltd.) and Azilit 500 mg Tablet (Desh Pharmaceuticals Ltd.) remain private/pending. MedEx product identity is available, but an exact individual MIMS product listing was not established in the reviewed MIMS catalogue; no unsupported verification claim was made.
+- Migration 0092 updated canonical row `brand-azithromycin-azin-500`, removed duplicate Azin 500 mg tablet rows, and explicitly retained Azimex/Azilit as pending.
+- Production migration workflow 47541533503 completed successfully. Production Worker detail/search acceptance workflow 47541704444 completed successfully, confirming the unique Azin canonical row, all required English detail fields, category B, registry status not_checked, and exclusion of Azimex/Azilit from verified detail results.
+
+### Final locked candidate totals for this batch
+| Generic | Researched locked candidates | Verified/live-published | Pending | Rejected/misclassified |
+|---|---:|---:|---:|---:|
+| Paracetamol | 11 | 8 | 2 | 1 |
+| Cetirizine | 3 | 3 | 0 | 0 |
+| Metformin | 2 | 2 | 0 | 0 |
+| Azithromycin | 3 | 1 | 2 | 0 |
+| **Total** | **19** | **14** | **4** | **1** |
+
+All individually corroborated brands in the locked 19-candidate batch have now been published with English detail information. The four pending candidates remain private until product-level evidence is sufficient; the single rejected/misclassified Depol candidate remains separate from its verified variants. DGDA registry matching is still not_checked for the published products unless separately matched in an official registry.
