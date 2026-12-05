@@ -283,5 +283,9 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
     return getState();
   }
 
-  return { prepare, batch, reconcile, getState };
+  async function prune() {
+    return journalCall("/prune", { confirm: "PRUNE_SYNCHRONIZED_EVENTS" });
+  }
+
+  return { prepare, batch, reconcile, getState, prune };
 }
