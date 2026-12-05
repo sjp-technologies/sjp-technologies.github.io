@@ -367,3 +367,10 @@ Migration 0086 (worker/migrations/0086_complete_english_paracetamol_brand_detail
 The Worker medicine detail endpoint was updated to expose the new English fields to the medicine detail page. Public medicine detail remains English-only. Third-party catalogue provenance stays internal; the frontend suppresses those source hosts in public source links.
 
 Production deployment and live API verification for migration 0086 must be marked complete only after workflow run 47536829594 succeeds and a live detail response confirms all eight brand records contain the English fields. Do not mark that final runtime verification complete before then.
+
+
+## Live publication and detail verification completed — 2026-12-05
+- Production migration workflow 47536829594: completed successfully. Migration 0086 applied and production Worker deployed.
+- Production code-only workflow 47536838789: completed successfully, deploying the detail API fields.
+- Read-only production acceptance workflow 47537043446: completed successfully. It queried the live Paracetamol detail API and confirmed all eight expected 500 mg tablet brands are present, and each contains adult dose, child dose, pregnancy/lactation note, mechanism, therapeutic class, side effects, cautions, warnings, contraindications and interactions in English. It also confirmed pregnancy category remains `Not classified` and registry status remains `not_checked` (no unsupported DGDA claim).
+- Therefore the eight Paracetamol brands are now live-published with the requested English detail fields. The two pending Paracetamol candidates (Nipa and Cetam) remain private; plain Depol 500 mg remains rejected/misclassified.
