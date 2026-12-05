@@ -70,3 +70,9 @@ The snapshot checksum implementation was also changed to page through rows order
 ## Current deployment state
 
 Production remains on the existing Cloudflare Worker + D1 binding. No Production Worker configuration, D1 data, or Turso Production data is changed by this branch.
+
+## Snapshot export workflow checkpoint (2026-12-06)
+
+- Added a manual-only GitHub Actions workflow `.github/workflows/medisondhan-production-d1-snapshot-export.yml` on the isolated feature branch. It resolves exactly one Cloudflare D1 database named `medisondhan-prod`, performs `wrangler d1 export --remote`, converts the SQL dump to a SQLite file, runs `PRAGMA integrity_check` and `PRAGMA foreign_key_check`, computes a SHA-256 file hash, records per-table row counts, and uploads a 14-day artifact.
+- The workflow is read-only with respect to D1 and does not contact or write to Turso. It requires the existing `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets. It has not yet been dispatched, so no Production snapshot artifact exists yet.
+- Cloudflare documents that a D1 export blocks other database requests while it runs; dispatch this only during a quiet maintenance window. Official command reference: https://developers.cloudflare.com/d1/wrangler-commands/ and https://developers.cloudflare.com/d1/best-practices/import-export-data/.
