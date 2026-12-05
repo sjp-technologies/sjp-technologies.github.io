@@ -85,7 +85,14 @@ export default {
  async scheduled(controller,env,ctx) {
   if(!env.MEDISONDHAN_DB || !env.MEDISONDHAN_JOURNAL) return;
   const db=createHybridDatabase(env);
-  ctx.waitUntil(db.reconcile({maxEvents:100}).catch(error=>console.error("MediSondhan journal reconciliation failed",String(error?.message||error).slice(0,300))));
+  ctx.waitUntil((async()=>{
+   try {
+    await db.reconcile({maxEvents:100});
+    await db.prune();
+   } catch(error) {
+    console.error("MediSondhan journal maintenance failed",String(error?.message||error).slice(0,300));
+   }
+  })());
  },
  async fetch(request,env) {
   const db = env.MEDISONDHAN_DB && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request) : null;
