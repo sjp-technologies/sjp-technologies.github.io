@@ -140,6 +140,7 @@ jobs:
             if (!cetirizineResponse.ok) throw new Error("Live Cetirizine detail request failed: HTTP " + cetirizineResponse.status);
             const cetirizinePayload = await cetirizineResponse.json();
             const cetirizineBrands = cetirizinePayload.record?.verified_brands || [];
+            console.log("CETIRIZINE_BRANDS=" + JSON.stringify(cetirizineBrands.map(b => ({id:b.id,brand:b.brand_name_en,strength:b.strength,form:b.dosage_form,manufacturer:b.manufacturer_name_en,adultDose:!!b.adult_dose_en}))));
             for (const name of ["Alatrol","Alatin","Acitrin"]) {
               const brand = cetirizineBrands.find(x => x.brand_name_en === name && x.strength === "10 mg" && x.dosage_form === "Tablet");
               if (!brand) throw new Error("Verified Cetirizine brand missing from detail API: " + name);
