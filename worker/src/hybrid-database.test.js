@@ -151,6 +151,24 @@ test("D1-primary write is journaled, committed to D1, then mirrored to Turso", a
   assert.equal(state.pendingTurso, 0);
 });
 
+
+test("multi-statement business and audit writes share one atomic journal event", async () => {
+  const { db,d1,turso,journal } = setup();
+  const results = await db.batch([
+    db.prepare("UPDATE facilities SET verification_status=? WHERE id=?").bind("verified","facility-4"),
+    db.prepare("INSERT INTO audit_logs(action,entity_id) VALUES(?,?)").bind("RECORD_VERIFIED","facility-4")
+  ]);
+  assert.equal(results.length, 2);
+  assert.equal(results[0].meta.changes, 1);
+  assert.equal(results[1].meta.changes, 1);
+  assert.equal(d1.writes.length, 2);
+  assert.equal(turso.writes.length, 2);
+  const state = await (await journal.get("journal-test").fetch(new Request("https://journal/state"))).json();
+  assert.equal(state.totalEvents, 1);
+  assert.equal(state.pendingD1, 0);
+  assert.equal(state.pendingTurso, 0);
+});
+
 test("D1 Error 7500 moves writes to Turso and recovery waits for replay", async () => {
   const { db,d1,turso,journal } = setup({ quota:true });
   const result = await db.prepare("INSERT INTO facilities(id) VALUES(?)").bind("facility-2").run();
