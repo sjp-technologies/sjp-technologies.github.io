@@ -1,0 +1,51 @@
+# MediSondhan Hybrid D1 + Turso Failover
+
+Status: implementation in progress; this document is not a production cutover authorization.
+
+## Goal
+
+Keep the existing Cloudflare Worker and Production D1 database working as the normal path, while automatically routing MediSondhan database traffic to the existing Turso Production database when D1 returns a recognized daily-quota or availability error. New writes must remain recoverable and automatically reconciled; no operator reminder or manual copy should be required.
+
+## Non-negotiable safety rules
+
+- Do not change or delete the Production D1 database during implementation.
+- Do not route Production traffic to Turso until a verified initial snapshot exists and the failover/reconciliation tests pass.
+- Do not silently acknowledge a write unless at least one durable database has committed it.
+- Do not claim the two databases are synchronized merely because both connections work.
+- Do not treat arbitrary SQL errors, validation errors, authorization errors, or constraint violations as a failover signal.
+- Preserve all existing IDs, foreign keys, indexes, triggers, and SQLite semantics.
+- Keep Turso credentials in runtime secrets only; never commit tokens or include them in logs.
+
+## Target request routing
+
+1. Cloudflare Worker remains the API runtime.
+2. D1 is the preferred read/write path while it is healthy and within quota.
+3. A narrow error classifier recognizes D1 quota exhaustion (including Cloudflare D1 error 7500) and genuine transient database unavailability.
+4. Once D1 is in a quota-exhausted state, the Worker routes eligible reads and writes to Turso without asking the user to intervene.
+5. A health/recovery probe controls return to D1; do not switch back based on a single successful ping if reconciliation is pending.
+
+## Consistency design required before enabling writes
+
+A two-database system cannot safely dual-write arbitrary SQL and assume atomicity. D1 and Turso do not share a transaction. The implementation must therefore include a durable, idempotent change journal and a replay/reconciliation mechanism, with explicit event IDs and crash-safe checkpoints. It must cover both directions:
+- D1-committed changes that have not reached Turso.
+- Turso-committed changes made while D1 is quota-limited, which must be applied to D1 after recovery.
+
+The journal/replay mechanism must handle inserts, updates, deletes, audit rows, batches, retries, and process termination between the two database commits. A failed replay must remain pending and retry automatically. Conflict policy must be deterministic and tested. If exact replay cannot be guaranteed for a SQL shape, that operation must not be advertised as failover-safe until it has an explicit handler.
+
+## Implementation stages
+
+- [x] Create an isolated feature branch from the current Production branch.
+- [x] Audit the current Worker: it directly uses the D1 binding at many call sites; the existing libSQL compatibility adapter and snapshot importer are present only on a separate migration branch and are not wired into the Production Cloudflare Worker.
+- [ ] Add a narrow D1 quota/transient-error classifier and unit tests.
+- [ ] Add a D1-compatible routing adapter with tests for read, write, batch, and non-failover errors.
+- [ ] Implement the durable journal and bidirectional idempotent replay.
+- [ ] Add a checksum-verified initial Production D1 snapshot import into the existing Turso Production database without dropping or resetting it.
+- [ ] Reconcile table counts, row checksums, foreign keys, indexes, triggers, and critical MediSondhan API responses.
+- [ ] Add automated recovery probes and scheduled retry/reconciliation.
+- [ ] Run failure-injection tests (D1 quota, Turso unavailable, partial dual-write, duplicate retry, replay interruption).
+- [ ] Enable the adapter in a non-production test environment first.
+- [ ] Enable Production only after every gate above passes; retain D1 as rollback source.
+
+## Current deployment state
+
+Production remains on the existing Cloudflare Worker + D1 binding. No Production Worker configuration, D1 data, or Turso Production data is changed by creating this branch or this plan.
