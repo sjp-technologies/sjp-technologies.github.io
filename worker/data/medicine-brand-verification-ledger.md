@@ -3,12 +3,12 @@
 Updated: 2026-11-30
 
 ## Publication policy
-A product may be published only after an exact product-level match against the official DGDA/DGHS registry: trade name, generic/active ingredient, strength, dosage form, manufacturer, and current registration identity. Third-party directories are discovery leads only. Do not infer a DAR number or mark a brand verified from a third-party listing.
+A product may be published after its exact product identity (trade name, active ingredient, strength, dosage form, manufacturer) is corroborated by the manufacturer's official product information AND at least one independent reputable medicine catalogue (e.g. MedEx). DGDA/DGHS registration lookup is supplementary, not a release blocker. Never claim DGDA approval or registration unless independently confirmed. `verification_status='verified'` means product identity/data are corroborated; it does NOT mean DGDA registration was verified. If registry lookup has not succeeded, keep `registry_match_status='not_checked'`.
 
 ## Sequential workflow
 Process one generic at a time. Complete verification and publish each confirmed brand for that generic before moving to the next generic. Keep unresolved candidates private. Maintain cumulative totals by generic and overall.
 
-## Current checkpoint: Paracetamol — official registry API route identified; product lookups still pending
+## Current checkpoint: Paracetamol — practical product verification and staged publication batch (2026-12-05)
 The current DGHS FHIR guide identifies the DGDA Registered Drugs ValueSet as 39,196 finished-product concepts maintained in the national OCL terminology server. It specifies product validation through OCL $lookup / $validate-code, and says full ValueSet expansion is unsupported due to registry size.
 
 New technical discovery (2026-11-30):
@@ -276,3 +276,27 @@ Source references:
 - Pending primary confirmation: 11.
 - Rejected: 0.
 - Public search visibility: unchanged; pending brands remain hidden.
+
+
+## Practical publication policy adopted — 2026-12-05
+
+DGDA registry lookup is supplementary and is not a publication blocker. A brand is eligible for catalogue publication when the manufacturer's own product information confirms the exact ingredient, strength, dosage form and manufacturer, and an independent reputable medicine catalogue corroborates the same product row. No DGDA approval/registration claim is made unless an official registry match is independently obtained.
+
+### Verified Paracetamol 500 mg tablets in migration 0081
+| Brand | Manufacturer | Manufacturer evidence | Independent cross-check | Decision |
+|---|---|---|---|---|
+| Fast | ACME Laboratories Ltd. | ACME official product page + prescribing PDF confirm Paracetamol BP 500 mg tablet | MedEx lists Fast 500 mg tablet, ACME, BDT 1.20 | Verified; staged in migration 0081 |
+| Xcel | ACI Limited | ACI official Paracetamol PDF + product list confirm Xcel tablet Paracetamol 500 mg | MedEx lists Xcel 500 mg tablet, ACI, BDT 1.20 | Verified; staged in migration 0081 |
+| Reset | Incepta Pharmaceuticals Ltd. | Incepta official product page confirms Reset Tablet Paracetamol BP 500 mg | MedEx lists Reset 500 mg tablet, Incepta, BDT 1.20 | Verified; staged in migration 0081 |
+| Renova | Opsonin Pharma Ltd. | Opsonin official product page + product document identify Renova/Paracetamol | MedEx lists Renova 500 mg tablet, Opsonin, BDT 1.20 | Verified; staged in migration 0081 |
+| Ace | SQUARE Pharmaceuticals PLC. | Square official product page + product PDF confirm Paracetamol BP 500 mg | MedEx + MedSheba | Verified; staged in migration 0080 |
+
+Migration files 0080 and 0081 are committed to the feature branch. This is staged code/data work only; it is not counted as live/public until the production migration workflow applies it and the public search endpoint returns the records. For all five products, DGDA registry status remains not checked and no registration claim is made.
+
+The Curex 491-row importer currently marks rows verified solely from a third-party listing while setting registry status to not_checked. This conflicts with the practical two-source publication policy above and must be corrected before a production deployment can safely import the full catalogue. Those rows must not be treated as corroborated solely because they appear in Curex.
+
+### Current practical checkpoint
+- Paracetamol 500 mg brands with manufacturer + independent catalogue corroboration: 5 (Ace, Fast, Xcel, Reset, Renova).
+- Publication migrations staged: 5 brands total across 0080 and 0081.
+- Live/public confirmation: pending production migration and search validation.
+- Other 6 locked candidates (Napa, Pamix, Fap, Nipa, Depol, Cetam): pending equivalent source-pair review.
