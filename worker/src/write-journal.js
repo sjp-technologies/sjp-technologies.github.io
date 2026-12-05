@@ -122,7 +122,7 @@ export class MediSondhanWriteJournal {
         });
         const payload = JSON.stringify({ statements: normalized, label: String(body.label || "mutation").slice(0, 100) });
         if (new TextEncoder().encode(payload).byteLength > MAX_EVENT_BYTES) return json({ ok: false, error: "Journal event exceeds size limit" }, 413);
-        let sequenceNo;
+        let sequenceNo, duplicate = false;
         this.ctx.storage.transactionSync(() => {
           const existing = this.ctx.storage.sql.exec(
             "SELECT sequence_no FROM journal_events WHERE event_id=?",
@@ -130,6 +130,7 @@ export class MediSondhanWriteJournal {
           ).toArray()[0];
           if (existing) {
             sequenceNo = Number(existing.sequence_no);
+            duplicate = true;
             return;
           }
           const max = this.ctx.storage.sql.exec("SELECT COALESCE(MAX(sequence_no),0)+1 AS next FROM journal_events").one();
@@ -139,10 +140,7 @@ export class MediSondhanWriteJournal {
             eventId, sequenceNo, payload, new Date().toISOString()
           );
         });
-        return json({ ok: true, eventId, sequenceNo, duplicate: this.ctx.storage.sql.exec(
-          "SELECT COUNT(*) AS n FROM journal_events WHERE event_id=?",
-          eventId
-        ).one().n > 0 });
+        return json({ ok: true, eventId, sequenceNo, duplicate });
       }
 
       if (url.pathname === "/claim" && request.method === "POST") {
@@ -157,7 +155,7 @@ export class MediSondhanWriteJournal {
             "SELECT event_id,sequence_no,payload_json,lease_until,lease_owner FROM journal_events WHERE " + (target === "d1" ? "d1_applied=0" : "turso_applied=0") + " ORDER BY sequence_no LIMIT 1"
           ).toArray()[0];
           if (!row) return;
-          if (row.lease_until && Number(row.lease_until) > now && row.lease_owner !== owner) return;
+          if (row.lease_until && Number(row.lease_until) > now && (row.lease_owner !== owner || row.lease_target !== target)) return;
           this.ctx.storage.sql.exec(
             "UPDATE journal_events SET lease_target=?,lease_owner=?,lease_until=? WHERE event_id=?",
             target, owner, now + LEASE_MS, row.event_id
@@ -182,7 +180,8 @@ export class MediSondhanWriteJournal {
           "UPDATE journal_events SET " + appliedColumn + "=1,last_error=NULL,lease_target=NULL,lease_owner=NULL,lease_until=NULL WHERE event_id=? AND lease_target=? AND lease_owner=?",
           eventId, target, owner
         );
-        if (!result.rowsWritten) return json({ ok: false, error: "Journal lease lost before acknowledgement" }, 409);
+        const changed = Number(this.ctx.storage.sql.exec("SELECT changes() AS n").one().n || 0);
+        if (!changed) return json({ ok: false, error: "Journal lease lost before acknowledgement" }, 409);
         return json({ ok: true, eventId, target });
       }
 
