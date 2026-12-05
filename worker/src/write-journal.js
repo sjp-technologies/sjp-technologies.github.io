@@ -164,14 +164,14 @@ export class MediSondhanWriteJournal {
         const target = String(body.target || "");
         const owner = String(body.owner || "");
         if (!TARGETS.has(target) || !/^[A-Za-z0-9._:-]{8,160}$/.test(owner)) return json({ ok: false, error: "Invalid claim target or owner" }, 400);
-        let claimed = null;
+        let claimed = null, busy = false;
         const now = Date.now();
         this.ctx.storage.transactionSync(() => {
           const row = this.ctx.storage.sql.exec(
             "SELECT event_id,sequence_no,payload_json,lease_until,lease_owner,lease_target FROM journal_events WHERE " + (target === "d1" ? "d1_applied=0" : "turso_applied=0") + " ORDER BY sequence_no LIMIT 1"
           ).toArray()[0];
           if (!row) return;
-          if (row.lease_until && Number(row.lease_until) > now && (row.lease_owner !== owner || row.lease_target !== target)) return;
+          if (row.lease_until && Number(row.lease_until) > now && (row.lease_owner !== owner || row.lease_target !== target)) { busy = true; return; }
           this.ctx.storage.sql.exec(
             "UPDATE journal_events SET lease_target=?,lease_owner=?,lease_until=? WHERE event_id=?",
             target, owner, now + LEASE_MS, row.event_id
@@ -184,7 +184,7 @@ export class MediSondhanWriteJournal {
             leaseUntil: now + LEASE_MS,
           };
         });
-        return json({ ok: true, event: claimed });
+        return json({ ok: true, event: claimed, busy });
       }
 
       if (url.pathname === "/ack" && request.method === "POST") {
