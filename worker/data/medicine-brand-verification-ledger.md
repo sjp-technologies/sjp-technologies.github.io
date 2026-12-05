@@ -351,3 +351,19 @@ Competitor catalogue names, logos and promotional links (including MedEx/MIMS an
 | **Total** | **19** | **8** | **10** | **1** |
 
 Paracetamol's eight published product-identity-verified brands are Napa, Pamix, Ace, Fast, Xcel, Reset, Renova and Fap. Nipa and Cetam remain private/pending because the required dual-reference identity match is not yet established. Plain Depol 500 mg remains rejected/misclassified; its 665 mg extended-release and 500 mg + 65 mg caffeine variants must remain separate product identities. All eight published brands still have DGDA registry matching status `not_checked` unless an exact official match is separately recorded.
+
+
+## Corrected production checkpoint — 2026-12-05 (migration 0086)
+The earlier summary table above is superseded by the production publication batch:
+- Paracetamol: 11 locked candidates; 8 product-identity verified and published (Napa, Pamix, Ace, Fast, Xcel, Reset, Renova, Fap); 2 pending (Nipa, Cetam); 1 rejected/misclassified (plain Depol 500 mg).
+- Cetirizine: 3 candidates pending individual product verification.
+- Metformin: 2 candidates pending individual product verification.
+- Azithromycin: 3 candidates pending individual product verification.
+- Overall: 19 candidates; 8 verified/published; 10 pending; 1 rejected/misclassified.
+- DGDA/DGHS exact registry match remains not_checked for the eight published Paracetamol products. Product identity verification is not a claim of DGDA registration.
+
+Migration 0086 (worker/migrations/0086_complete_english_paracetamol_brand_details.sql) adds the missing English clinical-information fields and completes adult/child dose, pregnancy/lactation note, mechanism, therapeutic class, indications, precautions, contraindications, interactions and brand-specific price/pack details for the eight verified Paracetamol 500 mg tablets. Clinical monograph content is shared at generic level; strength/form-specific age caveats are retained. Prices are reference values checked 2026-12-05 and may change.
+
+The Worker medicine detail endpoint was updated to expose the new English fields to the medicine detail page. Public medicine detail remains English-only. Third-party catalogue provenance stays internal; the frontend suppresses those source hosts in public source links.
+
+Production deployment and live API verification for migration 0086 must be marked complete only after workflow run 47536829594 succeeds and a live detail response confirms all eight brand records contain the English fields. Do not mark that final runtime verification complete before then.
