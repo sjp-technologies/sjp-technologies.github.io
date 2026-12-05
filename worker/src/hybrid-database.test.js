@@ -70,6 +70,7 @@ function fakeD1({ quota = false } = {}) {
     let args = [];
     return {
       sql,
+      get args() { return args; },
       bind(...values) { args = values; return this; },
       async run() {
         if (sql.includes("INSERT OR IGNORE INTO _medisondhan_applied_events")) applied.add("__recovery_probe__");
