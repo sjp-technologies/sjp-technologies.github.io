@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Import Curex Bangladesh Metformin Hydrochloride product catalogue into MediSondhan D1.
-Curex lists 357 product presentations. Keep form/strength/manufacturer distinct;
-DGHS/DGDA product-level match is shown as not_checked when unavailable.
+"""Import Curex Bangladesh Metformin Hydrochloride catalogue as private review candidates.
+Curex lists 357 product presentations. A single catalogue listing is not enough
+for product verification; only individually corroborated products may be published.
+Keep form/strength/manufacturer distinct and DGDA status not_checked unless matched.
 """
 from bs4 import BeautifulSoup
 from urllib.request import Request, urlopen
@@ -47,15 +48,28 @@ for tr in table.find_all("tr"):
     records.append((ident,name,company,form,strength,category,json.dumps(refs,ensure_ascii=False),detail))
 if len(records)!=357:
     raise SystemExit(f"Expected 357 Curex product rows, parsed {len(records)}; no import performed.")
+# Formet 500 mg and Metarin 500 mg have canonical, individually verified
+# rows. Exclude these two Curex copies so they cannot create duplicate products.
+canonical_names = {"formet","metarin"}
+records = [
+    r for r in records
+    if not (
+        r[1].strip().casefold() in canonical_names
+        and re.search(r"500\\s*mg", r[4], re.I)
+        and "tablet" in r[3].casefold()
+    )
+]
+if len(records)!=355:
+    raise SystemExit(f"Expected 355 non-canonical Curex rows after excluding two locked products, got {len(records)}.")
 lines=[]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(
       "INSERT INTO medicine_brands (id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,registry_match_status,registry_match_note_bn,last_verified_at,updated_at) VALUES ("
-      + ",".join([q(ident),q("gen-metformin"),q(name),q(name),q(company),q(form),q(strength),q("verified"),q(refs),q(json.dumps(["Metformin Hydrochloride"])),q(category),q(detail),q("not_checked"),q("DGHS/DGDA ডাটাবেজে এই পণ্যের নির্দিষ্ট মিল এখনো যাচাই করা হয়নি।"),"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')"])
+      + ",".join([q(ident),q("gen-metformin"),q(name),q(name),q(company),q(form),q(strength),q("pending_review"),q(refs),q(json.dumps(["Metformin Hydrochloride"])),q(category),q(detail),q("not_checked"),q("DGHS/DGDA ডাটাবেজে এই পণ্যের নির্দিষ্ট মিল এখনো যাচাই করা হয়নি।"),"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')"])
       + ") ON CONFLICT(id) DO UPDATE SET "
-      + "brand_name_bn=excluded.brand_name_bn,manufacturer_name_en=excluded.manufacturer_name_en,verification_status='verified',source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,product_category=excluded.product_category,source_record_id=excluded.source_record_id,registry_match_status='not_checked',registry_match_note_bn=excluded.registry_match_note_bn,updated_at=excluded.updated_at;"
+      + "brand_name_bn=excluded.brand_name_bn,manufacturer_name_en=excluded.manufacturer_name_en,verification_status='pending_review',source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,product_category=excluded.product_category,source_record_id=excluded.source_record_id,registry_match_status='not_checked',registry_match_note_bn=excluded.registry_match_note_bn,updated_at=excluded.updated_at;"
     )
 lines.append("UPDATE medicines SET verification_status='verified',last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-metformin';")
 with open("metformin-curex-import.sql","w",encoding="utf-8") as f:
     f.write("\n".join(lines)+"\n")
-print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"sql_file":"metformin-curex-import.sql"},ensure_ascii=False))
+print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"canonical_products_excluded":2,"verification_status":"pending_review","reason":"Curex discovery listing alone is not sufficient product verification","sql_file":"metformin-curex-import.sql"},ensure_ascii=False))
