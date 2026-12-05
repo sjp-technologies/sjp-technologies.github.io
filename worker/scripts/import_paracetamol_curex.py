@@ -54,19 +54,15 @@ if len(records)!=491:
     raise SystemExit(f"Expected 491 Curex product rows, parsed {len(records)}; no import performed.")
 # Keep the manually reviewed locked roster in canonical rows only. The Curex
 # copies below are duplicates of existing verified or explicitly pending records.
-canonical = {
-    ("napa", "500 mg", "tablet"),
-    ("pamix", "500 mg", "tablet"),
-    ("ace", "500 mg", "tablet"),
-    ("fast", "500 mg", "tablet"),
-    ("xcel", "500 mg", "tablet"),
-    ("reset", "500 mg", "tablet"),
-    ("renova", "500 mg", "tablet"),
-    ("fap", "500 mg", "tablet"),
-    ("nipa", "500 mg", "tablet"),
-    ("cetam", "500 mg", "tablet"),
-}
-records = [r for r in records if (r[1].casefold(), r[4].casefold(), r[3].casefold()) not in canonical]
+canonical_names = {"napa","pamix","ace","fast","xcel","reset","renova","fap","nipa","cetam"}
+records = [
+    r for r in records
+    if not (
+        r[1].casefold() in canonical_names
+        and re.search(r"500\\s*mg", r[4], re.I)
+        and r[3].casefold().startswith("tablet")
+    )
+]
 if len(records)!=481:
     raise SystemExit(f"Expected 481 non-canonical Curex rows after excluding 10 locked products, got {len(records)}.")
 lines=[]
