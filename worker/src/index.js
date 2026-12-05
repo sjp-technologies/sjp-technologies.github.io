@@ -88,7 +88,7 @@ export default {
   ctx.waitUntil(db.reconcile({maxEvents:100}).catch(error=>console.error("MediSondhan journal reconciliation failed",String(error?.message||error).slice(0,300))));
  },
  async fetch(request,env) {
-  const db = db && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request) : null;
+  const db = env.MEDISONDHAN_DB && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request) : null;
   const url=new URL(request.url);
   if(url.pathname==="/"&&env.ASSETS){
     return env.ASSETS.fetch(request);
