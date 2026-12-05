@@ -1,6 +1,17 @@
 name: MediSondhan hybrid D1 and Turso failover tests
 
 on:
+  pull_request:
+    branches:
+      - production/medisondhan
+    paths:
+      - "worker/src/d1-failover-classifier.js"
+      - "worker/src/d1-failover-classifier.test.js"
+      - "worker/src/hybrid-read-failover.js"
+      - "worker/src/hybrid-read-failover.test.js"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.test.mjs"
+      - ".github/workflows/medisondhan-hybrid-failover-tests.yml"
   push:
     branches:
       - feature/medisondhan-hybrid-db-failover
