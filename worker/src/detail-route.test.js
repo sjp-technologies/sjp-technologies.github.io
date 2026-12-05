@@ -70,18 +70,49 @@ test("medicine detail includes only verified brand products", async () => {
       CREATE TABLE medicine_brands(
         id TEXT PRIMARY KEY,medicine_id TEXT,brand_name_bn TEXT,brand_name_en TEXT,
         manufacturer_name_bn TEXT,manufacturer_name_en TEXT,strength TEXT,dosage_form TEXT,
-        registration_number TEXT,price_amount REAL,currency TEXT,price_source TEXT,last_verified_at TEXT,
-        verification_status TEXT
+        registration_number TEXT,registry_match_status TEXT,price_amount REAL,currency TEXT,
+        price_source TEXT,price_pack_size TEXT,price_pack_amount REAL,price_checked_at TEXT,
+        minimum_age_years REAL,maximum_age_years REAL,age_limit_note_bn TEXT,pregnancy_category TEXT,
+        pregnancy_note_bn TEXT,pregnancy_note_en TEXT,age_limit_note_en TEXT,
+        mechanism_of_action_bn TEXT,mechanism_of_action_en TEXT,effectiveness_bn TEXT,effectiveness_en TEXT,
+        approved_uses_bn TEXT,approved_uses_en TEXT,therapeutic_class_en TEXT,indications_bn TEXT,
+        indications_en TEXT,adult_dose_bn TEXT,adult_dose_en TEXT,child_dose_bn TEXT,child_dose_en TEXT,
+        side_effects_bn TEXT,side_effects_en TEXT,cautions_bn TEXT,cautions_en TEXT,warnings_en TEXT,
+        contraindications_en TEXT,interactions_en TEXT,source_refs_json TEXT,last_verified_at TEXT,
+        verification_status TEXT,clinical_guideline_id TEXT
+      );
+      CREATE TABLE medicine_clinical_guidelines(
+        id TEXT PRIMARY KEY,medicine_id TEXT,active_ingredients_json TEXT,strength TEXT,dosage_form TEXT,
+        adult_dose_en TEXT,child_dose_en TEXT,pregnancy_category TEXT,pregnancy_note_en TEXT,
+        mechanism_of_action_en TEXT,effectiveness_en TEXT,approved_uses_en TEXT,therapeutic_class_en TEXT,
+        indications_en TEXT,side_effects_en TEXT,cautions_en TEXT,warnings_en TEXT,
+        contraindications_en TEXT,interactions_en TEXT,guideline_status TEXT,last_verified_at TEXT
       );
       INSERT INTO medicines VALUES('para','প্যারাসিটামল','Paracetamol','tablet','500 mg','তথ্য','Info','সতর্কতা','Warnings','2026-12-01','verified');
-      INSERT INTO medicine_brands VALUES('brand-1','para','নাপা','Napa','বেক্সিমকো','Beximco','500 mg','tablet','DGDA-1',1.5,'BDT','source','2026-12-01','verified');
-      INSERT INTO medicine_brands VALUES('brand-pending','para','অন্য ব্র্যান্ড','Other Brand','কোম্পানি','Company','500 mg','tablet','DGDA-2',1.5,'BDT','source',NULL,'pending_review');
+      INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,last_verified_at,verification_status,clinical_guideline_id)
+      VALUES('brand-1','para','নাপা','Napa','বেক্সিমকো','Beximco','500 mg','tablet','DAR-1','not_checked',1.5,'BDT','source','2026-12-01','verified','guideline-para-500');
+      INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,last_verified_at,verification_status)
+      VALUES('brand-pending','para','অন্য ব্র্যান্ড','Other Brand','কোম্পানি','Company','500 mg','tablet','DAR-2','not_checked',1.5,'BDT','source',NULL,'pending_review');
+      INSERT INTO medicine_clinical_guidelines(
+        id,medicine_id,active_ingredients_json,strength,dosage_form,adult_dose_en,child_dose_en,
+        pregnancy_category,pregnancy_note_en,mechanism_of_action_en,effectiveness_en,approved_uses_en,
+        therapeutic_class_en,indications_en,side_effects_en,cautions_en,warnings_en,contraindications_en,
+        interactions_en,guideline_status,last_verified_at
+      ) VALUES(
+        'guideline-para-500','para','[{"name":"Paracetamol","strength":"500 mg"}]','500 mg','Tablet',
+        'Shared adult dose','Shared child dose','Not classified','Shared pregnancy note',
+        'Shared mechanism','Shared effectiveness','Shared uses','Analgesic','Pain and fever',
+        'Shared adverse effects','Shared cautions','Shared warnings','Shared contraindications',
+        'Shared interactions','verified','2026-12-01'
+      );
     `);
     const response = await worker.fetch(new Request("https://api.test/health-platform/detail?type=medicine&id=para"), { MEDISONDHAN_DB: db });
     assert.equal(response.status, 200);
     const data = await response.json();
     assert.equal(data.record.verified_brands.length, 1);
     assert.equal(data.record.verified_brands[0].brand_name_en, "Napa");
+    assert.equal(data.record.verified_brands[0].clinical_guideline.id, "guideline-para-500");
+    assert.equal(data.record.verified_brands[0].clinical_guideline.adult_dose_en, "Shared adult dose");
   } finally { client.close(); }
 });
 
