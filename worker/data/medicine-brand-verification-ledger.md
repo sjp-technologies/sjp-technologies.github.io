@@ -475,3 +475,27 @@ Next generic in the locked sequential queue: Azithromycin (Azimex, Azilit, Azin)
 | **Total** | **19** | **14** | **4** | **1** |
 
 All individually corroborated brands in the locked 19-candidate batch have now been published with English detail information. The four pending candidates remain private until product-level evidence is sufficient; the single rejected/misclassified Depol candidate remains separate from its verified variants. DGDA registry matching is still not_checked for the published products unless separately matched in an official registry.
+
+## Shared clinical-guideline architecture — 2026-12-06
+
+The product identity rule is now implemented in code and a production D1 migration has been added:
+- Guideline identity is exact `medicine_id` (the generic or combination) + `active_ingredients_json` + `strength` + `dosage_form`.
+- Every matching verified brand links to one shared `medicine_clinical_guidelines` record through `medicine_brands.clinical_guideline_id`.
+- Brand name, manufacturer, registration status, price and pack remain brand-specific.
+- The public Worker detail API returns the shared guideline under each brand's `clinical_guideline` object. Existing flat fields remain for backward compatibility.
+- The first seeded groups are Paracetamol 500 mg Tablet (8 brands), Cetirizine 10 mg Tablet (3), Metformin 500 mg Tablet (2), Azithromycin 500 mg Tablet (1), and the separate Paracetamol 500 mg + Caffeine 65 mg Tablet combination (Napa Extra).
+- Napa Extra is intentionally marked `incomplete` until its combination-specific clinical monograph is reviewed; no clinical values are invented or borrowed from plain Paracetamol.
+- Other strengths, forms and combinations will receive separate guideline records; a new brand with an exact matching identity reuses the existing guideline.
+
+Implementation commits on `production/medisondhan`:
+- Migration 0093: `efe329708a87c0237c78c7ef7f72342460135a38`
+- Worker API guideline payload: `57753aedbc37a92a6252fa78d2e1b061fba8514c`
+- Worker compatibility guard while migration is pending: `d8866537285a2b5df77c942a71bac480a70f5146`
+- Shared-guideline acceptance checks: `84517a09f310574e395f557b97f2571249dc0abe`
+- Acceptance deferral until D1 schema is present: `25da50e5345dea6bc352258c49cd4009eae4ae66`
+
+Deployment note:
+- Production migration run 47554553799 failed at the D1 migration step because Cloudflare reported that the account exceeded the D1 Free tier daily row-read limit (error 7500). The migration was not confirmed as applied.
+- An intermediate code-only deploy run 47554595979 deployed the Worker but its live detail check returned HTTP 502 while the database migration was still absent. A backward-compatible Worker fallback was committed so medicine detail continues to work before migration 0093.
+- Code-only run 47554717905 also failed its live detail validation during the same D1 read-limit window. The latest acceptance workflow now defers only the new shared-guideline assertions until migration 0093 is present.
+- Therefore: schema/API implementation is committed, but Production D1 application and live shared-guideline acceptance remain pending. Do not count the architecture as production-live until the migration workflow and live acceptance succeed.
