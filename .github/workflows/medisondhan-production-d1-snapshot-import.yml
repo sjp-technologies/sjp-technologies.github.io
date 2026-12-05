@@ -72,5 +72,6 @@ jobs:
           set -euo pipefail
           test -n "$TURSO_DATABASE_URL" || { echo "Missing TURSO_DATABASE_URL secret"; exit 1; }
           test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN secret"; exit 1; }
+          node -e 'const u=new URL(process.env.TURSO_DATABASE_URL.trim()); console.log("Configured Turso target host:", u.hostname, "protocol:", u.protocol);'
           node scripts/import-sqlite-snapshot-to-turso.mjs
 
