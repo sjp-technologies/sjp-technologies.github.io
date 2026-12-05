@@ -321,3 +321,9 @@ The user's clarified source policy supersedes earlier manufacturer-only publicat
 
 ### Expanded medicine-brand data contract
 Every published brand detail should expose, when source-supported: unit price, pack size/price and price date/source; adult dose; child dose; approved age range; pregnancy category (exactly `Not classified` when no formal category is provided); pregnancy/lactation note; effectiveness; mechanism; approved uses; side effects; cautions; manufacturer; strength/form; and source references. Missing clinical values remain blank/pending rather than invented. Dose and age statements are source-prescribing information, not personalised advice.
+
+
+### Deployment progress — 2026-12-05 14:06 UTC
+- Production deployment workflow run 47528497487: migration-apply step completed successfully, so migration 0085 has been applied to the dedicated production D1 database.
+- Remaining production workflow steps (catalogue imports, Worker deploy, and API/search validation) were still running at the last status check. Fap must not yet be counted as publicly searchable.
+- Worker API detail-field commit is waiting in code-only deployment workflow run 47528538265. Frontend Pages source commit is 36fc3f629ff82345261f202e2966baf7c623e0eb.
