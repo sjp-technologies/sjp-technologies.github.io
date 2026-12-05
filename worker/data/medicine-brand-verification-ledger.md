@@ -252,3 +252,46 @@ Source references:
 - Pending primary confirmation: 11.
 - Rejected: 0.
 - Public search visibility: unchanged; pending brands remain hidden.
+
+
+## Production deployment and live-search confirmation — 2026-12-05 (latest checkpoint)
+
+The production workflow was inspected after the 2026-12-05 release. This resolves the older entries above that said the medicines were only staged or that 0 brands were live; those entries describe earlier checkpoints and are superseded by this section.
+
+- Production workflow run: https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/47490130171
+- Run ID: 47490130171; branch: `production/medisondhan`; commit: `e80d2c162ed0a4c00fbe012d6e71ab3317a813f7`.
+- Result: completed successfully. The workflow steps for production D1 migrations, six catalogue imports, Worker deployment, and production API/schema/geography/search validation all completed successfully.
+- The production validation explicitly searched for all seven product-verified Paracetamol brands: Napa, Pamix, Ace, Fast, Xcel, Reset and Renova. All seven brand-search checks passed.
+- The validation also confirmed the 25-generic medicine catalogue and Bengali, English and Banglish search checks; Metformin, Omeprazole and Esomeprazole alternative-brand checks; diagnostic test and emergency-search checks; and production D1 schema/geography checks.
+- Therefore the current production status is **7 product-verified Paracetamol brands publicly searchable**, not 0. This does not claim that their DGDA DAR numbers were independently matched; registry status remains `not_checked` where no primary DGDA record was retrieved.
+
+### Latest re-audit of the three remaining Paracetamol candidates
+
+| Candidate | New evidence reviewed on 2026-12-05 | Decision |
+|---|---|---|
+| Fap 500 mg tablet — Beacon Pharmaceuticals PLC | Beacon's official product-list page was searched; Fap was not present in the official list returned. Independent sources (MedEx, MIMS, RxAI, MedJar and BD Medicine) consistently identify Fap as Paracetamol 500 mg tablet by Beacon; BD Medicine lists third-party DAR candidate 341-0014-006. | Keep pending. The third-party identity/DAR listings are corroboration, not a substitute for manufacturer confirmation or official DGDA concept match. |
+| Nipa 500 mg tablet — Nipa Pharmaceuticals Ltd | Nipa's official product-list page was reviewed; it did not show a Nipa Paracetamol 500 mg tablet. DIMS and BD Medicine list the product; BD Medicine lists third-party DAR candidate 174-0030-006. | Keep pending. Manufacturer product evidence and official DGDA concept match remain unconfirmed. |
+| Cetam 500 mg tablet — Pacific Pharmaceuticals Ltd | Multiple independent medicine catalogues (MedEx, RxAI, DIMS/MedOS-style catalogues and pharmacy references) identify Paracetamol 500 mg tablet by Pacific; Pacific's official product source was not located in this search. Third-party DAR candidate previously recorded as 160-0025-006. | Keep pending until manufacturer or official DGDA primary evidence is obtained. Keep Cetam Plus (Paracetamol 500 mg + Caffeine 65 mg) separate. |
+
+Sources reviewed in this pass:
+- Beacon official product list: https://beaconpharma.com.bd/products
+- Nipa official product list: https://www.nipapharma.com/our-products.html
+- Fap independent listings: https://medex.com.bd/brands/23396/fap-500-mg-tablet and https://mimsbangladesh.com/brands/fap-500
+- Fap third-party DAR listing: https://bdmedicines.com/medicine/fap-500-500mg-tablet
+- Nipa independent listing: https://v2.dimsbd.com/brand/nipa-tablet
+- Nipa third-party DAR listing: https://bdmedicines.com/medicine/nipa-500mg-tablet
+- Cetam independent listing: https://medex.com.bd/brands/10415/cetam-500-mg-tablet/en
+- Pacific manufacturer catalogue corroboration from an independent manufacturer-indexed directory: https://practice.rxai.bd/drug-manufacturers/229-pacific-pharmaceuticals-ltd
+- Cetam third-party DAR listing: https://bdmedicines.com/medicine/cetam-500mg-tablet
+
+### Correct cumulative status at this checkpoint
+
+| Generic | Candidates researched | Verified and publicly searchable | Pending | Rejected/misclassified |
+|---|---:|---:|---:|---:|
+| Paracetamol (locked 11-brand roster) | 11 | 7 | 3 | 1 |
+| Cetirizine | 3 | 0 | 3 | 0 |
+| Metformin | 2 | 0 | 2 | 0 |
+| Azithromycin | 3 | 0 | 3 | 0 |
+| **Total** | **19** | **7** | **11** | **1** |
+
+Depol's plain Paracetamol 500 mg candidate remains rejected/misclassified; Depol Extended 665 mg ER and Depol Extra (Paracetamol 500 mg + Caffeine 65 mg) are separate product identities. The next task remains to close the three pending Paracetamol candidates using manufacturer/primary-registry evidence before advancing to the next generic. Do not publish Fap, Nipa or Cetam based only on third-party catalogues.
