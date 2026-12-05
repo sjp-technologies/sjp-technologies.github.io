@@ -327,3 +327,14 @@ Every published brand detail should expose, when source-supported: unit price, p
 - Production deployment workflow run 47528497487: migration-apply step completed successfully, so migration 0085 has been applied to the dedicated production D1 database.
 - Remaining production workflow steps (catalogue imports, Worker deploy, and API/search validation) were still running at the last status check. Fap must not yet be counted as publicly searchable.
 - Worker API detail-field commit is waiting in code-only deployment workflow run 47528538265. Frontend Pages source commit is 36fc3f629ff82345261f202e2966baf7c623e0eb.
+
+
+## Production confirmation — 2026-12-05 14:05 UTC
+
+The production deployment workflow run [47528497487](https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/47528497487) completed successfully on commit `a651878bbef99322284252b691b0159b313b6f73`. All deployment steps succeeded, including production D1 migrations, the six catalogue imports, Worker deployment, and production API/schema/geography/search validation. Migration `0085_publish_fap_paracetamol_500_and_extend_brand_details.sql` was included in the production migration set and the migration step succeeded. Therefore Fap 500 mg Tablet is now included in the production product-identity-verified batch; DGDA registry status remains `not_checked` and is not represented as a DGDA approval.
+
+This supersedes the earlier deployment-pending note above. The successful workflow's validation checks establish that the production API and search tests passed; the workflow did not individually assert the Fap brand search result by name. Do not overstate that specific brand's independent live search unless checked separately.
+
+## Public source-display policy — 2026-12-05
+
+Competitor catalogue names, logos and promotional links (including MedEx/MIMS and other competing medicine directories) must not be shown in MediSondhan's public product-source area. Keep full, accurate provenance and source URLs in the internal `source_refs_json` and audit records. Public product details may link to DGDA/DGHS official records and manufacturer-approved documents. Where the underlying product identity was cross-checked using non-government catalogues and no public-appropriate official/manufacturer document exists, show a neutral MediSondhan verification note; do not falsely attribute the information to DGDA and do not display a competitor name or link. DGDA registration matching remains a separate status and must remain `not_checked` until an official product-level match is obtained.
