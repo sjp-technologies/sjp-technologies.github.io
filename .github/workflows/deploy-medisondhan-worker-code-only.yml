@@ -185,7 +185,23 @@ jobs:
             }
             const metforminSearch = await fetch(BASE + "/health-platform/search?q=Formet&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
             if (!metforminSearch.ok || !((await metforminSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-metformin")) throw new Error("Formet brand search did not resolve to the Metformin generic");
-            console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol, 3 Cetirizine and 2 Metformin products expose complete English detail fields; pending Paracetamol candidates remain excluded.");
+            const azithromycinResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-azithromycin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!azithromycinResponse.ok) throw new Error("Live Azithromycin detail request failed: HTTP " + azithromycinResponse.status);
+            const azithromycinPayload = await azithromycinResponse.json();
+            const azithromycinBrands = azithromycinPayload.record?.verified_brands || [];
+            const azinMatches = azithromycinBrands.filter(x => x.brand_name_en === "Azin" && x.strength === "500 mg" && x.dosage_form === "Tablet");
+            if (azinMatches.length !== 1 || azinMatches[0].id !== "brand-azithromycin-azin-500") throw new Error("Azin duplicate/canonical identity check failed: " + JSON.stringify(azinMatches));
+            const azin = azinMatches[0];
+            for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+              if (!String(azin[key] || "").trim()) throw new Error("Azin missing English detail field: " + key + "; API brand=" + JSON.stringify(azin));
+            }
+            if (azin.pregnancy_category !== "B" || azin.registry_match_status !== "not_checked") throw new Error("Azin has an unsupported pregnancy-category or registry claim");
+            for (const name of ["Azimex","Azilit"]) {
+              if (azithromycinBrands.some(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet")) throw new Error("Unmatched Azithromycin brand included in verified details: " + name);
+            }
+            const azinSearch = await fetch(BASE + "/health-platform/search?q=Azin&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!azinSearch.ok || !((await azinSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-azithromycin")) throw new Error("Azin brand search did not resolve to the Azithromycin generic");
+            console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol, 3 Cetirizine, 2 Metformin and 1 Azithromycin products expose complete English details; unmatched candidates remain pending.");
 
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
