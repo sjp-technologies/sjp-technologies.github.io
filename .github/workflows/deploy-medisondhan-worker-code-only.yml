@@ -131,7 +131,7 @@ jobs:
               const brand = brands.find(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
               if (!brand) throw new Error("Verified Paracetamol brand missing from detail API: " + name);
               for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
-                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key);
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
               }
               if (brand.pregnancy_category !== "Not classified") throw new Error(name + " pregnancy category must remain Not classified unless a formal category is sourced");
               if (brand.registry_match_status !== "not_checked") throw new Error(name + " must not imply DGDA registry verification");
