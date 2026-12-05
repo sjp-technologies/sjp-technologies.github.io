@@ -57,7 +57,7 @@ if len(records)!=491:
 canonical_names = {"napa","pamix","ace","fast","xcel","reset","renova","fap","nipa","cetam"}
 def is_locked_duplicate(row):
     name = re.sub(r"[^a-z0-9]", "", row[1].casefold())
-    strength = re.sub(r"\\s+", "", row[4].casefold())
+    strength = re.sub(r"\s+", "", row[4].casefold())
     form = row[3].casefold()
     return name in canonical_names and "500mg" in strength and "tablet" in form
 locked_duplicates = [r for r in records if is_locked_duplicate(r)]
