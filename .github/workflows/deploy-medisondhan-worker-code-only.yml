@@ -201,7 +201,32 @@ jobs:
             }
             const azinSearch = await fetch(BASE + "/health-platform/search?q=Azin&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
             if (!azinSearch.ok || !((await azinSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-azithromycin")) throw new Error("Azin brand search did not resolve to the Azithromycin generic");
-            console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol, 3 Cetirizine, 2 Metformin and 1 Azithromycin products expose complete English details; unmatched candidates remain pending.");
+
+            const assertSharedGuideline = (brands, names, expectedId) => {
+              const rows = names.map(name => brands.find(x => x.brand_name_en === name));
+              if (rows.some(x => !x)) throw new Error("Missing brand while checking shared guideline " + expectedId);
+              const ids = [...new Set(rows.map(x => x.clinical_guideline_id))];
+              if (ids.length !== 1 || ids[0] !== expectedId) throw new Error("Brands do not share the expected clinical guideline " + expectedId + ": " + JSON.stringify(ids));
+              for (const row of rows) {
+                if (!row.clinical_guideline || row.clinical_guideline.id !== expectedId) throw new Error(row.brand_name_en + " missing shared clinical guideline payload");
+                if (row.clinical_guideline.guideline_status !== "verified") throw new Error("Expected verified guideline " + expectedId + " but received " + row.clinical_guideline.guideline_status);
+                for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                  if (!String(row.clinical_guideline[key] || "").trim()) throw new Error(expectedId + " missing shared clinical field " + key);
+                }
+              }
+            };
+            assertSharedGuideline(paracetamolBrands, ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"], "guideline-paracetamol-500-tablet");
+            assertSharedGuideline(cetirizineBrands, ["Alatrol","Alatin","Acitrin"], "guideline-cetirizine-10-tablet");
+            assertSharedGuideline(metforminBrands, ["Formet","Metarin"], "guideline-metformin-500-tablet");
+            assertSharedGuideline(azithromycinBrands, ["Azin"], "guideline-azithromycin-500-tablet");
+
+            const comboResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol-caffeine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!comboResponse.ok) throw new Error("Napa Extra combination detail request failed: HTTP " + comboResponse.status);
+            const comboBrands = comboResponse.json ? await comboResponse.json() : {};
+            const napaExtra = (comboBrands.record?.verified_brands || []).find(x => x.brand_name_en === "Napa Extra" && x.strength === "500 mg + 65 mg" && x.dosage_form === "Tablet");
+            if (!napaExtra || napaExtra.clinical_guideline_id !== "guideline-paracetamol-caffeine-500-65-tablet") throw new Error("Napa Extra is not linked to its own Paracetamol 500 mg + Caffeine 65 mg guideline");
+            if (!napaExtra.clinical_guideline || napaExtra.clinical_guideline.guideline_status !== "incomplete") throw new Error("Napa Extra guideline must remain explicitly incomplete until its combination monograph is verified");
+            console.log("PASS: Worker healthy; shared clinical guidelines are returned for 8 Paracetamol, 3 Cetirizine, 2 Metformin and 1 Azithromycin brands; Napa Extra has a separate, transparently incomplete combination guideline; unmatched candidates remain pending.");
 
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
