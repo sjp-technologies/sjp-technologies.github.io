@@ -12,3 +12,11 @@ class_name = "VisitorStore"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["VisitorStore"]
+
+[[durable_objects.bindings]]
+name = "MEDISONDHAN_JOURNAL"
+class_name = "MediSondhanWriteJournal"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["MediSondhanWriteJournal"]
