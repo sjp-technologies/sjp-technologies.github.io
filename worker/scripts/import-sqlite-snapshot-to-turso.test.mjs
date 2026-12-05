@@ -4,14 +4,18 @@ import { tableChecksum } from "./import-sqlite-snapshot-to-turso.mjs";
 
 function fakeClient(rows) {
   return {
-    async execute() {
-      return { rows: rows.map((row) => [...row]) };
+    async execute(input) {
+      const sql = typeof input === "string" ? input : input.sql;
+      if (!/ORDER BY/.test(sql)) return { rows: rows.map((row) => [...row]) };
+      const sorted = rows.map((row) => [...row]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+      const args = input.args || [];
+      return { rows: sorted.slice(Number(args[1]), Number(args[1]) + Number(args[0])) };
     },
   };
 }
 
 test("table checksum is independent of row order", async () => {
-  const a = await tableChecksum(fakeClient([[1, "alpha"], [2, "beta"]]), "items", ["id", "name"]);
+  const a = await tableChecksum(fakeClient([[1, "alpha"], [2, "beta"]]), "items", ["id", "name"], { pageSize: 1 });
   const b = await tableChecksum(fakeClient([[2, "beta"], [1, "alpha"]]), "items", ["id", "name"]);
   assert.equal(a, b);
   assert.match(a, /^[a-f0-9]{64}$/);
