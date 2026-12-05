@@ -129,6 +129,7 @@ export class MediSondhanWriteJournal {
             eventId
           ).toArray()[0];
           if (existing) {
+            if (existing.payload_json !== payload) throw new Error("Idempotency key reused with a different mutation payload");
             sequenceNo = Number(existing.sequence_no);
             duplicate = true;
             return;
@@ -141,6 +142,21 @@ export class MediSondhanWriteJournal {
           );
         });
         return json({ ok: true, eventId, sequenceNo, duplicate });
+      }
+
+      if (url.pathname === "/event" && request.method === "GET") {
+        const eventId = String(url.searchParams.get("eventId") || "");
+        if (!eventId) return json({ ok: false, error: "eventId is required" }, 400);
+        const row = this.ctx.storage.sql.exec(
+          "SELECT event_id,sequence_no,d1_applied,turso_applied FROM journal_events WHERE event_id=?",
+          eventId
+        ).toArray()[0];
+        if (!row) return json({ ok: false, error: "Journal event not found" }, 404);
+        return json({
+          ok: true, eventId: row.event_id, sequenceNo: Number(row.sequence_no),
+          d1Applied: Number(row.d1_applied) === 1,
+          tursoApplied: Number(row.turso_applied) === 1
+        });
       }
 
       if (url.pathname === "/claim" && request.method === "POST") {
