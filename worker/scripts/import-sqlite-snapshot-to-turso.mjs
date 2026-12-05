@@ -197,7 +197,7 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
 
 async function main() {
   const sourcePath = process.env.SOURCE_SQLITE_PATH;
-  const targetUrl = process.env.TURSO_DATABASE_URL;
+  let targetUrl = process.env.TURSO_DATABASE_URL;
   const authToken = process.env.TURSO_AUTH_TOKEN;
   if (!sourcePath || !targetUrl || !authToken) {
     throw new Error("SOURCE_SQLITE_PATH, TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required");
