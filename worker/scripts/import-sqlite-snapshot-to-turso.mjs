@@ -25,7 +25,7 @@ function canonicalValue(value) {
   return { type: typeof value, value };
 }
 
-async function tableChecksum(client, tableName, columns) {
+export async function tableChecksum(client, tableName, columns) {
   const selected = columns.map(quoteIdentifier).join(",");
   const result = await client.execute("SELECT " + selected + " FROM " + quoteIdentifier(tableName));
   const encodedRows = (result.rows || []).map((row) =>
