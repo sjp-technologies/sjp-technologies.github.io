@@ -101,7 +101,8 @@ VALUES
  'Do not exceed the recommended dose. Alcohol or other central nervous system depressants may increase drowsiness.',
  'Known hypersensitivity to cetirizine, hydroxyzine, other piperazine derivatives or any product ingredient.',
  'Concomitant alcohol or sedatives may increase central nervous system effects. Review other medicines with a pharmacist or clinician.'
-)
+);
+
 
 INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot)
 VALUES(
