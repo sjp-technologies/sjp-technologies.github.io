@@ -40,6 +40,6 @@ jobs:
           node --check src/libsql-d1-adapter.js
           node --check src/d1-failover-classifier.js
       - name: Run failover and journal tests
-        run: npm test
+        run: npm run test:failover
       - name: Validate Wrangler bundle and Durable Object binding without deployment
         run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/medisondhan-wrangler-dry-run
