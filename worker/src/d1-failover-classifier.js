@@ -11,6 +11,10 @@ const QUOTA_PATTERNS = [
   /row\s+read\s+limit\s+exceeded/i,
   /exceeded\s+the\s+daily\s+read\s+limit/i,
   /d1.*(?:daily|row.read).*(?:limit|quota).*(?:exceed|reached)/i,
+  /daily\\s+(?:row\\s+)?write\\s+(?:limit|quota)\\s+(?:has\\s+been\\s+)?exceeded/i,
+  /row\\s+write\\s+limit\\s+exceeded/i,
+  /exceeded\\s+the\\s+daily\\s+write\\s+limit/i,
+  /d1.*(?:daily|row.write).*(?:limit|quota).*(?:exceed|reached)/i,
 ];
 
 const TRANSIENT_PATTERNS = [
