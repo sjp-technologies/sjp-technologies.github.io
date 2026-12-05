@@ -191,20 +191,19 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
   async function read(sql, args, method, columnName) {
     const state = await getState();
     if (state.mode === "turso-primary") {
-      try {
-        const stmt = getTurso().compat.prepare(sql).bind(...args);
-        return method === "first" ? stmt.first(columnName) : stmt.all();
-      } catch (tursoError) {
-        // A transient Turso outage may still permit a safe D1 read. Do not
-        // change the primary mode or discard any queued writes.
-        return d1.prepare(sql).bind(...args)[method](...(method === "first" && columnName !== undefined ? [columnName] : []));
-      }
+      const stmt = getTurso().compat.prepare(sql).bind(...args);
+      return method === "first" ? stmt.first(columnName) : stmt.all();
     }
     try {
       return await d1.prepare(sql).bind(...args)[method](...(method === "first" && columnName !== undefined ? [columnName] : []));
     } catch (error) {
       if (!isFailoverError(error)) throw error;
       await setMode("turso-primary", classifyD1FailoverError(error).reason);
+      // Never serve a stale replica after D1 fails. Replay every earlier D1
+      // mutation first; if Turso is unavailable or backlog remains, fail closed.
+      await drainUntil("turso", "__read_failover_reconcile__", 1000);
+      const refreshed = await getState();
+      if (refreshed.pendingTurso > 0) throw new Error("Turso read failover paused: replica journal backlog is not fully synchronized");
       const stmt = getTurso().compat.prepare(sql).bind(...args);
       return method === "first" ? stmt.first(columnName) : stmt.all();
     }
