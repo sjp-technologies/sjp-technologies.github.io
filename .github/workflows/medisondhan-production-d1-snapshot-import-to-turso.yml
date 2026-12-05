@@ -78,6 +78,10 @@ jobs:
           set -euo pipefail
           test -n "$TURSO_DATABASE_URL" || { echo "Missing TURSO_DATABASE_URL GitHub Actions secret"; exit 1; }
           test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN GitHub Actions secret"; exit 1; }
-          test "$TURSO_DATABASE_URL" = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io" || { echo "Refusing: target URL is not exact medisondhan-prod"; exit 1; }
+          TARGET_HOST="${TURSO_DATABASE_URL#*://}"
+          TARGET_HOST="${TARGET_HOST%%/*}"
+          echo "Configured Turso endpoint host (no credentials): $TARGET_HOST"
+          test "$TARGET_HOST" = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io" || { echo "Refusing: target host is not exact medisondhan-prod"; exit 1; }
+          export TURSO_DATABASE_URL="libsql://$TARGET_HOST"
           node scripts/import-sqlite-snapshot-to-turso.mjs
 
