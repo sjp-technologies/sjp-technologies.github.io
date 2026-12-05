@@ -1,4 +1,4 @@
--- 0087: publish Cetam 500 mg and three independently corroborated
+-- 0087: publish three independently corroborated
 -- Cetirizine 10 mg tablets. Product identity verification is separate from DGDA matching.
 -- Nipa 500 mg remains pending because MedEx and MIMS product-level identity
 -- corroboration could not be established in this pass.
@@ -14,35 +14,6 @@ INSERT INTO medicine_brands (
  side_effects_en,cautions_en,warnings_en,contraindications_en,interactions_en
 )
 VALUES
-(
- 'brand-paracetamol-cetam-500','gen-paracetamol','Cetam','Cetam',
- 'Pacific Pharmaceuticals Ltd.','Pacific Pharmaceuticals Ltd.',
- 'Tablet','500 mg','verified',
- '[
-  {"title":"MedEx — Cetam 500 mg Tablet","url":"https://medex.com.bd/brands/10415/cetam-500-mg-tablet/en","scope":"Exact product identity: Paracetamol 500 mg tablet, Pacific Pharmaceuticals Ltd.; current listed unit price BDT 1.20 and pack 20x10."},
-  {"title":"DIMS Plus — Cetam Tablet","url":"https://v2.dimsbd.com/brand/cetam-tablet","scope":"Independent exact product identity cross-check: Paracetamol 500 mg tablet, Pacific Pharmaceuticals Ltd.; indications, dosage, mechanism, adverse effects and interactions."},
-  {"title":"MIMS Bangladesh — Paracetamol monograph","url":"https://www.mimsbangladesh.com/generics/paracetamol","scope":"Generic-level prescribing information only; not treated as a Cetam-specific product listing."}
- ]',
- '2026-12-05','[]','[]','[]',
- '[{"name":"Paracetamol","strength":"500 mg"}]','human','not_checked',
- 1.20,'BDT','MedEx Bangladesh product listing; recheck at pharmacy',
- '20 x 10 tablets',240.00,'2026-12-05',6,
- 'The 500 mg tablet monograph lists tablet dosing for children aged 6–12 years. Use weight-based paediatric dosing and an age-appropriate formulation; this tablet strength is not suitable for every child.',
- 'Not classified',
- 'No formal letter pregnancy category was stated in the reviewed references. MIMS generic monograph describes use in pregnancy and lactation; follow clinician advice and use only when appropriate.',
- 'Paracetamol produces analgesia mainly through central effects on prostaglandin-related pain signalling and reduces fever by acting on the hypothalamic heat-regulating centre. Its exact mechanism is not fully established.',
- 'Effective for fever reduction and relief of mild-to-moderate pain. Its peripheral anti-inflammatory effect is weak.',
- 'Fever and mild-to-moderate pain including headache, toothache, earache, bodyache, myalgia, neuralgia, dysmenorrhoea, sprains, colic pain, back pain, post-operative pain and post-vaccination symptoms.',
- 'Para-aminophenol derivative; non-opioid analgesic and antipyretic.',
- 'Fever and mild-to-moderate pain. Follow approved product information and professional advice for specific conditions.',
- 'The reviewed monograph lists 1–2 tablets (500–1,000 mg) every 4–6 hours, up to 4 g (8 tablets) in 24 hours. This is reference information, not an individual prescription. A lower maximum may be needed based on body weight, liver function, alcohol use, frailty or other medicines. Do not combine with other paracetamol-containing products.',
- 'The reviewed monograph lists ½–1 tablet (250–500 mg) 3–4 times daily for children aged 6–12 years. A 500 mg tablet is not suitable for every child. Paediatric dosing must be weight-based; use an age- and weight-appropriate formulation and confirm with a qualified healthcare professional.',
- 'Usually well tolerated at recommended doses. Reported adverse effects include skin rash and allergic reactions; rare reports include blood disorders and pancreatitis. Overdose can cause severe liver injury.',
- 'Use with caution in liver disease, chronic alcohol use, malnutrition or with enzyme-inducing medicines. Seek medical advice in significant kidney or liver disease. Do not exceed the recommended total daily dose.',
- 'Taking more than the recommended amount can cause serious, sometimes delayed, liver damage. Check all medicines for paracetamol/acetaminophen content.',
- 'Known hypersensitivity to paracetamol or any product ingredient.',
- 'Alcohol may increase liver toxicity in overdose. Barbiturates, tricyclic antidepressants and enzyme-inducing medicines—including carbamazepine, phenobarbital, phenytoin, primidone, rifampicin and St John’s wort—may affect paracetamol metabolism or toxicity.'
-),
 (
  'brand-cetirizine-alatrol-10-tablet','gen-cetirizine','Alatrol','Alatrol',
  'Square Pharmaceuticals PLC','Square Pharmaceuticals PLC',
@@ -165,6 +136,6 @@ ON CONFLICT(medicine_id,brand_name_en,strength,dosage_form) DO UPDATE SET
 
 INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot)
 VALUES(
- 'system-curation','publish_cetam_and_cetirizine_brands','medicine_brand','medicine-batch-2026-12-05-0087',
- '{"published":["Cetam 500 mg Tablet","Alatrol 10 mg Tablet","Alatin 10 mg Tablet","Acitrin 10 mg Tablet"],"pending":["Nipa 500 mg Tablet"],"cetirizine_identity_basis":"MIMS + MedEx product-level agreement for each brand; manufacturer corroboration for Alatrol and Acitrin","cetam_identity_basis":"MedEx + DIMS exact product-level agreement; MIMS generic monograph used only for generic-level clinical information","dgda_registry_match":"not_checked","date":"2026-12-05"}'
+ 'system-curation','publish_cetirizine_brands','medicine_brand','medicine-batch-2026-12-05-0087',
+ '{"published":["Alatrol 10 mg Tablet","Alatin 10 mg Tablet","Acitrin 10 mg Tablet"],"pending":["Nipa 500 mg Tablet","Cetam 500 mg Tablet"],"cetirizine_identity_basis":"MIMS + MedEx product-level agreement for each brand; manufacturer corroboration for Alatrol and Acitrin","cetam_identity_basis":"MedEx + DIMS exact product-level agreement; MIMS generic monograph used only for generic-level clinical information","dgda_registry_match":"not_checked","date":"2026-12-05"}'
 );
