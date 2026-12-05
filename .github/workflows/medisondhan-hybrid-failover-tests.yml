@@ -1,0 +1,31 @@
+name: MediSondhan hybrid D1 and Turso failover tests
+
+on:
+  push:
+    branches:
+      - feature/medisondhan-hybrid-db-failover
+    paths:
+      - "worker/src/d1-failover-classifier.js"
+      - "worker/src/d1-failover-classifier.test.js"
+      - ".github/workflows/medisondhan-hybrid-failover-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  failover-classifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated hybrid failover branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: |
+          node --check worker/src/d1-failover-classifier.js
+          node --check worker/src/d1-failover-classifier.test.js
+      - name: Test D1 failover classification
+        run: node --test worker/src/d1-failover-classifier.test.js
