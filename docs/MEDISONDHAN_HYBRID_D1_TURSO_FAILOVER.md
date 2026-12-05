@@ -46,6 +46,20 @@ The journal/replay mechanism must handle inserts, updates, deletes, audit rows, 
 - [ ] Enable the adapter in a non-production test environment first.
 - [ ] Enable Production only after every gate above passes; retain D1 as rollback source.
 
+## Worker mutation audit (2026-12-06)
+
+A source audit of `worker/src/index.js` found 36 direct D1 `prepare()`/`batch()` call sites. They are not all writes: most are reads. The current mutation paths that a durable journal must cover are:
+
+- DGDA registry staging: batched idempotent upserts into `medicine_registry_staging`, followed by a separate audit-log insert.
+- MediSondhan SSO session creation: lazy table creation, expiry cleanup delete, and session insert.
+- Verification access: lazy `admin_settings` table creation, upsert, and separate audit-log insert.
+- Facility/doctor review: conditional status update followed by a separate audit-log insert.
+- Lazy DDL: `medisondhan_sso_sessions` and `admin_settings` are created at runtime and therefore must be represented in the initial snapshot/schema migration, not left as untracked failover-time writes.
+
+Important consequence: current multi-step write flows are not atomic as a whole (for example, a record update can commit before its audit insert fails). The failover journal must make the business mutation and its journal event atomic on the active database, and replay the audit record consistently. A generic wrapper around arbitrary SQL is not sufficient. Until each listed path has an explicit transaction-aware handler and crash/retry tests, production write failover remains disabled.
+
+The snapshot checksum implementation was also changed to page through rows ordered by all selected columns and stream length-prefixed canonical row encodings into SHA-256. This avoids holding every row and its encoded copy in memory. The test fixture now exercises one-row pages.
+
 ## Progress checkpoint (2026-12-06)
 
 - Failover classifier and read-routing tests passed in GitHub Actions run `47568413512`.
