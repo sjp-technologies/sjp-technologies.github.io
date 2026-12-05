@@ -393,3 +393,42 @@ The previous historical checkpoint tables are superseded by the live production 
 
 ### Migration 0087
 `worker/migrations/0087_publish_cetam_and_cetirizine_verified_brands.sql` stages the Cetam and three Cetirizine products. Cetam is intentionally left pending under the stricter MedEx + MIMS brand-level policy; it is not included in migration 0087's publish batch. Nipa remains private/pending. Do not count migration 0087 as production-published until deployment and live API acceptance succeed.
+
+
+## Verified publication checkpoint — 2026-12-05 (migrations 0087–0090)
+
+### Paracetamol locked roster (11 candidates)
+| Status | Brands |
+|---|---|
+| Verified and live-published (8) | Napa, Pamix, Ace, Fast, Xcel, Reset, Renova, Fap — each Paracetamol 500 mg Tablet |
+| Pending (2) | Nipa 500 mg Tablet; Cetam 500 mg Tablet |
+| Rejected/misclassified (1) | Plain Depol 500 mg Paracetamol; manufacturer-confirmed Depol Extended 665 mg ER and Depol Extra (Paracetamol 500 mg + Caffeine 65 mg) are separate product identities |
+
+Nipa remains pending because a product-level MedEx/MIMS match was not established. Cetam remains pending because MedEx and DIMS agree on the product identity but MIMS does not list Cetam as an individual brand product in its available-brand list; its generic monograph is not treated as brand-level evidence. Neither candidate is included in the verified brand detail list. DGDA registry matching for the eight published brands remains `not_checked`.
+
+### Cetirizine candidate batch
+- Alatrol 10 mg Tablet — verified from MIMS + MedEx exact product identity, with Square manufacturer corroboration; live-published.
+- Alatin 10 mg Tablet — verified from MIMS + MedEx exact product identity; live-published.
+- Acitrin 10 mg Tablet — verified from MIMS + MedEx exact product identity, with ACI manufacturer corroboration; live-published.
+- Each canonical record contains English adult/child dose guidance, pregnancy/lactation note, mechanism, therapeutic class, indications, adverse effects, cautions, warnings, contraindications, interactions and current reference price/pack data. Pregnancy category is `Not classified`; DGDA registry match is `not_checked`.
+- All Curex-only Cetirizine catalogue rows are now `pending_review` and excluded from public search. The importer no longer auto-verifies them. It also excludes the three canonical verified tablets from re-import.
+- Migrations 0088–0089 updated the three canonical IDs and permanently removed six duplicate 10 mg tablet rows (Curex copies + staging copies). Canonical IDs retained: `brand-cetirizine-alatrol-10`, `brand-cetirizine-alatin-10`, `brand-cetirizine-acitrin-10`.
+
+### Paracetamol duplicate cleanup
+- Migration 0090 keeps one canonical row for each of the locked Paracetamol 500 mg tablet products, sets Nipa/Cetam pending, marks Curex discovery rows pending, and removes non-canonical duplicates for the locked products.
+- The Paracetamol Curex importer excludes the nine matching locked product rows that exist in the source catalogue (Fast was not among the nine matching source rows); the remaining discovery rows are private/pending_review.
+
+### Locked candidate totals
+| Generic | Researched locked candidates | Verified/live-published | Pending | Rejected/misclassified |
+|---|---:|---:|---:|---:|
+| Paracetamol | 11 | 8 | 2 | 1 |
+| Cetirizine | 3 | 3 | 0 | 0 |
+| Metformin | 2 | 0 | 2 | 0 |
+| Azithromycin | 3 | 0 | 3 | 0 |
+| **Total** | **19** | **11** | **7** | **1** |
+
+### Production acceptance
+- Production deployment workflow 47540812499: success (migrations and catalogue import completed).
+- Production Worker detail/search acceptance workflow 47540979093: success. It confirms exactly eight canonical Paracetamol 500 mg tablets, exactly one canonical row each for Alatrol/Alatin/Acitrin 10 mg tablets, all required English detail fields populated, no duplicate canonical identities in those detail lists, and Nipa/Cetam excluded from verified Paracetamol detail results.
+
+Next generic in the locked sequential queue: Metformin (Formet, Metarin). Do not begin Azithromycin until Metformin's candidates have been individually decided and any verified products published with full detail.
