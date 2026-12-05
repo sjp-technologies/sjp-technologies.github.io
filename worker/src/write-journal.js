@@ -6,7 +6,7 @@ const json = (value, status = 200) => new Response(JSON.stringify(value), {
 const TARGETS = new Set(["d1", "turso"]);
 const MAX_STATEMENTS = 100;
 const MAX_SQL_LENGTH = 20000;
-const MAX_EVENT_BYTES = 128 * 1024;
+const MAX_EVENT_BYTES = 512 * 1024;
 const LEASE_MS = 30000;
 
 function safeArgs(args) {
