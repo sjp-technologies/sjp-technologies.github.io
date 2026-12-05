@@ -153,7 +153,8 @@ jobs:
             if (!cetirizineSearch.ok || !((await cetirizineSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-cetirizine")) throw new Error("Alatrol brand search did not resolve to the Cetirizine generic");
             for (const name of ["Nipa","Cetam"]) {
               const pendingSearch = await fetch(BASE + "/health-platform/search?q=" + encodeURIComponent(name) + "&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
-              if (!pendingSearch.ok || ((await pendingSearch.json()).results || []).some(x => x.entity_type === "medicine" && (x.alternatives || []).some(b => b.brand_name_en === name))) throw new Error("Pending brand became publicly searchable: " + name + "; API results=" + JSON.stringify((await pendingSearch.clone().json()).results || []));
+              const pendingPayload = await pendingSearch.json();
+              if (!pendingSearch.ok || (pendingPayload.results || []).some(x => x.entity_type === "medicine" && (x.alternatives || []).some(b => b.brand_name_en === name))) throw new Error("Pending brand became publicly searchable: " + name + "; API results=" + JSON.stringify(pendingPayload.results || []));
             }
             console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol and 3 Cetirizine products expose required English detail fields; pending Nipa/Cetam remain hidden.");
           })().catch(error => { console.error(error); process.exit(1); });
