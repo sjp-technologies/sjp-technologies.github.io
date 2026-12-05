@@ -113,7 +113,10 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
     for (; applied < limit; applied++) {
       const claim = await journalCall("/claim", { target, owner });
       const event = claim.event;
-      if (!event) break;
+      if (!event) {
+        if (claim.busy) { await new Promise((resolve) => setTimeout(resolve, 100)); continue; }
+        break;
+      }
       try {
         const results = await applyClaimedEvent(target, event);
         await journalCall("/ack", { target, eventId: event.eventId, owner });
