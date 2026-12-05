@@ -168,7 +168,7 @@ export class MediSondhanWriteJournal {
         const now = Date.now();
         this.ctx.storage.transactionSync(() => {
           const row = this.ctx.storage.sql.exec(
-            "SELECT event_id,sequence_no,payload_json,lease_until,lease_owner FROM journal_events WHERE " + (target === "d1" ? "d1_applied=0" : "turso_applied=0") + " ORDER BY sequence_no LIMIT 1"
+            "SELECT event_id,sequence_no,payload_json,lease_until,lease_owner,lease_target FROM journal_events WHERE " + (target === "d1" ? "d1_applied=0" : "turso_applied=0") + " ORDER BY sequence_no LIMIT 1"
           ).toArray()[0];
           if (!row) return;
           if (row.lease_until && Number(row.lease_until) > now && (row.lease_owner !== owner || row.lease_target !== target)) return;
