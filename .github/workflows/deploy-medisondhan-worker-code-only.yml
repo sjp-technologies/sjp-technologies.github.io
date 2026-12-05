@@ -170,7 +170,23 @@ jobs:
               const pendingMatches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
               if (pendingMatches.length) throw new Error("Pending Paracetamol brand was included in verified detail list: " + name + "; rows=" + JSON.stringify(pendingMatches));
             }
-            console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol and 3 Cetirizine products expose required English detail fields; pending Nipa/Cetam remain excluded from verified Paracetamol details.");
+            const metforminResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-metformin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!metforminResponse.ok) throw new Error("Live Metformin detail request failed: HTTP " + metforminResponse.status);
+            const metforminPayload = await metforminResponse.json();
+            const metforminBrands = metforminPayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Formet","brand-metformin-formet-500"],["Metarin","brand-metformin-metarin-500"]]) {
+              const matches = metforminBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Metformin duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "B" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const metforminSearch = await fetch(BASE + "/health-platform/search?q=Formet&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!metforminSearch.ok || !((await metforminSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-metformin")) throw new Error("Formet brand search did not resolve to the Metformin generic");
+            console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol, 3 Cetirizine and 2 Metformin products expose complete English detail fields; pending Paracetamol candidates remain excluded.");
+
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
