@@ -139,7 +139,7 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
     return target === "d1" ? result.d1Applied === true : result.tursoApplied === true;
   }
 
-  async function persistWrite(statements, label = "worker-mutation") {
+  async function persistWrite(statements, label = "worker-mutation", returnAll = false) {
     const suppliedKey = request?.headers?.get("Idempotency-Key") || "";
     const eventId = /^[A-Za-z0-9._:-]{8,160}$/.test(suppliedKey) ? suppliedKey : crypto.randomUUID();
     const appended = await journalCall("/append", {
@@ -184,8 +184,13 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
       try { await drainUntil("turso", eventId); } catch {}
     }
 
-    if (appended.duplicate && primaryResults.length === 0) return { success: true, meta: { changes: 0, rows_read: 0, rows_written: 0 } };
-    return primaryResults.length ? primaryResults[primaryResults.length - 1] : { success: true, meta: { changes: 0, rows_read: 0, rows_written: 0 } };
+    const zeroResult = () => ({ success: true, meta: { changes: 0, rows_read: 0, rows_written: 0 } });
+    const userResults = primaryResults.length ? primaryResults.slice(1) : [];
+    if (appended.duplicate && userResults.length === 0) {
+      return returnAll ? statements.map(() => zeroResult()) : zeroResult();
+    }
+    if (returnAll) return userResults.length ? userResults : statements.map(() => zeroResult());
+    return userResults.length ? userResults[userResults.length - 1] : zeroResult();
   }
 
   async function read(sql, args, method, columnName) {
@@ -232,9 +237,7 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
       if (!statement?.[STATEMENT]) throw new TypeError("batch() accepts only statements prepared by this hybrid database");
       return { sql: statement.sql, args: statement.args };
     });
-    const last = await persistWrite(normalized, "prepared-batch");
-    // Preserve D1's array return shape for existing Worker callers.
-    return [last];
+    return await persistWrite(normalized, "prepared-batch", true);
   }
 
   async function probeD1ReadAndWrite() {
