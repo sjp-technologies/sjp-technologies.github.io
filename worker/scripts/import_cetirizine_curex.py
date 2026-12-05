@@ -48,6 +48,16 @@ for tr in table.find_all("tr"):
     records.append((ident,name,company,form,strength,category,json.dumps(refs,ensure_ascii=False),detail))
 if len(records)!=140:
     raise SystemExit(f"Expected 140 Curex product rows, parsed {len(records)}; no import performed.")
+# These three 10 mg tablets have canonical, individually verified rows with
+# full prescribing details. Do not re-import their Curex catalogue copies.
+canonical = {
+    ("alatrol", "10 mg", "tablet", "square pharmaceuticals plc"),
+    ("alatin", "10 mg", "tablet", "concord pharmaceuticals ltd."),
+    ("acitrin", "10 mg", "tablet", "aci ltd."),
+}
+records = [r for r in records if (r[1].casefold(), r[4].casefold(), r[3].casefold(), r[2].casefold()) not in canonical]
+if len(records)!=137:
+    raise SystemExit(f"Expected 137 non-canonical Curex product rows after excluding 3 canonical tablets, got {len(records)}.")
 lines=[]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(
@@ -59,4 +69,4 @@ for ident,name,company,form,strength,category,refs,detail in records:
 lines.append("UPDATE medicines SET verification_status='verified',last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-cetirizine';")
 with open("cetirizine-curex-import.sql","w",encoding="utf-8") as f:
     f.write("\n".join(lines)+"\n")
-print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"verification_status":"pending_review","reason":"Curex discovery listing alone is not sufficient product verification","sql_file":"cetirizine-curex-import.sql"},ensure_ascii=False))
+print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"canonical_products_excluded":3,"verification_status":"pending_review","reason":"Curex discovery listing alone is not sufficient product verification","sql_file":"cetirizine-curex-import.sql"},ensure_ascii=False))
