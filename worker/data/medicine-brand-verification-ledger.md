@@ -338,3 +338,16 @@ This supersedes the earlier deployment-pending note above. The successful workfl
 ## Public source-display policy — 2026-12-05
 
 Competitor catalogue names, logos and promotional links (including MedEx/MIMS and other competing medicine directories) must not be shown in MediSondhan's public product-source area. Keep full, accurate provenance and source URLs in the internal `source_refs_json` and audit records. Public product details may link to DGDA/DGHS official records and manufacturer-approved documents. Where the underlying product identity was cross-checked using non-government catalogues and no public-appropriate official/manufacturer document exists, show a neutral MediSondhan verification note; do not falsely attribute the information to DGDA and do not display a competitor name or link. DGDA registration matching remains a separate status and must remain `not_checked` until an official product-level match is obtained.
+
+
+### Corrected cumulative ledger after migration 0085 — 2026-12-05
+
+| Generic | Candidates researched | Product-identity verified and production-published | Pending | Rejected/misclassified |
+|---|---:|---:|---:|---:|
+| Paracetamol | 11 | 8 | 2 | 1 |
+| Cetirizine | 3 | 0 | 3 | 0 |
+| Metformin | 2 | 0 | 2 | 0 |
+| Azithromycin | 3 | 0 | 3 | 0 |
+| **Total** | **19** | **8** | **10** | **1** |
+
+Paracetamol's eight published product-identity-verified brands are Napa, Pamix, Ace, Fast, Xcel, Reset, Renova and Fap. Nipa and Cetam remain private/pending because the required dual-reference identity match is not yet established. Plain Depol 500 mg remains rejected/misclassified; its 665 mg extended-release and 500 mg + 65 mg caffeine variants must remain separate product identities. All eight published brands still have DGDA registry matching status `not_checked` unless an exact official match is separately recorded.
