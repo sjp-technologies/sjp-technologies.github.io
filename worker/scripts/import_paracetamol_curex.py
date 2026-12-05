@@ -59,7 +59,7 @@ records = [
     r for r in records
     if not (
         r[1].casefold() in canonical_names
-        and re.search(r"500\\s*mg", r[4], re.I)
+        and re.search(r"500\s*mg", r[4], re.I)
         and r[3].casefold().startswith("tablet")
     )
 ]
