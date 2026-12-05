@@ -63,7 +63,7 @@ function fakeJournalBinding() {
   };
 }
 
-function fakeD1({ quota = false } = {}) {
+function fakeD1({ quota = false, readQuota = false } = {}) {
   const applied = new Set();
   const writes = [];
   function prepare(sql) {
@@ -77,13 +77,14 @@ function fakeD1({ quota = false } = {}) {
         return { success:true, meta:{changes:0,rows_read:0,rows_written:0} };
       },
       async first() {
+        if (readQuota && sql.trim().toUpperCase().startsWith("SELECT")) throw new Error("D1 Error 7500: daily row read quota exceeded");
         if (sql.includes("SELECT event_id FROM _medisondhan_applied_events")) {
           return applied.has(args[0]) ? { event_id:args[0] } : null;
         }
         if (sql.includes("recovery_read_probe")) return { recovery_read_probe:103 };
         return null;
       },
-      async all() { return { success:true,results:[] }; }
+      async all() { if (readQuota) throw new Error("D1 Error 7500: daily row read quota exceeded"); return { success:true,results:[] }; }
     };
   }
   return {
@@ -97,7 +98,8 @@ function fakeD1({ quota = false } = {}) {
       return statements.map((_,i)=>({success:true,meta:{changes:i===0?1:1,rows_read:0,rows_written:1}}));
     },
     applied, writes,
-    setQuota(value) { quota = value; }
+    setQuota(value) { quota = value; },
+    setReadQuota(value) { readQuota = value; }
   };
 }
 
@@ -128,8 +130,8 @@ function fakeTursoClient({ unavailable = false } = {}) {
   };
 }
 
-function setup({ quota = false, tursoUnavailable = false } = {}) {
-  const d1 = fakeD1({ quota });
+function setup({ quota = false, readQuota = false, tursoUnavailable = false } = {}) {
+  const d1 = fakeD1({ quota, readQuota });
   const turso = fakeTursoClient({ unavailable:tursoUnavailable });
   const journal = fakeJournalBinding();
   const env = {
@@ -192,6 +194,20 @@ test("D1 Error 7500 moves writes to Turso and recovery waits for replay", async 
   assert.equal(d1.writes.length, 1);
 });
 
+
+
+test("D1 read quota routes reads to synchronized Turso; Turso outage fails closed", async () => {
+  const { db,journal } = setup({ readQuota:true });
+  const result = await db.prepare("SELECT id FROM facilities").all();
+  assert.deepEqual(result.results, []);
+  let state = await (await journal.get("journal-test").fetch(new Request("https://journal/state"))).json();
+  assert.equal(state.mode, "turso-primary");
+
+  const unavailable = setup({ readQuota:true, tursoUnavailable:true });
+  await assert.rejects(unavailable.db.prepare("SELECT id FROM facilities").all(), /Turso service unavailable/);
+  state = await (await unavailable.journal.get("journal-test").fetch(new Request("https://journal/state"))).json();
+  assert.equal(state.mode, "turso-primary");
+});
 
 test("Turso outage leaves D1-committed journal events pending and retries automatically", async () => {
   const { db,turso,journal } = setup({ tursoUnavailable:true });
