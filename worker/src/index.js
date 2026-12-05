@@ -1,3 +1,4 @@
+import { createHybridDatabase } from "./hybrid-database.js";
 export { MediSondhanWriteJournal } from "./write-journal.js";
 const SITE_ORIGINS = new Set(["https://sjp-technologies.github.io", "https://medisondhan.github.io"]);
 const enc = new TextEncoder();
@@ -81,7 +82,13 @@ async function getGa4AccessToken(serviceAccount) {
 }
 
 export default {
+ async scheduled(controller,env,ctx) {
+  if(!env.MEDISONDHAN_DB || !env.MEDISONDHAN_JOURNAL) return;
+  const db=createHybridDatabase(env);
+  ctx.waitUntil(db.reconcile({maxEvents:100}).catch(error=>console.error("MediSondhan journal reconciliation failed",String(error?.message||error).slice(0,300))));
+ },
  async fetch(request,env) {
+  const db = db && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request) : null;
   const url=new URL(request.url);
   if(url.pathname==="/"&&env.ASSETS){
     return env.ASSETS.fetch(request);
@@ -98,18 +105,18 @@ export default {
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
   if(url.pathname==="/health-platform/diagnostics"&&request.method==="GET"){
-    if(!env.MEDISONDHAN_DB)return json({ok:false,error:"D1 binding missing"},503,request);
+    if(!db)return json({ok:false,error:"D1 binding missing"},503,request);
     try{
-      const tables=await env.MEDISONDHAN_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
+      const tables=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
       const expected=["facilities","doctors","diagnostic_tests","medicines","medicine_brands","health_articles","emergency_services","search_index","admin_users","audit_logs"];
       const found=(tables.results||[]).map(x=>x.name);
       const missing=expected.filter(x=>!found.includes(x));
-      const geoRows=await env.MEDISONDHAN_DB.prepare("SELECT node_type,COUNT(*) AS count FROM geography_nodes GROUP BY node_type").all();
+      const geoRows=await db.prepare("SELECT node_type,COUNT(*) AS count FROM geography_nodes GROUP BY node_type").all();
       const geoCounts=Object.fromEntries((geoRows.results||[]).map(row=>[row.node_type,Number(row.count)]));
-      const mappedFacilities=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM facilities WHERE geography_node_id IS NOT NULL").first();
-      const mappedDoctors=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM doctors WHERE geography_node_id IS NOT NULL").first();
-      const unmappedChattogramFacilities=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM facilities WHERE district='Chattogram' AND geography_node_id IS NULL").first();
-      const unmappedCmcDoctors=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM doctors WHERE workplace_ids_json LIKE '%dghs-facility-10000756%' AND geography_node_id IS NULL").first();
+      const mappedFacilities=await db.prepare("SELECT COUNT(*) AS n FROM facilities WHERE geography_node_id IS NOT NULL").first();
+      const mappedDoctors=await db.prepare("SELECT COUNT(*) AS n FROM doctors WHERE geography_node_id IS NOT NULL").first();
+      const unmappedChattogramFacilities=await db.prepare("SELECT COUNT(*) AS n FROM facilities WHERE district='Chattogram' AND geography_node_id IS NULL").first();
+      const unmappedCmcDoctors=await db.prepare("SELECT COUNT(*) AS n FROM doctors WHERE workplace_ids_json LIKE '%dghs-facility-10000756%' AND geography_node_id IS NULL").first();
       const geography={counts:geoCounts,mapped:{facilities:Number(mappedFacilities?.n||0),doctors:Number(mappedDoctors?.n||0)},unmapped:{chattogramFacilities:Number(unmappedChattogramFacilities?.n||0),cmcDoctors:Number(unmappedCmcDoctors?.n||0)}};
       // Read-only content inventory. Table names are fixed/allowlisted; status
       // breakdowns are included only when the table actually has that column.
@@ -117,24 +124,24 @@ export default {
       const inventory={};
       for(const table of contentTables){
         if(!found.includes(table))continue;
-        const columns=await env.MEDISONDHAN_DB.prepare("PRAGMA table_info("+table+")").all();
+        const columns=await db.prepare("PRAGMA table_info("+table+")").all();
         const columnNames=(columns.results||[]).map(c=>c.name);
-        const total=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS n FROM "+table).first();
+        const total=await db.prepare("SELECT COUNT(*) AS n FROM "+table).first();
         const item={total:Number(total?.n||0)};
         if(columnNames.includes("verification_status")){
-          const rows=await env.MEDISONDHAN_DB.prepare("SELECT verification_status,COUNT(*) AS count FROM "+table+" GROUP BY verification_status ORDER BY verification_status").all();
+          const rows=await db.prepare("SELECT verification_status,COUNT(*) AS count FROM "+table+" GROUP BY verification_status ORDER BY verification_status").all();
           item.byVerificationStatus=Object.fromEntries((rows.results||[]).map(row=>[String(row.verification_status??"NULL"),Number(row.count)]));
         }
         if(table==="medicine_registry_staging"){
           const statusColumn=["review_status","status","import_status"].find(name=>columnNames.includes(name));
           if(statusColumn){
-            const rows=await env.MEDISONDHAN_DB.prepare("SELECT "+statusColumn+" AS status,COUNT(*) AS count FROM medicine_registry_staging GROUP BY "+statusColumn+" ORDER BY "+statusColumn).all();
+            const rows=await db.prepare("SELECT "+statusColumn+" AS status,COUNT(*) AS count FROM medicine_registry_staging GROUP BY "+statusColumn+" ORDER BY "+statusColumn).all();
             item.byStatus=Object.fromEntries((rows.results||[]).map(row=>[String(row.status??"NULL"),Number(row.count)]));
           }
         }
         inventory[table]=item;
       }
-      const indexRows=await env.MEDISONDHAN_DB.prepare("SELECT entity_type,COUNT(*) AS count FROM search_index GROUP BY entity_type ORDER BY entity_type").all();
+      const indexRows=await db.prepare("SELECT entity_type,COUNT(*) AS count FROM search_index GROUP BY entity_type ORDER BY entity_type").all();
       const searchIndex={total:(indexRows.results||[]).reduce((sum,row)=>sum+Number(row.count||0),0),byEntityType:Object.fromEntries((indexRows.results||[]).map(row=>[row.entity_type,Number(row.count)]))};
       return json({ok:missing.length===0,tableCount:found.length,tables:found,missing,geography,dataInventory:inventory,searchIndex},200,request);
     }catch(e){console.error("MediSondhan D1 diagnostics failed",e);return json({ok:false,error:"D1 diagnostics failed",detail:String(e?.message||e).slice(0,300)},502,request)}
@@ -174,30 +181,30 @@ export default {
       medicine:{table:"medicines",columns:["id","generic_name_bn","generic_name_en","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en","last_verified_at"]}
     };
     if(!Object.prototype.hasOwnProperty.call(records,type))return json({error:"Invalid record type"},400,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan database binding is not configured"},503,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     const spec=records[type];
     try{
-      const record=await env.MEDISONDHAN_DB.prepare(
+      const record=await db.prepare(
         "SELECT "+spec.columns.join(",")+" FROM "+spec.table+" WHERE id=? AND verification_status='verified' LIMIT 1"
       ).bind(id).first();
       if(!record)return json({ok:false,error:"Record not found or not verified"},404,request);
       if(type==="medicine"){
-        const guidelineTable=await env.MEDISONDHAN_DB.prepare(
+        const guidelineTable=await db.prepare(
           "SELECT name FROM sqlite_master WHERE type='table' AND name='medicine_clinical_guidelines' LIMIT 1"
         ).first();
         if(!guidelineTable){
           // Backward-compatible response while the additive D1 migration is awaiting application.
-          const legacyBrands=await env.MEDISONDHAN_DB.prepare(
+          const legacyBrands=await db.prepare(
             "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn LIMIT 50"
           ).bind(id).all();
           record.verified_brands=legacyBrands.results||[];
         }else{
-          const brands=await env.MEDISONDHAN_DB.prepare(
+          const brands=await db.prepare(
             "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at,clinical_guideline_id FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn LIMIT 50"
           ).bind(id).all();
           const guidelineMap={};
           for(const guidelineId of [...new Set((brands.results||[]).map(row=>row.clinical_guideline_id).filter(Boolean))]){
-            const guideline=await env.MEDISONDHAN_DB.prepare(
+            const guideline=await db.prepare(
               "SELECT id,medicine_id,active_ingredients_json,strength,dosage_form,adult_dose_en,child_dose_en,pregnancy_category,pregnancy_note_en,mechanism_of_action_en,effectiveness_en,approved_uses_en,therapeutic_class_en,indications_en,side_effects_en,cautions_en,warnings_en,contraindications_en,interactions_en,guideline_status,last_verified_at FROM medicine_clinical_guidelines WHERE id=? LIMIT 1"
             ).bind(guidelineId).first();
             if(guideline)guidelineMap[guidelineId]=guideline;
@@ -217,7 +224,7 @@ export default {
   // Public category search, including the verified emergency_service catalogue.
   // Deployment checkpoint: keep this route available on the production Worker.
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
-    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     const raw=String(url.searchParams.get("q")||"").trim();
     if(raw.length<1||raw.length>100)return json({error:"অনুসন্ধানে ১ থেকে ১০০ অক্ষর দিন"},400,request);
     const allowedTypes=["doctor","facility","diagnostic_test","medicine","health_article","emergency_service"];
@@ -247,14 +254,14 @@ export default {
     const limit=Math.min(30,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"20",10)||20));
     try{
       const sql="SELECT si.entity_type,si.entity_id,si.display_bn,si.display_en,si.district,si.area,si.specialty_or_category,CASE WHEN si.entity_type='doctor' THEN (SELECT designation_bn FROM doctors d WHERE d.id=si.entity_id) ELSE NULL END AS designation_bn,CASE WHEN si.entity_type='doctor' THEN (SELECT designation_en FROM doctors d WHERE d.id=si.entity_id) ELSE NULL END AS designation_en,CASE WHEN si.entity_type='doctor' THEN (SELECT degrees_bn FROM doctors d WHERE d.id=si.entity_id) ELSE NULL END AS degrees_bn,CASE WHEN si.entity_type='doctor' THEN (SELECT degrees_en FROM doctors d WHERE d.id=si.entity_id) ELSE NULL END AS degrees_en,CASE WHEN si.entity_type='doctor' THEN (SELECT group_concat(f.name_en, ' · ') FROM facilities f WHERE f.id IN (SELECT value FROM json_each((SELECT workplace_ids_json FROM doctors d WHERE d.id=si.entity_id)))) ELSE NULL END AS workplace_names_en,CASE WHEN si.entity_type='doctor' THEN (SELECT group_concat(f.name_bn, ' · ') FROM facilities f WHERE f.id IN (SELECT value FROM json_each((SELECT workplace_ids_json FROM doctors d WHERE d.id=si.entity_id)))) ELSE NULL END AS workplace_names_bn,CASE WHEN si.entity_type='medicine' THEN COALESCE((SELECT json_group_array(json_object('id',mb.id,'brand_name_bn',mb.brand_name_bn,'brand_name_en',mb.brand_name_en,'aliases_bn_json',mb.aliases_bn_json,'aliases_en_json',mb.aliases_en_json,'aliases_banglish_json',mb.aliases_banglish_json,'manufacturer_name_bn',mb.manufacturer_name_bn,'manufacturer_name_en',mb.manufacturer_name_en,'dosage_form',mb.dosage_form,'strength',mb.strength,'registration_number',mb.registration_number,'registry_match_status',mb.registry_match_status,'registry_match_note_bn',mb.registry_match_note_bn,'product_category',mb.product_category,'price_amount',mb.price_amount,'currency',mb.currency,'price_source',mb.price_source,'price_pack_size',mb.price_pack_size,'price_pack_amount',mb.price_pack_amount,'price_checked_at',mb.price_checked_at,'minimum_age_years',mb.minimum_age_years,'maximum_age_years',mb.maximum_age_years,'age_limit_note_bn',mb.age_limit_note_bn,'pregnancy_category',mb.pregnancy_category,'pregnancy_note_bn',mb.pregnancy_note_bn,'mechanism_of_action_bn',mb.mechanism_of_action_bn,'effectiveness_bn',mb.effectiveness_bn,'approved_uses_bn',mb.approved_uses_bn,'source_refs_json',mb.source_refs_json,'adult_dose_bn',mb.adult_dose_bn,'adult_dose_en',mb.adult_dose_en,'child_dose_bn',mb.child_dose_bn,'child_dose_en',mb.child_dose_en,'indications_bn',mb.indications_bn,'side_effects_bn',mb.side_effects_bn,'cautions_bn',mb.cautions_bn)) FROM (SELECT * FROM medicine_brands mb0 WHERE mb0.medicine_id=si.entity_id AND mb0.verification_status='verified' ORDER BY mb0.brand_name_bn,mb0.strength,mb0.dosage_form LIMIT 50) mb),'[]') ELSE '[]' END AS alternatives_json,CASE WHEN si.entity_type='doctor' THEN COALESCE((SELECT chamber_locations_json FROM doctors d WHERE d.id=si.entity_id),'[]') ELSE '[]' END AS chambers_json,CASE WHEN si.entity_type='doctor' THEN (SELECT appointment_phone_public FROM doctors d WHERE d.id=si.entity_id) ELSE NULL END AS appointment_phone_public,CASE WHEN si.entity_type='doctor' THEN (SELECT specialties_json FROM doctors d WHERE d.id=si.entity_id) ELSE '[]' END AS specialties_json,CASE WHEN si.entity_type='facility' THEN (SELECT address_bn FROM facilities f WHERE f.id=si.entity_id) ELSE NULL END AS address_bn,CASE WHEN si.entity_type='facility' THEN (SELECT address_en FROM facilities f WHERE f.id=si.entity_id) ELSE NULL END AS address_en,CASE WHEN si.entity_type='facility' THEN (SELECT phone_public_json FROM facilities f WHERE f.id=si.entity_id) ELSE '[]' END AS facility_phones_json,CASE WHEN si.entity_type='facility' THEN (SELECT website FROM facilities f WHERE f.id=si.entity_id) ELSE NULL END AS facility_website,CASE WHEN si.entity_type='facility' THEN (SELECT services_json FROM facilities f WHERE f.id=si.entity_id) ELSE '[]' END AS facility_services_json,CASE WHEN si.entity_type='facility' THEN (SELECT opening_hours_json FROM facilities f WHERE f.id=si.entity_id) ELSE NULL END AS facility_hours_json,CASE WHEN si.entity_type='facility' THEN (SELECT latitude FROM facilities f WHERE f.id=si.entity_id) ELSE NULL END AS latitude,CASE WHEN si.entity_type='facility' THEN (SELECT longitude FROM facilities f WHERE f.id=si.entity_id) ELSE NULL END AS longitude,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT description_bn FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_description_bn,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT description_en FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_description_en,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT preparation_bn FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_preparation_bn,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT preparation_en FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_preparation_en,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT price_amount FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_price_amount,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT currency FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_currency,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT price_source FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_price_source,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT price_checked_at FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_price_checked_at,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT sample_type_bn FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS sample_type_bn,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT clinical_purpose_bn FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS clinical_purpose_bn,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT result_context_bn FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS result_context_bn,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT reference_range_bn FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS reference_range_bn,CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT report_time_bn FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS report_time_bn,CASE WHEN si.entity_type='medicine' THEN (SELECT generic_name_bn FROM medicines m WHERE m.id=si.entity_id) ELSE NULL END AS generic_name_bn,CASE WHEN si.entity_type='medicine' THEN (SELECT generic_name_en FROM medicines m WHERE m.id=si.entity_id) ELSE NULL END AS generic_name_en,CASE WHEN si.entity_type='medicine' THEN (SELECT general_information_bn FROM medicines m WHERE m.id=si.entity_id) ELSE NULL END AS medicine_information_bn,CASE WHEN si.entity_type='medicine' THEN (SELECT warnings_bn FROM medicines m WHERE m.id=si.entity_id) ELSE NULL END AS medicine_warnings_bn FROM search_index si WHERE ("+verifiedClause+") AND ("+match+" OR (si.entity_type='medicine' AND EXISTS (SELECT 1 FROM medicine_brands mb WHERE mb.medicine_id=si.entity_id AND mb.verification_status='verified' AND "+brandMatch+")))"+typeClause+districtClause+facilityTypeClause+" ORDER BY CASE WHEN LOWER(si.display_bn)=LOWER(?) OR LOWER(COALESCE(si.display_en,''))=LOWER(?) THEN 0 WHEN INSTR(LOWER(si.display_bn),LOWER(?))>0 OR INSTR(LOWER(COALESCE(si.display_en,'')),LOWER(?))>0 THEN 1 ELSE 2 END,si.display_bn LIMIT ?";
-      const result=await env.MEDISONDHAN_DB.prepare(sql).bind(...args,limit).all();
+      const result=await db.prepare(sql).bind(...args,limit).all();
       const results=(result.results||[]).map(row=>{const parse=(value,fallback=[])=>{try{const v=JSON.parse(value||"null");return v??fallback}catch{return fallback}};const alternatives=parse(row.alternatives_json).slice(0,12);const chambers=parse(row.chambers_json);const specialties=parse(row.specialties_json);const facilityPhones=parse(row.facility_phones_json);const facilityServices=parse(row.facility_services_json);const facilityHours=parse(row.facility_hours_json,null);const {alternatives_json,chambers_json,specialties_json,facility_phones_json,facility_services_json,facility_hours_json,...item}=row;const summary={name_bn:item.display_bn,name_en:item.display_en,category:item.specialty_or_category||null,designation:item.designation_bn||item.designation_en||null,degrees:item.degrees_bn||item.degrees_en||null,generic:item.generic_name_bn||item.generic_name_en||null,strength:alternatives[0]?.strength||null,dosage_form:alternatives[0]?.dosage_form||null,manufacturer:alternatives[0]?.manufacturer_name_bn||alternatives[0]?.manufacturer_name_en||null,location:[item.area,item.district].filter(Boolean).join(" · ")||null};const details={};if(item.entity_type==="doctor"){details.designation=item.designation_bn||item.designation_en||null;details.degrees=item.degrees_bn||item.degrees_en||null;details.specialties=specialties;details.workplaces={bn:item.workplace_names_bn,en:item.workplace_names_en};details.chambers=chambers;details.appointment_phone_public=item.appointment_phone_public||null;}else if(item.entity_type==="medicine"){details.generic={bn:item.generic_name_bn,en:item.generic_name_en};details.information_bn=item.medicine_information_bn||null;details.warnings_bn=item.medicine_warnings_bn||null;details.brands=alternatives;}else if(item.entity_type==="facility"){details.address={bn:item.address_bn,en:item.address_en};details.phones=facilityPhones;details.website=item.facility_website||null;details.services=facilityServices;details.opening_hours=facilityHours;details.coordinates=item.latitude!=null&&item.longitude!=null?{latitude:item.latitude,longitude:item.longitude}:null;}else if(item.entity_type==="diagnostic_test"){details.description={bn:item.test_description_bn,en:item.test_description_en};details.preparation={bn:item.test_preparation_bn,en:item.test_preparation_en};details.clinical_purpose_bn=item.clinical_purpose_bn||null;details.sample_type_bn=item.sample_type_bn||null;details.result_context_bn=item.result_context_bn||null;details.reference_range_bn=item.reference_range_bn||null;details.price=item.test_price_amount==null?null:{amount:item.test_price_amount,currency:item.test_currency||"BDT",source:item.test_price_source||null,checked_at:item.test_price_checked_at||null};details.report_time_bn=item.report_time_bn||null;}return {...item,summary,details,alternatives,chambers,specialties,facilityPhones,facilityServices};});
       return json({ok:true,query:raw,count:results.length,results},200,request);
     }catch(e){console.error("MediSondhan search SQL failed",e);return json({error:"Search service temporarily unavailable",...(url.searchParams.get("debug")==="1"?{detail:String(e?.message||e).slice(0,300)}:{})},502,request)}
   }
   if(url.pathname==="/admin/medicine-registry/import"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"MediSondhan D1 binding is not configured"},503,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const page=Number(body.page||1),limit=Number(body.limit||50);
     if(!Number.isInteger(page)||page<1||page>10000||!Number.isInteger(limit)||limit<1||limit>100)return json({error:"page must be 1–10000 and limit 1–100"},400,request);
@@ -277,20 +284,20 @@ export default {
         const source=typeof c.source==="string"?c.source:(c.source?.id||null);
         const owner=typeof c.owner==="string"?c.owner:(c.owner?.id||null);
         const reference=c.concept_reference_url||c.url||null;
-        statements.push(env.MEDISONDHAN_DB.prepare("INSERT INTO medicine_registry_staging(registry_code,display_name,concept_class,source_name,owner_name,concept_reference_url,source_url,raw_concept_json,import_status,imported_at) VALUES(?,?,?,?,?,?,?,?, 'pending_review',?) ON CONFLICT(registry_code) DO UPDATE SET display_name=excluded.display_name,concept_class=excluded.concept_class,source_name=excluded.source_name,owner_name=excluded.owner_name,concept_reference_url=excluded.concept_reference_url,source_url=excluded.source_url,raw_concept_json=excluded.raw_concept_json,imported_at=excluded.imported_at WHERE medicine_registry_staging.import_status='pending_review'")
+        statements.push(db.prepare("INSERT INTO medicine_registry_staging(registry_code,display_name,concept_class,source_name,owner_name,concept_reference_url,source_url,raw_concept_json,import_status,imported_at) VALUES(?,?,?,?,?,?,?,?, 'pending_review',?) ON CONFLICT(registry_code) DO UPDATE SET display_name=excluded.display_name,concept_class=excluded.concept_class,source_name=excluded.source_name,owner_name=excluded.owner_name,concept_reference_url=excluded.concept_reference_url,source_url=excluded.source_url,raw_concept_json=excluded.raw_concept_json,imported_at=excluded.imported_at WHERE medicine_registry_staging.import_status='pending_review'")
           .bind(code,display,conceptClass,source,owner,reference,sourceUrl,JSON.stringify(c),now));
       }
-      if(statements.length)await env.MEDISONDHAN_DB.batch(statements);
-      const count=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS total FROM medicine_registry_staging").first();
-      const pending=await env.MEDISONDHAN_DB.prepare("SELECT COUNT(*) AS total FROM medicine_registry_staging WHERE import_status='pending_review'").first();
-      await env.MEDISONDHAN_DB.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)")
+      if(statements.length)await db.batch(statements);
+      const count=await db.prepare("SELECT COUNT(*) AS total FROM medicine_registry_staging").first();
+      const pending=await db.prepare("SELECT COUNT(*) AS total FROM medicine_registry_staging WHERE import_status='pending_review'").first();
+      await db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)")
         .bind("owner","DGDA_REGISTRY_PAGE_IMPORTED","medicine_registry_staging","page:"+page,JSON.stringify({received:concepts.length,staged:statements.length,skipped,total:count?.total||0,pending:pending?.total||0,sourceUrl})).run();
       return json({ok:true,source:"DGHS OCL / DGDA Registered Drugs ValueSet",page,limit,received:concepts.length,staged:statements.length,skipped,totalStaged:count?.total||0,pendingReview:pending?.total||0,nextPage:concepts.length===limit?page+1:null,publiclyVisible:false,message:"সব রেকর্ড pending_review অবস্থায় রাখা হয়েছে; কোনো বিকল্প ব্র্যান্ড পাবলিক সার্চে প্রকাশ করা হয়নি।"},200,request);
     }catch(e){console.error("DGDA registry import failed",e);return json({error:"Registry import failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
   if(url.pathname==="/admin/medisondhan-login"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     if(!env.MEDISONDHAN_ADMIN_PASSWORD)return json({error:"MediSondhan Admin password is not configured in Dev Worker secrets"},503,request);
     const clientIp=request.headers.get("CF-Connecting-IP")||"unknown";
     const clientKey=[...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode("medisondhan:"+clientIp)))].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -311,7 +318,7 @@ export default {
   }
   if(url.pathname==="/admin/sso/exchange"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     let loginStage="parse_request";
     try{
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
@@ -330,37 +337,37 @@ export default {
       const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
       const hash=[...digest].map(b=>b.toString(16).padStart(2,"0")).join("");
       const now=new Date(),expiresAt=new Date(now.getTime()+8*60*60*1000).toISOString();
-      await env.MEDISONDHAN_DB.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)").run();
-      await env.MEDISONDHAN_DB.prepare("DELETE FROM medisondhan_sso_sessions WHERE expires_at<=?").bind(now.toISOString()).run();
-      await env.MEDISONDHAN_DB.prepare("INSERT INTO medisondhan_sso_sessions(token_hash,expires_at,created_at,scope) VALUES(?,?,?,'medisondhan-dev-admin')").bind(hash,expiresAt,now.toISOString()).run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)").run();
+      await db.prepare("DELETE FROM medisondhan_sso_sessions WHERE expires_at<=?").bind(now.toISOString()).run();
+      await db.prepare("INSERT INTO medisondhan_sso_sessions(token_hash,expires_at,created_at,scope) VALUES(?,?,?,'medisondhan-dev-admin')").bind(hash,expiresAt,now.toISOString()).run();
       return json({ok:true,token,expiresIn:28800,scope:"medisondhan-dev-admin"},200,request);
     }catch(e){return json({error:"Central Admin session verification failed",detail:"Stage: "+loginStage+"; "+String(e?.message||e).slice(0,180)},502,request)}
   }
   if(url.pathname==="/admin/verification-access"&&(request.method==="GET"||request.method==="POST")){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
-    if(!(await validMediAdminToken(request,env.MEDISONDHAN_DB,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
+    if(!(await validMediAdminToken(request,db,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     try{
-      await env.MEDISONDHAN_DB.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
       if(request.method==="POST"){
         let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
         if(typeof body.enabled!=="boolean")return json({error:"enabled must be true or false"},400,request);
-        const before=await verificationAccessEnabled(env.MEDISONDHAN_DB),now=new Date().toISOString(),value=body.enabled?"true":"false";
-        await env.MEDISONDHAN_DB.prepare("INSERT INTO admin_settings(setting_key,setting_value,updated_at,updated_by) VALUES('medisondhan_verification_enabled',?,?, 'owner') ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=excluded.updated_at,updated_by=excluded.updated_by").bind(value,now).run();
-        await env.MEDISONDHAN_DB.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","VERIFICATION_ACCESS_CHANGED","admin_settings","medisondhan_verification_enabled",JSON.stringify({enabled:before}),JSON.stringify({enabled:body.enabled,updatedAt:now})).run();
+        const before=await verificationAccessEnabled(db),now=new Date().toISOString(),value=body.enabled?"true":"false";
+        await db.prepare("INSERT INTO admin_settings(setting_key,setting_value,updated_at,updated_by) VALUES('medisondhan_verification_enabled',?,?, 'owner') ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=excluded.updated_at,updated_by=excluded.updated_by").bind(value,now).run();
+        await db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","VERIFICATION_ACCESS_CHANGED","admin_settings","medisondhan_verification_enabled",JSON.stringify({enabled:before}),JSON.stringify({enabled:body.enabled,updatedAt:now})).run();
       }
-      const enabled=await verificationAccessEnabled(env.MEDISONDHAN_DB);
+      const enabled=await verificationAccessEnabled(db);
       return json({ok:true,enabled},200,request);
     }catch(e){return json({error:"Verification access setting failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
   // Owner-only verification workflow for facility and doctor records.
   if(url.pathname==="/admin/verification-queue"&&request.method==="GET"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
-    if(!(await validMediAdminToken(request,env.MEDISONDHAN_DB,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
-    if(!(await verificationAccessEnabled(env.MEDISONDHAN_DB)))return json({error:"MediSondhan verification access is disabled by Central Admin"},403,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
+    if(!(await validMediAdminToken(request,db,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
+    if(!(await verificationAccessEnabled(db)))return json({error:"MediSondhan verification access is disabled by Central Admin"},403,request);
     const type=String(url.searchParams.get("type")||"all");
     const allowed={facilities:"facilities",doctors:"doctors"};
     if(type!=="all"&&!allowed[type])return json({error:"type must be facilities, doctors, or all"},400,request);
@@ -370,7 +377,7 @@ export default {
       const tables=type==="all"?["facilities","doctors"]:[allowed[type]];
       const results=[];
       for(const table of tables){
-        const rows=await env.MEDISONDHAN_DB.prepare("SELECT * FROM "+table+" WHERE verification_status='pending_review' ORDER BY created_at,id LIMIT ? OFFSET ?").bind(limit,offset).all();
+        const rows=await db.prepare("SELECT * FROM "+table+" WHERE verification_status='pending_review' ORDER BY created_at,id LIMIT ? OFFSET ?").bind(limit,offset).all();
         for(const row of rows.results||[]){
           let sourceRefs=[];try{sourceRefs=JSON.parse(row.source_refs_json||"[]")}catch{}
           results.push({entityType:table,record:row,sourceRefs});
@@ -381,10 +388,10 @@ export default {
   }
   if(url.pathname==="/admin/verify-record"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
-    if(!(await validMediAdminToken(request,env.MEDISONDHAN_DB,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
-    if(!env.MEDISONDHAN_DB)return json({error:"D1 binding missing"},503,request);
-    if(!(await verificationAccessEnabled(env.MEDISONDHAN_DB)))return json({error:"MediSondhan verification access is disabled by Central Admin"},403,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
+    if(!(await validMediAdminToken(request,db,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
+    if(!(await verificationAccessEnabled(db)))return json({error:"MediSondhan verification access is disabled by Central Admin"},403,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const table=String(body.entityType||""),id=String(body.id||"").trim(),decision=String(body.decision||"");
     const note=String(body.reviewNote||"").trim();
@@ -396,7 +403,7 @@ export default {
     if(decision==="verified"&&evidence.length===0)return json({error:"Verified করতে অন্তত একটি নির্ভরযোগ্য প্রমাণের URL দিতে হবে"},400,request);
     if(evidence.length>10||evidence.some(x=>x.length>1000||!/^https:\/\//i.test(x)))return json({error:"প্রমাণের URL অবশ্যই https দিয়ে শুরু হতে হবে; সর্বোচ্চ ১০টি"},400,request);
     try{
-      const current=await env.MEDISONDHAN_DB.prepare("SELECT * FROM "+table+" WHERE id=?").bind(id).first();
+      const current=await db.prepare("SELECT * FROM "+table+" WHERE id=?").bind(id).first();
       if(!current)return json({error:"Record not found"},404,request);
       if(current.verification_status!=="pending_review")return json({error:"শুধু pending_review রেকর্ড পর্যালোচনা করা যাবে",currentStatus:current.verification_status},409,request);
       let oldRefs=[];try{oldRefs=JSON.parse(current.source_refs_json||"[]")}catch{}
@@ -404,9 +411,9 @@ export default {
       const now=new Date().toISOString();
       const before=JSON.stringify({verification_status:current.verification_status,source_refs:oldRefs});
       const after=JSON.stringify({verification_status:decision,source_refs:refs,review_note:note,reviewed_at:now});
-      const update=await env.MEDISONDHAN_DB.prepare("UPDATE "+table+" SET verification_status=?,source_refs_json=?,last_verified_at=?,updated_at=?,updated_by='owner',data_version=data_version+1 WHERE id=? AND verification_status='pending_review'").bind(decision,JSON.stringify(refs),decision==="verified"?now:null,now,id).run();
+      const update=await db.prepare("UPDATE "+table+" SET verification_status=?,source_refs_json=?,last_verified_at=?,updated_at=?,updated_by='owner',data_version=data_version+1 WHERE id=? AND verification_status='pending_review'").bind(decision,JSON.stringify(refs),decision==="verified"?now:null,now,id).run();
       if(Number(update.meta?.changes||0)!==1)return json({error:"Record changed during review; reload the queue"},409,request);
-      await env.MEDISONDHAN_DB.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner",decision==="verified"?"RECORD_VERIFIED":"RECORD_REJECTED",table,id,before,after).run();
+      await db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner",decision==="verified"?"RECORD_VERIFIED":"RECORD_REJECTED",table,id,before,after).run();
       return json({ok:true,id,entityType:table,verification_status:decision,sourceCount:refs.length,reviewedAt:now},200,request);
     }catch(e){return json({error:"Record review failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
