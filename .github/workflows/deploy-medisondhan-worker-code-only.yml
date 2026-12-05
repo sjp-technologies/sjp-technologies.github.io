@@ -140,10 +140,10 @@ jobs:
             if (!cetirizineResponse.ok) throw new Error("Live Cetirizine detail request failed: HTTP " + cetirizineResponse.status);
             const cetirizinePayload = await cetirizineResponse.json();
             const cetirizineBrands = cetirizinePayload.record?.verified_brands || [];
-            console.log("CETIRIZINE_BRANDS=" + JSON.stringify(cetirizineBrands.map(b => ({id:b.id,brand:b.brand_name_en,strength:b.strength,form:b.dosage_form,manufacturer:b.manufacturer_name_en,adultDose:!!b.adult_dose_en}))));
-            for (const name of ["Alatrol","Alatin","Acitrin"]) {
-              const brand = cetirizineBrands.find(x => x.brand_name_en === name && x.strength === "10 mg" && x.dosage_form === "Tablet");
-              if (!brand) throw new Error("Verified Cetirizine brand missing from detail API: " + name);
+            for (const [name,canonicalId] of [["Alatrol","brand-cetirizine-alatrol-10"],["Alatin","brand-cetirizine-alatin-10"],["Acitrin","brand-cetirizine-acitrin-10"]]) {
+              const matches = cetirizineBrands.filter(x => x.brand_name_en === name && x.strength === "10 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Cetirizine duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
               for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
                 if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
               }
