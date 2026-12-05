@@ -6,6 +6,7 @@ import { decodeJournalArgs } from "./write-journal.js";
 const STATEMENT = Symbol("medisondhan-journal-statement");
 const APPLIED_DDL = "CREATE TABLE IF NOT EXISTS _medisondhan_applied_events (event_id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)";
 const DEFAULT_TURSO_URL = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+const markerReadyCache = new WeakMap();
 
 function isFailoverError(error) {
   return classifyD1FailoverError(error).failover;
@@ -25,6 +26,9 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
     throw new Error("Production D1 binding MEDISONDHAN_DB is unavailable");
   }
   if (!env.MEDISONDHAN_JOURNAL) throw new Error("MediSondhan durable write journal binding is unavailable");
+
+  let markerReady = markerReadyCache.get(d1);
+  if (!markerReady) { markerReady = { d1:false, turso:false }; markerReadyCache.set(d1, markerReady); }
 
   const journalId = env.MEDISONDHAN_JOURNAL.idFromName("medisondhan-write-journal-v1");
   const journal = env.MEDISONDHAN_JOURNAL.get(journalId);
@@ -68,11 +72,13 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
   }
 
   async function ensureMarker(target) {
+    if (markerReady[target]) return;
     if (target === "d1") {
       await d1.prepare(APPLIED_DDL).run();
     } else {
       await getTurso().client.execute(APPLIED_DDL);
     }
+    markerReady[target] = true;
   }
 
   async function applyClaimedEvent(target, event) {
@@ -247,7 +253,7 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
     // Recovery is accepted only after both a real read and a harmless,
     // idempotent write succeed. A successful ping alone is insufficient.
     await d1.prepare("SELECT COUNT(*) AS recovery_read_probe FROM d1_migrations").first();
-    await d1.prepare(APPLIED_DDL).run();
+    await ensureMarker("d1");
     await d1.prepare("INSERT INTO _medisondhan_applied_events(event_id,applied_at) VALUES('__recovery_probe__',?) ON CONFLICT(event_id) DO UPDATE SET applied_at=excluded.applied_at")
       .bind(new Date().toISOString()).run();
     return true;
