@@ -2,6 +2,10 @@ name: MediSondhan Production D1 read-only snapshot export
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/medisondhan-hybrid-db-failover]
+    paths:
+      - ".github/workflows/medisondhan-production-d1-snapshot-export.yml"
 
 permissions:
   contents: read
