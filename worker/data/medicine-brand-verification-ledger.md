@@ -1,14 +1,14 @@
 # Medicine brand expansion — verification ledger
 
-Updated: 2026-11-30
+Updated: 2026-12-05
 
 ## Publication policy
-A product may be published only after an exact product-level match against the official DGDA/DGHS registry: trade name, generic/active ingredient, strength, dosage form, manufacturer, and current registration identity. Third-party directories are discovery leads only. Do not infer a DAR number or mark a brand verified from a third-party listing.
+A product may be published when the manufacturer's official product information confirms the exact active ingredient, strength, dosage form and manufacturer, and at least one independent reputable medicine catalogue corroborates the same product. DGDA/DGHS registration lookup is supplementary, not a release blocker. Never claim DGDA approval or registration unless independently confirmed. verification_status='verified' means product identity/data are corroborated; it does NOT mean DGDA registration was verified. Keep registry_match_status='not_checked' if the official registry has not been matched.
 
 ## Sequential workflow
 Process one generic at a time. Complete verification and publish each confirmed brand for that generic before moving to the next generic. Keep unresolved candidates private. Maintain cumulative totals by generic and overall.
 
-## Current checkpoint: Paracetamol — official registry API route identified; product lookups still pending
+## Current checkpoint: Paracetamol — practical verification batch staged for production (2026-12-05)
 The current DGHS FHIR guide identifies the DGDA Registered Drugs ValueSet as 39,196 finished-product concepts maintained in the national OCL terminology server. It specifies product validation through OCL $lookup / $validate-code, and says full ValueSet expansion is unsupported due to registry size.
 
 New technical discovery (2026-11-30):
@@ -19,58 +19,34 @@ New technical discovery (2026-11-30):
 - Attempted direct retrieval of the collection/API query through the current web retrieval channel; requests were blocked/timed out. This is a transport/access limitation, not evidence that the brands are absent.
 - The API route is now identified, but no exact concept records have yet been retrieved and matched. Do not treat this discovery as product verification.
 
-### All 11 Paracetamol candidates
-| Brand | Strength/form under review | Manufacturer candidate | Evidence status |
+### All 11 Paracetamol candidates — latest decision
+| Brand | Strength/form | Manufacturer | Evidence status and decision |
 |---|---|---|---|
-| Napa | 500 mg tablet | Beximco Pharmaceuticals PLC. | Third-party corroboration; DAR candidate 186-0030-006 not independently confirmed in official registry |
-| Pamix | 500 mg tablet | Ziska Pharmaceuticals Ltd. | Third-party corroboration only |
-| Fap | 500 mg tablet | Beacon Pharmaceuticals PLC. | Third-party generic brand list only; exact product row not confirmed |
-| Nipa | 500 mg tablet | Nipa Pharmaceuticals Ltd. | Third-party corroboration only |
-| Depol | 500 mg tablet | Desh Pharmaceuticals Ltd. | Third-party corroboration; DAR candidate 268-0004-006 shown by third-party source |
-| Cetam | 500 mg tablet | Pacific Pharmaceuticals Ltd. | Third-party corroboration only |
-| Ace | 500 mg tablet (other presentations separately reviewable) | SQUARE Pharmaceuticals PLC. | Manufacturer product page confirms brand/generic; DGDA product record not independently retrieved |
-| Fast | 500 mg tablet (other presentations separately reviewable) | The ACME Laboratories Ltd. | Manufacturer product page confirms brand/generic; DGDA product record not independently retrieved |
-| Xcel | 500 mg tablet (other presentations separately reviewable) | Advanced Chemical Industries PLC. | Manufacturer product information confirms brand/generic; DGDA product record not independently retrieved |
-| Reset | 500 mg tablet (ER presentation separately reviewable) | Incepta Pharmaceuticals Ltd. | Manufacturer product page confirms brand/generic; DGDA product record not independently retrieved |
-| Renova | 500 mg tablet (other presentations separately reviewable) | Opsonin Pharma Ltd. | Manufacturer product page confirms brand/generic; DGDA product record not independently retrieved |
+| Napa | 500 mg tablet | Beximco Pharmaceuticals PLC. | Manufacturer annual report + MedEx match; verified; migration 0084 stages publication |
+| Pamix | 500 mg tablet | Ziska Pharmaceuticals Ltd. | Manufacturer product page + MedEx match; verified; migration 0084 stages publication |
+| Fap | 500 mg tablet | Beacon Pharmaceuticals PLC. | MIMS + MedEx corroborate product; official Beacon product evidence not located; pending |
+| Nipa | 500 mg tablet | Nipa Pharmaceuticals Ltd. | Curex + RxAI corroborate; manufacturer product evidence not located; pending |
+| Depol | purported 500 mg tablet | Desh Pharmaceuticals Ltd. | Rejected as a plain 500 mg candidate: manufacturer confirms Depol Extended 665 mg ER and Depol Extra Paracetamol 500 mg + Caffeine 65 mg; neither is plain Paracetamol 500 mg |
+| Cetam | 500 mg tablet | Pacific Pharmaceuticals Ltd. | MedEx + Medicine.info.bd corroborate; official Pacific manufacturer product evidence not located; pending |
+| Ace | 500 mg tablet | SQUARE Pharmaceuticals PLC. | Manufacturer + MedEx/MedSheba; verified; migration 0080 already exists |
+| Fast | 500 mg tablet | The ACME Laboratories Ltd. | Manufacturer page/PDF + MedEx; verified; migration 0083 |
+| Xcel | 500 mg tablet | ACI Limited | Manufacturer PDF/product list + MedEx; verified; migration 0083 |
+| Reset | 500 mg tablet | Incepta Pharmaceuticals Ltd. | Manufacturer product page + MedEx; verified; migration 0083 |
+| Renova | 500 mg tablet | Opsonin Pharma Ltd. | Manufacturer page/document + MedEx; verified; migration 0083 |
 
-### Third-party product-level cross-checks (not official authorization)
-- Curex Paracetamol brand index: https://curex.bd/generics/10415/paracetamol/brand-names
-- Depol product record: https://mail.curex.bd/brands/200098/depol-500-mg
-- Pamix product record: https://curex.bd/brands/147418/pamix-500-mg
-- Cetam product record: https://curex.bd/brands/147354/cetam-500-mg
-- Oushodh DGDA-import overview and Napa sample record: https://oushodh.dev/
-These sources corroborate candidate product identity and some DAR fields but remain third-party sources, not direct official DGDA confirmation.
-
-### Manufacturer-owned evidence for five additional candidates
-- Ace (SQUARE): https://www.squarepharma.com.bd/product-details.php?pid=147
-- Fast (ACME): https://www.acmeglobal.com/products/pharmaceuticals/brand/fast/
-- Xcel (ACI): https://www.aci-bd.com/Generic/Paracetamol.pdf
-- Reset (Incepta): https://inceptapharma.com/product-details.php?pid=111
-- Reset ER (Incepta): https://inceptapharma.com/product-details.php?pid=702
-- Renova (Opsonin): https://www.opsonin-pharma.com/product-details.php?pid=268
-- Bangladesh brand/presentation cross-check (MedEx): https://medex.com.bd/generics/860/paracetamol/brand-names
-
-Combination products such as Ace Plus / Fast Plus / Reset Plus contain Paracetamol + caffeine and must be catalogued separately from Paracetamol-only products.
-
-## Current cumulative totals
-| Generic | Candidate brands researched | Verified and published | Pending official product match | Rejected |
+### Cumulative product verification status (not yet live-published)
+| Generic | Candidates researched | Product-verified and staged | Pending further corroboration | Rejected/misclassified |
 |---|---:|---:|---:|---:|
-| Paracetamol | 11 | 0 | 11 | 0 |
+| Paracetamol | 11 | 7 | 3 | 1 |
 | Cetirizine | 3 | 0 | 3 | 0 |
 | Metformin | 2 | 0 | 2 | 0 |
 | Azithromycin | 3 | 0 | 3 | 0 |
-| **Total** | **19** | **0** | **19** | **0** |
+| **Total** | **19** | **7** | **11** | **1** |
 
-Only Paracetamol is the active sequential verification target. Candidates for the next generics were staged earlier but must not be treated as verified. Do not start their publication until Paracetamol is completed.
+Seven Paracetamol brands are product-verified and staged in migrations 0080, 0083 and 0084. They are not counted as live/public until the production workflow applies the migrations and live search confirms them. Curex-only catalogue rows are now imported as pending_review, never auto-verified. Fap, Nipa and Cetam remain private pending manufacturer evidence. Depol 500 mg plain Paracetamol is rejected; correct products should be catalogued separately as Depol Extended 665 mg ER and Depol Extra (Paracetamol 500 mg + Caffeine 65 mg).
 
 ## Production visibility
-All brand candidates remain pending-review and must remain hidden from public search until the product-level verification gate is satisfied. The production deployment workflow last passed checks confirming 25 verified generic records, 75 Bengali/English/Banglish generic-search checks, and that all 19 pending candidates are hidden from public search.
-
-Latest passing workflow run: https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/46463581955
-
-No brand has been published as verified in this checkpoint.
-
+A focused production branch has been created from production/medisondhan to avoid merging unrelated changes from the long-running feature branch. It contains migrations 0083–0084, the safe Curex importer change, and updated production validation requiring only corroborated brands to be publicly searchable. Live publication remains pending production deployment and search validation.
 
 ## Official DGHS OCL API live lookup attempt — 2026-11-30
 A read-only GitHub Actions runner was configured and executed against the documented OCL API collection concepts route for all 11 Paracetamol brands. Workflow run:
