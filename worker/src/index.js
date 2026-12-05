@@ -217,7 +217,7 @@ export default {
     // Keep this as one SELECT with EXISTS checks. D1/SQLite enforces a lower
     // compound-SELECT term limit than desktop SQLite, so a six-way UNION fails.
     const verifiedClause=verified.map(([kind,table])=>"(si.entity_type='"+kind+"' AND EXISTS (SELECT 1 FROM "+table+" e WHERE e.id=si.entity_id AND e.verification_status='verified'))").join(" OR ");
-    const args=[raw,raw,raw,raw,raw,raw,raw,raw,raw,raw,raw,raw];
+    const args=[];
     for(const token of tokens)args.push(token);
     for(const token of tokens)args.push(token);
     if(type)args.push(type);
