@@ -19,7 +19,7 @@ function jsonRequest(path, body, method = "POST") {
   });
 }
 
-export function createHybridDatabase(env, request = null) {
+export function createHybridDatabase(env, request = null, dependencies = {}) {
   const d1 = env.MEDISONDHAN_DB;
   if (!d1 || typeof d1.prepare !== "function" || typeof d1.batch !== "function") {
     throw new Error("Production D1 binding MEDISONDHAN_DB is unavailable");
@@ -41,7 +41,8 @@ export function createHybridDatabase(env, request = null) {
       if (parsed.protocol !== "libsql:" || parsed.hostname !== expectedHost) {
         throw new Error("Worker Turso endpoint is not pinned to medisondhan-prod");
       }
-      tursoClient = createClient({ url: tursoUrl, authToken: tursoToken, intMode: "number" });
+      const makeClient = dependencies.createTursoClient || createClient;
+      tursoClient = makeClient({ url: tursoUrl, authToken: tursoToken, intMode: "number" });
       tursoCompat = createD1Compat(tursoClient);
     }
     return { client: tursoClient, compat: tursoCompat };
