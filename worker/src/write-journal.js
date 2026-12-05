@@ -220,8 +220,10 @@ export class MediSondhanWriteJournal {
         if (!["d1-primary", "turso-primary"].includes(mode)) return json({ ok: false, error: "Invalid journal mode" }, 400);
         const current = this.getMeta("mode") || "d1-primary";
         if (mode === "d1-primary") {
-          const pending = Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM journal_events WHERE d1_applied=0").one().n || 0);
-          if (pending > 0) return json({ ok: false, error: "Cannot restore D1 primary while D1 journal backlog remains", pendingD1: pending }, 409);
+          const pending = this.ctx.storage.sql.exec("SELECT SUM(CASE WHEN d1_applied=0 THEN 1 ELSE 0 END) AS pending_d1,SUM(CASE WHEN turso_applied=0 THEN 1 ELSE 0 END) AS pending_turso FROM journal_events").one();
+          const pendingD1 = Number(pending?.pending_d1 || 0);
+          const pendingTurso = Number(pending?.pending_turso || 0);
+          if (pendingD1 > 0 || pendingTurso > 0) return json({ ok: false, error: "Cannot restore D1 primary until both databases are reconciled", pendingD1, pendingTurso }, 409);
         }
         if (current !== mode) {
           this.setMeta("mode", mode);
