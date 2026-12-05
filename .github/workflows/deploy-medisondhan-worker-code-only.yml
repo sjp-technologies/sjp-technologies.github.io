@@ -106,7 +106,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --config wrangler.production-code-only.toml
 
-      - name: Verify additive routes without querying D1
+      - name: Verify additive routes and live medicine detail data
         if: steps.changes.outputs.skip_deploy != 'true'
         working-directory: worker
         run: |
@@ -120,9 +120,23 @@ jobs:
             if (backup.status !== 401) throw new Error("Protected MediSondhan backup route did not reject unauthenticated access");
             const restore = await fetch(BASE + "/admin/medisondhan-restore", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" }, body: "{}" });
             if (restore.status !== 401) throw new Error("MediSondhan restore route did not reject unauthenticated access");
-            const detail = await fetch(BASE + "/health-platform/detail?type=unknown&id=x", { headers: { Origin: ORIGIN } });
-            if (detail.status !== 400) throw new Error("Detail route validation did not respond as expected");
-            console.log("PASS: Worker healthy; backup and restore routes protected; detail route registered.");
+            const invalidDetail = await fetch(BASE + "/health-platform/detail?type=unknown&id=x", { headers: { Origin: ORIGIN } });
+            if (invalidDetail.status !== 400) throw new Error("Detail route validation did not respond as expected");
+            const medicineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!medicineResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + medicineResponse.status);
+            const medicinePayload = await medicineResponse.json();
+            const brands = medicinePayload.record?.verified_brands || [];
+            const expected = ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"];
+            for (const name of expected) {
+              const brand = brands.find(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (!brand) throw new Error("Verified Paracetamol brand missing from detail API: " + name);
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key);
+              }
+              if (brand.pregnancy_category !== "Not classified") throw new Error(name + " pregnancy category must remain Not classified unless a formal category is sourced");
+              if (brand.registry_match_status !== "not_checked") throw new Error(name + " must not imply DGDA registry verification");
+            }
+            console.log("PASS: Worker healthy; admin routes protected; all 8 verified Paracetamol products expose required English detail fields.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
