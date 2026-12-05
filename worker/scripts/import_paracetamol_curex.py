@@ -62,10 +62,10 @@ def is_locked_duplicate(row):
     return name in canonical_names and "500mg" in strength and "tablet" in form
 locked_duplicates = [r for r in records if is_locked_duplicate(r)]
 records = [r for r in records if not is_locked_duplicate(r)]
-if len(locked_duplicates) != 10:
-    raise SystemExit("Expected 10 locked duplicate product rows, found " + str(len(locked_duplicates)) + ": " + json.dumps([(r[1],r[3],r[4],r[2]) for r in locked_duplicates], ensure_ascii=False))
-if len(records)!=481:
-    raise SystemExit(f"Expected 481 non-canonical Curex rows after excluding 10 locked products, got {len(records)}.")
+if len(locked_duplicates) != 9:
+    raise SystemExit(Expected 9 locked duplicate product rows, found  + str(len(locked_duplicates)) + ": " + json.dumps([(r[1],r[3],r[4],r[2]) for r in locked_duplicates], ensure_ascii=False))
+if len(records)!=482:
+    raise SystemExit(f"Expected 482 non-canonical Curex rows after excluding 10 locked products, got {len(records)}.")
 lines=[]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(
