@@ -237,13 +237,27 @@ export function createHybridDatabase(env, request = null) {
     return [last];
   }
 
+  async function probeD1ReadAndWrite() {
+    // Recovery is accepted only after both a real read and a harmless,
+    // idempotent write succeed. A successful ping alone is insufficient.
+    await d1.prepare("SELECT 1 AS recovery_read_probe").first();
+    await d1.prepare(APPLIED_DDL).run();
+    await d1.prepare("INSERT OR IGNORE INTO _medisondhan_applied_events(event_id,applied_at) VALUES('__recovery_probe__',?)")
+      .bind(new Date().toISOString()).run();
+    return true;
+  }
+
   async function reconcile({ maxEvents = 100 } = {}) {
     const state = await getState();
     if (state.mode === "turso-primary") {
       try {
+        await probeD1ReadAndWrite();
         await drainUntil("d1", "__reconcile_probe__", maxEvents);
+        await drainUntil("turso", "__reconcile_probe__", maxEvents);
         const refreshed = await getState();
-        if (refreshed.pendingD1 === 0) await setMode("d1-primary", "Scheduled D1 reconciliation completed");
+        if (refreshed.pendingD1 === 0 && refreshed.pendingTurso === 0) {
+          await setMode("d1-primary", "D1 read/write probes passed and bidirectional journal backlog is zero");
+        }
       } catch {}
       return getState();
     }
