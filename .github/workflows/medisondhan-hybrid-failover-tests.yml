@@ -9,6 +9,7 @@ on:
       - "worker/src/d1-failover-classifier.test.js"
       - "worker/src/hybrid-read-failover.js"
       - "worker/src/hybrid-read-failover.test.js"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
       - ".github/workflows/medisondhan-hybrid-failover-tests.yml"
   workflow_dispatch:
 
@@ -31,5 +32,6 @@ jobs:
           node --check worker/src/d1-failover-classifier.test.js
           node --check worker/src/hybrid-read-failover.js
           node --check worker/src/hybrid-read-failover.test.js
+          node --check worker/scripts/import-sqlite-snapshot-to-turso.mjs
       - name: Test D1 failover classification
         run: node --test worker/src/d1-failover-classifier.test.js worker/src/hybrid-read-failover.test.js
