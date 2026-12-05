@@ -96,7 +96,7 @@ Production D1 remains untouched and is still the rollback source. The Production
 - D1 remains primary. D1 read/write quota exhaustion (including Error 7500) and classified transient failures switch writes/reads to Turso. Turso read failover first drains the pending journal and fails closed if the replica is unavailable or stale.
 - A five-minute scheduled task retries pending replication, probes D1 with an actual table read and write, and restores D1 primary only when both D1 and Turso journal backlogs are zero. Only fully synchronized events older than 30 days are eligible for pruning.
 - DGDA import+audit, SSO session create/cleanup/upsert, verification setting+audit, and facility/doctor review+conditional audit now use atomic journal batches.
-- Latest CI run `47580343137` passed the focused failover tests and Wrangler dry-run. It includes D1 read/write quota, Turso outage/retry, duplicate idempotency, atomic batch, and recovery replay coverage.
+- Latest CI run `47580702840` passed the focused failover tests and Wrangler dry-run. It includes D1 read/write quota, Turso outage/retry, duplicate idempotency, atomic batch, and recovery replay coverage.
 
 ## Remaining release gate
 
