@@ -63,7 +63,7 @@ The snapshot checksum implementation was also changed to page through rows order
 ## Progress checkpoint (2026-12-06)
 
 - Failover classifier and read-routing tests passed in GitHub Actions run `47568413512`.
-- Snapshot importer now performs per-table SHA-256 content verification after import in addition to row counts; importer has not yet been executed against any Production database.
+- Snapshot importer was executed against the exact Turso Production database and verified per-table SHA-256 content, row counts, indexes, and foreign keys.
 - The read adapter is not wired into the live Worker and is not deployed.
 - Turso writes are intentionally blocked by the adapter after D1 failover until durable bidirectional synchronization is implemented and tested.
 
@@ -73,8 +73,8 @@ Production D1 remains untouched and is still the rollback source. The Production
 
 ## Snapshot export workflow checkpoint (2026-12-06)
 
-- Added a manual-only GitHub Actions workflow `.github/workflows/medisondhan-production-d1-snapshot-export.yml` on the isolated feature branch. It resolves exactly one Cloudflare D1 database named `medisondhan-prod`, performs `wrangler d1 export --remote`, converts the SQL dump to a SQLite file, runs `PRAGMA integrity_check` and `PRAGMA foreign_key_check`, computes a SHA-256 file hash, records per-table row counts, and uploads a 14-day artifact.
-- The workflow is read-only with respect to D1 and does not contact or write to Turso. It requires the existing `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets. It has not yet been dispatched, so no Production snapshot artifact exists yet.
+- Added a GitHub Actions workflow `.github/workflows/medisondhan-production-d1-snapshot-export.yml` with both `workflow_dispatch` and a feature-branch push trigger. It resolves exactly one Cloudflare D1 database named `medisondhan-prod`, performs `wrangler d1 export --remote`, converts the SQL dump to SQLite, runs integrity and foreign-key checks, computes a SHA-256 file hash, records per-table row counts, and uploads a 14-day artifact.
+- The workflow is read-only with respect to D1. It ran successfully as GitHub Actions run `47575637861` and produced artifact `15955538364`. The subsequent guarded import to the exact Turso Production database succeeded as run `47578212519`; `medisondhan-test` was not touched.
 - Cloudflare documents that a D1 export blocks other database requests while it runs; dispatch this only during a quiet maintenance window. Official command reference: https://developers.cloudflare.com/d1/wrangler-commands/ and https://developers.cloudflare.com/d1/best-practices/import-export-data/.
 
 
@@ -96,7 +96,7 @@ Production D1 remains untouched and is still the rollback source. The Production
 - D1 remains primary. D1 read/write quota exhaustion (including Error 7500) and classified transient failures switch writes/reads to Turso. Turso read failover first drains the pending journal and fails closed if the replica is unavailable or stale.
 - A five-minute scheduled task retries pending replication, probes D1 with an actual table read and write, and restores D1 primary only when both D1 and Turso journal backlogs are zero. Only fully synchronized events older than 30 days are eligible for pruning.
 - DGDA import+audit, SSO session create/cleanup/upsert, verification setting+audit, and facility/doctor review+conditional audit now use atomic journal batches.
-- CI run `47580187500` passed the focused failover tests and Wrangler dry-run. It includes D1 read/write quota, Turso outage/retry, duplicate idempotency, atomic batch, and recovery replay coverage.
+- Latest CI run `47580343137` passed the focused failover tests and Wrangler dry-run. It includes D1 read/write quota, Turso outage/retry, duplicate idempotency, atomic batch, and recovery replay coverage.
 
 ## Remaining release gate
 
