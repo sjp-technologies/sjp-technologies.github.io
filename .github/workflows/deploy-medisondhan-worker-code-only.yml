@@ -48,16 +48,24 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install Worker dependencies
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        run: npm install --no-audit --no-fund
+
       - name: Validate additive Worker routes
         if: steps.changes.outputs.skip_deploy != 'true'
         working-directory: worker
         run: |
           node --check src/index.js
+          node --check src/hybrid-database.js
+          node --check src/write-journal.js
           grep -q 'url.pathname==="/admin/medisondhan-backup"' src/index.js
           grep -q 'url.pathname==="/admin/medisondhan-restore"' src/index.js
           grep -q 'url.pathname==="/health-platform/detail"' src/index.js
           grep -q '^name = "sjp-website-api"$' wrangler.toml
           grep -q 'class_name = "VisitorStore"' wrangler.toml
+          grep -q 'class_name = "MediSondhanWriteJournal"' wrangler.toml
 
       - name: Resolve existing Production D1 binding (read-only list)
         if: steps.changes.outputs.skip_deploy != 'true'
@@ -97,6 +105,17 @@ jobs:
           database_id = "$D1_DATABASE_ID"
           EOF
           grep -q 'database_name = "medisondhan-prod"' wrangler.production-code-only.toml
+
+      - name: Configure Turso Production Worker secret
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN repository secret"; exit 1; }
+          printf '%s' "$TURSO_AUTH_TOKEN" | npx --yes wrangler@4 secret put TURSO_AUTH_TOKEN --config wrangler.production-code-only.toml
 
       - name: Deploy Worker code only — no migrations, no catalogue imports
         if: steps.changes.outputs.skip_deploy != 'true'
