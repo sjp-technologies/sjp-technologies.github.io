@@ -241,9 +241,9 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
   async function probeD1ReadAndWrite() {
     // Recovery is accepted only after both a real read and a harmless,
     // idempotent write succeed. A successful ping alone is insufficient.
-    await d1.prepare("SELECT 1 AS recovery_read_probe").first();
+    await d1.prepare("SELECT COUNT(*) AS recovery_read_probe FROM d1_migrations").first();
     await d1.prepare(APPLIED_DDL).run();
-    await d1.prepare("INSERT OR IGNORE INTO _medisondhan_applied_events(event_id,applied_at) VALUES('__recovery_probe__',?)")
+    await d1.prepare("INSERT INTO _medisondhan_applied_events(event_id,applied_at) VALUES('__recovery_probe__',?) ON CONFLICT(event_id) DO UPDATE SET applied_at=excluded.applied_at")
       .bind(new Date().toISOString()).run();
     return true;
   }
@@ -251,15 +251,27 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
   async function reconcile({ maxEvents = 100 } = {}) {
     const state = await getState();
     if (state.mode === "turso-primary") {
+      // Finish any event whose append survived a Worker crash but whose Turso
+      // apply/ack did not. Turso is the active writer until D1 is reconciled.
+      try { await drainUntil("turso", "__reconcile_probe__", maxEvents); } catch { return getState(); }
       try {
         await probeD1ReadAndWrite();
         await drainUntil("d1", "__reconcile_probe__", maxEvents);
-        await drainUntil("turso", "__reconcile_probe__", maxEvents);
         const refreshed = await getState();
         if (refreshed.pendingD1 === 0 && refreshed.pendingTurso === 0) {
           await setMode("d1-primary", "D1 read/write probes passed and bidirectional journal backlog is zero");
         }
       } catch {}
+      return getState();
+    }
+    // D1 is primary: recover any append left unfinished by a terminated
+    // Worker, then mirror the same ordered journal into Turso.
+    try {
+      await drainUntil("d1", "__reconcile_probe__", maxEvents);
+    } catch (error) {
+      if (!isFailoverError(error)) return getState();
+      await setMode("turso-primary", classifyD1FailoverError(error).reason);
+      try { await drainUntil("turso", "__reconcile_probe__", maxEvents); } catch {}
       return getState();
     }
     try { await drainUntil("turso", "__reconcile_probe__", maxEvents); } catch {}
