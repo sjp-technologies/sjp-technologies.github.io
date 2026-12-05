@@ -27,3 +27,13 @@ The peer-reviewed BDMedData article (Scientific Data, published 14 Nov 2026) des
 - Schema supports brand, manufacturer, strength, dosage form, registration number and multilingual aliases.
 - Regulatory code, active-ingredient composition, product category and source record identity are now represented in schema.
 - No bulk medicine catalogue has been imported yet. All current product examples remain isolated development seed data and must not be treated as a populated alternatives catalogue.
+
+
+## Public source presentation and competitor neutrality
+
+- Preserve complete source provenance, original URLs, access dates and evidence notes in the internal record and audit trail.
+- Do not display competitor catalogue names, logos, promotional links or branded source labels in public MediSondhan product details. This includes third-party medicine directories used only as internal cross-checks.
+- Public-facing source links may point to DGDA/DGHS official records, official government documents, and the relevant manufacturer's approved product information or leaflet.
+- If a product identity is supported by internal cross-checking but there is no suitable public official/manufacturer document, use a neutral note such as “MediSondhan-এর সম্পাদকীয় যাচাই রেকর্ডে সংরক্ষিত”; do not invent a DGDA source or imply official registration.
+- Keep product-identity verification separate from DGDA registration matching. `registry_match_status='not_checked'` remains explicit until an exact official product-level record is matched.
+- This presentation rule does not permit deleting or falsifying internal provenance. The full source trail remains available to authorized reviewers for audit.
