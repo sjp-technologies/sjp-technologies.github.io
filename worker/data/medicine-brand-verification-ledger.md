@@ -374,3 +374,22 @@ Production deployment and live API verification for migration 0086 must be marke
 - Production code-only workflow 47536838789: completed successfully, deploying the detail API fields.
 - Read-only production acceptance workflow 47537043446: completed successfully. It queried the live Paracetamol detail API and confirmed all eight expected 500 mg tablet brands are present, and each contains adult dose, child dose, pregnancy/lactation note, mechanism, therapeutic class, side effects, cautions, warnings, contraindications and interactions in English. It also confirmed pregnancy category remains `Not classified` and registry status remains `not_checked` (no unsupported DGDA claim).
 - Therefore the eight Paracetamol brands are now live-published with the requested English detail fields. The two pending Paracetamol candidates (Nipa and Cetam) remain private; plain Depol 500 mg remains rejected/misclassified.
+
+
+## Corrected live catalog checkpoint — 2026-12-05 (after migration 0086)
+The previous historical checkpoint tables are superseded by the live production acceptance record below.
+
+### Paracetamol locked roster (11)
+- Product identity verified and live-published: 8 — Napa, Pamix, Ace, Fast, Xcel, Reset, Renova, Fap (all 500 mg tablets).
+- Pending: 2 — Nipa 500 mg tablet (MedEx exact product listing not found; MIMS product-level listing not found in reviewed catalogue; third-party/DIMS/RxAI listings are corroboration only), Cetam 500 mg tablet (MedEx and DIMS exact product listings agree, but MIMS does not list Cetam as an individual product in its Available Brands; MIMS generic monograph is not treated as brand-level confirmation).
+- Rejected/misclassified: 1 — plain Depol 500 mg Paracetamol candidate; do not merge with Depol Extended 665 mg ER or Depol Extra Paracetamol 500 mg + Caffeine 65 mg.
+- DGDA registry match for the eight published products remains `not_checked`; product identity verification is not a DGDA registration claim.
+
+### Cetirizine candidate verification
+- Alatrol 10 mg Tablet — MIMS + MedEx exact brand/product match; Square manufacturer corroboration. Approved for publication.
+- Alatin 10 mg Tablet — MIMS + MedEx exact brand/product match. Approved for publication.
+- Acitrin 10 mg Tablet — MIMS + MedEx exact brand/product match; ACI manufacturer product list/PDF corroboration. Approved for publication.
+- All three records include English adult/child dose guidance, pregnancy/lactation note, mechanism, therapeutic class, indications, adverse effects, cautions, warnings, contraindications, interactions and price/pack reference. Pregnancy category is `Not classified`; DGDA registry match is `not_checked`.
+
+### Migration 0087
+`worker/migrations/0087_publish_cetam_and_cetirizine_verified_brands.sql` stages the Cetam and three Cetirizine products. Cetam is intentionally left pending under the stricter MedEx + MIMS brand-level policy; it is not included in migration 0087's publish batch. Nipa remains private/pending. Do not count migration 0087 as production-published until deployment and live API acceptance succeed.
