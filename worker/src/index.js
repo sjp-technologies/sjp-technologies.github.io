@@ -287,11 +287,11 @@ export default {
         statements.push(db.prepare("INSERT INTO medicine_registry_staging(registry_code,display_name,concept_class,source_name,owner_name,concept_reference_url,source_url,raw_concept_json,import_status,imported_at) VALUES(?,?,?,?,?,?,?,?, 'pending_review',?) ON CONFLICT(registry_code) DO UPDATE SET display_name=excluded.display_name,concept_class=excluded.concept_class,source_name=excluded.source_name,owner_name=excluded.owner_name,concept_reference_url=excluded.concept_reference_url,source_url=excluded.source_url,raw_concept_json=excluded.raw_concept_json,imported_at=excluded.imported_at WHERE medicine_registry_staging.import_status='pending_review'")
           .bind(code,display,conceptClass,source,owner,reference,sourceUrl,JSON.stringify(c),now));
       }
-      if(statements.length)await db.batch(statements);
+      statements.push(db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)")
+        .bind("owner","DGDA_REGISTRY_PAGE_IMPORTED","medicine_registry_staging","page:"+page,JSON.stringify({received:concepts.length,staged:statements.length,skipped,sourceUrl})));
+      await db.batch(statements);
       const count=await db.prepare("SELECT COUNT(*) AS total FROM medicine_registry_staging").first();
       const pending=await db.prepare("SELECT COUNT(*) AS total FROM medicine_registry_staging WHERE import_status='pending_review'").first();
-      await db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)")
-        .bind("owner","DGDA_REGISTRY_PAGE_IMPORTED","medicine_registry_staging","page:"+page,JSON.stringify({received:concepts.length,staged:statements.length,skipped,total:count?.total||0,pending:pending?.total||0,sourceUrl})).run();
       return json({ok:true,source:"DGHS OCL / DGDA Registered Drugs ValueSet",page,limit,received:concepts.length,staged:statements.length,skipped,totalStaged:count?.total||0,pendingReview:pending?.total||0,nextPage:concepts.length===limit?page+1:null,publiclyVisible:false,message:"সব রেকর্ড pending_review অবস্থায় রাখা হয়েছে; কোনো বিকল্প ব্র্যান্ড পাবলিক সার্চে প্রকাশ করা হয়নি।"},200,request);
     }catch(e){console.error("DGDA registry import failed",e);return json({error:"Registry import failed",detail:String(e?.message||e).slice(0,300)},502,request)}
   }
@@ -337,9 +337,11 @@ export default {
       const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
       const hash=[...digest].map(b=>b.toString(16).padStart(2,"0")).join("");
       const now=new Date(),expiresAt=new Date(now.getTime()+8*60*60*1000).toISOString();
-      await db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)").run();
-      await db.prepare("DELETE FROM medisondhan_sso_sessions WHERE expires_at<=?").bind(now.toISOString()).run();
-      await db.prepare("INSERT INTO medisondhan_sso_sessions(token_hash,expires_at,created_at,scope) VALUES(?,?,?,'medisondhan-dev-admin')").bind(hash,expiresAt,now.toISOString()).run();
+      await db.batch([
+        db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)"),
+        db.prepare("DELETE FROM medisondhan_sso_sessions WHERE expires_at<=?").bind(now.toISOString()),
+        db.prepare("INSERT INTO medisondhan_sso_sessions(token_hash,expires_at,created_at,scope) VALUES(?,?,?,'medisondhan-dev-admin') ON CONFLICT(token_hash) DO UPDATE SET expires_at=excluded.expires_at,created_at=excluded.created_at,scope=excluded.scope").bind(hash,expiresAt,now.toISOString())
+      ]);
       return json({ok:true,token,expiresIn:28800,scope:"medisondhan-dev-admin"},200,request);
     }catch(e){return json({error:"Central Admin session verification failed",detail:"Stage: "+loginStage+"; "+String(e?.message||e).slice(0,180)},502,request)}
   }
@@ -354,8 +356,10 @@ export default {
         let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
         if(typeof body.enabled!=="boolean")return json({error:"enabled must be true or false"},400,request);
         const before=await verificationAccessEnabled(db),now=new Date().toISOString(),value=body.enabled?"true":"false";
-        await db.prepare("INSERT INTO admin_settings(setting_key,setting_value,updated_at,updated_by) VALUES('medisondhan_verification_enabled',?,?, 'owner') ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=excluded.updated_at,updated_by=excluded.updated_by").bind(value,now).run();
-        await db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","VERIFICATION_ACCESS_CHANGED","admin_settings","medisondhan_verification_enabled",JSON.stringify({enabled:before}),JSON.stringify({enabled:body.enabled,updatedAt:now})).run();
+        await db.batch([
+          db.prepare("INSERT INTO admin_settings(setting_key,setting_value,updated_at,updated_by) VALUES('medisondhan_verification_enabled',?,?, 'owner') ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=excluded.updated_at,updated_by=excluded.updated_by").bind(value,now),
+          db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","VERIFICATION_ACCESS_CHANGED","admin_settings","medisondhan_verification_enabled",JSON.stringify({enabled:before}),JSON.stringify({enabled:body.enabled,updatedAt:now}))
+        ]);
       }
       const enabled=await verificationAccessEnabled(db);
       return json({ok:true,enabled},200,request);
@@ -411,9 +415,11 @@ export default {
       const now=new Date().toISOString();
       const before=JSON.stringify({verification_status:current.verification_status,source_refs:oldRefs});
       const after=JSON.stringify({verification_status:decision,source_refs:refs,review_note:note,reviewed_at:now});
-      const update=await db.prepare("UPDATE "+table+" SET verification_status=?,source_refs_json=?,last_verified_at=?,updated_at=?,updated_by='owner',data_version=data_version+1 WHERE id=? AND verification_status='pending_review'").bind(decision,JSON.stringify(refs),decision==="verified"?now:null,now,id).run();
-      if(Number(update.meta?.changes||0)!==1)return json({error:"Record changed during review; reload the queue"},409,request);
-      await db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner",decision==="verified"?"RECORD_VERIFIED":"RECORD_REJECTED",table,id,before,after).run();
+      const reviewResults=await db.batch([
+        db.prepare("UPDATE "+table+" SET verification_status=?,source_refs_json=?,last_verified_at=?,updated_at=?,updated_by='owner',data_version=data_version+1 WHERE id=? AND verification_status='pending_review'").bind(decision,JSON.stringify(refs),decision==="verified"?now:null,now,id),
+        db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM "+table+" WHERE id=? AND verification_status=? AND updated_at=?)").bind("owner",decision==="verified"?"RECORD_VERIFIED":"RECORD_REJECTED",table,id,before,after,id,decision,now)
+      ]);
+      if(Number(reviewResults[0]?.meta?.changes||0)!==1)return json({error:"Record changed during review; reload the queue"},409,request);
       return json({ok:true,id,entityType:table,verification_status:decision,sourceCount:refs.length,reviewedAt:now},200,request);
     }catch(e){return json({error:"Record review failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
