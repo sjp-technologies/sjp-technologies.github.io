@@ -98,7 +98,11 @@ export default {
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
   if(url.pathname==="/health-platform/diagnostics"&&request.method==="GET"){
     if(!env.MEDISONDHAN_DB)return json({ok:false,error:"D1 binding missing"},503,request);
+    let diagnosticStage="connection";
     try{
+      const ping=await env.MEDISONDHAN_DB.prepare("SELECT 1 AS db_connected").first();
+      if(Number(ping?.db_connected)!==1)throw new Error("Database ping returned an unexpected result");
+      diagnosticStage="list_tables";
       const tables=await env.MEDISONDHAN_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
       const expected=["facilities","doctors","diagnostic_tests","medicines","medicine_brands","health_articles","emergency_services","search_index","admin_users","audit_logs"];
       const found=(tables.results||[]).map(x=>x.name);
@@ -136,7 +140,7 @@ export default {
       const indexRows=await env.MEDISONDHAN_DB.prepare("SELECT entity_type,COUNT(*) AS count FROM search_index GROUP BY entity_type ORDER BY entity_type").all();
       const searchIndex={total:(indexRows.results||[]).reduce((sum,row)=>sum+Number(row.count||0),0),byEntityType:Object.fromEntries((indexRows.results||[]).map(row=>[row.entity_type,Number(row.count)]))};
       return json({ok:missing.length===0,tableCount:found.length,tables:found,missing,geography,dataInventory:inventory,searchIndex},200,request);
-    }catch(e){console.error("MediSondhan D1 diagnostics failed",e);return json({ok:false,error:"D1 diagnostics failed",detail:String(e?.message||e).slice(0,300)},502,request)}
+    }catch(e){console.error("MediSondhan D1 diagnostics failed",diagnosticStage,e);return json({ok:false,error:"D1 diagnostics failed",stage:diagnosticStage,detail:String(e?.message||e).slice(0,300),code:e?.code||e?.cause?.code||null},502,request)}
   }
   // MediSondhan has its own Durable Object namespace so its visitor counts
   // remain separate from the SJP TECHNOLOGIES main website.
