@@ -206,10 +206,22 @@ async function main() {
   if (targetRole === "development") {
     // Existing development-only path for disposable test databases.
   } else if (targetRole === "production-import") {
-    const expectedUrl = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
-    if (targetUrl !== expectedUrl) {
-      throw new Error("Refusing Production import: TURSO_DATABASE_URL is not the exact medisondhan-prod endpoint");
+    const expectedHost = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+    let parsed;
+    try { parsed = new URL(targetUrl.trim()); } catch {
+      throw new Error("Refusing Production import: TURSO_DATABASE_URL is not a valid URL");
     }
+    // Accept the supported libsql:// and https:// URL forms, but pin the
+    // hostname exactly so the existing medisondhan-test database can never
+    // be selected accidentally. Ignore only harmless surrounding whitespace
+    // and a trailing slash; reject paths, credentials, query strings and hashes.
+    if (!["libsql:", "https:"].includes(parsed.protocol) ||
+        parsed.hostname.toLowerCase() !== expectedHost ||
+        !["", "/"].includes(parsed.pathname) ||
+        parsed.username || parsed.password || parsed.search || parsed.hash) {
+      throw new Error("Refusing Production import: configured Turso host/protocol is not the exact medisondhan-prod endpoint (configured host: " + parsed.hostname + ")");
+    }
+    targetUrl = parsed.protocol + "//" + parsed.host;
     if (process.env.ALLOW_PRODUCTION_SNAPSHOT_IMPORT !== "YES_IMPORT_MEDISONDHAN_PROD_SNAPSHOT") {
       throw new Error("Refusing Production import: explicit one-run approval flag is missing");
     }
@@ -222,7 +234,7 @@ async function main() {
   const target = createClient({ url: targetUrl, authToken, intMode: "bigint" });
   try {
     const report = await importSqliteSnapshot(source, target);
-    console.log("PASS: SQLite snapshot imported into disposable Turso development database");
+    console.log("PASS: SQLite snapshot imported into the explicitly pinned Turso target.");
     console.log(JSON.stringify(report, null, 2));
   } finally {
     source.close();
