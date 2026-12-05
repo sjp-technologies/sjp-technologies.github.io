@@ -73,14 +73,14 @@ function fakeD1({ quota = false } = {}) {
       get args() { return args; },
       bind(...values) { args = values; return this; },
       async run() {
-        if (sql.includes("INSERT OR IGNORE INTO _medisondhan_applied_events")) applied.add("__recovery_probe__");
+        if (sql.includes("_medisondhan_applied_events") && sql.includes("__recovery_probe__")) applied.add("__recovery_probe__");
         return { success:true, meta:{changes:0,rows_read:0,rows_written:0} };
       },
       async first() {
         if (sql.includes("SELECT event_id FROM _medisondhan_applied_events")) {
           return applied.has(args[0]) ? { event_id:args[0] } : null;
         }
-        if (sql.includes("SELECT 1 AS recovery_read_probe")) return { recovery_read_probe:1 };
+        if (sql.includes("recovery_read_probe")) return { recovery_read_probe:103 };
         return null;
       },
       async all() { return { success:true,results:[] }; }
