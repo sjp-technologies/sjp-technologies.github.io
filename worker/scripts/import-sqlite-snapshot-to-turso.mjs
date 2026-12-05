@@ -15,6 +15,28 @@ async function scalar(client, sql, args = []) {
   const result = await client.execute({ sql, args });
   return result.rows?.[0]?.[0] ?? 0;
 }
+
+function canonicalValue(value) {
+  if (typeof value === "bigint") return { type: "bigint", value: value.toString() };
+  if (value instanceof Uint8Array) return { type: "blob", value: Array.from(value) };
+  if (value instanceof ArrayBuffer) return { type: "blob", value: Array.from(new Uint8Array(value)) };
+  if (value === null || value === undefined) return { type: "null" };
+  if (typeof value === "number" && !Number.isFinite(value)) return { type: "number", value: String(value) };
+  return { type: typeof value, value };
+}
+
+async function tableChecksum(client, tableName, columns) {
+  const selected = columns.map(quoteIdentifier).join(",");
+  const result = await client.execute("SELECT " + selected + " FROM " + quoteIdentifier(tableName));
+  const encodedRows = (result.rows || []).map((row) =>
+    JSON.stringify(columns.map((_, index) => canonicalValue(Array.isArray(row) ? row[index] : row[columns[index]])))
+  );
+  // Sort canonical row encodings so checksum does not depend on SQLite row order.
+  encodedRows.sort();
+  const bytes = new TextEncoder().encode(encodedRows.join("\\n"));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 async function executeBatched(tx, statements, chunkSize) {
   for (let offset = 0; offset < statements.length; offset += chunkSize) {
     await tx.batch(statements.slice(offset, offset + chunkSize));
@@ -119,6 +141,7 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
   }
 
   const targetCounts = {};
+  const tableChecksums = {};
   for (const item of tables) {
     const tableName = String(item[1]);
     const count = await scalar(target, "SELECT COUNT(*) FROM " + quoteIdentifier(tableName));
@@ -126,6 +149,14 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
     if (targetCounts[tableName] !== tableCounts[tableName]) {
       throw new Error("Row-count mismatch for " + tableName + ": source=" + tableCounts[tableName] + ", target=" + targetCounts[tableName]);
     }
+    const info = resultRows(await source.execute("PRAGMA table_xinfo(" + quoteLiteral(tableName) + ")"));
+    const columns = info.filter((column) => Number(column[6] || 0) === 0).map((column) => String(column[1]));
+    const sourceChecksum = await tableChecksum(source, tableName, columns);
+    const targetChecksum = await tableChecksum(target, tableName, columns);
+    if (sourceChecksum !== targetChecksum) {
+      throw new Error("SHA-256 row checksum mismatch for " + tableName + ": source=" + sourceChecksum + ", target=" + targetChecksum);
+    }
+    tableChecksums[tableName] = sourceChecksum;
   }
 
   return {
@@ -134,6 +165,8 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
     views: views.length,
     triggers: triggers.length,
     rowCounts: tableCounts,
+    tableChecksums,
+    checksumAlgorithm: "SHA-256 over sorted canonical row encodings",
     totalRows: Object.values(tableCounts).reduce((sum, count) => sum + count, 0),
     foreignKeyErrors: 0,
   };
