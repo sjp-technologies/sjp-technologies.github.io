@@ -202,8 +202,19 @@ async function main() {
   if (!sourcePath || !targetUrl || !authToken) {
     throw new Error("SOURCE_SQLITE_PATH, TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required");
   }
-  if (process.env.TURSO_TARGET_ROLE !== "development") {
-    throw new Error("Refusing import: set TURSO_TARGET_ROLE=development only for a disposable dev database");
+  const targetRole = process.env.TURSO_TARGET_ROLE;
+  if (targetRole === "development") {
+    // Existing development-only path for disposable test databases.
+  } else if (targetRole === "production-import") {
+    const expectedUrl = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+    if (targetUrl !== expectedUrl) {
+      throw new Error("Refusing Production import: TURSO_DATABASE_URL is not the exact medisondhan-prod endpoint");
+    }
+    if (process.env.ALLOW_PRODUCTION_SNAPSHOT_IMPORT !== "YES_IMPORT_MEDISONDHAN_PROD_SNAPSHOT") {
+      throw new Error("Refusing Production import: explicit one-run approval flag is missing");
+    }
+  } else {
+    throw new Error("Refusing import: TURSO_TARGET_ROLE must be development or production-import");
   }
 
   const { createClient } = await import("@libsql/client");
