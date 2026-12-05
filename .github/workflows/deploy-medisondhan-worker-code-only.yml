@@ -136,7 +136,25 @@ jobs:
               if (brand.pregnancy_category !== "Not classified") throw new Error(name + " pregnancy category must remain Not classified unless a formal category is sourced");
               if (brand.registry_match_status !== "not_checked") throw new Error(name + " must not imply DGDA registry verification");
             }
-            console.log("PASS: Worker healthy; admin routes protected; all 8 verified Paracetamol products expose required English detail fields.");
+            const cetirizineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-cetirizine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!cetirizineResponse.ok) throw new Error("Live Cetirizine detail request failed: HTTP " + cetirizineResponse.status);
+            const cetirizinePayload = await cetirizineResponse.json();
+            const cetirizineBrands = cetirizinePayload.record?.verified_brands || [];
+            for (const name of ["Alatrol","Alatin","Acitrin"]) {
+              const brand = cetirizineBrands.find(x => x.brand_name_en === name && x.strength === "10 mg" && x.dosage_form === "Tablet");
+              if (!brand) throw new Error("Verified Cetirizine brand missing from detail API: " + name);
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key);
+              }
+              if (brand.pregnancy_category !== "Not classified" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const cetirizineSearch = await fetch(BASE + "/health-platform/search?q=Alatrol&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!cetirizineSearch.ok || !((await cetirizineSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-cetirizine")) throw new Error("Alatrol brand search did not resolve to the Cetirizine generic");
+            for (const name of ["Nipa","Cetam"]) {
+              const pendingSearch = await fetch(BASE + "/health-platform/search?q=" + encodeURIComponent(name) + "&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+              if (!pendingSearch.ok || ((await pendingSearch.json()).results || []).some(x => x.entity_type === "medicine" && (x.alternatives || []).some(b => b.brand_name_en === name))) throw new Error("Pending brand became publicly searchable: " + name);
+            }
+            console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol and 3 Cetirizine products expose required English detail fields; pending Nipa/Cetam remain hidden.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
