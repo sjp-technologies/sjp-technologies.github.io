@@ -101,11 +101,12 @@ function fakeD1({ quota = false } = {}) {
   };
 }
 
-function fakeTursoClient() {
+function fakeTursoClient({ unavailable = false } = {}) {
   const applied = new Set();
   const writes = [];
   return {
     async execute(input) {
+      if (unavailable) throw new Error("Turso service unavailable");
       const sql = typeof input === "string" ? input : input.sql;
       const args = typeof input === "string" ? [] : input.args || [];
       if (sql.includes("SELECT event_id FROM _medisondhan_applied_events")) {
@@ -114,6 +115,7 @@ function fakeTursoClient() {
       return { columns:[],rows:[],rowsAffected:0 };
     },
     async batch(statements) {
+      if (unavailable) throw new Error("Turso service unavailable");
       const eventId = statements[0].args[0];
       if (applied.has(eventId)) throw new Error("UNIQUE constraint failed: _medisondhan_applied_events.event_id");
       applied.add(eventId);
@@ -121,13 +123,14 @@ function fakeTursoClient() {
       return statements.map(()=>({columns:[],rows:[],rowsAffected:1,rowsRead:0,rowsWritten:1}));
     },
     close() {},
-    applied, writes
+    applied, writes,
+    setUnavailable(value) { unavailable = value; }
   };
 }
 
-function setup({ quota = false } = {}) {
+function setup({ quota = false, tursoUnavailable = false } = {}) {
   const d1 = fakeD1({ quota });
-  const turso = fakeTursoClient();
+  const turso = fakeTursoClient({ unavailable:tursoUnavailable });
   const journal = fakeJournalBinding();
   const env = {
     MEDISONDHAN_DB:d1,
@@ -187,6 +190,26 @@ test("D1 Error 7500 moves writes to Turso and recovery waits for replay", async 
   assert.equal(state.pendingD1, 0);
   assert.equal(state.pendingTurso, 0);
   assert.equal(d1.writes.length, 1);
+});
+
+
+test("Turso outage leaves D1-committed journal events pending and retries automatically", async () => {
+  const { db,turso,journal } = setup({ tursoUnavailable:true });
+  const result = await db.prepare("INSERT INTO facilities(id) VALUES(?)").bind("facility-5").run();
+  assert.equal(result.meta.changes, 1);
+  let state = await (await journal.get("journal-test").fetch(new Request("https://journal/state"))).json();
+  assert.equal(state.pendingD1, 0);
+  assert.equal(state.pendingTurso, 1);
+
+  await db.reconcile({ maxEvents:100 });
+  state = await (await journal.get("journal-test").fetch(new Request("https://journal/state"))).json();
+  assert.equal(state.pendingTurso, 1);
+
+  turso.setUnavailable(false);
+  await db.reconcile({ maxEvents:100 });
+  state = await (await journal.get("journal-test").fetch(new Request("https://journal/state"))).json();
+  assert.equal(state.pendingTurso, 0);
+  assert.equal(state.synchronized, 1);
 });
 
 test("Idempotency-Key prevents duplicate journal application", async () => {
