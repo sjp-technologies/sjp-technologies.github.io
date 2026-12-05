@@ -36,9 +36,9 @@ The journal/replay mechanism must handle inserts, updates, deletes, audit rows, 
 
 - [x] Create an isolated feature branch from the current Production branch.
 - [x] Audit the current Worker: it directly uses the D1 binding at many call sites; the existing libSQL compatibility adapter and snapshot importer are present only on a separate migration branch and are not wired into the Production Cloudflare Worker.
-- [ ] Add a narrow D1 quota/transient-error classifier and unit tests.
-- [ ] Add a D1-compatible routing adapter with tests for read, write, batch, and non-failover errors.
-- [ ] Implement the durable journal and bidirectional idempotent replay.
+- [x] Add a narrow D1 quota/transient-error classifier and unit tests (CI passed).
+- [x] Add a request-scoped D1-primary/Turso-read fallback adapter; tests confirm healthy D1 reads, quota-triggered Turso reads, and non-quota errors do not switch. Writes deliberately fail closed while synchronization is not ready.
+- [ ] Implement the durable journal and bidirectional idempotent replay (not yet implemented; required before any Turso write failover).
 - [ ] Add a checksum-verified initial Production D1 snapshot import into the existing Turso Production database without dropping or resetting it.
 - [ ] Reconcile table counts, row checksums, foreign keys, indexes, triggers, and critical MediSondhan API responses.
 - [ ] Add automated recovery probes and scheduled retry/reconciliation.
@@ -46,6 +46,12 @@ The journal/replay mechanism must handle inserts, updates, deletes, audit rows, 
 - [ ] Enable the adapter in a non-production test environment first.
 - [ ] Enable Production only after every gate above passes; retain D1 as rollback source.
 
+## Progress checkpoint (2026-12-06)
+
+- Failover classifier and read-routing tests passed in GitHub Actions run `47568413512`.
+- The read adapter is not wired into the live Worker and is not deployed.
+- Turso writes are intentionally blocked by the adapter after D1 failover until durable bidirectional synchronization is implemented and tested.
+
 ## Current deployment state
 
-Production remains on the existing Cloudflare Worker + D1 binding. No Production Worker configuration, D1 data, or Turso Production data is changed by creating this branch or this plan.
+Production remains on the existing Cloudflare Worker + D1 binding. No Production Worker configuration, D1 data, or Turso Production data is changed by this branch.
