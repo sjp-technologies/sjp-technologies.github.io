@@ -295,3 +295,29 @@ Sources reviewed in this pass:
 | **Total** | **19** | **7** | **11** | **1** |
 
 Depol's plain Paracetamol 500 mg candidate remains rejected/misclassified; Depol Extended 665 mg ER and Depol Extra (Paracetamol 500 mg + Caffeine 65 mg) are separate product identities. The next task remains to close the three pending Paracetamol candidates using manufacturer/primary-registry evidence before advancing to the next generic. Do not publish Fap, Nipa or Cetam based only on third-party catalogues.
+
+
+## Updated evidence policy and expanded brand details — 2026-12-05
+
+The user's clarified source policy supersedes earlier manufacturer-only publication blockers:
+- MedEx and MIMS Bangladesh are accepted as principal trusted references for product identity: brand, generic/active ingredient, strength, dosage form and manufacturer.
+- When MedEx and MIMS agree on those identity fields, publish the product as product-identity verified. DGDA registration matching remains a separate field and stays `not_checked` until the official registry product concept is matched.
+- Manufacturer sources are useful corroboration, but their absence alone is not a publication blocker when MedEx and MIMS agree.
+- Conflicting product identity or ambiguous formulation remains pending. Different strengths, extended-release products and combination products must remain separate.
+
+### Fap 500 mg — product identity verified; production deployment pending
+- MedEx identifies Fap as Paracetamol 500 mg Tablet by Beacon Pharmaceuticals PLC, unit price ৳0.70, strip price ৳7.00, pack 50 x 10 tablets ৳350. It includes indications, mechanism, dosage, side effects, precautions and pregnancy/lactation text: https://medex.com.bd/brands/23396/fap-500-mg-tablet
+- MIMS Bangladesh independently identifies FAP-500 as Paracetamol 500 mg tablet by Beacon Pharmaceuticals PLC and lists pack 10 x 20 at Tk 160, with prescribing information: https://mimsbangladesh.com/brands/fap-500
+- Product identity fields agree across MedEx and MIMS; therefore Fap is now `verified` for product identity. This is not a DGDA registration claim; `registry_match_status='not_checked'`.
+- Price discrepancy is retained transparently: MedEx current listing gives ৳0.70/unit and 50x10 ৳350, while MIMS lists 10x20 Tk160 (৳0.80/unit). The MedEx value is the primary displayed reference price; both sources are retained for recheck.
+- A new migration, `0085_publish_fap_paracetamol_500_and_extend_brand_details.sql`, was committed as `a651878bbef99322284252b691b0159b313b6f73`. It publishes Fap, records price and source provenance, and adds structured fields for pack price, age limit, pregnancy category, mechanism, effectiveness and approved uses. The formal Pregnancy Category is `Not classified` because neither product page provides a letter category; the separate pregnancy note preserves the clinical text.
+- Worker API commit `89672a6e4b6cd72b50cf64b93a92c685d4d010f0` exposes the expanded brand fields. Frontend commit `36fc3f629ff82345261f202e2966baf7c623e0eb` adds a selected-brand detail view with price, adult/child dose, age, pregnancy category, efficacy, mechanism, uses, side effects, cautions and source links.
+- Do not count Fap as live/public until the production migration and Worker deployment succeed and the public search check confirms it.
+
+### Next unresolved Paracetamol candidates
+- Nipa: MedEx/MIMS exact dual-source identity match still needs to be retrieved and checked. Keep pending until both agree.
+- Cetam: MedEx listing is confirmed; retrieve exact MIMS entry before deciding. Keep pending until both agree.
+- Depol plain 500 mg remains rejected/misclassified unless MedEx and MIMS both show a plain Paracetamol 500 mg product. Depol Extended 665 mg ER and Depol Extra (Paracetamol 500 mg + Caffeine 65 mg) remain separate products.
+
+### Expanded medicine-brand data contract
+Every published brand detail should expose, when source-supported: unit price, pack size/price and price date/source; adult dose; child dose; approved age range; pregnancy category (exactly `Not classified` when no formal category is provided); pregnancy/lactation note; effectiveness; mechanism; approved uses; side effects; cautions; manufacturer; strength/form; and source references. Missing clinical values remain blank/pending rather than invented. Dose and age statements are source-prescribing information, not personalised advice.
