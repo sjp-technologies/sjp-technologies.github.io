@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /**
  * Copy a restored SQLite snapshot into an EMPTY Turso development database.
  * This script never creates, drops, or resets a remote database.
@@ -25,17 +27,38 @@ function canonicalValue(value) {
   return { type: typeof value, value };
 }
 
-export async function tableChecksum(client, tableName, columns) {
+export async function tableChecksum(client, tableName, columns, { pageSize = 500 } = {}) {
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 5000) {
+    throw new RangeError("checksum pageSize must be between 1 and 5000");
+  }
+  if (!columns.length) return createHash("sha256").digest("hex");
   const selected = columns.map(quoteIdentifier).join(",");
-  const result = await client.execute("SELECT " + selected + " FROM " + quoteIdentifier(tableName));
-  const encodedRows = (result.rows || []).map((row) =>
-    JSON.stringify(columns.map((_, index) => canonicalValue(Array.isArray(row) ? row[index] : row[columns[index]])))
-  );
-  // Sort canonical row encodings so checksum does not depend on SQLite row order.
-  encodedRows.sort();
-  const bytes = new TextEncoder().encode(encodedRows.join("\\n"));
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const orderBy = columns.map(quoteIdentifier).join(",");
+  const table = quoteIdentifier(tableName);
+  const hash = createHash("sha256");
+  let offset = 0;
+  while (true) {
+    const result = await client.execute({
+      sql: "SELECT " + selected + " FROM " + table + " ORDER BY " + orderBy + " LIMIT ? OFFSET ?",
+      args: [pageSize, offset],
+    });
+    const rows = result.rows || [];
+    for (const row of rows) {
+      const encoded = JSON.stringify(columns.map((_, index) =>
+        canonicalValue(Array.isArray(row) ? row[index] : row[columns[index]])
+      ));
+      // Length-prefix each row to avoid delimiter ambiguity; stream directly
+      // into SHA-256 so large tables do not require retaining every row.
+      const bytes = Buffer.from(encoded, "utf8");
+      const length = Buffer.allocUnsafe(8);
+      length.writeBigUInt64BE(BigInt(bytes.length));
+      hash.update(length);
+      hash.update(bytes);
+    }
+    offset += rows.length;
+    if (rows.length < pageSize) break;
+  }
+  return hash.digest("hex");
 }
 async function executeBatched(tx, statements, chunkSize) {
   for (let offset = 0; offset < statements.length; offset += chunkSize) {
