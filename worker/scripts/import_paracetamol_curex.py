@@ -52,6 +52,23 @@ for tr in table.find_all("tr"):
     records.append((ident,name,company,form,strength,category,json.dumps(refs,ensure_ascii=False),detail))
 if len(records)!=491:
     raise SystemExit(f"Expected 491 Curex product rows, parsed {len(records)}; no import performed.")
+# Keep the manually reviewed locked roster in canonical rows only. The Curex
+# copies below are duplicates of existing verified or explicitly pending records.
+canonical = {
+    ("napa", "500 mg", "tablet"),
+    ("pamix", "500 mg", "tablet"),
+    ("ace", "500 mg", "tablet"),
+    ("fast", "500 mg", "tablet"),
+    ("xcel", "500 mg", "tablet"),
+    ("reset", "500 mg", "tablet"),
+    ("renova", "500 mg", "tablet"),
+    ("fap", "500 mg", "tablet"),
+    ("nipa", "500 mg", "tablet"),
+    ("cetam", "500 mg", "tablet"),
+}
+records = [r for r in records if (r[1].casefold(), r[4].casefold(), r[3].casefold()) not in canonical]
+if len(records)!=481:
+    raise SystemExit(f"Expected 481 non-canonical Curex rows after excluding 10 locked products, got {len(records)}.")
 lines=[]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(
@@ -65,4 +82,4 @@ lines += [
 ]
 
 with open("paracetamol-curex-import.sql","w",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
-print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"verification_status":"pending_review","reason":"Curex discovery listing alone is not sufficient product verification","sql_file":"paracetamol-curex-import.sql"},ensure_ascii=False))
+print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"canonical_products_excluded":10,"verification_status":"pending_review","reason":"Curex discovery listing alone is not sufficient product verification","sql_file":"paracetamol-curex-import.sql"},ensure_ascii=False))
