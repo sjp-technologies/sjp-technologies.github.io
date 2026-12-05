@@ -64,7 +64,7 @@ jobs:
       - name: Import into exact Turso Production DB (empty-target guard + full verification)
         env:
           SOURCE_SQLITE_PATH: snapshot/medisondhan-production.sqlite
-          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_DATABASE_URL: libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_TARGET_ROLE: production-import
           ALLOW_PRODUCTION_SNAPSHOT_IMPORT: YES_IMPORT_MEDISONDHAN_PROD_SNAPSHOT
