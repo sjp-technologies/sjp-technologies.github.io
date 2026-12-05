@@ -1,0 +1,11 @@
+{
+  "name": "sjp-website-api-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/*.test.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.15"
+  }
+}
