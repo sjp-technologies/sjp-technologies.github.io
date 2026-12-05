@@ -38,25 +38,25 @@ The journal/replay mechanism must handle inserts, updates, deletes, audit rows, 
 - [x] Audit the current Worker: it directly uses the D1 binding at many call sites; the existing libSQL compatibility adapter and snapshot importer are present only on a separate migration branch and are not wired into the Production Cloudflare Worker.
 - [x] Add a narrow D1 quota/transient-error classifier and unit tests (CI passed).
 - [x] Add a request-scoped D1-primary/Turso-read fallback adapter; tests confirm healthy D1 reads, quota-triggered Turso reads, and non-quota errors do not switch. Writes deliberately fail closed while synchronization is not ready.
-- [ ] Implement the durable journal and bidirectional idempotent replay (not yet implemented; required before any Turso write failover).
-- [x] Upgrade the snapshot importer to compare per-table SHA-256 checksums over canonicalized, order-independent row encodings after row-count checks. This is code-only; it has not been run against Production.
-- [ ] Reconcile table counts, row checksums, foreign keys, indexes, triggers, and critical MediSondhan API responses.
-- [ ] Add automated recovery probes and scheduled retry/reconciliation.
-- [ ] Run failure-injection tests (D1 quota, Turso unavailable, partial dual-write, duplicate retry, replay interruption).
+- [x] Implement the durable Durable Object write journal, ordered claims/leases, idempotent DB apply markers, bidirectional replay, retry, and D1/Turso mode control. CI failure-injection tests pass; live staging remains a separate gate.
+- [x] Upgrade and execute the snapshot importer against the exact Production Turso target; all 13 tables, 3,602 rows, 24 indexes, per-table SHA-256 checksums, and foreign-key checks verified.
+- [x] Reconcile table counts, row checksums, foreign keys, and indexes. Snapshot contains 0 views and 0 triggers; foreign-key errors: 0. Live API validation remains part of staging.
+- [x] Add five-minute scheduled retry/reconciliation, D1 read+write recovery probes, and a requirement that both journal backlogs reach zero before D1 becomes primary again.
+- [x] Run CI failure-injection tests for D1 read/write quota, Turso unavailable/retry, duplicate idempotency, atomic multi-statement batches, and recovery replay. Live Cloudflare/Turso staging failure tests remain pending.
 - [ ] Enable the adapter in a non-production test environment first.
 - [ ] Enable Production only after every gate above passes; retain D1 as rollback source.
 
 ## Worker mutation audit (2026-12-06)
 
-A source audit of `worker/src/index.js` found 36 direct D1 `prepare()`/`batch()` call sites. They are not all writes: most are reads. The current mutation paths that a durable journal must cover are:
+A source audit of `worker/src/index.js` found 36 direct D1 `prepare()`/`batch()` call sites. They are not all writes: most are reads. The mutation paths now pass through the durable journal adapter. Multi-step business/audit writes are batched atomically where the handler has both statements:
 
-- DGDA registry staging: batched idempotent upserts into `medicine_registry_staging`, followed by a separate audit-log insert.
-- MediSondhan SSO session creation: lazy table creation, expiry cleanup delete, and session insert.
-- Verification access: lazy `admin_settings` table creation, upsert, and separate audit-log insert.
-- Facility/doctor review: conditional status update followed by a separate audit-log insert.
+- DGDA registry staging: idempotent upserts and the corresponding audit row are now one journaled batch.
+- MediSondhan SSO session creation: table creation, expiry cleanup, and idempotent session upsert are now one journaled batch.
+- Verification access: lazy `admin_settings` table creation is journaled; setting upsert and audit row are one atomic journaled batch.
+- Facility/doctor review: conditional status update and conditional audit insert are one atomic journaled batch.
 - Lazy DDL: `medisondhan_sso_sessions` and `admin_settings` are created at runtime and therefore must be represented in the initial snapshot/schema migration, not left as untracked failover-time writes.
 
-Important consequence: current multi-step write flows are not atomic as a whole (for example, a record update can commit before its audit insert fails). The failover journal must make the business mutation and its journal event atomic on the active database, and replay the audit record consistently. A generic wrapper around arbitrary SQL is not sufficient. Until each listed path has an explicit transaction-aware handler and crash/retry tests, production write failover remains disabled.
+The Worker adapter durably appends every `.run()` and `.batch()` mutation before applying it. A per-database unique applied-event marker is committed in the same transaction as the business SQL, so a crash between database commit and journal acknowledgement is safe to replay. The identified multi-statement business/audit flows now use one batch. Read failover catches up Turso before serving data and fails closed rather than serving a stale replica.
 
 The snapshot checksum implementation was also changed to page through rows ordered by all selected columns and stream length-prefixed canonical row encodings into SHA-256. This avoids holding every row and its encoded copy in memory. The test fixture now exercises one-row pages.
 
@@ -69,10 +69,35 @@ The snapshot checksum implementation was also changed to page through rows order
 
 ## Current deployment state
 
-Production remains on the existing Cloudflare Worker + D1 binding. No Production Worker configuration, D1 data, or Turso Production data is changed by this branch.
+Production D1 remains untouched and is still the rollback source. The Production Turso database `medisondhan-prod` now contains the verified initial snapshot. The new Worker adapter and Durable Object are committed only to the isolated feature branch; no Production Worker deployment or traffic cutover has occurred. The existing `medisondhan-test` database was not changed.
 
 ## Snapshot export workflow checkpoint (2026-12-06)
 
 - Added a manual-only GitHub Actions workflow `.github/workflows/medisondhan-production-d1-snapshot-export.yml` on the isolated feature branch. It resolves exactly one Cloudflare D1 database named `medisondhan-prod`, performs `wrangler d1 export --remote`, converts the SQL dump to a SQLite file, runs `PRAGMA integrity_check` and `PRAGMA foreign_key_check`, computes a SHA-256 file hash, records per-table row counts, and uploads a 14-day artifact.
 - The workflow is read-only with respect to D1 and does not contact or write to Turso. It requires the existing `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets. It has not yet been dispatched, so no Production snapshot artifact exists yet.
 - Cloudflare documents that a D1 export blocks other database requests while it runs; dispatch this only during a quiet maintenance window. Official command reference: https://developers.cloudflare.com/d1/wrangler-commands/ and https://developers.cloudflare.com/d1/best-practices/import-export-data/.
+
+
+## Verified Production snapshot and import (2026-12-06)
+
+- D1 export workflow run: `47575637861`.
+- Production D1 database: `medisondhan-prod`, UUID `84035c0c-87bf-4f6f-802c-200d3b388c7f`.
+- Snapshot artifact ID: `15955538364`; SHA-256: `4d56d34a7e0641138b52b1ce273d6c93cdea1f585aeb25ffd5eef6567d08ce72`.
+- Source snapshot: 13 tables / 3,602 rows; SQLite integrity `ok`; foreign-key check empty.
+- Turso import workflow run: `47578212519`; exact target host was pinned to `medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io`. Importer refused non-empty targets; this target passed the empty-target guard.
+- Import verification: 13 tables, 24 indexes, 0 views, 0 triggers, 3,602 rows, 0 foreign-key errors. All per-table SHA-256 checksums matched the source. `medisondhan-test` was not contacted or modified.
+- The original `TURSO_DATABASE_URL` repository secret referenced the test endpoint; the import workflow therefore pins the Production URL directly in the workflow and uses the existing `TURSO_AUTH_TOKEN` secret. The token itself is never logged or committed.
+
+## Durable Write Journal implementation checkpoint (2026-12-06)
+
+- Added `MediSondhanWriteJournal` as a dedicated SQLite-backed Durable Object, separate from the existing visitor-store object.
+- Journal events have unique IDs, monotonic sequence numbers, payload validation/size limits, per-target applied flags, retry counters, leases, and failure records.
+- Every MediSondhan D1 `.run()` and `.batch()` call in the Worker now passes through `createHybridDatabase`. The event is durably appended before DB application. A unique `_medisondhan_applied_events` marker is applied in the same transaction as each event's SQL, protecting against a crash after DB commit but before journal acknowledgement.
+- D1 remains primary. D1 read/write quota exhaustion (including Error 7500) and classified transient failures switch writes/reads to Turso. Turso read failover first drains the pending journal and fails closed if the replica is unavailable or stale.
+- A five-minute scheduled task retries pending replication, probes D1 with an actual table read and write, and restores D1 primary only when both D1 and Turso journal backlogs are zero. Only fully synchronized events older than 30 days are eligible for pruning.
+- DGDA import+audit, SSO session create/cleanup/upsert, verification setting+audit, and facility/doctor review+conditional audit now use atomic journal batches.
+- CI run `47580187500` passed the focused failover tests and Wrangler dry-run. It includes D1 read/write quota, Turso outage/retry, duplicate idempotency, atomic batch, and recovery replay coverage.
+
+## Remaining release gate
+
+The implementation is not live yet. Before merging PR #5 or deploying the Worker, it still requires a separate isolated Cloudflare/Turso staging environment and real runtime tests of the Durable Object, credentials, D1 quota failover, Turso outage, and recovery. The existing `medisondhan-test` database remains off-limits. Production cutover is intentionally blocked until that gate passes.
