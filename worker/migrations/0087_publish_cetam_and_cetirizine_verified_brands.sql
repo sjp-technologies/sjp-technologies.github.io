@@ -3,7 +3,7 @@
 -- Nipa 500 mg remains pending because MedEx and MIMS product-level identity
 -- corroboration could not be established in this pass.
 
-INSERT INTO medicine_brands (
+INSERT OR REPLACE INTO medicine_brands (
  id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,
  dosage_form,strength,verification_status,source_refs_json,last_verified_at,
  aliases_bn_json,aliases_en_json,aliases_banglish_json,active_ingredients_json,
@@ -102,37 +102,6 @@ VALUES
  'Known hypersensitivity to cetirizine, hydroxyzine, other piperazine derivatives or any product ingredient.',
  'Concomitant alcohol or sedatives may increase central nervous system effects. Review other medicines with a pharmacist or clinician.'
 )
-ON CONFLICT(medicine_id,brand_name_en,strength,dosage_form) DO UPDATE SET
- manufacturer_name_en=excluded.manufacturer_name_en,
- verification_status='verified',
- source_refs_json=excluded.source_refs_json,
- active_ingredients_json=excluded.active_ingredients_json,
- product_category=excluded.product_category,
- registry_match_status='not_checked',
- price_amount=excluded.price_amount,
- currency=excluded.currency,
- price_source=excluded.price_source,
- price_pack_size=excluded.price_pack_size,
- price_pack_amount=excluded.price_pack_amount,
- price_checked_at=excluded.price_checked_at,
- minimum_age_years=excluded.minimum_age_years,
- age_limit_note_en=excluded.age_limit_note_en,
- pregnancy_category=excluded.pregnancy_category,
- pregnancy_note_en=excluded.pregnancy_note_en,
- mechanism_of_action_en=excluded.mechanism_of_action_en,
- effectiveness_en=excluded.effectiveness_en,
- approved_uses_en=excluded.approved_uses_en,
- therapeutic_class_en=excluded.therapeutic_class_en,
- indications_en=excluded.indications_en,
- adult_dose_en=excluded.adult_dose_en,
- child_dose_en=excluded.child_dose_en,
- side_effects_en=excluded.side_effects_en,
- cautions_en=excluded.cautions_en,
- warnings_en=excluded.warnings_en,
- contraindications_en=excluded.contraindications_en,
- interactions_en=excluded.interactions_en,
- last_verified_at='2026-12-05',
- updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now');
 
 INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot)
 VALUES(
