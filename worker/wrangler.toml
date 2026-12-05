@@ -4,6 +4,7 @@ compatibility_date = "2026-11-28"
 
 [vars]
 GA4_PROPERTY_ID = "566065632"
+TURSO_DATABASE_URL = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io"
 
 [[durable_objects.bindings]]
 name = "VISITOR_STORE"
@@ -20,3 +21,6 @@ class_name = "MediSondhanWriteJournal"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["MediSondhanWriteJournal"]
+
+[triggers]
+crons = ["*/5 * * * *"]
