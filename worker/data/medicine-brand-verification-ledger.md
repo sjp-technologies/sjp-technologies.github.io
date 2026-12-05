@@ -432,3 +432,26 @@ Nipa remains pending because a product-level MedEx/MIMS match was not establishe
 - Production Worker detail/search acceptance workflow 47540979093: success. It confirms exactly eight canonical Paracetamol 500 mg tablets, exactly one canonical row each for Alatrol/Alatin/Acitrin 10 mg tablets, all required English detail fields populated, no duplicate canonical identities in those detail lists, and Nipa/Cetam excluded from verified Paracetamol detail results.
 
 Next generic in the locked sequential queue: Metformin (Formet, Metarin). Do not begin Azithromycin until Metformin's candidates have been individually decided and any verified products published with full detail.
+
+
+## Metformin publication checkpoint — 2026-12-05 (migration 0091)
+
+- Formet 500 mg Tablet — verified and live-published. Product identity matches MIMS + MedEx; Biopharma manufacturer product page independently confirms Metformin Hydrochloride BP 500 mg film-coated tablet.
+- Metarin 500 mg Tablet — verified and live-published. Product identity matches MIMS + MedEx for Popular Pharmaceuticals PLC.
+- Both canonical rows contain English adult and paediatric dosing guidance, pregnancy/lactation notes, mechanism, therapeutic class, indications, side effects, cautions, warnings, contraindications, interactions, unit/pack prices, and source provenance. Both show pregnancy category `B` as listed by MIMS; the detail note explicitly records that MedEx gives more cautious pregnancy/lactation guidance. Neither is represented as risk-free.
+- MedEx and MIMS price references differ for both products. Stored prices use the MedEx product listing (Formet BDT 4.00/unit, 100s pack BDT 400; Metarin BDT 4.00/unit, 60s pack BDT 240) and the source note flags the MIMS pack-price discrepancy for pharmacy confirmation.
+- Curex-only Metformin discovery rows remain `pending_review`; the importer no longer auto-verifies them and excludes the two canonical verified 500 mg tablets from re-import.
+- Migration 0091 updated canonical IDs `brand-metformin-formet-500` and `brand-metformin-metarin-500`, removed any duplicate 500 mg immediate-release tablet rows, and logged the verification.
+
+### Updated locked candidate totals
+| Generic | Researched locked candidates | Verified/live-published | Pending | Rejected/misclassified |
+|---|---:|---:|---:|---:|
+| Paracetamol | 11 | 8 | 2 | 1 |
+| Cetirizine | 3 | 3 | 0 | 0 |
+| Metformin | 2 | 2 | 0 | 0 |
+| Azithromycin | 3 | 0 | 3 | 0 |
+| **Total** | **19** | **13** | **5** | **1** |
+
+Production migration workflow 47541175109 completed successfully. Production Worker acceptance workflow 47541298317 completed successfully and verified the two canonical Metformin records, all required English details, pregnancy category and registry status, unique product identity, and Formet search resolution.
+
+Next generic in the locked sequential queue: Azithromycin (Azimex, Azilit, Azin).
