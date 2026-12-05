@@ -39,7 +39,7 @@ The journal/replay mechanism must handle inserts, updates, deletes, audit rows, 
 - [x] Add a narrow D1 quota/transient-error classifier and unit tests (CI passed).
 - [x] Add a request-scoped D1-primary/Turso-read fallback adapter; tests confirm healthy D1 reads, quota-triggered Turso reads, and non-quota errors do not switch. Writes deliberately fail closed while synchronization is not ready.
 - [ ] Implement the durable journal and bidirectional idempotent replay (not yet implemented; required before any Turso write failover).
-- [ ] Add a checksum-verified initial Production D1 snapshot import into the existing Turso Production database without dropping or resetting it.
+- [x] Upgrade the snapshot importer to compare per-table SHA-256 checksums over canonicalized, order-independent row encodings after row-count checks. This is code-only; it has not been run against Production.
 - [ ] Reconcile table counts, row checksums, foreign keys, indexes, triggers, and critical MediSondhan API responses.
 - [ ] Add automated recovery probes and scheduled retry/reconciliation.
 - [ ] Run failure-injection tests (D1 quota, Turso unavailable, partial dual-write, duplicate retry, replay interruption).
@@ -49,6 +49,7 @@ The journal/replay mechanism must handle inserts, updates, deletes, audit rows, 
 ## Progress checkpoint (2026-12-06)
 
 - Failover classifier and read-routing tests passed in GitHub Actions run `47568413512`.
+- Snapshot importer now performs per-table SHA-256 content verification after import in addition to row counts; importer has not yet been executed against any Production database.
 - The read adapter is not wired into the live Worker and is not deployed.
 - Turso writes are intentionally blocked by the adapter after D1 failover until durable bidirectional synchronization is implemented and tested.
 
