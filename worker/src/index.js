@@ -52,8 +52,13 @@ async function validMediAdminToken(request,db,env) {
     return !!row&&Date.parse(row.expires_at)>Date.now();
   }catch{return false}
 }
+let verificationSettingsSchemaReady = false;
+let ssoSessionsSchemaReady = false;
 async function verificationAccessEnabled(db) {
-  await db.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
+  if (!verificationSettingsSchemaReady) {
+    await db.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
+    verificationSettingsSchemaReady = true;
+  }
   const row=await db.prepare("SELECT setting_value FROM admin_settings WHERE setting_key='medisondhan_verification_enabled'").first();
   return row?.setting_value!=="false";
 }
@@ -271,7 +276,7 @@ export default {
     if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
     const page=Number(body.page||1),limit=Number(body.limit||50);
-    if(!Number.isInteger(page)||page<1||page>10000||!Number.isInteger(limit)||limit<1||limit>100)return json({error:"page must be 1–10000 and limit 1–100"},400,request);
+    if(!Number.isInteger(page)||page<1||page>10000||!Number.isInteger(limit)||limit<1||limit>99)return json({error:"page must be 1–10000 and limit 1–99"},400,request);
     const sourceUrl="https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/?limit="+limit+"&page="+page+"&verbose=true";
     try{
       const upstream=await fetch(sourceUrl,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(25000)});
@@ -344,11 +349,14 @@ export default {
       const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
       const hash=[...digest].map(b=>b.toString(16).padStart(2,"0")).join("");
       const now=new Date(),expiresAt=new Date(now.getTime()+8*60*60*1000).toISOString();
-      await db.batch([
-        db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)"),
+      const ssoStatements=[];
+      if(!ssoSessionsSchemaReady) ssoStatements.push(db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)"));
+      ssoStatements.push(
         db.prepare("DELETE FROM medisondhan_sso_sessions WHERE expires_at<=?").bind(now.toISOString()),
         db.prepare("INSERT INTO medisondhan_sso_sessions(token_hash,expires_at,created_at,scope) VALUES(?,?,?,'medisondhan-dev-admin') ON CONFLICT(token_hash) DO UPDATE SET expires_at=excluded.expires_at,created_at=excluded.created_at,scope=excluded.scope").bind(hash,expiresAt,now.toISOString())
-      ]);
+      );
+      await db.batch(ssoStatements);
+      ssoSessionsSchemaReady = true;
       return json({ok:true,token,expiresIn:28800,scope:"medisondhan-dev-admin"},200,request);
     }catch(e){return json({error:"Central Admin session verification failed",detail:"Stage: "+loginStage+"; "+String(e?.message||e).slice(0,180)},502,request)}
   }
@@ -358,7 +366,6 @@ export default {
     if(!(await validMediAdminToken(request,db,env)))return json({error:"Unauthorized or expired MediSondhan session"},401,request);
     if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     try{
-      await db.prepare("CREATE TABLE IF NOT EXISTS admin_settings (setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL)").run();
       if(request.method==="POST"){
         let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
         if(typeof body.enabled!=="boolean")return json({error:"enabled must be true or false"},400,request);
