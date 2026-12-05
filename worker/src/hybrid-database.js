@@ -1,0 +1,255 @@
+import { createClient } from "@libsql/client/web";
+import { createD1Compat } from "./libsql-d1-adapter.js";
+import { classifyD1FailoverError } from "./d1-failover-classifier.js";
+import { decodeJournalArgs } from "./write-journal.js";
+
+const STATEMENT = Symbol("medisondhan-journal-statement");
+const APPLIED_DDL = "CREATE TABLE IF NOT EXISTS _medisondhan_applied_events (event_id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)";
+const DEFAULT_TURSO_URL = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+
+function isFailoverError(error) {
+  return classifyD1FailoverError(error).failover;
+}
+
+function jsonRequest(path, body, method = "POST") {
+  return new Request("https://medisondhan-journal.internal" + path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+export function createHybridDatabase(env, request = null) {
+  const d1 = env.MEDISONDHAN_DB;
+  if (!d1 || typeof d1.prepare !== "function" || typeof d1.batch !== "function") {
+    throw new Error("Production D1 binding MEDISONDHAN_DB is unavailable");
+  }
+  if (!env.MEDISONDHAN_JOURNAL) throw new Error("MediSondhan durable write journal binding is unavailable");
+
+  const journalId = env.MEDISONDHAN_JOURNAL.idFromName("medisondhan-write-journal-v1");
+  const journal = env.MEDISONDHAN_JOURNAL.get(journalId);
+  const tursoUrl = String(env.TURSO_DATABASE_URL || DEFAULT_TURSO_URL).trim();
+  const tursoToken = env.TURSO_AUTH_TOKEN;
+  let tursoClient;
+  let tursoCompat;
+
+  function getTurso() {
+    if (!tursoToken) throw new Error("TURSO_AUTH_TOKEN is not configured in the Worker");
+    if (!tursoClient) {
+      const parsed = new URL(tursoUrl);
+      const expectedHost = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+      if (parsed.protocol !== "libsql:" || parsed.hostname !== expectedHost) {
+        throw new Error("Worker Turso endpoint is not pinned to medisondhan-prod");
+      }
+      tursoClient = createClient({ url: tursoUrl, authToken: tursoToken, intMode: "number" });
+      tursoCompat = createD1Compat(tursoClient);
+    }
+    return { client: tursoClient, compat: tursoCompat };
+  }
+
+  async function journalCall(path, body, method = "POST") {
+    const response = await journal.fetch(jsonRequest(path, body, method));
+    const result = await response.json();
+    if (!response.ok || result.ok !== true) throw new Error(result.error || "Write journal request failed");
+    return result;
+  }
+
+  async function getState() {
+    return journalCall("/state", undefined, "GET");
+  }
+
+  async function setMode(mode, reason) {
+    return journalCall("/set-mode", { mode, reason });
+  }
+
+  function ownerId() {
+    return crypto.randomUUID();
+  }
+
+  async function ensureMarker(target) {
+    if (target === "d1") {
+      await d1.prepare(APPLIED_DDL).run();
+    } else {
+      await getTurso().client.execute(APPLIED_DDL);
+    }
+  }
+
+  async function applyClaimedEvent(target, event) {
+    const statements = event.payload.statements.map((item) => ({
+      sql: item.sql,
+      args: decodeJournalArgs(item.args),
+    }));
+    const marker = {
+      sql: "INSERT INTO _medisondhan_applied_events(event_id,applied_at) VALUES(?,?)",
+      args: [event.eventId, new Date().toISOString()],
+    };
+    try {
+      await ensureMarker(target);
+      if (target === "d1") {
+        const batch = [marker, ...statements].map((item) => d1.prepare(item.sql).bind(...item.args));
+        return await d1.batch(batch);
+      }
+      const { compat } = getTurso();
+      const batch = [marker, ...statements].map((item) => compat.prepare(item.sql).bind(...item.args));
+      return await compat.batch(batch);
+    } catch (error) {
+      // The active database may have committed and the Worker may have died
+      // before the Durable Object acknowledgement. The marker is committed in
+      // the same transaction as the business statements, making replay safe.
+      try {
+        const found = target === "d1"
+          ? await d1.prepare("SELECT event_id FROM _medisondhan_applied_events WHERE event_id=?").bind(event.eventId).first()
+          : await getTurso().compat.prepare("SELECT event_id FROM _medisondhan_applied_events WHERE event_id=?").bind(event.eventId).first();
+        if (found?.event_id === event.eventId) return [];
+      } catch {}
+      throw error;
+    }
+  }
+
+  async function drainUntil(target, stopEventId, limit = 100) {
+    const owner = ownerId();
+    let applied = 0;
+    for (; applied < limit; applied++) {
+      const claim = await journalCall("/claim", { target, owner });
+      const event = claim.event;
+      if (!event) break;
+      try {
+        const results = await applyClaimedEvent(target, event);
+        await journalCall("/ack", { target, eventId: event.eventId, owner });
+        if (event.eventId === stopEventId) return { found: true, results };
+      } catch (error) {
+        await journalCall("/fail", {
+          target, eventId: event.eventId, owner,
+          error: String(error?.message || error).slice(0, 500),
+        });
+        throw error;
+      }
+    }
+    return { found: false, applied };
+  }
+
+  async function eventApplied(eventId, target) {
+    const response = await journal.fetch(new Request(
+      "https://medisondhan-journal.internal/event?eventId=" + encodeURIComponent(eventId),
+      { method: "GET" }
+    ));
+    if (!response.ok) return false;
+    const result = await response.json();
+    return target === "d1" ? result.d1Applied === true : result.tursoApplied === true;
+  }
+
+  async function persistWrite(statements, label = "worker-mutation") {
+    const suppliedKey = request?.headers?.get("Idempotency-Key") || "";
+    const eventId = /^[A-Za-z0-9._:-]{8,160}$/.test(suppliedKey) ? suppliedKey : crypto.randomUUID();
+    const appended = await journalCall("/append", {
+      eventId,
+      label,
+      statements: statements.map((item) => ({ sql: item.sql, args: item.args })),
+    });
+    const state = await getState();
+    let primaryTarget = state.mode === "turso-primary" ? "turso" : "d1";
+    let primaryResults;
+
+    if (primaryTarget === "d1") {
+      try {
+        const drained = await drainUntil("d1", eventId);
+        if (!drained.found && !(await eventApplied(eventId, "d1"))) {
+          throw new Error("D1 journal event remains pending after ordered replay");
+        }
+        primaryResults = drained.results || [];
+      } catch (error) {
+        if (!isFailoverError(error)) throw error;
+        await setMode("turso-primary", classifyD1FailoverError(error).reason);
+        primaryTarget = "turso";
+      }
+    }
+
+    if (primaryTarget === "turso") {
+      const drained = await drainUntil("turso", eventId);
+      if (!drained.found && !(await eventApplied(eventId, "turso"))) {
+        throw new Error("Turso journal event remains pending; no database committed this write");
+      }
+      primaryResults = drained.results || [];
+      // Recovery is write-tested, not ping-tested: D1 is restored only after
+      // the ordered journal backlog (including this event) commits to D1.
+      try {
+        await drainUntil("d1", eventId);
+        const refreshed = await getState();
+        if (refreshed.pendingD1 === 0) await setMode("d1-primary", "D1 write replay succeeded; journal backlog reconciled");
+      } catch {}
+    } else {
+      // D1 has committed the user's mutation. Turso mirroring is best-effort;
+      // the durable journal retains any failure for scheduled retry.
+      try { await drainUntil("turso", eventId); } catch {}
+    }
+
+    if (appended.duplicate && primaryResults.length === 0) return { success: true, meta: { changes: 0, rows_read: 0, rows_written: 0 } };
+    return primaryResults.length ? primaryResults[primaryResults.length - 1] : { success: true, meta: { changes: 0, rows_read: 0, rows_written: 0 } };
+  }
+
+  async function read(sql, args, method, columnName) {
+    const state = await getState();
+    if (state.mode === "turso-primary") {
+      try {
+        const stmt = getTurso().compat.prepare(sql).bind(...args);
+        return method === "first" ? stmt.first(columnName) : stmt.all();
+      } catch (tursoError) {
+        // A transient Turso outage may still permit a safe D1 read. Do not
+        // change the primary mode or discard any queued writes.
+        return d1.prepare(sql).bind(...args)[method](...(method === "first" && columnName !== undefined ? [columnName] : []));
+      }
+    }
+    try {
+      return await d1.prepare(sql).bind(...args)[method](...(method === "first" && columnName !== undefined ? [columnName] : []));
+    } catch (error) {
+      if (!isFailoverError(error)) throw error;
+      await setMode("turso-primary", classifyD1FailoverError(error).reason);
+      const stmt = getTurso().compat.prepare(sql).bind(...args);
+      return method === "first" ? stmt.first(columnName) : stmt.all();
+    }
+  }
+
+  function prepare(sql) {
+    if (typeof sql !== "string" || !sql.trim()) throw new TypeError("SQL must be a non-empty string");
+    function make(args = []) {
+      const statement = {
+        [STATEMENT]: true,
+        sql,
+        args,
+        bind(...values) { return make(values); },
+        first(columnName) { return read(sql, args, "first", columnName); },
+        all() { return read(sql, args, "all"); },
+        run() { return persistWrite([{ sql, args }], "prepared-statement"); },
+      };
+      return statement;
+    }
+    return make();
+  }
+
+  async function batch(statements) {
+    if (!Array.isArray(statements) || statements.length === 0) return [];
+    const normalized = statements.map((statement) => {
+      if (!statement?.[STATEMENT]) throw new TypeError("batch() accepts only statements prepared by this hybrid database");
+      return { sql: statement.sql, args: statement.args };
+    });
+    const last = await persistWrite(normalized, "prepared-batch");
+    // Preserve D1's array return shape for existing Worker callers.
+    return [last];
+  }
+
+  async function reconcile({ maxEvents = 100 } = {}) {
+    const state = await getState();
+    if (state.mode === "turso-primary") {
+      try {
+        await drainUntil("d1", "__reconcile_probe__", maxEvents);
+        const refreshed = await getState();
+        if (refreshed.pendingD1 === 0) await setMode("d1-primary", "Scheduled D1 reconciliation completed");
+      } catch {}
+      return getState();
+    }
+    try { await drainUntil("turso", "__reconcile_probe__", maxEvents); } catch {}
+    return getState();
+  }
+
+  return { prepare, batch, reconcile, getState };
+}
