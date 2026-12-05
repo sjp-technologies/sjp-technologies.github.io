@@ -55,14 +55,15 @@ if len(records)!=491:
 # Keep the manually reviewed locked roster in canonical rows only. The Curex
 # copies below are duplicates of existing verified or explicitly pending records.
 canonical_names = {"napa","pamix","ace","fast","xcel","reset","renova","fap","nipa","cetam"}
-records = [
-    r for r in records
-    if not (
-        r[1].casefold() in canonical_names
-        and re.search(r"500\s*mg", r[4], re.I)
-        and r[3].casefold().startswith("tablet")
-    )
-]
+def is_locked_duplicate(row):
+    name = re.sub(r"[^a-z0-9]", "", row[1].casefold())
+    strength = re.sub(r"\\s+", "", row[4].casefold())
+    form = row[3].casefold()
+    return name in canonical_names and "500mg" in strength and "tablet" in form
+locked_duplicates = [r for r in records if is_locked_duplicate(r)]
+records = [r for r in records if not is_locked_duplicate(r)]
+if len(locked_duplicates) != 10:
+    raise SystemExit("Expected 10 locked duplicate product rows, found " + str(len(locked_duplicates)) + ": " + json.dumps([(r[1],r[3],r[4],r[2]) for r in locked_duplicates], ensure_ascii=False))
 if len(records)!=481:
     raise SystemExit(f"Expected 481 non-canonical Curex rows after excluding 10 locked products, got {len(records)}.")
 lines=[]
