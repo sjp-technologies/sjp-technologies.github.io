@@ -43,7 +43,10 @@ jobs:
           test -s snapshot/medisondhan-production.sqlite
           test -s snapshot/medisondhan-production.sqlite.sha256
           test -s snapshot/medisondhan-snapshot-metadata.json
-          (cd snapshot && sha256sum --check medisondhan-production.sqlite.sha256)
+          EXPECTED_SHA="$(awk '{print $1}' snapshot/medisondhan-production.sqlite.sha256)"
+          ACTUAL_SHA="$(sha256sum snapshot/medisondhan-production.sqlite | awk '{print $1}')"
+          test "$EXPECTED_SHA" = "$ACTUAL_SHA" || { echo "Snapshot SHA-256 mismatch"; exit 1; }
+          echo "Snapshot file SHA-256 verified: $ACTUAL_SHA"
           node - <<'NODE'
           const fs = require("fs");
           const m = JSON.parse(fs.readFileSync("snapshot/medisondhan-snapshot-metadata.json", "utf8"));
