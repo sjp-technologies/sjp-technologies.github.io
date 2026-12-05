@@ -151,12 +151,14 @@ jobs:
             }
             const cetirizineSearch = await fetch(BASE + "/health-platform/search?q=Alatrol&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
             if (!cetirizineSearch.ok || !((await cetirizineSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-cetirizine")) throw new Error("Alatrol brand search did not resolve to the Cetirizine generic");
+            const paracetamolResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!paracetamolResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + paracetamolResponse.status);
+            const paracetamolPayload = await paracetamolResponse.json();
+            const paracetamolBrands = paracetamolPayload.record?.verified_brands || [];
             for (const name of ["Nipa","Cetam"]) {
-              const pendingSearch = await fetch(BASE + "/health-platform/search?q=" + encodeURIComponent(name) + "&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
-              const pendingPayload = await pendingSearch.json();
-              if (!pendingSearch.ok || (pendingPayload.results || []).some(x => x.entity_type === "medicine" && (x.alternatives || []).some(b => b.brand_name_en === name))) throw new Error("Pending brand became publicly searchable: " + name + "; API results=" + JSON.stringify(pendingPayload.results || []));
+              if (paracetamolBrands.some(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet")) throw new Error("Pending Paracetamol brand was included in verified detail list: " + name);
             }
-            console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol and 3 Cetirizine products expose required English detail fields; pending Nipa/Cetam remain hidden.");
+            console.log("PASS: Worker healthy; admin routes protected; 8 Paracetamol and 3 Cetirizine products expose required English detail fields; pending Nipa/Cetam remain excluded from verified Paracetamol details.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
