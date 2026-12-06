@@ -1,0 +1,180 @@
+name: MediSondhan isolated staging failover and recovery
+
+on:
+  push:
+    branches: [feature/medisondhan-hybrid-db-failover]
+    paths:
+      - "worker/src/**"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
+      - "worker/wrangler.staging.toml"
+      - ".github/workflows/medisondhan-staging-failover.yml"
+  pull_request:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/src/**"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
+      - "worker/wrangler.staging.toml"
+      - ".github/workflows/medisondhan-staging-failover.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: medisondhan-isolated-staging
+  cancel-in-progress: false
+
+jobs:
+  staging-failover-recovery:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: medisondhan-turso-development
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+      TURSO_ORG: ${{ secrets.TURSO_ORG }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/medisondhan-hybrid-db-failover
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate isolated credentials and organization
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TURSO_API_TOKEN TURSO_ORG; do
+            test -n "${!name:-}" || { echo "::error::$name is missing"; exit 1; }
+          done
+          curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" https://api.turso.tech/v1/organizations > /tmp/turso-orgs.json
+          jq -e --arg org "$TURSO_ORG" '(.organizations // .) | any(.[]?; (.slug // .name) == $org)' /tmp/turso-orgs.json >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?per_page=1000" \
+            | jq -e '.success == true' >/dev/null
+          echo "Credential and organization checks passed; no production resource has been changed."
+      - name: Create or locate isolated Turso staging database
+        id: turso
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.turso.tech/v1/organizations/$TURSO_ORG"
+          curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases/medisondhan-prod" > /tmp/turso-prod.json
+          group=$(jq -r '.database.group // .group // empty' /tmp/turso-prod.json)
+          if [ -z "$group" ]; then
+            curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/groups" > /tmp/turso-groups.json
+            group=$(jq -r '(.groups // .) | map(.name // .group) | map(select(. != null)) | .[0] // empty' /tmp/turso-groups.json)
+          fi
+          test -n "$group" || { echo "::error::Could not identify an existing Turso database group"; exit 1; }
+          curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases" > /tmp/turso-databases.json
+          host=$(jq -r '(.databases // .) | map(select(.name == "medisondhan-staging")) | .[0].hostname // empty' /tmp/turso-databases.json)
+          if [ -z "$host" ]; then
+            curl -fsS -X POST "$api/databases" \
+              -H "Authorization: Bearer $TURSO_API_TOKEN" -H "Content-Type: application/json" \
+              -d "$(jq -nc --arg name medisondhan-staging --arg group "$group" '{name:$name,group:$group}')" > /tmp/turso-created.json
+            host=$(jq -r '.database.hostname // .hostname // empty' /tmp/turso-created.json)
+          fi
+          expected="medisondhan-staging-$TURSO_ORG.aws-ap-southeast-1.turso.io"
+          test "$host" = "$expected" || { echo "::error::Turso staging host did not match the isolated endpoint"; exit 1; }
+          curl -fsS -X POST "$api/databases/medisondhan-staging/auth/tokens?expiration=2w&authorization=full-access" \
+            -H "Authorization: Bearer $TURSO_API_TOKEN" > /tmp/turso-token.json
+          token=$(jq -r '.jwt // empty' /tmp/turso-token.json)
+          test -n "$token" || { echo "::error::Could not mint staging-only Turso auth token"; exit 1; }
+          echo "::add-mask::$token"
+          echo "url=libsql://$host" >> "$GITHUB_OUTPUT"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+          echo "Turso staging endpoint pinned to the dedicated staging database."
+      - name: Create or locate isolated Cloudflare D1 staging database
+        id: d1
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api?per_page=1000" > /tmp/d1-list.json
+          id=$(jq -r '.result[] | select(.name == "medisondhan-staging") | .uuid' /tmp/d1-list.json | head -n1)
+          if [ -z "$id" ]; then
+            curl -fsS -X POST "$api" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H "Content-Type: application/json" -d '{"name":"medisondhan-staging","primary_location":"APAC"}' > /tmp/d1-created.json
+            jq -e '.success == true' /tmp/d1-created.json >/dev/null
+            id=$(jq -r '.result.uuid' /tmp/d1-created.json)
+          fi
+          test -n "$id" && test "$id" != "84035c0c-87bf-4f6f-802c-200d3b388c7f"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "Dedicated staging D1 database identified."
+      - name: Download immutable Production snapshot artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 47575637861 --repo sjp-technologies/sjp-technologies.github.io \
+            --name medisondhan-production-d1-snapshot-47575637861 --dir /tmp/medisondhan-snapshot
+          snapshot=$(find /tmp/medisondhan-snapshot -type f \( -name '*.sqlite' -o -name '*.db' \) | head -n1)
+          test -n "$snapshot" || { echo "::error::Production snapshot SQLite file was not found"; exit 1; }
+          echo "$snapshot" > /tmp/medisondhan-snapshot-path
+          sudo apt-get update -qq && sudo apt-get install -y sqlite3 >/dev/null
+          sqlite3 "$snapshot" 'PRAGMA integrity_check;' | grep -qx ok
+          sqlite3 "$snapshot" '.dump' > /tmp/medisondhan-production-snapshot.sql
+          test -s /tmp/medisondhan-production-snapshot.sql
+          echo "Read-only source snapshot integrity passed."
+      - name: Seed only empty staging D1 and Turso databases
+        env:
+          TURSO_DATABASE_URL: ${{ steps.turso.outputs.url }}
+          TURSO_AUTH_TOKEN: ${{ steps.turso.outputs.token }}
+          D1_ID: ${{ steps.d1.outputs.id }}
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          sed "s/00000000-0000-0000-0000-000000000000/$D1_ID/" wrangler.staging.toml > wrangler.staging.generated.toml
+          npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml \
+            --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'" > /tmp/staging-d1-count.txt
+          if ! grep -Eq '(^|[^0-9])0([^0-9]|$)' /tmp/staging-d1-count.txt; then
+            echo "Staging D1 already contains schema; refusing to overwrite it."
+          else
+            npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml \
+              --file /tmp/medisondhan-production-snapshot.sql
+          fi
+          TURSO_TARGET_ROLE=staging-import TURSO_ORG="$TURSO_ORG" \
+            SOURCE_SQLITE_PATH="$(cat /tmp/medisondhan-snapshot-path)" \
+            TURSO_DATABASE_URL="$TURSO_DATABASE_URL" TURSO_AUTH_TOKEN="$TURSO_AUTH_TOKEN" \
+            node scripts/import-sqlite-snapshot-to-turso.mjs
+      - name: Deploy isolated staging Worker and secrets
+        env:
+          D1_ID: ${{ steps.d1.outputs.id }}
+          TURSO_DATABASE_URL: ${{ steps.turso.outputs.url }}
+          TURSO_AUTH_TOKEN: ${{ steps.turso.outputs.token }}
+        run: |
+          set -euo pipefail
+          config="wrangler.staging.generated.toml"
+          test -f "$config"
+          printf '%s' "$TURSO_AUTH_TOKEN" | npx wrangler@4 secret put TURSO_AUTH_TOKEN --config "$config"
+          staging_key=$(openssl rand -hex 32)
+          echo "::add-mask::$staging_key"
+          printf '%s' "$staging_key" | npx wrangler@4 secret put STAGING_TEST_KEY --config "$config"
+          echo "$staging_key" > /tmp/staging-test-key
+          npx wrangler@4 deploy --config "$config"
+          echo "key_file=/tmp/staging-test-key" >> "$GITHUB_OUTPUT"
+      - name: Prove live D1 to Turso failover and D1 recovery
+        env:
+          D1_ID: ${{ steps.d1.outputs.id }}
+        run: |
+          set -euo pipefail
+          subdomain=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // empty')
+          test -n "$subdomain" || { echo "::error::Cloudflare workers.dev subdomain unavailable"; exit 1; }
+          base="https://sjp-website-api-medisondhan-staging.$subdomain.workers.dev"
+          key=$(cat /tmp/staging-test-key)
+          for attempt in $(seq 1 20); do
+            code=$(curl -sS -o /tmp/staging-proof.json -w '%{http_code}' -X POST \
+              -H "X-Staging-Test-Key: $key" -H "Content-Type: application/json" "$base/__staging/failover-recovery" || true)
+            if [ "$code" = "200" ]; then break; fi
+            sleep 5
+          done
+          cat /tmp/staging-proof.json
+          test "$code" = "200"
+          jq -e '.ok == true and .environment == "staging" and .failover.mode == "turso-primary" and .recovery.mode == "d1-primary" and .verified.d1 == true and .verified.turso == true and .recovery.pendingD1 == 0 and .recovery.pendingTurso == 0' /tmp/staging-proof.json >/dev/null
+          echo "PASS: live isolated staging failover, journal replay, and D1 recovery verified."
