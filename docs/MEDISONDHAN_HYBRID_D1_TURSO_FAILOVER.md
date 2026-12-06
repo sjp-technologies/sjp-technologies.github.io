@@ -1,6 +1,6 @@
 # MediSondhan Hybrid D1 + Turso Failover
 
-Status: implementation in progress; this document is not a production cutover authorization.
+Status: isolated live Staging failover and recovery passed on 2026-12-06. Production cutover is the immediate next release action; Production has not yet been changed.
 
 ## Goal
 
@@ -43,8 +43,11 @@ The journal/replay mechanism must handle inserts, updates, deletes, audit rows, 
 - [x] Reconcile table counts, row checksums, foreign keys, and indexes. Snapshot contains 0 views and 0 triggers; foreign-key errors: 0. Live API validation remains part of staging.
 - [x] Add five-minute scheduled retry/reconciliation, D1 read+write recovery probes, and a requirement that both journal backlogs reach zero before D1 becomes primary again.
 - [x] Run CI failure-injection tests for D1 read/write quota, Turso unavailable/retry, duplicate idempotency, atomic multi-statement batches, and recovery replay. Live Cloudflare/Turso staging failure tests remain pending.
-- [ ] Enable the adapter in a non-production test environment first.
-- [ ] Enable Production only after every gate above passes; retain D1 as rollback source.
+- [x] Deploy a separate Staging Worker with isolated Cloudflare D1, Turso database, and Durable Object namespace.
+- [x] Seed both staging databases from the immutable 13-table / 3,602-row Production snapshot and verify the imported Turso table checksums.
+- [x] Inject a staging-only D1 Error 7500 write failure; verify the journal moved writes to Turso and retained the pending D1 replay.
+- [x] Restore D1, replay the journal, verify the probe row in both live databases, and confirm both journal backlogs returned to zero with D1 primary restored.
+- [ ] Deploy the hybrid Worker to Production using the code-only workflow; do not run D1 migrations or catalogue imports as part of this cutover.
 
 ## Worker mutation audit (2026-12-06)
 
@@ -101,3 +104,16 @@ Production D1 remains untouched and is still the rollback source. The Production
 ## Remaining release gate
 
 The implementation is not live yet. Before merging PR #5 or deploying the Worker, it still requires a separate isolated Cloudflare/Turso staging environment and real runtime tests of the Durable Object, credentials, D1 quota failover, Turso outage, and recovery. The existing `medisondhan-test` database remains off-limits. Production cutover is intentionally blocked until that gate passes.
+
+
+## Live isolated Staging proof (2026-12-06)
+
+- GitHub Actions run: `47609553775` — **success**.
+- Staging Worker: `sjp-website-api-medisondhan-staging` (separate Cloudflare Worker and Durable Object namespace).
+- Staging D1: `medisondhan-staging` (UUID `1de79c5e-77b2-43bf-abf6-9be576339083`).
+- Staging Turso: dedicated `medisondhan-staging` database, hostname pinned to the same AWS region as Production.
+- Both staging databases seeded from the immutable Production snapshot: 13 tables, 3,602 rows. Turso import row counts and per-table SHA-256 checksums passed.
+- Live fault injection returned D1 Error 7500 only inside the isolated staging Worker. Journal state after failover: `mode=turso-primary`, `pendingD1=1`, `pendingTurso=0`.
+- D1 recovery replay completed. Final state: `mode=d1-primary`, `pendingD1=0`, `pendingTurso=0`; the unique probe row was independently verified in both live D1 and live Turso.
+- Production D1 and Production Worker were not changed by the staging run. `medisondhan-test` was not targeted.
+- The Production deployment workflow was adjusted so a Worker config/source change uses the code-only deployment path and does not accidentally launch the full catalogue/migration workflow.
