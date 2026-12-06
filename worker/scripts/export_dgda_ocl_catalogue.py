@@ -77,17 +77,18 @@ def main():
         raise RuntimeError(f"Latest collection metadata has no version id: {json.dumps(metadata)[:500]}")
     export_url = COLLECTION + version.rstrip("/") + "/export/"
 
-    status, _, _ = request_bytes(export_url, method="HEAD")
-    if status in (204, 208, 404):
-        status, _, _ = request_bytes(export_url, method="POST")
-        if status not in (200, 202, 409):
-            raise RuntimeError(f"Could not initiate OCL export: HTTP {status}")
+    # Create the export first; some OCL deployments return HTTP 500 for HEAD
+    # when no export job exists yet.
+    status, _, post_body = request_bytes(export_url, method="POST")
+    if status not in (200, 201, 202, 204, 409):
+        preview = post_body[:300].decode("utf-8", "replace")
+        raise RuntimeError(f"Could not initiate OCL export: HTTP {status}: {preview}")
     deadline = time.time() + args.max_wait_minutes * 60
     while True:
         status, _, _ = request_bytes(export_url, method="HEAD")
         if status == 200:
             break
-        if status not in (204, 208):
+        if status not in (204, 208, 404, 500):
             raise RuntimeError(f"OCL export readiness check failed: HTTP {status}")
         if time.time() >= deadline:
             raise RuntimeError("Timed out waiting for OCL bulk export to finish")
