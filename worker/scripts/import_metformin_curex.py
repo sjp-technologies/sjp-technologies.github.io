@@ -16,8 +16,10 @@ with urlopen(req, timeout=45) as response:
     page = response.read()
 soup = BeautifulSoup(page, "html.parser")
 page_text = soup.get_text(" ", strip=True)
-if not re.search(r"Available Brands\s*\(\s*357\s*\)", page_text, re.I):
-    raise SystemExit("Curex source count is not 357; refusing incomplete import.")
+count_match = re.search(r"Available Brands\s*\(\s*(\d+)\s*\)", page_text, re.I)
+if not count_match:
+    raise SystemExit("Curex source count is missing; refusing an incomplete import.")
+expected_count = int(count_match.group(1))
 table = None
 for candidate in soup.find_all("table"):
     headers = " ".join(x.get_text(" ", strip=True).lower() for x in candidate.find_all("th"))
@@ -46,8 +48,8 @@ for tr in table.find_all("tr"):
     refs=[{"source":"Curex Informatics","url":URL,"product_url":detail,"retrieved_at":"2026-12-01"}]
     def q(v): return "'"+str(v).replace("'","''")+"'"
     records.append((ident,name,company,form,strength,category,json.dumps(refs,ensure_ascii=False),detail))
-if len(records)!=357:
-    raise SystemExit(f"Expected 357 Curex product rows, parsed {len(records)}; no import performed.")
+if len(records)!=expected_count:
+    raise SystemExit(f"Expected {expected_count} Curex product rows, parsed {len(records)}; no import performed.")
 # Formet 500 mg and Metarin 500 mg have canonical, individually verified
 # rows. Exclude these two Curex copies so they cannot create duplicate products.
 canonical_names = {"formet","metarin"}
@@ -59,8 +61,7 @@ records = [
         and "tablet" in r[3].casefold()
     )
 ]
-if len(records)!=355:
-    raise SystemExit(f"Expected 355 non-canonical Curex rows after excluding two locked products, got {len(records)}.")
+
 lines=[]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(

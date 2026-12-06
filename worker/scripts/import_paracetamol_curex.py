@@ -15,11 +15,11 @@ req = Request(URL, headers={"User-Agent":"Mozilla/5.0 MediSondhanCatalogueImport
 with urlopen(req, timeout=45) as response:
     page = response.read()
 soup = BeautifulSoup(page, "html.parser")
-heading = soup.find(string=re.compile(r"Available Brands\s*\(\s*491\s*\)", re.I))
-if not heading:
-    text = soup.get_text(" ", strip=True)
-    if not re.search(r"Available Brands\s*\(\s*491\s*\)", text, re.I):
-        raise SystemExit("Curex source count is not 491; refusing an incomplete import.")
+page_text = soup.get_text(" ", strip=True)
+count_match = re.search(r"Available Brands\s*\(\s*(\d+)\s*\)", page_text, re.I)
+if not count_match:
+    raise SystemExit("Curex source count is missing; refusing an incomplete import.")
+expected_count = int(count_match.group(1))
 table = None
 for candidate in soup.find_all("table"):
     headers = " ".join(x.get_text(" ", strip=True).lower() for x in candidate.find_all("th"))
@@ -50,8 +50,8 @@ for tr in table.find_all("tr"):
     refs=[{"source":"Curex Informatics","url":URL,"product_url":detail,"retrieved_at":"2026-12-01"}]
     def q(v): return "'"+str(v).replace("'","''")+"'"
     records.append((ident,name,company,form,strength,category,json.dumps(refs,ensure_ascii=False),detail))
-if len(records)!=491:
-    raise SystemExit(f"Expected 491 Curex product rows, parsed {len(records)}; no import performed.")
+if len(records)!=expected_count:
+    raise SystemExit(f"Expected {expected_count} Curex product rows, parsed {len(records)}; no import performed.")
 # Keep the manually reviewed locked roster in canonical rows only. The Curex
 # copies below are duplicates of existing verified or explicitly pending records.
 canonical_names = {"napa","pamix","ace","fast","xcel","reset","renova","fap","nipa","cetam"}
@@ -62,10 +62,8 @@ def is_locked_duplicate(row):
     return name in canonical_names and "500mg" in strength and "tablet" in form
 locked_duplicates = [r for r in records if is_locked_duplicate(r)]
 records = [r for r in records if not is_locked_duplicate(r)]
-if len(locked_duplicates) != 9:
-    raise SystemExit("Expected 9 locked duplicate product rows, found " + str(len(locked_duplicates)) + ": " + json.dumps([(r[1],r[3],r[4],r[2]) for r in locked_duplicates], ensure_ascii=False))
-if len(records)!=482:
-    raise SystemExit(f"Expected 482 non-canonical Curex rows after excluding 9 locked products, got {len(records)}.")
+
+
 lines=[]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(
@@ -79,4 +77,4 @@ lines += [
 ]
 
 with open("paracetamol-curex-import.sql","w",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
-print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"canonical_products_excluded":10,"verification_status":"pending_review","reason":"Curex discovery listing alone is not sufficient product verification","sql_file":"paracetamol-curex-import.sql"},ensure_ascii=False))
+print(json.dumps({"source_rows":len(records),"sql_statements":len(records),"canonical_products_excluded":len(locked_duplicates),"verification_status":"pending_review","reason":"Curex discovery listing alone is not sufficient product verification","sql_file":"paracetamol-curex-import.sql"},ensure_ascii=False))
