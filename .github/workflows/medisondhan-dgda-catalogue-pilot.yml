@@ -1,0 +1,50 @@
+name: MediSondhan DGDA catalogue pilot
+
+on:
+  push:
+    branches:
+      - production/medisondhan
+    paths:
+      - "worker/scripts/export_dgda_ocl_catalogue.py"
+      - ".github/workflows/medisondhan-dgda-catalogue-pilot.yml"
+  workflow_dispatch:
+    inputs:
+      full_export:
+        description: "Export the complete DGHS/DGDA collection (read-only; artifact only)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run bounded pilot or full read-only export
+        shell: bash
+        run: |
+          if [[ "${{ inputs.full_export }}" == "true" ]]; then
+            python worker/scripts/export_dgda_ocl_catalogue.py --out data/dgda-ocl-raw.jsonl
+          else
+            python worker/scripts/export_dgda_ocl_catalogue.py --out data/dgda-ocl-pilot-100.jsonl --max-records 100
+          fi
+      - name: Upload private-review staging artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: medisondhan-dgda-raw-staging
+          path: |
+            data/*.jsonl
+            data/*.manifest.json
+          if-no-files-found: error
+          retention-days: 14
