@@ -1,0 +1,21 @@
+name: MediSondhan diagnostic search verification
+on:
+  push:
+    branches:
+      - production/medisondhan
+    paths:
+      - "scripts/verify-diagnostic-search.mjs"
+      - ".github/workflows/diagnostic-search-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify all 50 additional tests in Bengali, English and Banglish
+        run: node scripts/verify-diagnostic-search.mjs
