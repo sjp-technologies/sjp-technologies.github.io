@@ -21,7 +21,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: medisondhan-isolated-staging
+  group: medisondhan-isolated-staging-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
