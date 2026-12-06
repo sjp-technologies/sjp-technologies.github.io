@@ -34,7 +34,7 @@ jobs:
       - name: Run bounded pilot or full read-only export
         shell: bash
         run: |
-          if [[ "${{ inputs.full_export }}" == "true" ]]; then
+          if [[ "${{ github.event_name }}" == "push" || "${{ inputs.full_export }}" == "true" ]]; then
             python worker/scripts/export_dgda_ocl_catalogue.py --out data/dgda-ocl-raw.jsonl
           else
             python worker/scripts/export_dgda_ocl_catalogue.py --out data/dgda-ocl-pilot-100.jsonl --max-records 100
