@@ -123,34 +123,36 @@
     "pregnancy_guidelines": {
       "status": "needs_review",
       "content": {
-        "current_risk_narrative": "Human observational studies and postmarketing experience over decades have not identified a clear increase in major birth defects or miscarriage, but studies are non-randomised and confounding by infection and concomitant medicines remains.",
-        "first_trimester": "Available observational data have not established increased major congenital malformation risk; evidence cannot exclude small risks.",
-        "second_trimester": "No trimester-specific safety signal established; use only for a susceptible bacterial infection when clinically indicated.",
-        "third_trimester": "No established trimester-specific teratogenic signal; maternal infection and antibiotic choice must be weighed.",
+        "current_risk_narrative": "The current FDA ZITHROMAX label (2026) states that observational studies, case series and reports over several decades do not suggest increased risk of major birth defects, miscarriage or adverse maternal/fetal outcomes. Limitations include lack of randomisation and residual confounding by maternal infection and concomitant medicines. Use only when clinically needed.",
+        "first_trimester": "Available observational evidence has not established increased major-malformation risk; early-pregnancy miscarriage evidence is inconclusive in some datasets. Confounding by indication remains important.",
+        "second_trimester": "No trimester-specific teratogenic signal established; use only for a susceptible bacterial infection when clinically indicated.",
+        "third_trimester": "No established trimester-specific harm signal; maternal infection severity, susceptibility and alternative antibiotics guide selection.",
         "maternal_fetal_risks": "Untreated bacterial infection may itself harm mother/fetus. Animal data show developmental effects at high exposures in some studies; human evidence is observational.",
-        "risk_benefit": "Culture/susceptibility and infection-specific guidelines should guide selection; use only when benefit outweighs risk.",
+        "risk_benefit": "Use culture/susceptibility and infection-specific guidelines where possible. Untreated bacterial infection may itself harm mother and fetus; avoid empiric or unnecessary antibiotic exposure.",
         "exposure_registry": "No azithromycin-specific pregnancy exposure registry identified in cited label.",
         "legacy_pregnancy_category": "Do not infer or display legacy FDA letter category.",
         "clinical_recommendation": "Use during pregnancy only when a clinician determines it is appropriate for the infection; do not self-medicate."
       },
       "rationale": "Evidence is observational and indication-dependent; obstetric/infectious disease review required.",
       "source_ids": [
-        "DAILYMED_AZITHRO_2024"
+        "FDA_ZITHROMAX_LABEL_2026",
+        "EMC_AZITHROMYCIN_SPC_2026"
       ]
     },
     "lactation_guidelines": {
       "status": "needs_review",
       "content": {
-        "milk_transfer": "Azithromycin is present in human milk. Following a single 2 g oral dose in labour, measurable milk levels were reported for up to four weeks; after 500 mg IV before caesarean delivery, colostrum contained drug for up to 48 hours.",
-        "infant_effects": "Non-serious infant adverse reactions have been reported; label advises monitoring for diarrhoea, vomiting and rash.",
+        "milk_transfer": "Azithromycin is present in human milk. FDA label data: after a single 2 g oral dose during labour, milk samples remained positive through 4 weeks; after 500 mg IV before caesarean delivery, colostrum remained positive up to 48 hours. These observations do not establish infant dose or RID.",
+        "infant_effects": "Non-serious infant adverse reactions have been reported. Monitor for diarrhoea, vomiting and rash; some UK SmPCs also mention oral thrush and hypersensitivity.",
         "infant_age": "Use extra caution for premature, newborn or medically fragile infants; macrolide exposure in early infancy has a separate association with infantile hypertrophic pyloric stenosis when the infant receives the drug directly. Maternal milk exposure risk is not identical.",
-        "recommendation": "Breastfeeding is not automatically contraindicated; balance maternal need, infant age/health and available alternatives with clinician advice.",
+        "recommendation": "Breastfeeding is not automatically contraindicated; balance maternal antibiotic need, infection, infant age/health and alternative therapy with clinician advice. Do not stop breastfeeding or antibiotic without professional advice.",
         "monitoring": "Monitor infant for diarrhoea, vomiting, rash, feeding difficulty or unusual irritability; seek paediatric assessment if symptoms occur.",
         "milk_production": "No adequate information on effect on milk production."
       },
-      "rationale": "Milk pharmacokinetic data are limited and non-serious infant reactions reported; infant monitoring is advised.",
+      "rationale": "Current FDA labelling confirms milk transfer and recommends monitoring; quantitative milk concentrations/RID and robust infant outcome data are limited.",
       "source_ids": [
-        "DAILYMED_AZITHRO_2024"
+        "FDA_ZITHROMAX_LABEL_2026",
+        "EMC_AZITHROMYCIN_SPC_2026"
       ]
     },
     "pediatric_use": {
@@ -209,6 +211,18 @@
             "id": "DAILYMED_AZITHRO_CURRENT",
             "title": "DailyMed: Azithromycin tablets, revised August 2026",
             "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90e65b83-32d6-40bc-be5d-19fbec051bdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "FDA_ZITHROMAX_LABEL_2026",
+            "title": "FDA: ZITHROMAX (azithromycin) prescribing information, 2026",
+            "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/050730s046lbl.pdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "EMC_AZITHROMYCIN_SPC_2026",
+            "title": "electronic Medicines Compendium: Azithromycin 500 mg tablets SmPC",
+            "url": "https://www.medicines.org.uk/emc/product/6541/smpc",
             "accessed": "2026-12-06"
           }
         ],
