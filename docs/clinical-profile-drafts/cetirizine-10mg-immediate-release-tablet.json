@@ -126,7 +126,7 @@
     "pregnancy_guidelines": {
       "status": "needs_review",
       "content": {
-        "current_risk_narrative": "Prospective observational pregnancy data have not suggested maternal or fetal toxicity above background rates; controlled human trials are lacking. Use only when clinically indicated after clinician review.",
+        "current_risk_narrative": "MotherToBaby reports over 1,300 cetirizine-exposed pregnancies without an increased chance of birth defects in the available studies; several small studies did not find higher miscarriage or preterm/low-birth-weight risk. Human evidence remains observational, and long-term child neurodevelopment has not been adequately studied.",
         "first_trimester": "Available observational data are reassuring but cannot exclude small risks; animal studies have not shown teratogenicity at high multiples of human exposure.",
         "second_trimester": "No trimester-specific human signal established; use only if benefit justifies exposure.",
         "third_trimester": "No established trimester-specific harm signal; evidence remains observational and limited.",
@@ -138,6 +138,7 @@
       },
       "rationale": "Human evidence is observational; local obstetric review required.",
       "source_ids": [
+        "MOTHERTObABY_CETIRIZINE_2024",
         "FDA_CETIRIZINE_PREG",
         "EMC_CETIRIZINE_SPC"
       ]
@@ -145,17 +146,18 @@
     "lactation_guidelines": {
       "status": "needs_review",
       "content": {
-        "milk_transfer": "Cetirizine enters breast milk; SmPC reports milk concentrations approximately 25–90% of plasma depending on sampling time. Quantitative exposure varies.",
-        "infant_effects": "Small occasional doses are generally considered acceptable by LactMed; prolonged/high doses may cause infant drowsiness or other effects and possibly reduce milk supply, especially with pseudoephedrine.",
-        "infant_age": "Use extra caution with premature, newborn, medically fragile infants and when lactation is not established.",
-        "recommendation": "If an antihistamine is required, cetirizine is commonly considered a preferred second-generation option; use lowest effective dose and monitor infant.",
-        "monitoring": "Monitor unusual sleepiness, poor feeding, irritability and milk supply; seek clinical advice if observed.",
-        "timing": "Routine dose timing around feeds is not established as necessary."
+        "milk_transfer": "Cetirizine enters human milk in small amounts. In a small study of mothers taking 10 mg daily, estimated relative infant dose was 1.77%; a second study/model estimated average RID about 1.8% and worst-case about 3.4%. Infant serum data are not available in LactMed.",
+        "infant_effects": "LactMed reports small occasional doses are acceptable; prolonged/higher doses may cause infant drowsiness or other effects and may reduce milk supply, especially with pseudoephedrine or before lactation is established.",
+        "infant_age": "Use additional caution for premature, newborn or medically fragile infants and when lactation is not established.",
+        "recommendation": "If an antihistamine is needed, cetirizine is commonly considered an acceptable second-generation option by LactMed/international guidance; use lowest effective dose and discuss label differences with clinician.",
+        "monitoring": "Monitor for excessive sleepiness/difficulty waking, poor feeding, irritability and milk supply changes.",
+        "timing": "Routine dose timing around feeds is not established as necessary.",
+        "rationale": "Small measured milk transfer (RID around 1.8% in available studies) is reassuring but evidence is limited; FDA product labelling and LactMed guidance are not identical, so clinician assessment is needed."
       },
       "rationale": "Evidence is based on limited pharmacokinetic and clinical observations; individual infant factors matter.",
       "source_ids": [
         "LactMed_CETIRIZINE_2025",
-        "EMC_CETIRIZINE_SPC"
+        "MOTHERTObABY_CETIRIZINE_2024"
       ]
     },
     "pediatric_use": {
@@ -225,6 +227,12 @@
             "id": "FDA_CETIRIZINE_MOA",
             "title": "FDA NDA review: Zyrtec clinical pharmacology / mechanism",
             "url": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/209089Orig1s000_209090Orig1s000PharmR.pdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "MOTHERTObABY_CETIRIZINE_2024",
+            "title": "MotherToBaby: Cetirizine (Zyrtec), October 2024",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK582627/",
             "accessed": "2026-12-06"
           }
         ],
