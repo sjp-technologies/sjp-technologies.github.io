@@ -24,7 +24,14 @@ const sql = await readFile(filename, "utf8");
 if (!sql.trim() || sql.length > 4 * 1024 * 1024) throw new Error("Import SQL is empty or exceeds the safe size limit");
 if (!/INSERT INTO medicine_brands/i.test(sql) || !/ON CONFLICT/i.test(sql)) throw new Error("Import SQL must contain idempotent medicine_brands upserts");
 const executableSql = sql.replace(/--[^\r\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
-if (/\b(?:DROP|DELETE|ALTER|CREATE|ATTACH|DETACH|PRAGMA|VACUUM)\b/i.test(executableSql)) throw new Error("Destructive or schema-changing SQL is not allowed in the discovery-import path");
+const statements = executableSql.split(";").map(statement => statement.trim()).filter(Boolean);
+if (!statements.length || statements.some(statement =>
+  !/^INSERT INTO medicine_brands\s*\(/i.test(statement) &&
+  !/^UPDATE medicines SET verification_status='verified'.*WHERE id='gen-[a-z0-9-]+'$/i.test(statement)
+)) throw new Error("Discovery SQL contains a statement outside the approved medicine_brands upsert / medicine verification allowlist");
+if (statements.some(statement => /^INSERT INTO medicine_brands/i.test(statement) && !/ON CONFLICT\s*\(id\)\s*DO UPDATE/i.test(statement))) {
+  throw new Error("Every brand discovery insert must be idempotent");
+}
 const db = createClient({ url, authToken: token });
 try {
   console.log("Mirroring idempotent discovery import to pinned Turso: " + filename);
