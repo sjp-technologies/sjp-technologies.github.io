@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           if [[ "${{ github.event_name }}" == "push" || "${{ inputs.full_export }}" == "true" ]]; then
-            python worker/scripts/export_dgda_ocl_catalogue.py --out data/dgda-ocl-raw.jsonl
+            python worker/scripts/export_dgda_ocl_catalogue.py --out data/dgda-ocl-raw.jsonl --max-records 39195
           else
             python worker/scripts/export_dgda_ocl_catalogue.py --out data/dgda-ocl-pilot-100.jsonl --max-records 100
           fi
