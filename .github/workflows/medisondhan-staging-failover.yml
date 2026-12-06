@@ -162,7 +162,7 @@ jobs:
           npm install --no-audit --no-fund
           sed "s/00000000-0000-0000-0000-000000000000/$D1_ID/" wrangler.staging.toml > wrangler.staging.generated.toml
           npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml --json \
-            --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'" > /tmp/staging-d1-count.json
+            --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'libsql_%'" > /tmp/staging-d1-count.json
           table_count=$(jq -r '[.. | objects | .n? // empty] | first // empty' /tmp/staging-d1-count.json)
           if [ "$table_count" = "0" ]; then
             npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml \
