@@ -205,6 +205,18 @@ async function main() {
   const targetRole = process.env.TURSO_TARGET_ROLE;
   if (targetRole === "development") {
     // Existing development-only path for disposable test databases.
+  } else if (targetRole === "staging-import") {
+    const org = String(process.env.TURSO_ORG || "").trim().toLowerCase();
+    const expectedHost = "medisondhan-staging-" + org + ".aws-ap-southeast-1.turso.io";
+    let parsed;
+    try { parsed = new URL(targetUrl.trim()); } catch {
+      throw new Error("Refusing Staging import: TURSO_DATABASE_URL is not a valid URL");
+    }
+    if (!org || parsed.protocol !== "libsql:" || parsed.hostname.toLowerCase() !== expectedHost ||
+        !["", "/"].includes(parsed.pathname) || parsed.username || parsed.password || parsed.search || parsed.hash) {
+      throw new Error("Refusing Staging import: configured Turso host/protocol is not the exact isolated staging endpoint");
+    }
+    targetUrl = parsed.protocol + "//" + parsed.host;
   } else if (targetRole === "production-import") {
     const expectedHost = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
     let parsed;
