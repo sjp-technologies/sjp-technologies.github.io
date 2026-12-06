@@ -64,31 +64,36 @@ jobs:
         run: |
           set -euo pipefail
           api="https://api.turso.tech/v1/organizations/$TURSO_ORG"
-          curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases/medisondhan-prod" > /tmp/turso-prod.json
+          curl --disable -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases/medisondhan-prod" > /tmp/turso-prod.json
           group=$(jq -r '.database.group // .group // empty' /tmp/turso-prod.json)
           if [ -z "$group" ]; then
-            curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/groups" > /tmp/turso-groups.json
+            curl --disable -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/groups" > /tmp/turso-groups.json
             group=$(jq -r '(if type == "array" then . else (.groups // .result // []) end) | map(.name // .group) | map(select(. != null)) | .[0] // empty' /tmp/turso-groups.json)
           fi
           test -n "$group" || { echo "::error::Could not identify an existing Turso database group"; exit 1; }
-          curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases" > /tmp/turso-databases.json
-          host=$(jq -r '(if type == "array" then . else (.databases // .result // []) end) | map(select(.name == "medisondhan-staging")) | .[0].hostname // empty' /tmp/turso-databases.json)
-          if [ -z "$host" ]; then
-            curl -fsS -X POST "$api/databases" \
-              -H "Authorization: Bearer $TURSO_API_TOKEN" -H "Content-Type: application/json" \
-              -d "$(jq -nc --arg name medisondhan-staging --arg group "$group" '{name:$name,group:$group}')" > /tmp/turso-created.json
-            host=$(jq -r '.database.hostname // .hostname // empty' /tmp/turso-created.json)
-          fi
-          if [ -z "$host" ]; then
-            for attempt in $(seq 1 12); do
-              detail_status=$(curl -sS -o /tmp/turso-staging-detail.json -w '%{http_code}' -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases/medisondhan-staging" || true)
-              if [ "$detail_status" = "200" ]; then
-                host=$(jq -r '.database.hostname // .hostname // .database.url // .url // empty' /tmp/turso-staging-detail.json)
-                [ -n "$host" ] && break
+          host=""
+          for attempt in $(seq 1 18); do
+            detail_status=$(curl --disable -sS -o /tmp/turso-staging-detail.json -w '%{http_code}' \
+              -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases/medisondhan-staging" || true)
+            if [ "$detail_status" = "200" ]; then
+              host=$(jq -r '.database.hostname // .hostname // .database.url // .url // empty' /tmp/turso-staging-detail.json)
+              [ -n "$host" ] && break
+            elif [ "$detail_status" = "404" ]; then
+              create_status=$(curl --disable -sS -o /tmp/turso-created.json -w '%{http_code}' -X POST "$api/databases" \
+                -H "Authorization: Bearer $TURSO_API_TOKEN" -H "Content-Type: application/json" \
+                -d "$(jq -nc --arg name medisondhan-staging --arg group "$group" '{name:$name,group:$group}')" || true)
+              if [ "$create_status" != "200" ] && [ "$create_status" != "201" ] && [ "$create_status" != "409" ]; then
+                echo "::error::Turso staging database create returned HTTP $create_status"
+                jq -c 'del(.jwt,.token)' /tmp/turso-created.json || true
+                exit 1
               fi
-              sleep 5
-            done
-          fi
+            elif [ "$detail_status" != "409" ]; then
+              echo "::error::Turso staging database lookup returned HTTP $detail_status"
+              jq -c 'del(.jwt,.token)' /tmp/turso-staging-detail.json || true
+              exit 1
+            fi
+            sleep 5
+          done
           host="${host#libsql://}"; host="${host#https://}"; host="${host%/}"
           production_host=$(jq -r '.database.hostname // .hostname // .database.url // .url // empty' /tmp/turso-prod.json)
           production_host="${production_host#libsql://}"; production_host="${production_host#https://}"; production_host="${production_host%/}"
@@ -98,7 +103,8 @@ jobs:
           test -n "$host" && test "$host" = "$expected" || { echo "::error::Turso staging host did not match the isolated endpoint derived from Production region"; exit 1; }
           token_status=0
           for attempt in $(seq 1 8); do
-            token_status=$(curl -sS -o /tmp/turso-token.json -w '%{http_code}' -X POST "$api/databases/medisondhan-staging/auth/tokens?expiration=2w&authorization=full-access" \
+            token_status=$(curl --disable -sS -o /tmp/turso-token.json -w '%{http_code}' -X POST \
+              "$api/databases/medisondhan-staging/auth/tokens?expiration=2w&authorization=full-access" \
               -H "Authorization: Bearer $TURSO_API_TOKEN" || true)
             [ "$token_status" = "200" ] && break
             sleep 5
