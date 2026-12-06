@@ -2,3 +2,5 @@
 -- Existing scalar price_amount remains for backward compatibility.
 ALTER TABLE diagnostic_tests ADD COLUMN price_min_amount REAL;
 ALTER TABLE diagnostic_tests ADD COLUMN price_max_amount REAL;
+
+-- Additive schema change; legacy diagnostic records and scalar prices are preserved.
