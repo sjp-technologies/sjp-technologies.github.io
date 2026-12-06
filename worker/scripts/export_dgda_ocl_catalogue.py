@@ -22,9 +22,9 @@ def request_bytes(url, method="GET", timeout=180):
         with urlopen(req, timeout=timeout) as response:
             return response.status, response.headers, response.read()
     except HTTPError as exc:
-        if exc.code in (204, 208, 404, 405, 409):
-            return exc.code, exc.headers, exc.read()
-        raise
+        # Preserve status/body so callers can fall back when the OCL server
+        # responds with an upstream 5xx instead of a normal API error.
+        return exc.code, exc.headers, exc.read()
 
 
 def get_json(url):
