@@ -147,7 +147,7 @@ def main():
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
                 "review_status": "pending_normalization",
                 "raw_concept": item,
-            }, ensure_ascii=False) + "\\n")
+            }, ensure_ascii=False) + "\n")
             count += 1
             if args.max_records and count >= args.max_records:
                 break
@@ -173,7 +173,7 @@ def main():
             "Do not infer clinical dosing, indications, pregnancy/lactation advice or safety content from registry listings."
         ]
     }
-    out.with_suffix(out.suffix + ".manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    out.with_suffix(out.suffix + ".manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
 
 
