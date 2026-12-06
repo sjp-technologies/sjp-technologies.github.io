@@ -153,6 +153,7 @@ jobs:
             exit "$status"
           fi
       - name: Import Paracetamol discovery candidates (pending review)
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -168,6 +169,7 @@ jobs:
             bash scripts/run-import-with-turso-failover.sh paracetamol-curex-import.sql "SELECT COUNT(*) AS verified_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
           fi
       - name: Import Ibuprofen discovery candidates (pending review)
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -183,6 +185,7 @@ jobs:
             bash scripts/run-import-with-turso-failover.sh ibuprofen-curex-import.sql "SELECT COUNT(*) AS verified_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
           fi
       - name: Import Cetirizine discovery candidates (pending review)
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -198,6 +201,7 @@ jobs:
             bash scripts/run-import-with-turso-failover.sh cetirizine-curex-import.sql "SELECT COUNT(*) AS verified_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
           fi
       - name: Import Metformin discovery candidates (pending review)
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -213,6 +217,7 @@ jobs:
             bash scripts/run-import-with-turso-failover.sh metformin-curex-import.sql "SELECT COUNT(*) AS verified_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
           fi
       - name: Import Omeprazole discovery candidates (pending review)
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -228,6 +233,7 @@ jobs:
             bash scripts/run-import-with-turso-failover.sh omeprazole-curex-import.sql "SELECT COUNT(*) AS verified_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
           fi
       - name: Import Esomeprazole discovery candidates (pending review)
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
