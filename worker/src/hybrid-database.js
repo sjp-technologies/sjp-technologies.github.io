@@ -271,6 +271,11 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
   }
 
   async function probeD1ReadAndWrite() {
+    // D1 must have caught up with the schema migrations already applied to Turso.
+    // Otherwise a healthy but older D1 could become primary and fail on newer columns.
+    const schemaVersion = await d1.prepare("SELECT name FROM d1_migrations WHERE name=?")
+      .bind("0109_hold_unmatched_azithromycin_brands_pending.sql").first();
+    if (!schemaVersion?.name) throw new Error("D1 schema is behind the Turso production migration baseline");
     // Recovery is accepted only after both a real read and a harmless,
     // idempotent write succeed. A successful ping alone is insufficient.
     await d1.prepare("SELECT COUNT(*) AS recovery_read_probe FROM d1_migrations").first();
