@@ -5,6 +5,7 @@ on:
     branches: [production/medisondhan]
     paths:
       - "worker/src/**"
+      - "worker/wrangler.toml"
       - ".github/workflows/deploy-medisondhan-worker-code-only.yml"
 
 permissions:
@@ -35,7 +36,7 @@ jobs:
         id: changes
         run: |
           git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA" > /tmp/changed-files.txt
-          if grep -Eq "^(worker/migrations/|worker/scripts/import_.*\.py$|worker/wrangler\.toml$)" /tmp/changed-files.txt; then
+          if grep -Eq "^(worker/migrations/|worker/scripts/import_.*\.py$)" /tmp/changed-files.txt; then
             echo "skip_deploy=true" >> "$GITHUB_OUTPUT"
             echo "Schema/data changes are present; the full migration workflow owns this deployment."
           else
