@@ -79,8 +79,15 @@ jobs:
               -d "$(jq -nc --arg name medisondhan-staging --arg group "$group" '{name:$name,group:$group}')" > /tmp/turso-created.json
             host=$(jq -r '.database.hostname // .hostname // empty' /tmp/turso-created.json)
           fi
-          expected="medisondhan-staging-$TURSO_ORG.aws-ap-southeast-1.turso.io"
-          test "$host" = "$expected" || { echo "::error::Turso staging host did not match the isolated endpoint"; exit 1; }
+          curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases/medisondhan-staging" > /tmp/turso-staging-detail.json
+          if [ -z "$host" ]; then host=$(jq -r '.database.hostname // .hostname // .database.url // .url // empty' /tmp/turso-staging-detail.json); fi
+          host="${host#libsql://}"; host="${host#https://}"; host="${host%/}"
+          production_host=$(jq -r '.database.hostname // .hostname // .database.url // .url // empty' /tmp/turso-prod.json)
+          production_host="${production_host#libsql://}"; production_host="${production_host#https://}"; production_host="${production_host%/}"
+          suffix="${production_host#medisondhan-prod-$TURSO_ORG.}"
+          expected="medisondhan-staging-$TURSO_ORG.$suffix"
+          echo "Turso staging hostname reported by API: $host"
+          test -n "$host" && test "$host" = "$expected" || { echo "::error::Turso staging host did not match the isolated endpoint derived from Production region"; exit 1; }
           curl -fsS -X POST "$api/databases/medisondhan-staging/auth/tokens?expiration=2w&authorization=full-access" \
             -H "Authorization: Bearer $TURSO_API_TOKEN" > /tmp/turso-token.json
           token=$(jq -r '.jwt // empty' /tmp/turso-token.json)
