@@ -1,0 +1,252 @@
+{
+  "profile_id": "clinical-metformin-500mg-immediate-release-tablet",
+  "identity": {
+    "generic": "Metformin",
+    "active_ingredient": "Metformin 500 mg",
+    "strength": "500 mg",
+    "dosage_form": "Immediate-release tablet",
+    "route": "Oral",
+    "applies_to_brands": [
+      "Formet 500 mg Tablet (Bio Pharma)",
+      "Metarin 500 mg Tablet (Popular)"
+    ],
+    "identity_note": "Apply only to the exact single-ingredient strength and immediate-release oral tablet stated here. Do not link other strengths, modified-release products, liquids, or combination products."
+  },
+  "clinical_sections": {
+    "identification_composition": {
+      "status": "needs_review",
+      "content": {
+        "class": "Biguanide antihyperglycaemic agent.",
+        "ingredient": "Metformin hydrochloride 500 mg",
+        "form": "Immediate-release tablet",
+        "route": "Oral"
+      },
+      "rationale": "Confirm exact salt expression, release type and excipients against Formet and Metarin approved leaflets.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "indications": {
+      "status": "complete",
+      "content": "Adjunct to diet and exercise to improve glycaemic control in type 2 diabetes mellitus. Other uses such as PCOS are off-label and must not be presented as universally approved indications.",
+      "rationale": "US label supports type 2 diabetes; local approved indications may differ.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "dosage": {
+      "status": "needs_review",
+      "content": {
+        "adult_reference": "Common immediate-release initiation: 500 mg twice daily with meals or 850 mg once daily, followed by gradual titration according to glycaemic response and tolerability. This is a label example, not an individual prescription.",
+        "renal": "Check eGFR before initiation and periodically. US label: do not use eGFR <30 mL/min/1.73 m²; initiation is not recommended at 30–45; reassess benefit/risk if eGFR falls below 45.",
+        "administration": "Take with meals; titrate gradually to reduce gastrointestinal effects.",
+        "maximum": "Maximum daily dose and schedule depend on local label and formulation."
+      },
+      "rationale": "Dose and renal thresholds must be reconciled with Bangladesh prescribing information and patient factors.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "administration": {
+      "status": "complete",
+      "content": {
+        "route": "Oral.",
+        "instructions": "Take with meals and swallow as directed; immediate-release tablets are commonly divided across meals. Do not substitute extended-release directions.",
+        "missed_dose": "Follow clinician/pharmacist advice; do not double the next dose."
+      },
+      "rationale": "General immediate-release administration.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "contraindications": {
+      "status": "complete",
+      "content": [
+        "Severe renal impairment (eGFR <30 mL/min/1.73 m² in the cited US label).",
+        "Acute or chronic metabolic acidosis, including diabetic ketoacidosis.",
+        "Known hypersensitivity to metformin or product excipients."
+      ],
+      "rationale": "Confirm local label wording.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "precautions": {
+      "status": "complete",
+      "content": [
+        "Metformin-associated lactic acidosis is rare but potentially fatal; risk rises with renal impairment, hypoxia, hepatic impairment, excessive alcohol, older age, surgery and certain interacting drugs.",
+        "Assess renal function before initiation and periodically.",
+        "Consider temporary interruption around iodinated contrast, major surgery, severe dehydration, sepsis or hypoxic illness according to current protocol.",
+        "Long-term use can lower vitamin B12; monitor when clinically indicated and periodically per local guidance.",
+        "Hypoglycaemia risk increases when combined with insulin or insulin secretagogues."
+      ],
+      "rationale": "Risk mitigation and monitoring are central to safe use.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026",
+        "FDA_METFORMIN_MOA"
+      ]
+    },
+    "side_effects": {
+      "status": "complete",
+      "content": {
+        "common": [
+          "Diarrhoea",
+          "Nausea/vomiting",
+          "Flatulence",
+          "Abdominal discomfort",
+          "Indigestion",
+          "Headache"
+        ],
+        "long_term": "Vitamin B12 reduction/deficiency may occur.",
+        "serious": "Lactic acidosis is rare but life-threatening; seek emergency care for severe weakness, muscle pain, breathing difficulty, unusual somnolence or abdominal symptoms in a high-risk patient."
+      },
+      "rationale": "Common effects and serious warnings from current label.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "drug_interactions": {
+      "status": "needs_review",
+      "content": [
+        "Iodinated contrast: temporary interruption may be required depending on eGFR, route and clinical risk; reassess renal function before restart.",
+        "Carbonic anhydrase inhibitors (e.g. topiramate) may increase lactic-acidosis risk.",
+        "Drugs that reduce renal function or cause haemodynamic change/hypoxia can increase risk.",
+        "Insulin and insulin secretagogues increase hypoglycaemia risk.",
+        "Alcohol excess increases lactic-acidosis concern."
+      ],
+      "rationale": "Full medication reconciliation and local interaction review required.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "pregnancy_guidelines": {
+      "status": "needs_review",
+      "content": {
+        "current_risk_narrative": "Metformin crosses the placenta. Human data have not shown a clear major-malformation signal, but the choice of glucose-lowering therapy in pregnancy is condition-specific; insulin is preferred in many guidelines for pre-existing diabetes. Do not continue or stop without obstetric/diabetes-team advice.",
+        "first_trimester": "Available observational evidence has not established increased major congenital malformations; confounding by maternal diabetes and indication limits certainty.",
+        "second_trimester": "Placental transfer continues; treatment decisions depend on maternal glycaemic control and pregnancy-specific diabetes guidance.",
+        "third_trimester": "No established trimester-specific teratogenic signal; fetal exposure and longer-term offspring outcomes remain areas of uncertainty.",
+        "maternal_fetal_risks": "Poorly controlled maternal diabetes itself increases maternal and fetal risks. Metformin crosses placenta; long-term offspring metabolic outcomes are not fully settled.",
+        "risk_benefit": "Specialist review of maternal condition, glucose control, alternatives and fetal monitoring is essential.",
+        "exposure_registry": "No dedicated metformin pregnancy exposure registry identified in cited label sources.",
+        "legacy_pregnancy_category": "Do not display old FDA letter category; historical category labels are not a current risk assessment.",
+        "clinical_recommendation": "Use only under obstetric/diabetes specialist plan; do not self-start, stop or change dose."
+      },
+      "rationale": "Label notes observational limitations and placental transfer; guideline decision is condition-specific.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026",
+        "DAILYMED_METFORMIN_2025"
+      ]
+    },
+    "lactation_guidelines": {
+      "status": "needs_review",
+      "content": {
+        "milk_transfer": "Metformin is present in human milk. Published studies report relative infant doses approximately 0.11–1% of maternal weight-adjusted dose and milk:plasma ratios around 0.13–1.",
+        "infant_effects": "Small studies have not identified clear adverse effects in breastfed infants, but sample sizes and infant follow-up are limited.",
+        "infant_age": "Use extra caution for premature, newborn, medically fragile infants and infants with renal impairment; obtain paediatric advice.",
+        "recommendation": "Breastfeeding may be considered in many cases when maternal treatment is needed, after clinician review of infant factors and maternal benefit.",
+        "monitoring": "Monitor infant feeding, growth, gastrointestinal tolerance and unusual lethargy; seek paediatric review if concerns arise.",
+        "milk_production": "No adequate data establish effect on milk production."
+      },
+      "rationale": "Low estimated exposure is reassuring but not proof of zero risk; evidence remains limited.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2025"
+      ]
+    },
+    "pediatric_use": {
+      "status": "needs_review",
+      "content": "US label supports selected immediate-release use in type 2 diabetes from age 10 years; paediatric dosing requires specialist and local guideline direction. Do not infer from adult tablet instructions.",
+      "rationale": "Bangladesh authorization may differ.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "geriatric_use": {
+      "status": "needs_review",
+      "content": "Older adults have higher risk of renal impairment and lactic acidosis. Assess eGFR more frequently and individualise dose; do not use if eGFR falls below the local label threshold.",
+      "rationale": "Age alone is not the only determinant; renal function and frailty are critical.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "overdose_management": {
+      "status": "complete",
+      "content": {
+        "features": "Overdose may cause lactic acidosis, gastrointestinal symptoms, hypoglycaemia particularly with co-medications, and serious metabolic disturbance.",
+        "management": "Urgent hospital assessment, blood gas/lactate, electrolytes, renal function, glucose and supportive critical care as indicated. Stop metformin if lactic acidosis suspected.",
+        "dialysis": "Prompt haemodialysis is recommended for metformin-associated lactic acidosis when clinically indicated; specialist toxicology/nephrology management."
+      },
+      "rationale": "Emergency management must follow current hospital protocol.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026"
+      ]
+    },
+    "storage": {
+      "status": "needs_review",
+      "content": "Store in original container, protected from moisture and excessive heat, according to each brand's approved pack label; keep out of reach of children.",
+      "rationale": "Exact temperature and expiry are brand-specific.",
+      "source_ids": []
+    },
+    "sources_verification": {
+      "status": "complete",
+      "content": {
+        "verified_on": "2026-12-06",
+        "sources": [
+          {
+            "id": "DAILYMED_METFORMIN_2026",
+            "title": "DailyMed: Metformin hydrochloride tablets, revised September 2026",
+            "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23aa50c5-28fe-4322-b5c6-1f1c48409b16",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "DAILYMED_METFORMIN_2025",
+            "title": "DailyMed metformin label: pregnancy and lactation evidence",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=542cec22-eeae-4704-9bb6-4176640e5ea8",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "FDA_METFORMIN_MOA",
+            "title": "FDA/DailyMed metformin prescribing information and clinical pharmacology",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dfac4d9c-2f20-417c-a1be-4f1c2738f351",
+            "accessed": "2026-12-06"
+          }
+        ],
+        "limitations": [
+          "Clinical evidence draft only; not a Bangladesh-approved product insert.",
+          "No Formet/Metarin brand-specific leaflet, DGDA registration number, pack size, price or storage condition is inferred.",
+          "Only exact 500 mg immediate-release oral tablets may be linked."
+        ]
+      },
+      "rationale": "Authoritative label evidence compiled; Bangladesh product-specific review pending.",
+      "source_ids": [
+        "DAILYMED_METFORMIN_2026",
+        "DAILYMED_METFORMIN_2025",
+        "FDA_METFORMIN_MOA"
+      ]
+    }
+  },
+  "mode_of_action": {
+    "status": "complete",
+    "content": {
+      "summary": "Metformin lowers hepatic glucose production and improves insulin sensitivity; it does not directly stimulate pancreatic insulin secretion.",
+      "targets_and_pathways": [
+        "Suppresses hepatic gluconeogenesis and reduces hepatic glucose output.",
+        "Improves peripheral insulin sensitivity and glucose uptake/utilisation.",
+        "Mechanistic pathways include mitochondrial respiratory-chain effects and cellular energy signalling involving AMP-activated protein kinase (AMPK); the full molecular mechanism remains incompletely resolved."
+      ],
+      "physiological_mechanism": "Reduces fasting plasma glucose primarily by decreasing hepatic glucose production, with improved peripheral insulin sensitivity and reduced intestinal glucose absorption contributing.",
+      "therapeutic_link": "Improves glycaemic control in type 2 diabetes, generally without causing hypoglycaemia when used alone.",
+      "evidence_caveat": "AMPK is an important pathway but should not be represented as the sole proven molecular target; mechanism is multifactorial."
+    },
+    "rationale": "Mechanism summarised from authoritative pharmacology/approved labelling; uncertainties are explicitly identified.",
+    "source_ids": [
+      "DAILYMED_METFORMIN_2026",
+      "DAILYMED_METFORMIN_2025",
+      "FDA_METFORMIN_MOA"
+    ]
+  },
+  "publication_gate": {
+    "status": "draft_needs_clinical_review",
+    "reason": "Pregnancy, lactation, local dosing/renal threshold and brand-specific details need clinician review; draft not publishable."
+  }
+}
