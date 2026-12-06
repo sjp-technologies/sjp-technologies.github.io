@@ -290,7 +290,33 @@ jobs:
           if (search.ok !== true || !(search.results || []).some(x => x.entity_id === "gen-paracetamol")) {
             throw new Error("Turso-backed Paracetamol search failed: " + JSON.stringify(search));
           }
-          console.log(JSON.stringify({ok:true,database:"Turso failover",tableCount:diag.tableCount,genericMedicines:inventory.total,paracetamolSearch:true},null,2));
+          const diagnosticChecks = [
+            ["test-cbc",["Complete Blood Count","সম্পূর্ণ রক্ত গণনা","cbc"]],
+            ["test-fbs",["Fasting Blood Glucose","খালি পেটে সুগার","fbs"]],
+            ["test-rbs",["Random Blood Glucose","র‍্যান্ডম ব্লাড সুগার","rbs"]],
+            ["test-hba1c",["Hemoglobin A1c","এইচবিএ১সি","hba1c"]],
+            ["test-lipid-profile",["Lipid Profile","কোলেস্টেরল পরীক্ষা","cholesterol test"]],
+            ["test-serum-creatinine",["Serum Creatinine","ক্রিয়েটিনিন পরীক্ষা","kidney test"]],
+            ["test-lft",["Liver Function Test","লিভার পরীক্ষা","lft"]],
+            ["test-urine-re",["Urine R/E","প্রস্রাব পরীক্ষা","urine test"]],
+            ["test-esr",["Erythrocyte Sedimentation Rate","ইএসআর পরীক্ষা","esr test"]],
+            ["test-alt-sgpt",["Alanine Aminotransferase","এসজিপিটি","sgpt test"]],
+            ["test-ast-sgot",["Aspartate Aminotransferase","এসজিওটি","sgot test"]],
+            ["test-serum-electrolytes",["Serum Electrolytes","ইলেক্ট্রোলাইট পরীক্ষা","electrolyte test"]],
+            ["test-tsh",["Thyroid-Stimulating Hormone","থাইরয়েড পরীক্ষা","tsh test"]],
+            ["test-crp",["C-Reactive Protein","সিআরপি পরীক্ষা","crp test"]],
+            ["test-serum-urea",["Serum Urea","সিরাম ইউরিয়া","serum urea"]],
+            ["test-blood-group-rh",["Blood Group and Rh Typing","রক্তের গ্রুপ","blood group test"]]
+          ];
+          for (const [id,terms] of diagnosticChecks) {
+            for (const term of terms) {
+              const found = await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30");
+              if (!(found.results || []).some(x => x.entity_id === id)) {
+                throw new Error("Turso diagnostic test search failed for "+id+" query="+term+": "+JSON.stringify(found));
+              }
+            }
+          }
+          console.log(JSON.stringify({ok:true,database:"Turso failover",tableCount:diag.tableCount,genericMedicines:inventory.total,paracetamolSearch:true,diagnosticTests:diagnosticChecks.length,diagnosticSearchChecks:diagnosticChecks.length*3},null,2));
           NODE
       - name: Verify production API, database schema, geography, and search
         if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
