@@ -90,7 +90,7 @@ try {
   if (remaining.length || !finalTables.has("medicine_clinical_guidelines") || !finalBrandColumns.rows.some(row => row.name === "clinical_guideline_id")) {
     throw new Error("Post-migration schema/ledger verification failed: " + JSON.stringify({remaining, guidelineTable:finalTables.has("medicine_clinical_guidelines"), guidelineColumn:finalBrandColumns.rows.some(row => row.name === "clinical_guideline_id")}));
   }
-  const countRows = async table => Number((await db.execute("SELECT COUNT(*) AS n FROM \\"" + table + "\\"")).rows[0].n);
+  const countRows = async table => Number((await db.execute("SELECT COUNT(*) AS n FROM " + table)).rows[0].n);
   const brandStatuses = await db.execute("SELECT verification_status,COUNT(*) AS n FROM medicine_brands GROUP BY verification_status ORDER BY verification_status");
   const azithromycinReview = await db.execute("SELECT brand_name_en,verification_status,registry_match_status FROM medicine_brands WHERE medicine_id='gen-azithromycin' AND brand_name_en IN ('Azimex','Azilit') AND strength='500 mg' AND dosage_form='Tablet' ORDER BY brand_name_en");
   console.log(JSON.stringify({
