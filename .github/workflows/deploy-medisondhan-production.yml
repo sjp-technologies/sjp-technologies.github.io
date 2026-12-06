@@ -236,6 +236,30 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --config wrangler.production.toml
 
+      - name: Smoke-test Turso database after D1 quota failover
+        if: ${{ env.TURSO_FAILOVER == 'true' }}
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://medisondhan.github.io";
+          async function get(path) {
+            const response = await fetch(BASE + path, {headers:{Origin:ORIGIN,"Cache-Control":"no-cache"}});
+            const body = await response.text();
+            if (!response.ok) throw new Error(path + " HTTP " + response.status + ": " + body.slice(0,500));
+            return JSON.parse(body);
+          }
+          const health = await get("/health");
+          if (health.ok !== true) throw new Error("Production Worker health failed: " + JSON.stringify(health));
+          const diag = await get("/health-platform/diagnostics");
+          if (diag.ok !== true || (diag.missing || []).length) throw new Error("Turso schema diagnostics failed: " + JSON.stringify(diag));
+          const inventory = diag.dataInventory?.medicines || {};
+          if (Number(inventory.total || 0) < 25) throw new Error("Turso generic medicine inventory is incomplete: " + JSON.stringify(inventory));
+          const search = await get("/health-platform/search?q=paracetamol&type=medicine&limit=20");
+          if (search.ok !== true || !(search.results || []).some(x => x.entity_id === "gen-paracetamol")) {
+            throw new Error("Turso-backed Paracetamol search failed: " + JSON.stringify(search));
+          }
+          console.log(JSON.stringify({ok:true,database:"Turso failover",tableCount:diag.tableCount,genericMedicines:inventory.total,paracetamolSearch:true},null,2));
+          NODE
       - name: Verify production API, database schema, geography, and search
         if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
         run: |
