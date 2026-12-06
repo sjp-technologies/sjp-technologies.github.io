@@ -4,6 +4,21 @@ import { createClient } from "@libsql/client";
 import worker from "./index.js";
 import { createD1Compat } from "./libsql-d1-adapter.js";
 
+function journalBinding() {
+  return {
+    idFromName: () => "test-journal",
+    get: () => ({
+      async fetch(request) {
+        const url = new URL(request.url);
+        if (url.pathname === "/state") {
+          return new Response(JSON.stringify({ ok: true, mode: "d1-primary", pendingD1: 0, pendingTurso: 0 }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ ok: false, error: "Read-only test journal route not implemented" }), { status: 404 });
+      }
+    })
+  };
+}
+
 test("verified-only detail endpoint returns whitelisted public doctor, facility and test fields", async () => {
   const client = createClient({ url: ":memory:" });
   const db = createD1Compat(client);
@@ -34,7 +49,7 @@ test("verified-only detail endpoint returns whitelisted public doctor, facility 
       INSERT INTO diagnostic_tests VALUES('test-1','রক্ত পরীক্ষা','Blood Test','blood','বিবরণ','Description','প্রস্তুতি','Preparation',500,'BDT','provider','2026-12-01','[]','রক্ত','নির্ণয়','context','range','same day','2026-12-01','verified','secret-source');
     `);
 
-    const env = { MEDISONDHAN_DB: db };
+    const env = { MEDISONDHAN_DB: db, MEDISONDHAN_JOURNAL: journalBinding() };
     const doctor = await worker.fetch(new Request("https://api.test/health-platform/detail?type=doctor&id=doc-1"), env);
     assert.equal(doctor.status, 200);
     const doctorData = await doctor.json();
@@ -106,7 +121,7 @@ test("medicine detail includes only verified brand products", async () => {
         'Shared interactions','verified','2026-12-01'
       );
     `);
-    const response = await worker.fetch(new Request("https://api.test/health-platform/detail?type=medicine&id=para"), { MEDISONDHAN_DB: db });
+    const response = await worker.fetch(new Request("https://api.test/health-platform/detail?type=medicine&id=para"), { MEDISONDHAN_DB: db, MEDISONDHAN_JOURNAL: journalBinding() });
     assert.equal(response.status, 200);
     const data = await response.json();
     assert.equal(data.record.verified_brands.length, 1);
@@ -118,7 +133,7 @@ test("medicine detail includes only verified brand products", async () => {
 
 test("detail endpoint validates type and identifier", async () => {
   const client = createClient({ url: ":memory:" });
-  const env = { MEDISONDHAN_DB: createD1Compat(client) };
+  const env = { MEDISONDHAN_DB: createD1Compat(client), MEDISONDHAN_JOURNAL: journalBinding() };
   try {
     const invalidType = await worker.fetch(new Request("https://api.test/health-platform/detail?type=admin&id=x"), env);
     assert.equal(invalidType.status, 400);

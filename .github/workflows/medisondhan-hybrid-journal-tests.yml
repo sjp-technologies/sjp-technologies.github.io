@@ -1,0 +1,58 @@
+name: MediSondhan hybrid journal tests
+
+on:
+  push:
+    branches: [feature/medisondhan-hybrid-db-failover]
+    paths:
+      - "worker/src/**"
+      - "worker/package.json"
+      - "worker/wrangler.toml"
+      - ".github/workflows/medisondhan-hybrid-journal-tests.yml"
+  pull_request:
+    paths:
+      - "worker/src/**"
+      - "worker/package.json"
+      - "worker/wrangler.toml"
+
+permissions:
+  contents: read
+
+jobs:
+  test-hybrid-journal:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/medisondhan-hybrid-db-failover
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Worker dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate Worker JavaScript modules
+        run: |
+          node --check src/index.js
+          node --check src/hybrid-database.js
+          node --check src/write-journal.js
+          node --check src/libsql-d1-adapter.js
+          node --check src/d1-failover-classifier.js
+      - name: Run failover and journal tests
+        run: npm run test:failover
+      - name: Validate Wrangler bundle and Durable Object binding without deployment
+        run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/medisondhan-wrangler-dry-run
+      - name: Validate generated Production config and D1 binding without deployment
+        run: |
+          cp wrangler.toml wrangler.production.dry-run.toml
+          cat >> wrangler.production.dry-run.toml <<'EOF'
+
+          [[d1_databases]]
+          binding = "MEDISONDHAN_DB"
+          database_name = "medisondhan-prod"
+          database_id = "00000000-0000-0000-0000-000000000000"
+          migrations_dir = "migrations"
+          EOF
+          npx --yes wrangler@4 deploy --dry-run --config wrangler.production.dry-run.toml --outdir /tmp/medisondhan-production-wrangler-dry-run
+          rm -f wrangler.production.dry-run.toml

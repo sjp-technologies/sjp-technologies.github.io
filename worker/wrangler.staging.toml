@@ -1,0 +1,25 @@
+name = "sjp-website-api-medisondhan-staging"
+main = "src/index.js"
+compatibility_date = "2026-11-28"
+
+[vars]
+MEDISONDHAN_ENV = "staging"
+TURSO_ORG = "shahjalalsumon"
+TURSO_DATABASE_URL = "libsql://medisondhan-staging-shahjalalsumon.aws-ap-southeast-1.turso.io"
+
+[[d1_databases]]
+binding = "MEDISONDHAN_DB"
+database_name = "medisondhan-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "MEDISONDHAN_JOURNAL"
+class_name = "MediSondhanWriteJournal"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MediSondhanWriteJournal"]
+
+[triggers]
+crons = ["*/5 * * * *"]

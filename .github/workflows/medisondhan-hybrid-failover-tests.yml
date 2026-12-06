@@ -1,0 +1,50 @@
+name: MediSondhan hybrid D1 and Turso failover tests
+
+on:
+  pull_request:
+    branches:
+      - production/medisondhan
+    paths:
+      - "worker/src/d1-failover-classifier.js"
+      - "worker/src/d1-failover-classifier.test.js"
+      - "worker/src/hybrid-read-failover.js"
+      - "worker/src/hybrid-read-failover.test.js"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.test.mjs"
+      - ".github/workflows/medisondhan-hybrid-failover-tests.yml"
+  push:
+    branches:
+      - feature/medisondhan-hybrid-db-failover
+    paths:
+      - "worker/src/d1-failover-classifier.js"
+      - "worker/src/d1-failover-classifier.test.js"
+      - "worker/src/hybrid-read-failover.js"
+      - "worker/src/hybrid-read-failover.test.js"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
+      - "worker/scripts/import-sqlite-snapshot-to-turso.test.mjs"
+      - ".github/workflows/medisondhan-hybrid-failover-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  failover-classifier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated hybrid failover branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: |
+          node --check worker/src/d1-failover-classifier.js
+          node --check worker/src/d1-failover-classifier.test.js
+          node --check worker/src/hybrid-read-failover.js
+          node --check worker/src/hybrid-read-failover.test.js
+          node --check worker/scripts/import-sqlite-snapshot-to-turso.mjs
+          node --check worker/scripts/import-sqlite-snapshot-to-turso.test.mjs
+      - name: Test D1 failover classification
+        run: node --test worker/src/d1-failover-classifier.test.js worker/src/hybrid-read-failover.test.js worker/scripts/import-sqlite-snapshot-to-turso.test.mjs

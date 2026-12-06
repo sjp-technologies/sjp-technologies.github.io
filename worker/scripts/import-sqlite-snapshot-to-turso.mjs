@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /**
  * Copy a restored SQLite snapshot into an EMPTY Turso development database.
  * This script never creates, drops, or resets a remote database.
@@ -14,6 +16,49 @@ function resultRows(result) {
 async function scalar(client, sql, args = []) {
   const result = await client.execute({ sql, args });
   return result.rows?.[0]?.[0] ?? 0;
+}
+
+function canonicalValue(value) {
+  if (typeof value === "bigint") return { type: "bigint", value: value.toString() };
+  if (value instanceof Uint8Array) return { type: "blob", value: Array.from(value) };
+  if (value instanceof ArrayBuffer) return { type: "blob", value: Array.from(new Uint8Array(value)) };
+  if (value === null || value === undefined) return { type: "null" };
+  if (typeof value === "number" && !Number.isFinite(value)) return { type: "number", value: String(value) };
+  return { type: typeof value, value };
+}
+
+export async function tableChecksum(client, tableName, columns, { pageSize = 500 } = {}) {
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 5000) {
+    throw new RangeError("checksum pageSize must be between 1 and 5000");
+  }
+  if (!columns.length) return createHash("sha256").digest("hex");
+  const selected = columns.map(quoteIdentifier).join(",");
+  const orderBy = columns.map(quoteIdentifier).join(",");
+  const table = quoteIdentifier(tableName);
+  const hash = createHash("sha256");
+  let offset = 0;
+  while (true) {
+    const result = await client.execute({
+      sql: "SELECT " + selected + " FROM " + table + " ORDER BY " + orderBy + " LIMIT ? OFFSET ?",
+      args: [pageSize, offset],
+    });
+    const rows = result.rows || [];
+    for (const row of rows) {
+      const encoded = JSON.stringify(columns.map((_, index) =>
+        canonicalValue(Array.isArray(row) ? row[index] : row[columns[index]])
+      ));
+      // Length-prefix each row to avoid delimiter ambiguity; stream directly
+      // into SHA-256 so large tables do not require retaining every row.
+      const bytes = Buffer.from(encoded, "utf8");
+      const length = Buffer.allocUnsafe(8);
+      length.writeBigUInt64BE(BigInt(bytes.length));
+      hash.update(length);
+      hash.update(bytes);
+    }
+    offset += rows.length;
+    if (rows.length < pageSize) break;
+  }
+  return hash.digest("hex");
 }
 async function executeBatched(tx, statements, chunkSize) {
   for (let offset = 0; offset < statements.length; offset += chunkSize) {
@@ -119,6 +164,7 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
   }
 
   const targetCounts = {};
+  const tableChecksums = {};
   for (const item of tables) {
     const tableName = String(item[1]);
     const count = await scalar(target, "SELECT COUNT(*) FROM " + quoteIdentifier(tableName));
@@ -126,6 +172,14 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
     if (targetCounts[tableName] !== tableCounts[tableName]) {
       throw new Error("Row-count mismatch for " + tableName + ": source=" + tableCounts[tableName] + ", target=" + targetCounts[tableName]);
     }
+    const info = resultRows(await source.execute("PRAGMA table_xinfo(" + quoteLiteral(tableName) + ")"));
+    const columns = info.filter((column) => Number(column[6] || 0) === 0).map((column) => String(column[1]));
+    const sourceChecksum = await tableChecksum(source, tableName, columns);
+    const targetChecksum = await tableChecksum(target, tableName, columns);
+    if (sourceChecksum !== targetChecksum) {
+      throw new Error("SHA-256 row checksum mismatch for " + tableName + ": source=" + sourceChecksum + ", target=" + targetChecksum);
+    }
+    tableChecksums[tableName] = sourceChecksum;
   }
 
   return {
@@ -134,6 +188,8 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
     views: views.length,
     triggers: triggers.length,
     rowCounts: tableCounts,
+    tableChecksums,
+    checksumAlgorithm: "SHA-256 over sorted canonical row encodings",
     totalRows: Object.values(tableCounts).reduce((sum, count) => sum + count, 0),
     foreignKeyErrors: 0,
   };
@@ -141,13 +197,48 @@ export async function importSqliteSnapshot(source, target, { chunkSize = 100 } =
 
 async function main() {
   const sourcePath = process.env.SOURCE_SQLITE_PATH;
-  const targetUrl = process.env.TURSO_DATABASE_URL;
+  let targetUrl = process.env.TURSO_DATABASE_URL;
   const authToken = process.env.TURSO_AUTH_TOKEN;
   if (!sourcePath || !targetUrl || !authToken) {
     throw new Error("SOURCE_SQLITE_PATH, TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are required");
   }
-  if (process.env.TURSO_TARGET_ROLE !== "development") {
-    throw new Error("Refusing import: set TURSO_TARGET_ROLE=development only for a disposable dev database");
+  const targetRole = process.env.TURSO_TARGET_ROLE;
+  if (targetRole === "development") {
+    // Existing development-only path for disposable test databases.
+  } else if (targetRole === "staging-import") {
+    const org = String(process.env.TURSO_ORG || "").trim().toLowerCase();
+    const expectedHost = "medisondhan-staging-" + org + ".aws-ap-southeast-1.turso.io";
+    let parsed;
+    try { parsed = new URL(targetUrl.trim()); } catch {
+      throw new Error("Refusing Staging import: TURSO_DATABASE_URL is not a valid URL");
+    }
+    if (!org || parsed.protocol !== "libsql:" || parsed.hostname.toLowerCase() !== expectedHost ||
+        !["", "/"].includes(parsed.pathname) || parsed.username || parsed.password || parsed.search || parsed.hash) {
+      throw new Error("Refusing Staging import: configured Turso host/protocol is not the exact isolated staging endpoint");
+    }
+    targetUrl = parsed.protocol + "//" + parsed.host;
+  } else if (targetRole === "production-import") {
+    const expectedHost = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+    let parsed;
+    try { parsed = new URL(targetUrl.trim()); } catch {
+      throw new Error("Refusing Production import: TURSO_DATABASE_URL is not a valid URL");
+    }
+    // Accept the supported libsql:// and https:// URL forms, but pin the
+    // hostname exactly so the existing medisondhan-test database can never
+    // be selected accidentally. Ignore only harmless surrounding whitespace
+    // and a trailing slash; reject paths, credentials, query strings and hashes.
+    if (!["libsql:", "https:"].includes(parsed.protocol) ||
+        parsed.hostname.toLowerCase() !== expectedHost ||
+        !["", "/"].includes(parsed.pathname) ||
+        parsed.username || parsed.password || parsed.search || parsed.hash) {
+      throw new Error("Refusing Production import: configured Turso host/protocol is not the exact medisondhan-prod endpoint (configured host: " + parsed.hostname + ")");
+    }
+    targetUrl = parsed.protocol + "//" + parsed.host;
+    if (process.env.ALLOW_PRODUCTION_SNAPSHOT_IMPORT !== "YES_IMPORT_MEDISONDHAN_PROD_SNAPSHOT") {
+      throw new Error("Refusing Production import: explicit one-run approval flag is missing");
+    }
+  } else {
+    throw new Error("Refusing import: TURSO_TARGET_ROLE must be development or production-import");
   }
 
   const { createClient } = await import("@libsql/client");
@@ -155,7 +246,7 @@ async function main() {
   const target = createClient({ url: targetUrl, authToken, intMode: "bigint" });
   try {
     const report = await importSqliteSnapshot(source, target);
-    console.log("PASS: SQLite snapshot imported into disposable Turso development database");
+    console.log("PASS: SQLite snapshot imported into the explicitly pinned Turso target.");
     console.log(JSON.stringify(report, null, 2));
   } finally {
     source.close();
