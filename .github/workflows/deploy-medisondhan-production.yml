@@ -599,7 +599,7 @@ jobs:
           [
             "test-extra-hbsag",
             [
-              "Hepatitis B Surface Antigen HBsAg",
+              "HBsAg",
               "হেপাটাইটিস বি পরীক্ষা",
               "hbsag"
             ]
