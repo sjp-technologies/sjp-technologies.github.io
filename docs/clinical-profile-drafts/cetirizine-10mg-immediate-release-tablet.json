@@ -1,0 +1,271 @@
+{
+  "profile_id": "clinical-cetirizine-10mg-immediate-release-tablet",
+  "identity": {
+    "generic": "Cetirizine",
+    "active_ingredient": "Cetirizine 10 mg",
+    "strength": "10 mg",
+    "dosage_form": "Immediate-release tablet",
+    "route": "Oral",
+    "applies_to_brands": [
+      "Alatrol 10 mg Tablet (Square)",
+      "Alatin 10 mg Tablet (Concord)",
+      "Acitrin 10 mg Tablet (ACI)"
+    ],
+    "identity_note": "Apply only to the exact single-ingredient strength and immediate-release oral tablet stated here. Do not link other strengths, modified-release products, liquids, or combination products."
+  },
+  "clinical_sections": {
+    "identification_composition": {
+      "status": "needs_review",
+      "content": {
+        "class": "Second-generation H1 antihistamine; piperazine derivative.",
+        "ingredient": "Cetirizine hydrochloride 10 mg",
+        "route": "Oral",
+        "release": "Immediate-release film-coated tablet; confirm brand-specific excipients and score."
+      },
+      "rationale": "Exact Bangladesh brand insert and excipients not yet attached.",
+      "source_ids": [
+        "DAILYMED_CETIRIZINE"
+      ]
+    },
+    "indications": {
+      "status": "complete",
+      "content": [
+        "Symptomatic relief of allergic rhinitis symptoms (sneezing, rhinorrhoea, nasal/ocular itching and watery eyes).",
+        "Relief of chronic idiopathic urticaria-associated itching and wheals where locally approved."
+      ],
+      "rationale": "Indication wording varies by national product authorization.",
+      "source_ids": [
+        "DAILYMED_CETIRIZINE",
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "dosage": {
+      "status": "needs_review",
+      "content": {
+        "adult_reference": "Usual adult and age 12+ reference dose is 10 mg orally once daily; some patients may be adequately controlled with 5 mg once daily.",
+        "renal": "Dose/interval adjustment may be required in renal impairment; severe renal impairment may contraindicate use depending on product label.",
+        "pediatric": "Do not infer dosing for children from a 10 mg adult tablet; use age-appropriate product and local paediatric guidance."
+      },
+      "rationale": "Confirm Bangladesh SmPC and renal dosing table before release.",
+      "source_ids": [
+        "DAILYMED_CETIRIZINE",
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "administration": {
+      "status": "complete",
+      "content": {
+        "route": "Oral; swallow with water.",
+        "food": "May be taken with or without food; food may delay absorption rate without reducing overall absorption.",
+        "caution": "Avoid alcohol if drowsy; do not drive or operate machinery until individual response is known."
+      },
+      "rationale": "General administration consistent with cited SmPC.",
+      "source_ids": [
+        "EMC_CETIRIZINE_SPC",
+        "DAILYMED_CETIRIZINE"
+      ]
+    },
+    "contraindications": {
+      "status": "needs_review",
+      "content": {
+        "absolute": "Hypersensitivity to cetirizine, hydroxyzine, piperazine derivatives, or any product excipient.",
+        "renal": "Severe renal impairment may be a contraindication in some labels; verify local product-specific threshold."
+      },
+      "rationale": "Exact contraindication language and renal threshold require local leaflet review.",
+      "source_ids": [
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "precautions": {
+      "status": "complete",
+      "content": [
+        "Renal impairment: assess renal function and adjust dose/interval according to product label.",
+        "Somnolence can occur; risk may increase with alcohol, sedatives or other CNS depressants.",
+        "Use caution in seizure disorders and in patients predisposed to urinary retention where relevant.",
+        "Stop and seek urgent care for serious hypersensitivity."
+      ],
+      "rationale": "Patient factors and concomitant sedatives can alter safety.",
+      "source_ids": [
+        "DAILYMED_CETIRIZINE",
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "side_effects": {
+      "status": "complete",
+      "content": {
+        "common": [
+          "Somnolence/drowsiness",
+          "Fatigue",
+          "Dry mouth",
+          "Headache"
+        ],
+        "other": [
+          "Dizziness",
+          "Gastrointestinal discomfort"
+        ],
+        "serious": "Rare hypersensitivity including angioedema/anaphylaxis; exact frequency depends on product data."
+      },
+      "rationale": "Frequency list should be checked against each local brand leaflet.",
+      "source_ids": [
+        "DAILYMED_CETIRIZINE",
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "drug_interactions": {
+      "status": "needs_review",
+      "content": [
+        "Alcohol and CNS depressants may increase impairment/somnolence; avoid or use caution.",
+        "No major metabolic interaction profile is expected from limited hepatic metabolism, but check the full medication list and renal function.",
+        "Theophylline at high doses has been reported to reduce cetirizine clearance modestly; clinical significance should be assessed."
+      ],
+      "rationale": "Local label and pharmacist review required for interaction completeness.",
+      "source_ids": [
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "pregnancy_guidelines": {
+      "status": "needs_review",
+      "content": {
+        "current_risk_narrative": "Prospective observational pregnancy data have not suggested maternal or fetal toxicity above background rates; controlled human trials are lacking. Use only when clinically indicated after clinician review.",
+        "first_trimester": "Available observational data are reassuring but cannot exclude small risks; animal studies have not shown teratogenicity at high multiples of human exposure.",
+        "second_trimester": "No trimester-specific human signal established; use only if benefit justifies exposure.",
+        "third_trimester": "No established trimester-specific harm signal; evidence remains observational and limited.",
+        "maternal_fetal_risks": "Untreated severe allergy and medication exposure both require individual assessment; avoid overclaiming zero risk.",
+        "risk_benefit": "Use lowest effective dose for shortest necessary period after clinician/pharmacist review.",
+        "exposure_registry": "No cetirizine-specific pregnancy exposure registry identified in the cited sources.",
+        "legacy_pregnancy_category": "Not assigned; do not infer old FDA A/B/C/D/X category.",
+        "clinical_recommendation": "May be considered when clinically needed following clinician advice; check local product labelling."
+      },
+      "rationale": "Human evidence is observational; local obstetric review required.",
+      "source_ids": [
+        "FDA_CETIRIZINE_PREG",
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "lactation_guidelines": {
+      "status": "needs_review",
+      "content": {
+        "milk_transfer": "Cetirizine enters breast milk; SmPC reports milk concentrations approximately 25–90% of plasma depending on sampling time. Quantitative exposure varies.",
+        "infant_effects": "Small occasional doses are generally considered acceptable by LactMed; prolonged/high doses may cause infant drowsiness or other effects and possibly reduce milk supply, especially with pseudoephedrine.",
+        "infant_age": "Use extra caution with premature, newborn, medically fragile infants and when lactation is not established.",
+        "recommendation": "If an antihistamine is required, cetirizine is commonly considered a preferred second-generation option; use lowest effective dose and monitor infant.",
+        "monitoring": "Monitor unusual sleepiness, poor feeding, irritability and milk supply; seek clinical advice if observed.",
+        "timing": "Routine dose timing around feeds is not established as necessary."
+      },
+      "rationale": "Evidence is based on limited pharmacokinetic and clinical observations; individual infant factors matter.",
+      "source_ids": [
+        "LactMed_CETIRIZINE_2025",
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "pediatric_use": {
+      "status": "needs_review",
+      "content": "Age-specific use and dose vary by formulation and national authorization. A 10 mg tablet should not be split or given to young children unless the exact product is scored and the clinician confirms suitability.",
+      "rationale": "Bangladesh product insert and paediatric formulary review required.",
+      "source_ids": [
+        "DAILYMED_CETIRIZINE"
+      ]
+    },
+    "geriatric_use": {
+      "status": "needs_review",
+      "content": "Older adults may have reduced renal clearance and increased sensitivity to sedation; assess renal function and consider lower dose/interval per local label.",
+      "rationale": "No one-size-fits-all geriatric regimen.",
+      "source_ids": [
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "overdose_management": {
+      "status": "complete",
+      "content": {
+        "features": "Overdose may cause somnolence, restlessness/agitation and other CNS effects; children may initially show agitation.",
+        "management": "Supportive and symptomatic care; assess airway, vital signs and co-ingestants. There is no specific antidote. Cetirizine is not effectively removed by haemodialysis.",
+        "urgent": "Large, intentional or symptomatic ingestion requires urgent emergency/poison service assessment."
+      },
+      "rationale": "Do not substitute this summary for local toxicology protocol.",
+      "source_ids": [
+        "EMC_CETIRIZINE_SPC"
+      ]
+    },
+    "storage": {
+      "status": "needs_review",
+      "content": "Store at the temperature and conditions printed on the specific manufacturer's approved pack; keep dry, in original packaging and out of reach of children.",
+      "rationale": "Brand-specific stability and shelf life not independently verified.",
+      "source_ids": []
+    },
+    "sources_verification": {
+      "status": "complete",
+      "content": {
+        "verified_on": "2026-12-06",
+        "sources": [
+          {
+            "id": "DAILYMED_CETIRIZINE",
+            "title": "DailyMed: Cetirizine hydrochloride film-coated tablets",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a5be7921-c1cb-4b9f-9f4a-1c4b68b2b8a3",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "LactMed_CETIRIZINE_2025",
+            "title": "LactMed: Cetirizine, revised 15 September 2025",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK501509/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "FDA_CETIRIZINE_PREG",
+            "title": "FDA label: Cetirizine (QUZYTTIR), pregnancy section",
+            "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/211415s008lbl.pdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "EMC_CETIRIZINE_SPC",
+            "title": "UK SmPC: Cetirizine 10 mg tablets",
+            "url": "https://www.medicines.org.uk/emc/product/12956/smpc",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "FDA_CETIRIZINE_MOA",
+            "title": "FDA NDA review: Zyrtec clinical pharmacology / mechanism",
+            "url": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/209089Orig1s000_209090Orig1s000PharmR.pdf",
+            "accessed": "2026-12-06"
+          }
+        ],
+        "limitations": [
+          "This is a clinical evidence draft, not a Bangladesh-approved product insert.",
+          "No brand-specific DGDA registration, excipient list, pack size, price or storage condition is inferred.",
+          "Only exact 10 mg immediate-release oral tablets may be linked after product record recheck."
+        ]
+      },
+      "rationale": "Evidence packet compiled; clinician and Bangladesh regulatory review remains pending.",
+      "source_ids": [
+        "DAILYMED_CETIRIZINE",
+        "LactMed_CETIRIZINE_2025",
+        "FDA_CETIRIZINE_PREG",
+        "EMC_CETIRIZINE_SPC",
+        "FDA_CETIRIZINE_MOA"
+      ]
+    }
+  },
+  "mode_of_action": {
+    "status": "complete",
+    "content": {
+      "summary": "Cetirizine is a potent, selective peripheral histamine H1-receptor antagonist. It blocks histamine binding at H1 receptors, reducing histamine-mediated itching, wheal/flare, sneezing and rhinorrhoea.",
+      "targets_and_pathways": [
+        "Selective peripheral H1 receptor antagonism; no measurable affinity for other receptors in cited binding studies."
+      ],
+      "physiological_mechanism": "Reduces capillary permeability, sensory nerve stimulation and other histamine-mediated allergic responses; limited CNS penetration compared with first-generation antihistamines, though somnolence can still occur.",
+      "therapeutic_link": "Reduces allergic rhinitis symptoms and urticaria-associated itch/wheals.",
+      "evidence_caveat": "Clinical effect is established; individual sedation varies. Do not describe it as completely non-sedating."
+    },
+    "rationale": "Mechanism summarised from authoritative pharmacology/approved labelling; uncertainties are explicitly identified.",
+    "source_ids": [
+      "DAILYMED_CETIRIZINE",
+      "LactMed_CETIRIZINE_2025",
+      "FDA_CETIRIZINE_PREG",
+      "EMC_CETIRIZINE_SPC",
+      "FDA_CETIRIZINE_MOA"
+    ]
+  },
+  "publication_gate": {
+    "status": "draft_needs_clinical_review",
+    "reason": "Several sections need Bangladesh brand insert, clinician review and product-specific verification; draft is not publishable."
+  }
+}
