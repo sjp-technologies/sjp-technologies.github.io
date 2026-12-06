@@ -75,6 +75,7 @@ def main():
     version = metadata.get("id") or metadata.get("version")
     if not version:
         raise RuntimeError(f"Latest collection metadata has no version id: {json.dumps(metadata)[:500]}")
+    version_url = COLLECTION + version.rstrip("/") + "/"
     # Use OCL's dedicated collection-version concepts endpoint. The
     # collection metadata endpoint is slow/unreliable for embedded concepts;
     # the concepts subresource supports standard OCL pagination and next headers.
