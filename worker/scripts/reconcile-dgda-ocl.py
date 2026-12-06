@@ -1,5 +1,5 @@
 import json, urllib.request, urllib.parse, re, collections, pathlib
-BASE = "https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/"
+BASE = "https://api.tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/concepts/"
 def get_json(url):
     req=urllib.request.Request(url, headers={"User-Agent":"MediSondhan-DGDA-Reconciliation/1.0","Accept":"application/json"})
     with urllib.request.urlopen(req, timeout=90) as r: return json.load(r)
