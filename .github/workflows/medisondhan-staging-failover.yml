@@ -79,8 +79,16 @@ jobs:
               -d "$(jq -nc --arg name medisondhan-staging --arg group "$group" '{name:$name,group:$group}')" > /tmp/turso-created.json
             host=$(jq -r '.database.hostname // .hostname // empty' /tmp/turso-created.json)
           fi
-          curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases/medisondhan-staging" > /tmp/turso-staging-detail.json
-          if [ -z "$host" ]; then host=$(jq -r '.database.hostname // .hostname // .database.url // .url // empty' /tmp/turso-staging-detail.json); fi
+          if [ -z "$host" ]; then
+            for attempt in $(seq 1 12); do
+              detail_status=$(curl -sS -o /tmp/turso-staging-detail.json -w '%{http_code}' -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases/medisondhan-staging" || true)
+              if [ "$detail_status" = "200" ]; then
+                host=$(jq -r '.database.hostname // .hostname // .database.url // .url // empty' /tmp/turso-staging-detail.json)
+                [ -n "$host" ] && break
+              fi
+              sleep 5
+            done
+          fi
           host="${host#libsql://}"; host="${host#https://}"; host="${host%/}"
           production_host=$(jq -r '.database.hostname // .hostname // .database.url // .url // empty' /tmp/turso-prod.json)
           production_host="${production_host#libsql://}"; production_host="${production_host#https://}"; production_host="${production_host%/}"
