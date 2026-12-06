@@ -156,6 +156,7 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
+          python -m pip install --disable-pip-version-check beautifulsoup4
           python scripts/import_paracetamol_curex.py
           if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
             echo "D1 quota failover active; writing Paracetamol discovery candidates directly to Turso."
@@ -170,6 +171,7 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
+          python -m pip install --disable-pip-version-check beautifulsoup4
           python scripts/import_ibuprofen_curex.py
           if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
             echo "D1 quota failover active; writing Ibuprofen discovery candidates directly to Turso."
@@ -184,6 +186,7 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
+          python -m pip install --disable-pip-version-check beautifulsoup4
           python scripts/import_cetirizine_curex.py
           if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
             echo "D1 quota failover active; writing Cetirizine discovery candidates directly to Turso."
@@ -198,6 +201,7 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
+          python -m pip install --disable-pip-version-check beautifulsoup4
           python scripts/import_metformin_curex.py
           if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
             echo "D1 quota failover active; writing Metformin discovery candidates directly to Turso."
@@ -212,6 +216,7 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
+          python -m pip install --disable-pip-version-check beautifulsoup4
           python scripts/import_omeprazole_curex.py
           if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
             echo "D1 quota failover active; writing Omeprazole discovery candidates directly to Turso."
@@ -226,6 +231,7 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
+          python -m pip install --disable-pip-version-check beautifulsoup4
           python scripts/import_esomeprazole_curex.py
           if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
             echo "D1 quota failover active; writing Esomeprazole discovery candidates directly to Turso."
