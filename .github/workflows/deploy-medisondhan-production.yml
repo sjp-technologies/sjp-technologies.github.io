@@ -724,7 +724,7 @@ jobs:
               "blood urea nitrogen"
             ]
           ]
-        ];
+                  ];
                   for (const [id,terms] of extraDiagnosticChecks) {
             for (const term of terms) {
               const found = await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30");
