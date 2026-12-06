@@ -1,0 +1,252 @@
+{
+  "profile_id": "clinical-azithromycin-500mg-immediate-release-tablet",
+  "identity": {
+    "generic": "Azithromycin",
+    "active_ingredient": "Azithromycin 500 mg",
+    "strength": "500 mg",
+    "dosage_form": "Immediate-release tablet",
+    "route": "Oral",
+    "applies_to_brands": [
+      "Azin 500 mg Tablet (ACME)"
+    ],
+    "identity_note": "Apply only to the exact single-ingredient strength and immediate-release oral tablet stated here. Do not link other strengths, modified-release products, liquids, or combination products."
+  },
+  "clinical_sections": {
+    "identification_composition": {
+      "status": "needs_review",
+      "content": {
+        "class": "Macrolide azalide antibacterial.",
+        "ingredient": "Azithromycin dihydrate equivalent to azithromycin 500 mg",
+        "form": "Immediate-release film-coated tablet",
+        "route": "Oral"
+      },
+      "rationale": "Confirm salt expression, release type and exact ACME Azin leaflet.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "indications": {
+      "status": "needs_review",
+      "content": "Treatment of infections caused by susceptible bacteria only, according to organism, site, local resistance and current national guideline. It is not for viral respiratory infections or routine self-medication.",
+      "rationale": "Exact indication set varies by approved product label and antimicrobial stewardship policy.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "dosage": {
+      "status": "needs_review",
+      "content": {
+        "adult": "Regimen is indication-specific; 500 mg tablet strength alone does not determine course. Do not present a single universal dose or duration.",
+        "renal": "Usually no adjustment for mild/moderate renal impairment in many labels; severe impairment requires caution and local label review.",
+        "hepatic": "Use caution in hepatic disease; discontinue and seek care if hepatitis symptoms occur."
+      },
+      "rationale": "Must be prescribed for a defined infection; local Bangladesh guideline and sensitivity pattern required.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "administration": {
+      "status": "complete",
+      "content": {
+        "route": "Oral.",
+        "food": "Many immediate-release tablets may be taken with or without food; follow exact brand insert.",
+        "course": "Take exactly as prescribed and complete the prescribed course unless clinician changes it; do not share or save antibiotics."
+      },
+      "rationale": "Food instructions can vary by formulation; check the actual product.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "contraindications": {
+      "status": "complete",
+      "content": [
+        "Known hypersensitivity to azithromycin, erythromycin, other macrolides or ketolides.",
+        "History of cholestatic jaundice/hepatic dysfunction associated with previous azithromycin use."
+      ],
+      "rationale": "Verify wording against local label.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "precautions": {
+      "status": "complete",
+      "content": [
+        "Antimicrobial stewardship: use only for proven or strongly suspected susceptible bacterial infection.",
+        "QT prolongation/torsades risk: caution with known QT prolongation, bradyarrhythmia, electrolyte disturbance, cardiac disease or other QT-prolonging medicines.",
+        "Hepatotoxicity: stop and seek assessment for jaundice, dark urine or hepatitis symptoms.",
+        "C. difficile-associated diarrhoea may occur during or after therapy.",
+        "May exacerbate myasthenia gravis.",
+        "Neonatal exposure has been associated with infantile hypertrophic pyloric stenosis."
+      ],
+      "rationale": "High-risk cardiac and hepatic contexts require individual assessment.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT",
+        "DAILYMED_AZITHRO_2024"
+      ]
+    },
+    "side_effects": {
+      "status": "complete",
+      "content": {
+        "common": [
+          "Diarrhoea",
+          "Nausea",
+          "Abdominal pain",
+          "Vomiting"
+        ],
+        "serious": [
+          "Anaphylaxis/serious skin reactions",
+          "Hepatotoxicity",
+          "QT prolongation/torsades",
+          "C. difficile-associated diarrhoea",
+          "Hearing impairment (uncommon; risk may rise with high/prolonged exposure)"
+        ]
+      },
+      "rationale": "Adverse-event frequency depends on regimen and population.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "drug_interactions": {
+      "status": "needs_review",
+      "content": [
+        "Warfarin: may increase coagulation time/INR; monitor as clinically indicated.",
+        "QT-prolonging medicines: additive arrhythmia risk.",
+        "Nelfinavir: monitor for known adverse effects including liver enzyme abnormalities and hearing impairment.",
+        "Antacids containing aluminium or magnesium can affect peak concentrations; separate according to product insert.",
+        "Review digoxin, colchicine, cyclosporine and other narrow-therapeutic-index medicines with pharmacist."
+      ],
+      "rationale": "Interaction review must be product/regimen-specific; azithromycin has fewer CYP3A4 interactions than some other macrolides but is not interaction-free.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "pregnancy_guidelines": {
+      "status": "needs_review",
+      "content": {
+        "current_risk_narrative": "Human observational studies and postmarketing experience over decades have not identified a clear increase in major birth defects or miscarriage, but studies are non-randomised and confounding by infection and concomitant medicines remains.",
+        "first_trimester": "Available observational data have not established increased major congenital malformation risk; evidence cannot exclude small risks.",
+        "second_trimester": "No trimester-specific safety signal established; use only for a susceptible bacterial infection when clinically indicated.",
+        "third_trimester": "No established trimester-specific teratogenic signal; maternal infection and antibiotic choice must be weighed.",
+        "maternal_fetal_risks": "Untreated bacterial infection may itself harm mother/fetus. Animal data show developmental effects at high exposures in some studies; human evidence is observational.",
+        "risk_benefit": "Culture/susceptibility and infection-specific guidelines should guide selection; use only when benefit outweighs risk.",
+        "exposure_registry": "No azithromycin-specific pregnancy exposure registry identified in cited label.",
+        "legacy_pregnancy_category": "Do not infer or display legacy FDA letter category.",
+        "clinical_recommendation": "Use during pregnancy only when a clinician determines it is appropriate for the infection; do not self-medicate."
+      },
+      "rationale": "Evidence is observational and indication-dependent; obstetric/infectious disease review required.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_2024"
+      ]
+    },
+    "lactation_guidelines": {
+      "status": "needs_review",
+      "content": {
+        "milk_transfer": "Azithromycin is present in human milk. Following a single 2 g oral dose in labour, measurable milk levels were reported for up to four weeks; after 500 mg IV before caesarean delivery, colostrum contained drug for up to 48 hours.",
+        "infant_effects": "Non-serious infant adverse reactions have been reported; label advises monitoring for diarrhoea, vomiting and rash.",
+        "infant_age": "Use extra caution for premature, newborn or medically fragile infants; macrolide exposure in early infancy has a separate association with infantile hypertrophic pyloric stenosis when the infant receives the drug directly. Maternal milk exposure risk is not identical.",
+        "recommendation": "Breastfeeding is not automatically contraindicated; balance maternal need, infant age/health and available alternatives with clinician advice.",
+        "monitoring": "Monitor infant for diarrhoea, vomiting, rash, feeding difficulty or unusual irritability; seek paediatric assessment if symptoms occur.",
+        "milk_production": "No adequate information on effect on milk production."
+      },
+      "rationale": "Milk pharmacokinetic data are limited and non-serious infant reactions reported; infant monitoring is advised.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_2024"
+      ]
+    },
+    "pediatric_use": {
+      "status": "needs_review",
+      "content": "Paediatric indications and dosing are age-, weight-, infection- and formulation-specific. A 500 mg tablet is not an appropriate universal paediatric dose; use paediatric suspension/tablet only under local guideline and prescription.",
+      "rationale": "Bangladesh label and age restrictions require review.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_2024",
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "geriatric_use": {
+      "status": "needs_review",
+      "content": "Older adults may be more susceptible to QT-related arrhythmia, particularly with cardiac disease, electrolyte disturbance or concomitant QT-prolonging drugs. Review renal/hepatic status and medication list.",
+      "rationale": "Individual risk assessment required.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    },
+    "overdose_management": {
+      "status": "complete",
+      "content": {
+        "features": "Excess exposure may intensify gastrointestinal adverse effects; hearing impairment and other toxicity may occur.",
+        "management": "Urgent assessment for intentional or symptomatic overdose; supportive and symptomatic treatment, ECG/electrolytes when clinically indicated, and poison/toxicology consultation.",
+        "antidote": "No specific antidote established."
+      },
+      "rationale": "Follow local emergency toxicology protocol.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_2024"
+      ]
+    },
+    "storage": {
+      "status": "needs_review",
+      "content": "Store in original packaging under the temperature and moisture conditions printed on the manufacturer's approved label; keep out of reach of children.",
+      "rationale": "Exact ACME brand storage and shelf-life not verified.",
+      "source_ids": []
+    },
+    "sources_verification": {
+      "status": "complete",
+      "content": {
+        "verified_on": "2026-12-06",
+        "sources": [
+          {
+            "id": "DAILYMED_AZITHRO_2024",
+            "title": "DailyMed: Azithromycin tablets, pregnancy and lactation sections",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=003307c5-3f73-4a5d-a704-bfdea3c656e8",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "DAILYMED_AZITHRO_MOA_2026",
+            "title": "DailyMed: Azithromycin, mechanism and antimicrobial resistance",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01649d79-4677-4577-a3e4-e054f3f9fc3b",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "DAILYMED_AZITHRO_CURRENT",
+            "title": "DailyMed: Azithromycin tablets, revised August 2026",
+            "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90e65b83-32d6-40bc-be5d-19fbec051bdf",
+            "accessed": "2026-12-06"
+          }
+        ],
+        "limitations": [
+          "Clinical evidence draft only; not a Bangladesh-approved Azin leaflet.",
+          "No Azin DGDA registration number, pack size, price, exact excipients or storage temperature is inferred.",
+          "Only exact 500 mg immediate-release oral tablet may be linked."
+        ]
+      },
+      "rationale": "Evidence packet compiled; local product insert and clinician review pending.",
+      "source_ids": [
+        "DAILYMED_AZITHRO_2024",
+        "DAILYMED_AZITHRO_MOA_2026",
+        "DAILYMED_AZITHRO_CURRENT"
+      ]
+    }
+  },
+  "mode_of_action": {
+    "status": "complete",
+    "content": {
+      "summary": "Azithromycin binds to bacterial 23S ribosomal RNA in the 50S ribosomal subunit, inhibiting bacterial protein synthesis and impairing assembly of the 50S subunit.",
+      "targets_and_pathways": [
+        "Bacterial 23S rRNA within the 50S ribosomal subunit.",
+        "Inhibition of bacterial translation/protein synthesis."
+      ],
+      "physiological_mechanism": "Binding to the bacterial ribosome impairs peptide synthesis and bacterial growth; activity is organism- and susceptibility-dependent.",
+      "therapeutic_link": "Treats selected susceptible bacterial infections when the organism, site and local guideline support its use.",
+      "evidence_caveat": "Resistance can arise through 23S rRNA methylation/target modification and efflux; clinical efficacy must not be assumed without appropriate indication and susceptibility context."
+    },
+    "rationale": "Mechanism summarised from authoritative pharmacology/approved labelling; uncertainties are explicitly identified.",
+    "source_ids": [
+      "DAILYMED_AZITHRO_2024",
+      "DAILYMED_AZITHRO_MOA_2026",
+      "DAILYMED_AZITHRO_CURRENT"
+    ]
+  },
+  "publication_gate": {
+    "status": "draft_needs_clinical_review",
+    "reason": "Exact local indication, dose, product leaflet, antimicrobial stewardship and clinician review remain pending; draft is not publishable."
+  }
+}
