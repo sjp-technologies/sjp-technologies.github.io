@@ -49,7 +49,7 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
       const expectedHost = runtimeEnvironment === "production"
         ? PRODUCTION_TURSO_HOST
         : "medisondhan-staging-" + String(env.TURSO_ORG || "").trim().toLowerCase() + ".aws-ap-southeast-1.turso.io";
-      if (!String(env.TURSO_ORG || "").trim() ||
+      if ((runtimeEnvironment === "staging" && !String(env.TURSO_ORG || "").trim()) ||
           parsed.protocol !== "libsql:" ||
           parsed.hostname !== expectedHost ||
           parsed.port ||
