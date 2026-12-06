@@ -6,11 +6,8 @@
     "strength": "500 mg",
     "dosage_form": "Immediate-release tablet",
     "route": "Oral",
-    "applies_to_brands": [
-      "Napa 500 mg", "Pamix 500 mg", "Ace 500 mg", "Fast 500 mg",
-      "Xcel 500 mg", "Reset 500 mg", "Renova 500 mg", "Cetam 500 mg"
-    ],
-    "identity_note": "Shared monograph only for exact single-ingredient 500 mg immediate-release oral tablets. Do not apply to modified-release, dispersible, combination, liquid, suppository or other strengths."
+    "applies_to_brands": [],
+    "identity_note": "Shared monograph only for exact single-ingredient 500 mg immediate-release oral tablets. Populate the brand links only after re-reading the current verified production records; do not infer an eight-brand list from the aggregate count. Do not apply to modified-release, dispersible, combination, liquid, suppository or other strengths."
   },
   "clinical_sections": {
     "identification_composition": {
@@ -177,7 +174,8 @@
           {"id":"ACI_PARACETAMOL_OVERDOSE","title":"NSW Emergency Care Institute: Management of paracetamol overdose","url":"https://aci.health.nsw.gov.au/networks/eci/clinical/tools/paracetamol","accessed":"2026-12-06"},
           {"id":"BMJ_PARACETAMOL_TOXICITY_2026","title":"BMJ: Management of paracetamol (acetaminophen) toxicity, 30 April 2026","url":"https://www.bmj.com/content/393/bmj-2025-085033.full","accessed":"2026-12-06"},
           {"id":"PARACETAMOL_MOA_2008","title":"Graham et al. Paracetamol (Acetaminophen): mechanisms of action","url":"https://pubmed.ncbi.nlm.nih.gov/18811827/","accessed":"2026-12-06"},
-          {"id":"PARACETAMOL_MOA_REVIEW_2023","title":"Updated review on AM404-mediated central mechanism of action","url":"https://pubmed.ncbi.nlm.nih.gov/37016715/","accessed":"2026-12-06"}
+          {"id":"PARACETAMOL_MOA_REVIEW_2023","title":"Updated review on AM404-mediated central mechanism of action","url":"https://pubmed.ncbi.nlm.nih.gov/37016715/","accessed":"2026-12-06"},
+          {"id":"NCBI_MOA_ACETAMINOPHEN","title":"NCBI Bookshelf: Acetaminophen pharmacology and mechanism of action","url":"https://www.ncbi.nlm.nih.gov/books/NBK482369/","accessed":"2026-12-06"}
         ],
         "limitations": [
           "This evidence packet is a draft for clinician review, not a substitute for Bangladesh-approved product inserts.",
