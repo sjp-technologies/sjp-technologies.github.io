@@ -150,18 +150,20 @@ jobs:
             exit "$status"
           fi
       - name: Import Paracetamol discovery candidates (pending review)
-        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
-          python -m pip install --disable-pip-version-check beautifulsoup4
           python scripts/import_paracetamol_curex.py
-          bash scripts/run-import-with-turso-failover.sh paracetamol-curex-import.sql "SELECT COUNT(*) AS verified_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
+          if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
+            echo "D1 quota failover active; writing Paracetamol discovery candidates directly to Turso."
+            node scripts/execute-turso-import.mjs paracetamol-curex-import.sql
+          else
+            bash scripts/run-import-with-turso-failover.sh paracetamol-curex-import.sql "SELECT COUNT(*) AS verified_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
+          fi
       - name: Import Ibuprofen discovery candidates (pending review)
-        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -169,9 +171,13 @@ jobs:
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_ibuprofen_curex.py
-          bash scripts/run-import-with-turso-failover.sh ibuprofen-curex-import.sql "SELECT COUNT(*) AS verified_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
+          if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
+            echo "D1 quota failover active; writing Ibuprofen discovery candidates directly to Turso."
+            node scripts/execute-turso-import.mjs ibuprofen-curex-import.sql
+          else
+            bash scripts/run-import-with-turso-failover.sh ibuprofen-curex-import.sql "SELECT COUNT(*) AS verified_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
+          fi
       - name: Import Cetirizine discovery candidates (pending review)
-        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -179,9 +185,13 @@ jobs:
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_cetirizine_curex.py
-          bash scripts/run-import-with-turso-failover.sh cetirizine-curex-import.sql "SELECT COUNT(*) AS verified_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
+          if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
+            echo "D1 quota failover active; writing Cetirizine discovery candidates directly to Turso."
+            node scripts/execute-turso-import.mjs cetirizine-curex-import.sql
+          else
+            bash scripts/run-import-with-turso-failover.sh cetirizine-curex-import.sql "SELECT COUNT(*) AS verified_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
+          fi
       - name: Import Metformin discovery candidates (pending review)
-        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -189,9 +199,13 @@ jobs:
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_metformin_curex.py
-          bash scripts/run-import-with-turso-failover.sh metformin-curex-import.sql "SELECT COUNT(*) AS verified_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
+          if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
+            echo "D1 quota failover active; writing Metformin discovery candidates directly to Turso."
+            node scripts/execute-turso-import.mjs metformin-curex-import.sql
+          else
+            bash scripts/run-import-with-turso-failover.sh metformin-curex-import.sql "SELECT COUNT(*) AS verified_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
+          fi
       - name: Import Omeprazole discovery candidates (pending review)
-        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -199,9 +213,13 @@ jobs:
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_omeprazole_curex.py
-          bash scripts/run-import-with-turso-failover.sh omeprazole-curex-import.sql "SELECT COUNT(*) AS verified_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
+          if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
+            echo "D1 quota failover active; writing Omeprazole discovery candidates directly to Turso."
+            node scripts/execute-turso-import.mjs omeprazole-curex-import.sql
+          else
+            bash scripts/run-import-with-turso-failover.sh omeprazole-curex-import.sql "SELECT COUNT(*) AS verified_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
+          fi
       - name: Import Esomeprazole discovery candidates (pending review)
-        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -209,7 +227,12 @@ jobs:
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_esomeprazole_curex.py
-          bash scripts/run-import-with-turso-failover.sh esomeprazole-curex-import.sql "SELECT COUNT(*) AS verified_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
+          if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
+            echo "D1 quota failover active; writing Esomeprazole discovery candidates directly to Turso."
+            node scripts/execute-turso-import.mjs esomeprazole-curex-import.sql
+          else
+            bash scripts/run-import-with-turso-failover.sh esomeprazole-curex-import.sql "SELECT COUNT(*) AS verified_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
+          fi
       - name: Report verified medicine brand coverage by generic
         if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
         working-directory: worker
