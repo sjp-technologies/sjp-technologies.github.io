@@ -101,7 +101,9 @@ test("medicine detail includes only verified brand products", async () => {
         adult_dose_en TEXT,child_dose_en TEXT,pregnancy_category TEXT,pregnancy_note_en TEXT,
         mechanism_of_action_en TEXT,effectiveness_en TEXT,approved_uses_en TEXT,therapeutic_class_en TEXT,
         indications_en TEXT,side_effects_en TEXT,cautions_en TEXT,warnings_en TEXT,
-        contraindications_en TEXT,interactions_en TEXT,guideline_status TEXT,last_verified_at TEXT
+        contraindications_en TEXT,interactions_en TEXT,guideline_status TEXT,last_verified_at TEXT,
+        clinical_sections_json TEXT,pregnancy_guidelines_json TEXT,lactation_guidelines_json TEXT,
+        section_review_json TEXT,evidence_quality TEXT,reviewer_id TEXT,reviewed_at TEXT,completion_checked_at TEXT
       );
       INSERT INTO medicines VALUES('para','প্যারাসিটামল','Paracetamol','tablet','500 mg','তথ্য','Info','সতর্কতা','Warnings','2026-12-01','verified');
       INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,last_verified_at,verification_status,clinical_guideline_id)
@@ -112,13 +114,19 @@ test("medicine detail includes only verified brand products", async () => {
         id,medicine_id,active_ingredients_json,strength,dosage_form,adult_dose_en,child_dose_en,
         pregnancy_category,pregnancy_note_en,mechanism_of_action_en,effectiveness_en,approved_uses_en,
         therapeutic_class_en,indications_en,side_effects_en,cautions_en,warnings_en,contraindications_en,
-        interactions_en,guideline_status,last_verified_at
+        interactions_en,guideline_status,last_verified_at,clinical_sections_json,pregnancy_guidelines_json,
+        lactation_guidelines_json,section_review_json,evidence_quality,reviewer_id,reviewed_at,completion_checked_at
       ) VALUES(
         'guideline-para-500','para','[{"name":"Paracetamol","strength":"500 mg"}]','500 mg','Tablet',
         'Shared adult dose','Shared child dose','Not classified','Shared pregnancy note',
         'Shared mechanism','Shared effectiveness','Shared uses','Analgesic','Pain and fever',
         'Shared adverse effects','Shared cautions','Shared warnings','Shared contraindications',
-        'Shared interactions','verified','2026-12-01'
+        'Shared interactions','incomplete','2026-12-01',
+        '{"identification_composition":{"status":"complete","content":"Paracetamol 500 mg tablet","source_ids":["src1"]}}',
+        '{"trimester_1":{"status":"needs_review"},"trimester_2":{"status":"needs_review"},"trimester_3":{"status":"needs_review"}}',
+        '{"human_milk_transfer":{"status":"unavailable","rationale":"No reliable product-specific data identified"}}',
+        '{"identification_composition":"reviewed","pregnancy_guidelines":"needs_review"}',
+        'moderate','clinical-reviewer','2026-12-06','2026-12-06'
       );
     `);
     const response = await worker.fetch(new Request("https://api.test/health-platform/detail?type=medicine&id=para"), { MEDISONDHAN_DB: db, MEDISONDHAN_JOURNAL: journalBinding() });
@@ -128,6 +136,9 @@ test("medicine detail includes only verified brand products", async () => {
     assert.equal(data.record.verified_brands[0].brand_name_en, "Napa");
     assert.equal(data.record.verified_brands[0].clinical_guideline.id, "guideline-para-500");
     assert.equal(data.record.verified_brands[0].clinical_guideline.adult_dose_en, "Shared adult dose");
+    assert.equal(data.record.verified_brands[0].clinical_guideline.clinical_sections_json.includes("identification_composition"), true);
+    assert.equal(data.record.verified_brands[0].clinical_guideline.pregnancy_guidelines_json.includes("trimester_1"), true);
+    assert.equal(data.record.verified_brands[0].clinical_guideline.evidence_quality, "moderate");
   } finally { client.close(); }
 });
 
