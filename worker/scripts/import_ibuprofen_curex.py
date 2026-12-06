@@ -51,9 +51,9 @@ lines=[]
 for ident,name,company,form,strength,category,refs,detail in records:
     lines.append(
       "INSERT INTO medicine_brands (id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,registry_match_status,registry_match_note_bn,last_verified_at,updated_at) VALUES ("
-      + ",".join([q(ident),q("gen-ibuprofen"),q(name),q(name),q(company),q(form),q(strength),q("verified"),q(refs),q(json.dumps(["Ibuprofen"])),q(category),q(detail),q("not_checked"),q("DGHS/DGDA ডাটাবেজে এই পণ্যের নির্দিষ্ট মিল এখনো যাচাই করা হয়নি।"),"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')"])
+      + ",".join([q(ident),q("gen-ibuprofen"),q(name),q(name),q(company),q(form),q(strength),q("pending_review"),q(refs),q(json.dumps(["Ibuprofen"])),q(category),q(detail),q("not_checked"),q("DGHS/DGDA ডাটাবেজে এই পণ্যের নির্দিষ্ট মিল এখনো যাচাই করা হয়নি।"),"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')"])
       + ") ON CONFLICT(id) DO UPDATE SET "
-      + "brand_name_bn=excluded.brand_name_bn,manufacturer_name_en=excluded.manufacturer_name_en,verification_status='verified',source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,product_category=excluded.product_category,source_record_id=excluded.source_record_id,registry_match_status='not_checked',registry_match_note_bn=excluded.registry_match_note_bn,updated_at=excluded.updated_at;"
+      + "brand_name_bn=excluded.brand_name_bn,manufacturer_name_en=excluded.manufacturer_name_en,verification_status='pending_review',source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,product_category=excluded.product_category,source_record_id=excluded.source_record_id,registry_match_status='not_checked',registry_match_note_bn=excluded.registry_match_note_bn,updated_at=excluded.updated_at;"
     )
 lines.append("UPDATE medicines SET verification_status='verified',last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-ibuprofen';")
 with open("ibuprofen-curex-import.sql","w",encoding="utf-8") as f:
