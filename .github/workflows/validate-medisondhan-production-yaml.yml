@@ -16,20 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Locate YAML syntax error
+      - name: Parse workflow YAML
+        run: ruby -e 'require "yaml"; YAML.parse_file(".github/workflows/deploy-medisondhan-production.yml"); puts "YAML syntax OK"'
+      - name: Run actionlint
         run: |
-          ruby <<'RUBY'
-          require "yaml"
-          file = ".github/workflows/deploy-medisondhan-production.yml"
-          lines = File.readlines(file)
-          (1..lines.length).each do |n|
-            begin
-              YAML.parse(lines[0, n].join)
-            rescue Psych::SyntaxError => e
-              puts "First invalid prefix ends at line #{n}: #{lines[n-1].inspect}"
-              puts e.message
-              exit 1
-            end
-          end
-          puts "YAML syntax OK"
-          RUBY
+          go run github.com/rhysd/actionlint/cmd/actionlint@latest .github/workflows/deploy-medisondhan-production.yml
