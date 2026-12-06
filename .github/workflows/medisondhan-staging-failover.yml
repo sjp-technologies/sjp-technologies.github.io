@@ -181,7 +181,7 @@ jobs:
               out.append('INSERT INTO '+q(n)+' ('+colsql+') VALUES ('+','.join(lit(v) for v in row)+');')
           for typ in ('index','view','trigger'):
             out.extend(sql.rstrip(';')+';' for objtype,name,sql in objects if objtype==typ)
-          with open('/tmp/medisondhan-production-snapshot.sql','w',encoding='utf-8') as f: f.write('\\n'.join(out)+'\\n')
+          with open('/tmp/medisondhan-production-snapshot.sql','w',encoding='utf-8') as f: f.write(chr(10).join(out)+chr(10))
           print('Generated ordered D1 seed:',len(tables),'tables,',sum(1 for x in out if x.startswith('INSERT INTO ')),'rows.')
           db.close()
           PY
