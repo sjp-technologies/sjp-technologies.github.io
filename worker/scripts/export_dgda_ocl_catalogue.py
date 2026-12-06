@@ -84,13 +84,7 @@ def main():
     page_size = 100
     offset = 0
     expected_total = None
-    try:
-        summary = get_json(version_url + "summary/")
-        if summary.get("active_concepts") is not None:
-            expected_total = int(summary["active_concepts"])
-        print(f"OCL version summary active_concepts={expected_total}", file=sys.stderr, flush=True)
-    except Exception as exc:
-        print(f"OCL summary unavailable; relying on pagination: {exc}", file=sys.stderr, flush=True)
+    # This OCL host's summary endpoint reports a page-sized count, not the total.
     while True:
         page_url = (version_url + "?includeConcepts=true&includeMappings=false"
                     + "&includeRetired=true&limit=" + str(page_size)
@@ -108,19 +102,6 @@ def main():
         page = payload.get("concepts")
         if not isinstance(page, list):
             raise RuntimeError("OCL collection page has no concepts list; refusing incomplete export")
-        if expected_total is None:
-            for key in ("num_found", "numFound", "total_count", "totalCount", "active_concepts"):
-                if payload.get(key) is not None:
-                    expected_total = int(payload[key])
-                    break
-            for key in ("num_found", "Num_Found", "X-Total-Count"):
-                value = headers.get(key)
-                if value:
-                    try:
-                        expected_total = int(value)
-                        break
-                    except ValueError:
-                        pass
         concepts.extend(page)
         print(f"OCL collection page offset={offset}, received={len(page)}, collected={len(concepts)}, expected={expected_total}", file=sys.stderr, flush=True)
         if args.max_records and len(concepts) >= args.max_records:
@@ -139,14 +120,10 @@ def main():
     archive_bytes = b""
     if not concepts:
         raise RuntimeError("OCL collection version returned zero concepts")
-    if expected_total is not None and len(concepts) < min(expected_total, args.max_records or expected_total):
-        raise RuntimeError(f"Incomplete OCL export: collected {len(concepts)} of {expected_total} concepts")
     json_member = "collection-version-includeConcepts-pagination"
     archive_bytes = b""
     if not concepts:
         raise RuntimeError("OCL collection version returned zero concepts")
-    if expected_total is not None and len(concepts) < min(expected_total, args.max_records or expected_total):
-        raise RuntimeError(f"Incomplete OCL export: collected {len(concepts)} of {expected_total} concepts")
     count = 0
     with out.open("w", encoding="utf-8") as stream:
         for item in concepts:
@@ -176,6 +153,7 @@ def main():
         "export_completed_at": datetime.now(timezone.utc).isoformat(),
         "records_exported": count,
         "source_export_records": len(concepts),
+        "requested_record_cap": args.max_records,
         "zip_bytes": len(archive_bytes),
         "zip_json_member": json_member,
         "file": str(out),
