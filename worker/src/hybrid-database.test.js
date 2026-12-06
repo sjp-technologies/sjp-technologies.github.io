@@ -63,7 +63,7 @@ function fakeJournalBinding() {
   };
 }
 
-function fakeD1({ quota = false, readQuota = false } = {}) {
+function fakeD1({ quota = false, readQuota = false, schemaReady = true } = {}) {
   const applied = new Set();
   const writes = [];
   function prepare(sql) {
@@ -78,6 +78,9 @@ function fakeD1({ quota = false, readQuota = false } = {}) {
       },
       async first() {
         if (readQuota && sql.trim().toUpperCase().startsWith("SELECT")) throw new Error("D1 Error 7500: daily row read quota exceeded");
+        if (sql.includes("SELECT name FROM d1_migrations WHERE name=?")) {
+          return schemaReady ? { name:args[0] } : null;
+        }
         if (sql.includes("SELECT event_id FROM _medisondhan_applied_events")) {
           return applied.has(args[0]) ? { event_id:args[0] } : null;
         }
@@ -99,7 +102,8 @@ function fakeD1({ quota = false, readQuota = false } = {}) {
     },
     applied, writes,
     setQuota(value) { quota = value; },
-    setReadQuota(value) { readQuota = value; }
+    setReadQuota(value) { readQuota = value; },
+    setSchemaReady(value) { schemaReady = value; }
   };
 }
 
@@ -130,8 +134,8 @@ function fakeTursoClient({ unavailable = false } = {}) {
   };
 }
 
-function setup({ quota = false, readQuota = false, tursoUnavailable = false, environment = "production", tursoOrg = "shahjalalsumon", tursoUrl = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io" } = {}) {
-  const d1 = fakeD1({ quota, readQuota });
+function setup({ quota = false, readQuota = false, schemaReady = true, tursoUnavailable = false, environment = "production", tursoOrg = "shahjalalsumon", tursoUrl = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io" } = {}) {
+  const d1 = fakeD1({ quota, readQuota, schemaReady });
   const turso = fakeTursoClient({ unavailable:tursoUnavailable });
   const journal = fakeJournalBinding();
   const env = {
@@ -276,4 +280,23 @@ test("explicit staging environment accepts only its exact isolated Turso endpoin
     wrongOrg.db.prepare("INSERT INTO facilities(id) VALUES(?)").bind("blocked").run(),
     /not pinned to the isolated Staging database/
   );
+});
+
+
+test("D1 does not become primary until the Turso migration baseline is present", async () => {
+  const { db,d1,journal } = setup({ quota:true });
+  await db.prepare("INSERT INTO facilities(id) VALUES(?)").bind("facility-schema-gate").run();
+  d1.setQuota(false);
+  d1.setSchemaReady(false);
+  await db.reconcile({ maxEvents:100 });
+  let state = await (await journal.get("journal-test").fetch(new Request("https://journal/state"))).json();
+  assert.equal(state.mode, "turso-primary");
+  assert.equal(state.pendingD1, 1);
+
+  d1.setSchemaReady(true);
+  await db.reconcile({ maxEvents:100 });
+  state = await (await journal.get("journal-test").fetch(new Request("https://journal/state"))).json();
+  assert.equal(state.mode, "d1-primary");
+  assert.equal(state.pendingD1, 0);
+  assert.equal(state.pendingTurso, 0);
 });
