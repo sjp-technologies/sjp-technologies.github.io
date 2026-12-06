@@ -8,6 +8,9 @@ on:
     paths:
       - "worker/migrations/**"
       - "worker/scripts/import_*.py"
+      - "worker/scripts/apply-turso-migrations.mjs"
+      - "worker/scripts/execute-turso-import.mjs"
+      - "worker/scripts/run-import-with-turso-failover.sh"
       - ".github/workflows/deploy-medisondhan-production.yml"
   schedule:
     - cron: "15 0 * * *"
