@@ -1,4 +1,5 @@
 import { createHybridDatabase } from "./hybrid-database.js";
+import { createClient } from "@libsql/client/web";
 export { MediSondhanWriteJournal } from "./write-journal.js";
 const SITE_ORIGINS = new Set(["https://sjp-technologies.github.io", "https://medisondhan.github.io"]);
 const enc = new TextEncoder();
@@ -102,6 +103,49 @@ export default {
  async fetch(request,env) {
   const db = env.MEDISONDHAN_DB && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request) : null;
   const url=new URL(request.url);
+  if(url.pathname==="/__staging/failover-recovery" && request.method==="POST"){
+    if(env.MEDISONDHAN_ENV!=="staging" || !env.STAGING_TEST_KEY || request.headers.get("X-Staging-Test-Key")!==env.STAGING_TEST_KEY){
+      return json({ok:false,error:"Not found"},404,request);
+    }
+    try{
+      const probeTable="_medisondhan_failover_probe";
+      const healthyDb=createHybridDatabase(env,request);
+      await healthyDb.prepare("CREATE TABLE IF NOT EXISTS "+probeTable+" (id TEXT PRIMARY KEY, created_at TEXT NOT NULL)").run();
+      const failingD1={
+        prepare(sql){
+          const original=env.MEDISONDHAN_DB.prepare(sql);
+          return {bind(...args){const bound=original.bind(...args);return {
+            run(){throw new Error("D1 Error 7500: daily row write quota exceeded (isolated staging fault injection)");},
+            first(){throw new Error("D1 Error 7500: daily row read quota exceeded (isolated staging fault injection)");},
+            all(){throw new Error("D1 Error 7500: daily row read quota exceeded (isolated staging fault injection)");}
+          };}};
+        },
+        batch(){throw new Error("D1 Error 7500: daily row write quota exceeded (isolated staging fault injection)");}
+      };
+      const failoverDb=createHybridDatabase({...env,MEDISONDHAN_DB:failingD1},request);
+      const probeId="staging-failover-"+crypto.randomUUID();
+      await failoverDb.prepare("INSERT INTO "+probeTable+"(id,created_at) VALUES(?,?)").bind(probeId,new Date().toISOString()).run();
+      const failedOver=await failoverDb.getState();
+      if(failedOver.mode!=="turso-primary" || failedOver.pendingTurso!==0 || failedOver.pendingD1<1){
+        throw new Error("Turso did not become the primary writer with a pending D1 replay");
+      }
+      await healthyDb.reconcile({maxEvents:1000});
+      const recovered=await healthyDb.getState();
+      const d1Row=await env.MEDISONDHAN_DB.prepare("SELECT id FROM "+probeTable+" WHERE id=?").bind(probeId).first();
+      const turso=createClient({url:env.TURSO_DATABASE_URL,authToken:env.TURSO_AUTH_TOKEN,intMode:"number"});
+      let tursoRow;
+      try{tursoRow=await turso.execute({sql:"SELECT id FROM "+probeTable+" WHERE id=?",args:[probeId]});}
+      finally{turso.close();}
+      const tursoHasRow=(tursoRow.rows||[]).length===1;
+      if(recovered.mode!=="d1-primary" || recovered.pendingD1!==0 || recovered.pendingTurso!==0 || d1Row?.id!==probeId || !tursoHasRow){
+        throw new Error("D1 recovery or bidirectional data verification failed");
+      }
+      return json({ok:true,environment:"staging",failover:{mode:failedOver.mode,pendingD1:failedOver.pendingD1,pendingTurso:failedOver.pendingTurso},recovery:{mode:recovered.mode,pendingD1:recovered.pendingD1,pendingTurso:recovered.pendingTurso},verified:{d1:true,turso:true,probeId}},200,request);
+    }catch(error){
+      console.error("Staging failover/recovery proof failed",String(error?.message||error).slice(0,500));
+      return json({ok:false,error:String(error?.message||error).slice(0,500)},502,request);
+    }
+  }
   if(url.pathname==="/"&&env.ASSETS){
     return env.ASSETS.fetch(request);
   }
