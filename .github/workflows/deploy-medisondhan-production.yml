@@ -46,6 +46,8 @@ jobs:
           node --check src/hybrid-database.js
           node --check src/write-journal.js
           node --check scripts/apply-turso-migrations.mjs
+          node --check scripts/execute-turso-import.mjs
+          bash -n scripts/run-import-with-turso-failover.sh
           npm run test:failover
           grep -q '^name = "sjp-website-api"
           grep -q 'class_name = "VisitorStore"' wrangler.toml
