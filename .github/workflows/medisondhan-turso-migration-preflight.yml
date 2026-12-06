@@ -5,6 +5,7 @@ on:
     branches: [production/medisondhan]
     paths:
       - ".github/workflows/medisondhan-turso-migration-preflight.yml"
+      - "worker/migrations/**"
   workflow_dispatch:
 
 permissions:
@@ -34,13 +35,15 @@ jobs:
       - name: Install database client
         run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
 
-      - name: Read-only inspect Turso schema and migration ledger
+      - name: Read-only inspect Turso schema, migration ledger and row counts
         env:
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: |
           node --input-type=module <<'NODE'
           import { createClient } from "@libsql/client";
+          import { readdir } from "node:fs/promises";
+          import { createHash } from "node:crypto";
           const url = process.env.TURSO_DATABASE_URL || "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
           const authToken = process.env.TURSO_AUTH_TOKEN;
           if (!authToken) throw new Error("TURSO_AUTH_TOKEN repository secret is missing");
@@ -50,26 +53,48 @@ jobs:
           }
           const client = createClient({ url, authToken });
           try {
-            const tables = await client.execute("SELECT name, type, sql FROM sqlite_master WHERE type IN ('table','index') ORDER BY type,name");
-            const names = new Set(tables.rows.filter(r => r.type === "table").map(r => String(r.name)));
-            const required = ["medicines","medicine_brands","facilities","doctors","diagnostic_tests","health_articles","audit_logs"];
+            const schema = await client.execute("SELECT name,type,sql FROM sqlite_master WHERE type IN ('table','index') ORDER BY type,name");
+            const tables = schema.rows.filter(r => r.type === "table");
+            const names = new Set(tables.map(r => String(r.name)));
+            const required = ["medicines","medicine_brands","facilities","doctors","diagnostic_tests","health_articles","audit_logs","search_index","geography_nodes","emergency_services"];
             const missing = required.filter(x => !names.has(x));
-            const migrationLedger = await client.execute("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('d1_migrations','_cf_KV','_medisondhan_migrations','schema_migrations')");
-            const marker = await client.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='_medisondhan_applied_events'");
+            const ledgerExists = names.has("d1_migrations");
+            if (!ledgerExists) throw new Error("Turso has no d1_migrations ledger; migration equivalence cannot be established");
+            const ledger = await client.execute("SELECT name FROM d1_migrations ORDER BY name");
+            const applied = new Set(ledger.rows.map(r => String(r.name)));
+            const files = (await readdir("migrations")).filter(x => x.endsWith(".sql")).sort();
+            const unapplied = files.filter(x => !applied.has(x));
+            const unknownLedger = [...applied].filter(x => !files.includes(x));
+            const counts = {};
+            for (const table of required) {
+              if (!names.has(table)) continue;
+              try {
+                const result = await client.execute({sql:"SELECT COUNT(*) AS n FROM \"" + table + "\"",args:[]});
+                counts[table] = Number(result.rows[0].n);
+              } catch (e) { counts[table] = "COUNT_FAILED: " + String(e.message || e); }
+            }
+            const schemaText = schema.rows.map(r => [r.type,r.name,r.sql || ""].join("\\t")).join("\\n");
             const output = {
               ok: true,
               mode: "READ_ONLY_PREFLIGHT",
               databaseHost: parsed.hostname,
-              tableCount: names.size,
+              schemaObjectCount: schema.rows.length,
+              tableCount: tables.length,
               requiredTables: Object.fromEntries(required.map(x => [x, names.has(x)])),
               missingRequiredTables: missing,
-              migrationLedgerTablesFound: migrationLedger.rows.map(r => r.name),
-              hybridJournalMarkerPresent: marker.rows.length === 1,
-              migrationFiles: (await import('node:fs/promises')).readdir("migrations").then ? undefined : undefined
+              migrationFileCount: files.length,
+              appliedMigrationCount: applied.size,
+              unappliedMigrationCount: unapplied.length,
+              unappliedMigrationFiles: unapplied,
+              unknownLedgerEntries: unknownLedger,
+              migrationLedger: [...applied].sort(),
+              rowCounts: counts,
+              schemaSha256: createHash("sha256").update(schemaText).digest("hex"),
+              hybridJournalMarkerPresent: names.has("_medisondhan_applied_events")
             };
             console.log(JSON.stringify(output, null, 2));
             console.log("No schema or data was changed.");
-            if (missing.length) process.exitCode = 2;
+            if (missing.length || unapplied.length || unknownLedger.length) process.exitCode = 2;
           } finally {
             await client.close();
           }
