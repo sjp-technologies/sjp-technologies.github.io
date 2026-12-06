@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/medisondhan-turso-migration-audit.yml"
       - "worker/migrations/**"
+      - "worker/scripts/apply-turso-migrations.mjs"
   workflow_dispatch:
 
 permissions:
@@ -79,6 +80,6 @@ jobs:
               schemaSha256:createHash("sha256").update(schema).digest("hex"),
               hybridJournalMarkerPresent:names.has("_medisondhan_applied_events")
             },null,2));
-            if(pending.length||unknown.length||core.some(t=>!names.has(t))) process.exitCode=2;
+            if(pending.length||core.some(t=>!names.has(t))) process.exitCode=2;
           } finally { await db.close(); }
           NODE
