@@ -149,7 +149,42 @@ jobs:
           echo "$snapshot" > /tmp/medisondhan-snapshot-path
           sudo apt-get update -qq && sudo apt-get install -y sqlite3 >/dev/null
           sqlite3 "$snapshot" 'PRAGMA integrity_check;' | grep -qx ok
-          sqlite3 "$snapshot" '.dump' | sed -E '/^(BEGIN TRANSACTION|COMMIT);$/d; /^PRAGMA /d; /sqlite_sequence/d' > /tmp/medisondhan-production-snapshot.sql
+          python3 - "$snapshot" <<'PY'
+          import sqlite3, sys
+          db=sqlite3.connect(sys.argv[1])
+          q=lambda s:'"'+s.replace('"','""')+'"' 
+          lit=lambda v: 'NULL' if v is None else ('X\''+v.hex()+'\'' if isinstance(v,(bytes,bytearray)) else (str(v) if isinstance(v,(int,float)) else "'"+str(v).replace("'","''")+"'"))
+          objects=db.execute("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type,name").fetchall()
+          tables=[(n,sql) for typ,n,sql in objects if typ=='table']
+          names={n for n,_ in tables}
+          deps={n:set() for n,_ in tables}
+          for n,_ in tables:
+            for row in db.execute('PRAGMA foreign_key_list('+q(n)+')'):
+              if row[2] in names and row[2]!=n: deps[n].add(row[2])
+          order=[]
+          while deps:
+            ready=sorted(n for n,parents in deps.items() if not parents)
+            if not ready: raise SystemExit('Foreign-key dependency cycle in source snapshot: '+repr(deps))
+            for n in ready:
+              order.append(n); deps.pop(n)
+            for parents in deps.values(): parents.difference_update(ready)
+          ddl={n:sql for n,sql in tables}
+          out=[]
+          for n in order: out.append(ddl[n].rstrip(';')+';')
+          for n in order:
+            info=db.execute('PRAGMA table_xinfo('+q(n)+')').fetchall()
+            cols=[r[1] for r in info if int(r[6] or 0)==0]
+            if not cols: continue
+            colsql=','.join(q(x) for x in cols)
+            cur=db.execute('SELECT '+colsql+' FROM '+q(n))
+            for row in cur:
+              out.append('INSERT INTO '+q(n)+' ('+colsql+') VALUES ('+','.join(lit(v) for v in row)+');')
+          for typ in ('index','view','trigger'):
+            out.extend(sql.rstrip(';')+';' for objtype,name,sql in objects if objtype==typ)
+          with open('/tmp/medisondhan-production-snapshot.sql','w',encoding='utf-8') as f: f.write('\\n'.join(out)+'\\n')
+          print('Generated ordered D1 seed:',len(tables),'tables,',sum(1 for x in out if x.startswith('INSERT INTO ')),'rows.')
+          db.close()
+          PY
           test -s /tmp/medisondhan-production-snapshot.sql
           echo "Read-only source snapshot integrity passed."
       - name: Seed only empty staging D1 and Turso databases
