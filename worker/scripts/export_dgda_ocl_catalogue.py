@@ -75,52 +75,62 @@ def main():
     version = metadata.get("id") or metadata.get("version")
     if not version:
         raise RuntimeError(f"Latest collection metadata has no version id: {json.dumps(metadata)[:500]}")
-    export_url = COLLECTION + version.rstrip("/") + "/export/"
-
-    # Create the export first; some OCL deployments return HTTP 500 for HEAD
-    # when no export job exists yet.
-    status, _, post_body = request_bytes(export_url, method="POST")
-    archive_bytes = b""
-    json_member = "collection-version-response.json"
-    if status in (200, 201, 202, 204, 409):
-        deadline = time.time() + args.max_wait_minutes * 60
-        while True:
-            status, _, _ = request_bytes(export_url, method="HEAD")
-            if status == 200:
-                break
-            if status not in (204, 208, 404, 500):
-                raise RuntimeError(f"OCL export readiness check failed: HTTP {status}")
-            if time.time() >= deadline:
-                raise RuntimeError("Timed out waiting for OCL bulk export to finish")
-            print(f"OCL export is still processing (HTTP {status}); retrying...", file=sys.stderr)
-            time.sleep(max(5, args.poll_seconds))
-        status, headers, archive_bytes = request_bytes(export_url, timeout=600)
-        if status != 200 or not archive_bytes.startswith(b"PK"):
-            archive_bytes = b""
-    if not archive_bytes:
-        # Fallback: OCL documents this GET as the JSON equivalent of its ZIP export.
-        # compress=true asks the API to return a ZIP when supported.
-        version_url = COLLECTION + version.rstrip("/") + "/?includeConcepts=true&includeMappings=true&includeRetired=true&limit=0&compress=true"
-        status, headers, body = request_bytes(version_url, timeout=600)
+    # The DGHS OCL deployment currently returns HTTP 500 for the cached-export
+    # endpoint. Fetch the released collection version in bounded offset pages.
+    version_url = COLLECTION + version.rstrip("/") + "/"
+    page_size = 100
+    concepts = []
+    offset = 0
+    expected_total = None
+    while True:
+        page_url = (version_url + "?includeConcepts=true&includeMappings=true"
+                    + "&includeRetired=true&limit=" + str(page_size)
+                    + "&offset=" + str(offset))
+        status, headers, body = request_bytes(page_url, timeout=180)
         if status != 200:
             preview = body[:300].decode("utf-8", "replace")
-            raise RuntimeError(f"OCL bulk export and version fallback failed (export POST HTTP {status}; version GET HTTP {status}: {preview})")
-        if body.startswith(b"PK"):
-            archive_bytes = body
-        else:
-            try:
-                payload = json.loads(body.decode("utf-8-sig"))
-            except Exception as exc:
-                raise RuntimeError(f"OCL version fallback returned neither ZIP nor JSON: {body[:300]!r}") from exc
-            concepts = payload.get("concepts") or payload.get("results") if isinstance(payload, dict) else payload
-            if not isinstance(concepts, list):
-                raise RuntimeError("OCL version fallback JSON has no concepts array")
-            json_member = "inline-version-response.json"
-    if archive_bytes:
-        concepts, json_member = unpack_concepts(archive_bytes)
+            raise RuntimeError(f"OCL version page failed at offset {offset}: HTTP {status}: {preview}")
+        try:
+            payload = json.loads(body.decode("utf-8-sig"))
+        except Exception as exc:
+            raise RuntimeError(f"OCL version page was not JSON at offset {offset}: {body[:200]!r}") from exc
+        page = payload.get("concepts") if isinstance(payload, dict) else None
+        if page is None and isinstance(payload, dict):
+            page = payload.get("results")
+        if not isinstance(page, list):
+            raise RuntimeError(f"OCL version page has no concepts array at offset {offset}")
+        if expected_total is None:
+            for key in ("num_found", "Num_Found", "X-Total-Count"):
+                value = headers.get(key)
+                if value:
+                    try:
+                        expected_total = int(value)
+                        break
+                    except ValueError:
+                        pass
+            if expected_total is None:
+                for key in ("num_found", "numFound", "total_count", "totalCount"):
+                    if isinstance(payload, dict) and payload.get(key) is not None:
+                        expected_total = int(payload[key])
+                        break
+        concepts.extend(page)
+        print(f"OCL page offset={offset}: received={len(page)}, collected={len(concepts)}, expected={expected_total}", file=sys.stderr)
+        if not page:
+            break
+        offset += len(page)
+        if expected_total is not None and offset >= expected_total:
+            break
+        if len(page) < page_size and expected_total is None:
+            raise RuntimeError("OCL returned a short page without a total count; cannot prove the export is complete")
+        if args.max_records and len(concepts) >= args.max_records:
+            concepts = concepts[:args.max_records]
+            break
+    json_member = "paged-collection-version-response"
+    archive_bytes = b""
     if not concepts:
-        raise RuntimeError("OCL export contains zero concepts; refusing to replace/produce an empty catalogue")
-
+        raise RuntimeError("OCL collection version returned zero concepts")
+    if expected_total is not None and len(concepts) < min(expected_total, args.max_records or expected_total):
+        raise RuntimeError(f"Incomplete OCL export: collected {len(concepts)} of {expected_total} concepts")
     count = 0
     with out.open("w", encoding="utf-8") as stream:
         for item in concepts:
