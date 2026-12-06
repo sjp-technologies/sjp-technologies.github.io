@@ -88,8 +88,18 @@ jobs:
           expected="medisondhan-staging-$TURSO_ORG.$suffix"
           echo "Turso staging hostname reported by API: $host"
           test -n "$host" && test "$host" = "$expected" || { echo "::error::Turso staging host did not match the isolated endpoint derived from Production region"; exit 1; }
-          curl -fsS -X POST "$api/databases/medisondhan-staging/auth/tokens?expiration=2w&authorization=full-access" \
-            -H "Authorization: Bearer $TURSO_API_TOKEN" > /tmp/turso-token.json
+          token_status=0
+          for attempt in $(seq 1 8); do
+            token_status=$(curl -sS -o /tmp/turso-token.json -w '%{http_code}' -X POST "$api/databases/medisondhan-staging/auth/tokens?expiration=2w&authorization=full-access" \
+              -H "Authorization: Bearer $TURSO_API_TOKEN" || true)
+            [ "$token_status" = "200" ] && break
+            sleep 5
+          done
+          if [ "$token_status" != "200" ]; then
+            echo "::error::Turso staging token endpoint returned HTTP $token_status"
+            jq -c 'del(.jwt,.token)' /tmp/turso-token.json || true
+            exit 1
+          fi
           token=$(jq -r '.jwt // empty' /tmp/turso-token.json)
           test -n "$token" || { echo "::error::Could not mint staging-only Turso auth token"; exit 1; }
           echo "::add-mask::$token"
