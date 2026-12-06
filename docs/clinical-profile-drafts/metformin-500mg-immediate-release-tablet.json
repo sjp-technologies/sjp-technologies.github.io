@@ -141,15 +141,18 @@
     "lactation_guidelines": {
       "status": "needs_review",
       "content": {
-        "milk_transfer": "Metformin is present in human milk. Published studies report relative infant doses approximately 0.11–1% of maternal weight-adjusted dose and milk:plasma ratios around 0.13–1.",
-        "infant_effects": "Small studies have not identified clear adverse effects in breastfed infants, but sample sizes and infant follow-up are limited.",
-        "infant_age": "Use extra caution for premature, newborn, medically fragile infants and infants with renal impairment; obtain paediatric advice.",
-        "recommendation": "Breastfeeding may be considered in many cases when maternal treatment is needed, after clinician review of infant factors and maternal benefit.",
-        "monitoring": "Monitor infant feeding, growth, gastrointestinal tolerance and unusual lethargy; seek paediatric review if concerns arise.",
-        "milk_production": "No adequate data establish effect on milk production."
+        "milk_transfer": "Metformin enters milk at low, relatively constant concentrations. LactMed (revised 15 November 2026) reports that breastfed infants generally receive less than 0.5% of the maternal weight-adjusted dose; measured estimates in studies commonly range about 0.16–0.65%, depending on study and postpartum timing.",
+        "infant_effects": "Low concentrations can sometimes be detected in infant serum. A sizeable prospective study found no adverse effects in breastfed infants; evidence is reassuring but not unlimited.",
+        "infant_age": "Use caution with premature or newborn infants and infants with renal impairment because metformin clearance may be reduced.",
+        "recommendation": "Breastfeeding is generally considered compatible for many mothers taking metformin after clinician assessment; routine timing feeds around doses is of little benefit because milk levels are relatively constant.",
+        "monitoring": "Monitor infant feeding, growth and general wellbeing; paediatric advice is prudent for premature/newborn infants or renal concerns.",
+        "milk_production": "No adequate data establish effect on milk production.",
+        "rationale": "Updated LactMed evidence reports infant exposure below 0.5% in well-conducted studies; individual neonatal/renal risk remains important."
       },
       "rationale": "Low estimated exposure is reassuring but not proof of zero risk; evidence remains limited.",
       "source_ids": [
+        "LactMed_METFORMIN_2026",
+        "MOTHERTObABY_METFORMIN_2024",
         "DAILYMED_METFORMIN_2025"
       ]
     },
@@ -208,6 +211,18 @@
             "id": "FDA_METFORMIN_MOA",
             "title": "FDA/DailyMed metformin prescribing information and clinical pharmacology",
             "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dfac4d9c-2f20-417c-a1be-4f1c2738f351",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "LactMed_METFORMIN_2026",
+            "title": "LactMed: Metformin, revised 15 November 2026",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK501020/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "MOTHERTObABY_METFORMIN_2024",
+            "title": "MotherToBaby: Metformin, January 2024",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK582828/",
             "accessed": "2026-12-06"
           }
         ],
