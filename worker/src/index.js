@@ -103,6 +103,55 @@ export default {
  async fetch(request,env) {
   const db = env.MEDISONDHAN_DB && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request) : null;
   const url=new URL(request.url);
+  if(url.pathname==="/__production/failover-recovery" && request.method==="POST"){
+    if(!env.PRODUCTION_FAILOVER_TEST_KEY || request.headers.get("X-Production-Failover-Test-Key")!==env.PRODUCTION_FAILOVER_TEST_KEY || !env.MEDISONDHAN_DB || !env.MEDISONDHAN_JOURNAL || !env.TURSO_DATABASE_URL || !env.TURSO_AUTH_TOKEN){
+      return json({ok:false,error:"Not found"},404,request);
+    }
+    let probeTable="";
+    let healthyDb=null;
+    try{
+      probeTable="_medisondhan_prod_probe_"+crypto.randomUUID().replace(/-/g,"");
+      healthyDb=createHybridDatabase(env,request);
+      await healthyDb.prepare("CREATE TABLE "+probeTable+" (id TEXT PRIMARY KEY, created_at TEXT NOT NULL)").run();
+      const failingD1={
+        prepare(sql){
+          const original=env.MEDISONDHAN_DB.prepare(sql);
+          const quotaWrite=()=>{throw new Error("D1 Error 7500: controlled production failover test injection");};
+          const quotaRead=()=>{throw new Error("D1 Error 7500: controlled production failover test injection");};
+          return {bind(...args){original.bind(...args);return {run:quotaWrite,first:quotaRead,all:quotaRead};},run:quotaWrite,first:quotaRead,all:quotaRead};
+        },
+        batch(){throw new Error("D1 Error 7500: controlled production failover test injection");}
+      };
+      const failoverDb=createHybridDatabase({...env,MEDISONDHAN_DB:failingD1},request);
+      const probeId="production-failover-"+crypto.randomUUID();
+      await failoverDb.prepare("INSERT INTO "+probeTable+"(id,created_at) VALUES(?,?)").bind(probeId,new Date().toISOString()).run();
+      const failedOver=await failoverDb.getState();
+      if(failedOver.mode!=="turso-primary" || failedOver.pendingTurso!==0 || failedOver.pendingD1<1){
+        throw new Error("Production Turso did not become primary with a pending D1 replay");
+      }
+      await healthyDb.reconcile({maxEvents:1000});
+      const recovered=await healthyDb.getState();
+      const d1Row=await env.MEDISONDHAN_DB.prepare("SELECT id FROM "+probeTable+" WHERE id=?").bind(probeId).first();
+      const turso=createClient({url:env.TURSO_DATABASE_URL,authToken:env.TURSO_AUTH_TOKEN,intMode:"number"});
+      let tursoRow;
+      try{tursoRow=await turso.execute({sql:"SELECT id FROM "+probeTable+" WHERE id=?",args:[probeId]});}
+      finally{turso.close();}
+      if(recovered.mode!=="d1-primary" || recovered.pendingD1!==0 || recovered.pendingTurso!==0 || d1Row?.id!==probeId || (tursoRow.rows||[]).length!==1){
+        throw new Error("Production D1 recovery or dual-database verification failed");
+      }
+      await healthyDb.batch([
+        healthyDb.prepare("DELETE FROM "+probeTable+" WHERE id=?").bind(probeId),
+        healthyDb.prepare("DROP TABLE "+probeTable)
+      ]);
+      const cleaned=await healthyDb.getState();
+      if(cleaned.mode!=="d1-primary" || cleaned.pendingD1!==0 || cleaned.pendingTurso!==0) throw new Error("Production probe cleanup did not fully reconcile");
+      return json({ok:true,environment:"production",failover:{mode:failedOver.mode,pendingD1:failedOver.pendingD1,pendingTurso:failedOver.pendingTurso},recovery:{mode:recovered.mode,pendingD1:recovered.pendingD1,pendingTurso:recovered.pendingTurso},cleanup:{mode:cleaned.mode,pendingD1:cleaned.pendingD1,pendingTurso:cleaned.pendingTurso},verified:{d1:true,turso:true,probeTableDropped:true}},200,request);
+    }catch(error){
+      console.error("Controlled Production failover proof failed",String(error?.message||error).slice(0,500));
+      try{if(probeTable && healthyDb) await healthyDb.prepare("DROP TABLE IF EXISTS "+probeTable).run();}catch{}
+      return json({ok:false,error:String(error?.message||error).slice(0,500)},502,request);
+    }
+  }
   if(url.pathname==="/__staging/failover-recovery" && request.method==="POST"){
     if(env.MEDISONDHAN_ENV!=="staging" || !env.STAGING_TEST_KEY || request.headers.get("X-Staging-Test-Key")!==env.STAGING_TEST_KEY){
       return json({ok:false,error:"Not found"},404,request);
