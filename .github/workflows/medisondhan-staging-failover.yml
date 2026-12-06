@@ -147,18 +147,44 @@ jobs:
           set -euo pipefail
           npm install --no-audit --no-fund
           sed "s/00000000-0000-0000-0000-000000000000/$D1_ID/" wrangler.staging.toml > wrangler.staging.generated.toml
-          npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml \
-            --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'" > /tmp/staging-d1-count.txt
-          if ! grep -Eq '(^|[^0-9])0([^0-9]|$)' /tmp/staging-d1-count.txt; then
-            echo "Staging D1 already contains schema; refusing to overwrite it."
-          else
+          npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml --json \
+            --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'" > /tmp/staging-d1-count.json
+          table_count=$(jq -r '[.. | objects | .n? // empty] | first // empty' /tmp/staging-d1-count.json)
+          if [ "$table_count" = "0" ]; then
             npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml \
               --file /tmp/medisondhan-production-snapshot.sql
+          elif [ "$table_count" = "13" ] || [ "$table_count" = "14" ]; then
+            echo "Staging D1 already contains the expected snapshot schema; preserving it."
+          else
+            echo "::error::Staging D1 has unexpected table count ($table_count); refusing to overwrite it."
+            exit 1
           fi
-          TURSO_TARGET_ROLE=staging-import TURSO_ORG="$TURSO_ORG" \
-            SOURCE_SQLITE_PATH="$(cat /tmp/medisondhan-snapshot-path)" \
+          SOURCE_SQLITE_PATH="$(cat /tmp/medisondhan-snapshot-path)" \
             TURSO_DATABASE_URL="$TURSO_DATABASE_URL" TURSO_AUTH_TOKEN="$TURSO_AUTH_TOKEN" \
-            node scripts/import-sqlite-snapshot-to-turso.mjs
+            node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          import { importSqliteSnapshot, tableChecksum } from "./scripts/import-sqlite-snapshot-to-turso.mjs";
+          const source=createClient({url:"file:"+process.env.SOURCE_SQLITE_PATH,intMode:"bigint"});
+          const target=createClient({url:process.env.TURSO_DATABASE_URL,authToken:process.env.TURSO_AUTH_TOKEN,intMode:"bigint"});
+          try {
+            const sourceTables=(await source.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name")).rows.map(r=>String(r[0]));
+            const targetTables=(await target.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'libsql_%' ORDER BY name")).rows.map(r=>String(r[0]));
+            if(targetTables.length===0){
+              const report=await importSqliteSnapshot(source,target);
+              console.log("Staging Turso import verified:",report.tables,"tables,",report.totalRows,"rows.");
+            }else{
+              if(sourceTables.length!==targetTables.length || sourceTables.some((name,i)=>name!==targetTables[i])) throw new Error("Existing staging Turso schema differs from snapshot; refusing overwrite.");
+              for(const name of sourceTables){
+                const cols=(await source.execute("PRAGMA table_xinfo('"+name.replace(/'/g,"''")+"')")).rows.filter(r=>Number(r[6]||0)===0).map(r=>String(r[1]));
+                const quoted='"'+name.replace(/"/g,'""')+'"';
+                const src=Number((await source.execute("SELECT COUNT(*) FROM "+quoted)).rows[0][0]);
+                const dst=Number((await target.execute("SELECT COUNT(*) FROM "+quoted)).rows[0][0]);
+                if(src!==dst || await tableChecksum(source,name,cols)!==await tableChecksum(target,name,cols)) throw new Error("Existing staging Turso checksum mismatch for "+name);
+              }
+              console.log("Existing staging Turso snapshot verified; no overwrite performed.");
+            }
+          } finally { source.close(); target.close(); }
+          NODE
       - name: Deploy isolated staging Worker and secrets
         env:
           D1_ID: ${{ steps.d1.outputs.id }}
