@@ -7,6 +7,8 @@ on:
       - ".github/workflows/medisondhan-turso-migration-audit.yml"
       - "worker/migrations/**"
       - "worker/scripts/apply-turso-migrations.mjs"
+      - "worker/scripts/execute-turso-import.mjs"
+      - "worker/scripts/import_*_curex.py"
   workflow_dispatch:
 
 permissions:
@@ -60,6 +62,12 @@ jobs:
               const r=await db.execute("SELECT COUNT(*) AS n FROM \""+t+"\"");
               rowCounts[t]=Number(r.rows[0].n);
             }
+            const medicineBrandStatuses=names.has("medicine_brands")
+              ? (await db.execute("SELECT verification_status,COUNT(*) AS n FROM medicine_brands GROUP BY verification_status ORDER BY verification_status")).rows
+              : [];
+            const brandCoverageByGeneric=names.has("medicine_brands")&&names.has("medicines")
+              ? (await db.execute("SELECT m.id AS medicine_id,m.generic_name_en,COUNT(b.id) AS total_brands,SUM(CASE WHEN b.verification_status='verified' THEN 1 ELSE 0 END) AS verified_brands,SUM(CASE WHEN b.verification_status='pending_review' THEN 1 ELSE 0 END) AS pending_review_brands,SUM(CASE WHEN b.verification_status='rejected' THEN 1 ELSE 0 END) AS rejected_brands FROM medicines m LEFT JOIN medicine_brands b ON b.medicine_id=m.id GROUP BY m.id,m.generic_name_en ORDER BY m.generic_name_en")).rows
+              : [];
             const schema=objects.rows.map(x=>[x.type,x.name,x.sql||""].join("\\t")).join("\\n");
             console.log(JSON.stringify({
               result:"AUDIT_ONLY_NO_WRITES",
@@ -77,6 +85,8 @@ jobs:
               pendingMigrations:pending,
               unknownLedgerEntries:unknown,
               rowCounts,
+              medicineBrandStatuses,
+              brandCoverageByGeneric,
               schemaSha256:createHash("sha256").update(schema).digest("hex"),
               hybridJournalMarkerPresent:names.has("_medisondhan_applied_events")
             },null,2));
