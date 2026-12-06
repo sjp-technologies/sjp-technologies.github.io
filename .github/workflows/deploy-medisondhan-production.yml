@@ -509,7 +509,11 @@ jobs:
               ["test-lipid-profile",["Lipid Profile","কোলেস্টেরল পরীক্ষা","cholesterol test"]],
               ["test-serum-creatinine",["Serum Creatinine","ক্রিয়েটিনিন পরীক্ষা","kidney test"]],
               ["test-lft",["Liver Function Test","লিভার পরীক্ষা","lft"]],
-              ["test-urine-re",["Urine R/E","প্রস্রাব পরীক্ষা","urine test"]]
+              ["test-urine-re",["Urine R/E","প্রস্রাব পরীক্ষা","urine test"]],
+              ["test-esr",["Erythrocyte Sedimentation Rate","ইএসআর পরীক্ষা","esr test"]],
+              ["test-alt-sgpt",["Alanine Aminotransferase","এসজিপিটি","sgpt test"]],
+              ["test-ast-sgot",["Aspartate Aminotransferase","এসজিওটি","sgot test"]],
+              ["test-serum-electrolytes",["Serum Electrolytes","ইলেক্ট্রোলাইট পরীক্ষা","electrolyte test"]]
             ];
             for(const [id,terms] of diagnosticChecks){
               for(const term of terms){
@@ -519,7 +523,7 @@ jobs:
                 }
               }
             }
-            console.log("PASS: 8 diagnostic tests searchable in Bengali, English and Banglish (24 checks)");
+            console.log("PASS: 12 diagnostic tests searchable in Bengali, English and Banglish (36 checks)");
             const result=await get("/health-platform/search?q=999&limit=20");
             if(result.ok!==true || !(result.results||[]).some(x=>x.entity_type==="emergency_service"&&x.entity_id==="bd-national-emergency-999")){
               throw new Error("Verified emergency 999 search failed: "+JSON.stringify(result));
