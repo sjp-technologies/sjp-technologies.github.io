@@ -132,7 +132,9 @@ jobs:
           set -e
           printf '%s\\n' "$output"
           if [ "$status" -eq 0 ]; then
-            echo "D1 migrations applied successfully."
+            echo "D1 migrations applied successfully; mirroring the same migration set to Turso."
+            test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN; cannot keep the fallback replica current."; exit 1; }
+            MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
           elif printf '%s' "$output" | grep -Eiq 'daily row read limit|daily row write limit|code: 7500|D1 Error 7500'; then
             echo "D1 daily quota exhausted; applying the same production migration set to the pinned Turso database."
             test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN; cannot fail over safely."; exit 1; }
@@ -144,65 +146,70 @@ jobs:
           fi
 
       - name: Import Paracetamol discovery candidates (pending review)
-        if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
+        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
-          python -m pip install --disable-pip-version-check beautifulsoup4
-          python scripts/import_paracetamol_curex.py
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file paracetamol-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
+          python -m pip install --disable-pip-version-check beautifulsoup4\n          python scripts/import_paracetamol_curex.py
+          bash scripts/run-import-with-turso-failover.sh paracetamol-curex-import.sql "SELECT COUNT(*) AS verified_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
 
       - name: Import Ibuprofen discovery candidates (pending review)
-        if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
+        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_ibuprofen_curex.py
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file ibuprofen-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
+          bash scripts/run-import-with-turso-failover.sh ibuprofen-curex-import.sql "SELECT COUNT(*) AS verified_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
 
       - name: Import Cetirizine discovery candidates (pending review)
-        if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
+        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_cetirizine_curex.py
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file cetirizine-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
+          bash scripts/run-import-with-turso-failover.sh cetirizine-curex-import.sql "SELECT COUNT(*) AS verified_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
 
       - name: Import Metformin discovery candidates (pending review)
-        if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
+        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_metformin_curex.py
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file metformin-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
+          bash scripts/run-import-with-turso-failover.sh metformin-curex-import.sql "SELECT COUNT(*) AS verified_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
 
       - name: Import Omeprazole discovery candidates (pending review)
-        if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
+        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_omeprazole_curex.py
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file omeprazole-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
+          bash scripts/run-import-with-turso-failover.sh omeprazole-curex-import.sql "SELECT COUNT(*) AS verified_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
 
       - name: Import Esomeprazole discovery candidates (pending review)
-        if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
+        if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
           python scripts/import_esomeprazole_curex.py
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file esomeprazole-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
+          bash scripts/run-import-with-turso-failover.sh esomeprazole-curex-import.sql "SELECT COUNT(*) AS verified_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
 
       - name: Report verified medicine brand coverage by generic
         if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
