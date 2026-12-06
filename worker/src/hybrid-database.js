@@ -6,7 +6,7 @@ import { decodeJournalArgs } from "./write-journal.js";
 const STATEMENT = Symbol("medisondhan-journal-statement");
 const APPLIED_DDL = "CREATE TABLE IF NOT EXISTS _medisondhan_applied_events (event_id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)";
 const DEFAULT_TURSO_URL = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
-const PRODUCTION_TURSO_HOST = "medisondshan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+const PRODUCTION_TURSO_HOST = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
 const markerReadyCache = new WeakMap();
 
 function isFailoverError(error) {
@@ -46,9 +46,21 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
     if (!tursoToken) throw new Error("TURSO_AUTH_TOKEN is not configured in the Worker");
     if (!tursoClient) {
       const parsed = new URL(tursoUrl);
-      const expectedHost = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
-      if (parsed.protocol !== "libsql:" || parsed.hostname !== expectedHost) {
-        throw new Error("Worker Turso endpoint is not pinned to medisondhan-prod");
+      const expectedHost = runtimeEnvironment === "production"
+        ? PRODUCTION_TURSO_HOST
+        : "medisondhan-staging-" + String(env.TURSO_ORG || "").trim().toLowerCase() + ".aws-ap-southeast-1.turso.io";
+      if (!String(env.TURSO_ORG || "").trim() ||
+          parsed.protocol !== "libsql:" ||
+          parsed.hostname !== expectedHost ||
+          parsed.port ||
+          parsed.username ||
+          parsed.password ||
+          parsed.pathname !== "" ||
+          parsed.search ||
+          parsed.hash) {
+        throw new Error(runtimeEnvironment === "staging"
+          ? "Worker Turso endpoint is not pinned to the isolated Staging database"
+          : "Worker Turso endpoint is not pinned to medisondhan-prod");
       }
       const makeClient = dependencies.createTursoClient || createClient;
       tursoClient = makeClient({ url: tursoUrl, authToken: tursoToken, intMode: "number" });
