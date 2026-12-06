@@ -53,7 +53,7 @@ jobs:
             test -n "${!name:-}" || { echo "::error::$name is missing"; exit 1; }
           done
           curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" https://api.turso.tech/v1/organizations > /tmp/turso-orgs.json
-          jq -e --arg org "$TURSO_ORG" '(.organizations // .) | any(.[]?; (.slug // .name) == $org)' /tmp/turso-orgs.json >/dev/null
+          jq -e --arg org "$TURSO_ORG" '(if type == "array" then . else (.organizations // .result // []) end) | any(.[]?; (.slug // .name) == $org)' /tmp/turso-orgs.json >/dev/null
           curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?per_page=1000" \
             | jq -e '.success == true' >/dev/null
@@ -68,11 +68,11 @@ jobs:
           group=$(jq -r '.database.group // .group // empty' /tmp/turso-prod.json)
           if [ -z "$group" ]; then
             curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/groups" > /tmp/turso-groups.json
-            group=$(jq -r '(.groups // .) | map(.name // .group) | map(select(. != null)) | .[0] // empty' /tmp/turso-groups.json)
+            group=$(jq -r '(if type == "array" then . else (.groups // .result // []) end) | map(.name // .group) | map(select(. != null)) | .[0] // empty' /tmp/turso-groups.json)
           fi
           test -n "$group" || { echo "::error::Could not identify an existing Turso database group"; exit 1; }
           curl -fsS -H "Authorization: Bearer $TURSO_API_TOKEN" "$api/databases" > /tmp/turso-databases.json
-          host=$(jq -r '(.databases // .) | map(select(.name == "medisondhan-staging")) | .[0].hostname // empty' /tmp/turso-databases.json)
+          host=$(jq -r '(if type == "array" then . else (.databases // .result // []) end) | map(select(.name == "medisondhan-staging")) | .[0].hostname // empty' /tmp/turso-databases.json)
           if [ -z "$host" ]; then
             curl -fsS -X POST "$api/databases" \
               -H "Authorization: Bearer $TURSO_API_TOKEN" -H "Content-Type: application/json" \
