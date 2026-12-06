@@ -38,7 +38,7 @@ test("verified-only detail endpoint returns whitelisted public doctor, facility 
       );
       CREATE TABLE diagnostic_tests(
         id TEXT PRIMARY KEY,name_bn TEXT,name_en TEXT,category_id TEXT,description_bn TEXT,description_en TEXT,
-        preparation_bn TEXT,preparation_en TEXT,price_amount REAL,currency TEXT,price_source TEXT,
+        preparation_bn TEXT,preparation_en TEXT,price_amount REAL,price_min_amount REAL,price_max_amount REAL,currency TEXT,price_source TEXT,
         price_checked_at TEXT,available_facility_ids_json TEXT,sample_type_bn TEXT,clinical_purpose_bn TEXT,
         result_context_bn TEXT,reference_range_bn TEXT,report_time_bn TEXT,last_verified_at TEXT,
         verification_status TEXT,source_refs_json TEXT
