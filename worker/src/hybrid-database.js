@@ -207,7 +207,11 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
     } else {
       // D1 has committed the user's mutation. Turso mirroring is best-effort;
       // the durable journal retains any failure for scheduled retry.
-      try { await drainUntil("turso", eventId); } catch {}
+      try { await drainUntil("turso", eventId); } catch (error) {
+        // A staging run must never hide a broken replica path: its gate is
+        // specifically proving that both isolated databases receive writes.
+        if (runtimeEnvironment === "staging") throw error;
+      }
     }
 
     const zeroResult = () => ({ success: true, meta: { changes: 0, rows_read: 0, rows_written: 0 } });
