@@ -130,14 +130,16 @@ function fakeTursoClient({ unavailable = false } = {}) {
   };
 }
 
-function setup({ quota = false, readQuota = false, tursoUnavailable = false } = {}) {
+function setup({ quota = false, readQuota = false, tursoUnavailable = false, environment = "production", tursoOrg = "shahjalalsumon", tursoUrl = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io" } = {}) {
   const d1 = fakeD1({ quota, readQuota });
   const turso = fakeTursoClient({ unavailable:tursoUnavailable });
   const journal = fakeJournalBinding();
   const env = {
     MEDISONDHAN_DB:d1,
     MEDISONDHAN_JOURNAL:journal,
-    TURSO_DATABASE_URL:"libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io",
+    MEDISONDHAN_ENV:environment,
+    TURSO_ORG:tursoOrg,
+    TURSO_DATABASE_URL:tursoUrl,
     TURSO_AUTH_TOKEN:"unit-test-token"
   };
   const db = createHybridDatabase(env, null, { createTursoClient:()=>turso });
@@ -245,4 +247,33 @@ test("Idempotency-Key prevents duplicate journal application", async () => {
   assert.equal(second.meta.changes, 0);
   assert.equal(d1.writes.length, 1);
   assert.equal(turso.writes.length, 1);
+});
+
+
+test("explicit staging environment accepts only its exact isolated Turso endpoint", async () => {
+  const staged = setup({
+    environment:"staging",
+    tursoUrl:"libsql://medisondhan-staging-shahjalalsumon.aws-ap-southeast-1.turso.io"
+  });
+  await staged.db.prepare("INSERT INTO facilities(id) VALUES(?)").bind("staging-only").run();
+  assert.equal(staged.turso.writes.length, 1);
+
+  const wrongHost = setup({
+    environment:"staging",
+    tursoUrl:"libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io"
+  });
+  await assert.rejects(
+    wrongHost.db.prepare("INSERT INTO facilities(id) VALUES(?)").bind("blocked").run(),
+    /not pinned to the isolated Staging database/
+  );
+
+  const wrongOrg = setup({
+    environment:"staging",
+    tursoOrg:"other-org",
+    tursoUrl:"libsql://medisondhan-staging-shahjalalsumon.aws-ap-southeast-1.turso.io"
+  });
+  await assert.rejects(
+    wrongOrg.db.prepare("INSERT INTO facilities(id) VALUES(?)").bind("blocked").run(),
+    /not pinned to the isolated Staging database/
+  );
 });
