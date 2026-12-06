@@ -8,6 +8,7 @@ on:
     paths:
       - "worker/migrations/**"
       - "worker/scripts/import_*.py"
+      - ".github/workflows/deploy-medisondhan-production.yml"
   workflow_dispatch:
 
 permissions:
@@ -282,8 +283,9 @@ jobs:
               }
               const esomeprazoleBrands=await get("/health-platform/search?q=Esomeprazole&type=medicine&limit=30");
             const esomeprazoleItem=(esomeprazoleBrands.results||[]).find(item=>item.entity_id==="gen-esomeprazole");
-            if(!esomeprazoleItem || (esomeprazoleItem.alternatives||[]).length!==0){
-              throw new Error("Unverified Esomeprazole discovery products must remain hidden from public search: "+JSON.stringify(esomeprazoleBrands));
+            const nexumRows=(esomeprazoleItem?.alternatives||[]).filter(brand=>brand.brand_name_en==="Nexum" && brand.strength==="20 mg" && brand.dosage_form==="Capsule (Enteric Coated)" && brand.manufacturer_name_en==="Square Pharmaceuticals PLC");
+            if(!esomeprazoleItem || nexumRows.length!==1 || (esomeprazoleItem.alternatives||[]).length!==1){
+              throw new Error("Expected only the independently manufacturer-confirmed Nexum 20 mg enteric-coated capsule in Esomeprazole public search: "+JSON.stringify(esomeprazoleBrands));
             }
             const omeprazoleBrands=await get("/health-platform/search?q=Omeprazole&type=medicine&limit=30");
             if(!(omeprazoleBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
