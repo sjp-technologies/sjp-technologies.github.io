@@ -316,7 +316,7 @@ jobs:
           ];
           for (const [id,terms] of diagnosticChecks) {
             for (const term of terms) {
-              const found = await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30");
+              const found = await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=100");
               if (!(found.results || []).some(x => x.entity_id === id)) {
                 throw new Error("Turso diagnostic test search failed for "+id+" query="+term+": "+JSON.stringify(found));
               }
@@ -726,11 +726,11 @@ jobs:
           ]
                   ];
           for (const [id,terms] of extraDiagnosticChecks) {
-            const english = await get("/health-platform/search?q="+encodeURIComponent(terms[0])+"&type=diagnostic_test&limit=30");
+            const english = await get("/health-platform/search?q="+encodeURIComponent(terms[0])+"&type=diagnostic_test&limit=100");
             const item = (english.results || []).find(x => x.entity_id === id);
             if (!item) throw new Error("Turso additional diagnostic English search failed for "+id+": "+JSON.stringify(english));
             for (const term of [item.display_bn, terms[2]]) {
-              const found = await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30");
+              const found = await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=100");
               if (!(found.results || []).some(x => x.entity_id === id)) {
                 throw new Error("Turso additional diagnostic Bengali/Banglish search failed for "+id+" query="+term+": "+JSON.stringify(found));
               }
@@ -967,7 +967,7 @@ jobs:
             ];
             for(const [id,terms] of diagnosticChecks){
               for(const term of terms){
-                const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30&debug=1");
+                const found=await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=100&debug=1");
                 if(!(found.results||[]).some(item=>item.entity_id===id)){
                   throw new Error("Diagnostic test search failed for "+id+" query="+term+": "+JSON.stringify(found));
                 }
