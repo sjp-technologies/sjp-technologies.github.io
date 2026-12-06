@@ -1,0 +1,30 @@
+name: DGDA OCL reconciliation
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - 'worker/scripts/reconcile-dgda-ocl.py'
+      - 'worker/data/dgda-staging/source-snapshot-2026-12-06/**'
+      - '.github/workflows/reconcile-dgda-ocl.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch DGHS OCL and reconcile DARs
+        run: python worker/scripts/reconcile-dgda-ocl.py
+      - name: Commit reconciliation outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add worker/data/dgda-staging/reconciliation-report-2026-12-06.md worker/data/dgda-staging/dar-duplicate-review-2026-12-06.json
+          git diff --cached --quiet || git commit -m "data: reconcile allopathic DARs against DGHS OCL"
+          git push
