@@ -323,409 +323,409 @@ jobs:
             }
           }
 
-          const extraDiagnosticChecks = [
-  [
-    "test-extra-bilirubin-total",
-    [
-      "Serum Bilirubin Total",
-      "সিরাম বিলিরুবিন",
-      "serum bilirubin"
-    ]
-  ],
-  [
-    "test-extra-bilirubin-direct",
-    [
-      "Direct Bilirubin",
-      "ডাইরেক্ট বিলিরুবিন",
-      "direct bilirubin"
-    ]
-  ],
-  [
-    "test-extra-alp",
-    [
-      "Alkaline Phosphatase",
-      "অ্যালকালাইন ফসফাটেজ",
-      "alp test"
-    ]
-  ],
-  [
-    "test-extra-ggt",
-    [
-      "Gamma-Glutamyl Transferase",
-      "গামা জিটি",
-      "ggt test"
-    ]
-  ],
-  [
-    "test-extra-total-protein",
-    [
-      "Serum Total Protein",
-      "সিরাম টোটাল প্রোটিন",
-      "total protein"
-    ]
-  ],
-  [
-    "test-extra-albumin",
-    [
-      "Serum Albumin",
-      "সিরাম অ্যালবুমিন",
-      "albumin test"
-    ]
-  ],
-  [
-    "test-extra-calcium",
-    [
-      "Serum Calcium Total",
-      "সিরাম ক্যালসিয়াম",
-      "serum calcium"
-    ]
-  ],
-  [
-    "test-extra-uric-acid",
-    [
-      "Serum Uric Acid",
-      "সিরাম ইউরিক অ্যাসিড",
-      "uric acid"
-    ]
-  ],
-  [
-    "test-extra-cholesterol-total",
-    [
-      "Total Cholesterol",
-      "টোটাল কোলেস্টেরল",
-      "total cholesterol"
-    ]
-  ],
-  [
-    "test-extra-hdl",
-    [
-      "HDL Cholesterol",
-      "এইচডিএল কোলেস্টেরল",
-      "hdl cholesterol"
-    ]
-  ],
-  [
-    "test-extra-ldl",
-    [
-      "LDL Cholesterol",
-      "এলডিএল কোলেস্টেরল",
-      "ldl cholesterol"
-    ]
-  ],
-  [
-    "test-extra-triglycerides",
-    [
-      "Serum Triglycerides",
-      "সিরাম ট্রাইগ্লিসারাইড",
-      "triglycerides"
-    ]
-  ],
-  [
-    "test-extra-ft4",
-    [
-      "Free Thyroxine FT4",
-      "ফ্রি থাইরক্সিন",
-      "ft4 test"
-    ]
-  ],
-  [
-    "test-extra-t3",
-    [
-      "Triiodothyronine T3",
-      "ট্রাইআয়োডোথাইরোনিন",
-      "t3 test"
-    ]
-  ],
-  [
-    "test-extra-t4",
-    [
-      "Thyroxine Total T4",
-      "থাইরক্সিন",
-      "t4 test"
-    ]
-  ],
-  [
-    "test-extra-prolactin",
-    [
-      "Serum Prolactin",
-      "সিরাম প্রোল্যাক্টিন",
-      "prolactin test"
-    ]
-  ],
-  [
-    "test-extra-testosterone",
-    [
-      "Serum Testosterone",
-      "সিরাম টেস্টোস্টেরন",
-      "testosterone test"
-    ]
-  ],
-  [
-    "test-extra-psa",
-    [
-      "Prostate Specific Antigen PSA",
-      "প্রোস্টেট স্পেসিফিক অ্যান্টিজেন",
-      "psa test"
-    ]
-  ],
-  [
-    "test-extra-beta-hcg",
-    [
-      "Beta hCG Blood",
-      "বিটা এইচসিজি",
-      "beta hcg"
-    ]
-  ],
-  [
-    "test-extra-ferritin",
-    [
-      "Serum Ferritin",
-      "সিরাম ফেরিটিন",
-      "ferritin test"
-    ]
-  ],
-  [
-    "test-extra-d-dimer",
-    [
-      "D-Dimer",
-      "ডি ডাইমার",
-      "d dimer"
-    ]
-  ],
-  [
-    "test-extra-pt-inr",
-    [
-      "Prothrombin Time PT INR",
-      "প্রোথ্রম্বিন টাইম",
-      "pt inr"
-    ]
-  ],
-  [
-    "test-extra-aptt",
-    [
-      "Activated Partial Thromboplastin Time",
-      "এপিটিটি",
-      "aptt test"
-    ]
-  ],
-  [
-    "test-extra-reticulocyte-count",
-    [
-      "Reticulocyte Count",
-      "রেটিকুলোসাইট কাউন্ট",
-      "reticulocyte count"
-    ]
-  ],
-  [
-    "test-extra-pbf",
-    [
-      "Peripheral Blood Film",
-      "পেরিফেরাল ব্লাড ফিল্ম",
-      "pbf"
-    ]
-  ],
-  [
-    "test-extra-platelet-count",
-    [
-      "Platelet Count",
-      "প্লেটলেট কাউন্ট",
-      "platelet count"
-    ]
-  ],
-  [
-    "test-extra-hb-electrophoresis",
-    [
-      "Hemoglobin Electrophoresis",
-      "হিমোগ্লোবিন ইলেক্ট্রোফোরেসিস",
-      "hb electrophoresis"
-    ]
-  ],
-  [
-    "test-extra-hemoglobin",
-    [
-      "Hemoglobin Hb",
-      "হিমোগ্লোবিন",
-      "hemoglobin test"
-    ]
-  ],
-  [
-    "test-extra-wbc-count",
-    [
-      "Total White Blood Cell Count",
-      "টোটাল ডব্লিউবিসি",
-      "wbc count"
-    ]
-  ],
-  [
-    "test-extra-blood-culture",
-    [
-      "Blood Culture",
-      "ব্লাড কালচার",
-      "blood culture"
-    ]
-  ],
-  [
-    "test-extra-urine-culture",
-    [
-      "Urine Culture",
-      "ইউরিন কালচার",
-      "urine culture"
-    ]
-  ],
-  [
-    "test-extra-sputum-afb",
-    [
-      "Sputum AFB Smear",
-      "স্পুটাম এএফবি",
-      "sputum afb"
-    ]
-  ],
-  [
-    "test-extra-sputum-culture",
-    [
-      "Sputum Culture",
-      "স্পুটাম কালচার",
-      "sputum culture"
-    ]
-  ],
-  [
-    "test-extra-gram-stain",
-    [
-      "Gram Stain",
-      "গ্রাম স্টেইন",
-      "gram stain"
-    ]
-  ],
-  [
-    "test-extra-hbsag",
-    [
-      "Hepatitis B Surface Antigen HBsAg",
-      "হেপাটাইটিস বি পরীক্ষা",
-      "hbsag"
-    ]
-  ],
-  [
-    "test-extra-anti-hcv",
-    [
-      "Anti HCV Antibody",
-      "অ্যান্টি এইচসিভি",
-      "anti hcv"
-    ]
-  ],
-  [
-    "test-extra-hiv-screen",
-    [
-      "HIV 1 and 2 Screening",
-      "এইচআইভি স্ক্রিনিং",
-      "hiv test"
-    ]
-  ],
-  [
-    "test-extra-dengue-ns1",
-    [
-      "Dengue NS1 Antigen",
-      "ডেঙ্গু এনএস১",
-      "dengue ns1"
-    ]
-  ],
-  [
-    "test-extra-dengue-igm-igg",
-    [
-      "Dengue IgM IgG Antibodies",
-      "ডেঙ্গু অ্যান্টিবডি",
-      "dengue igm"
-    ]
-  ],
-  [
-    "test-extra-malaria-parasite",
-    [
-      "Malaria Parasite Test",
-      "ম্যালেরিয়া প্যারাসাইট",
-      "malaria test"
-    ]
-  ],
-  [
-    "test-extra-widal",
-    [
-      "Widal Test",
-      "উইডাল টেস্ট",
-      "widal test"
-    ]
-  ],
-  [
-    "test-extra-vdrl",
-    [
-      "VDRL Test",
-      "ভিডিআরএল",
-      "vdrl test"
-    ]
-  ],
-  [
-    "test-extra-aso",
-    [
-      "Anti Streptolysin O ASO Titre",
-      "এএসও টাইটার",
-      "aso titre"
-    ]
-  ],
-  [
-    "test-extra-rf",
-    [
-      "Rheumatoid Factor RF",
-      "রিউমাটয়েড ফ্যাক্টর",
-      "rf test"
-    ]
-  ],
-  [
-    "test-extra-urine-pregnancy",
-    [
-      "Urine Pregnancy Test hCG",
-      "প্রস্রাবের প্রেগন্যান্সি পরীক্ষা",
-      "urine pregnancy test"
-    ]
-  ],
-  [
-    "test-extra-stool-re",
-    [
-      "Stool Routine Examination",
-      "স্টুল রুটিন পরীক্ষা",
-      "stool routine"
-    ]
-  ],
-  [
-    "test-extra-fobt",
-    [
-      "Fecal Occult Blood Test",
-      "মলে গোপন রক্ত পরীক্ষা",
-      "fobt"
-    ]
-  ],
-  [
-    "test-extra-procalcitonin",
-    [
-      "Procalcitonin PCT",
-      "প্রোক্যালসিটোনিন",
-      "procalcitonin"
-    ]
-  ],
-  [
-    "test-extra-troponin-i",
-    [
-      "High Sensitivity Troponin I",
-      "হাই সেনসিটিভ ট্রোপোনিন",
-      "troponin i"
-    ]
-  ],
-  [
-    "test-extra-bun",
-    [
-      "Blood Urea Nitrogen BUN",
-      "ব্লাড ইউরিয়া নাইট্রোজেন",
-      "blood urea nitrogen"
-    ]
-  ]
-];
-          for (const [id,terms] of extraDiagnosticChecks) {
+                  const extraDiagnosticChecks = [
+          [
+            "test-extra-bilirubin-total",
+            [
+              "Serum Bilirubin Total",
+              "সিরাম বিলিরুবিন",
+              "serum bilirubin"
+            ]
+          ],
+          [
+            "test-extra-bilirubin-direct",
+            [
+              "Direct Bilirubin",
+              "ডাইরেক্ট বিলিরুবিন",
+              "direct bilirubin"
+            ]
+          ],
+          [
+            "test-extra-alp",
+            [
+              "Alkaline Phosphatase",
+              "অ্যালকালাইন ফসফাটেজ",
+              "alp test"
+            ]
+          ],
+          [
+            "test-extra-ggt",
+            [
+              "Gamma-Glutamyl Transferase",
+              "গামা জিটি",
+              "ggt test"
+            ]
+          ],
+          [
+            "test-extra-total-protein",
+            [
+              "Serum Total Protein",
+              "সিরাম টোটাল প্রোটিন",
+              "total protein"
+            ]
+          ],
+          [
+            "test-extra-albumin",
+            [
+              "Serum Albumin",
+              "সিরাম অ্যালবুমিন",
+              "albumin test"
+            ]
+          ],
+          [
+            "test-extra-calcium",
+            [
+              "Serum Calcium Total",
+              "সিরাম ক্যালসিয়াম",
+              "serum calcium"
+            ]
+          ],
+          [
+            "test-extra-uric-acid",
+            [
+              "Serum Uric Acid",
+              "সিরাম ইউরিক অ্যাসিড",
+              "uric acid"
+            ]
+          ],
+          [
+            "test-extra-cholesterol-total",
+            [
+              "Total Cholesterol",
+              "টোটাল কোলেস্টেরল",
+              "total cholesterol"
+            ]
+          ],
+          [
+            "test-extra-hdl",
+            [
+              "HDL Cholesterol",
+              "এইচডিএল কোলেস্টেরল",
+              "hdl cholesterol"
+            ]
+          ],
+          [
+            "test-extra-ldl",
+            [
+              "LDL Cholesterol",
+              "এলডিএল কোলেস্টেরল",
+              "ldl cholesterol"
+            ]
+          ],
+          [
+            "test-extra-triglycerides",
+            [
+              "Serum Triglycerides",
+              "সিরাম ট্রাইগ্লিসারাইড",
+              "triglycerides"
+            ]
+          ],
+          [
+            "test-extra-ft4",
+            [
+              "Free Thyroxine FT4",
+              "ফ্রি থাইরক্সিন",
+              "ft4 test"
+            ]
+          ],
+          [
+            "test-extra-t3",
+            [
+              "Triiodothyronine T3",
+              "ট্রাইআয়োডোথাইরোনিন",
+              "t3 test"
+            ]
+          ],
+          [
+            "test-extra-t4",
+            [
+              "Thyroxine Total T4",
+              "থাইরক্সিন",
+              "t4 test"
+            ]
+          ],
+          [
+            "test-extra-prolactin",
+            [
+              "Serum Prolactin",
+              "সিরাম প্রোল্যাক্টিন",
+              "prolactin test"
+            ]
+          ],
+          [
+            "test-extra-testosterone",
+            [
+              "Serum Testosterone",
+              "সিরাম টেস্টোস্টেরন",
+              "testosterone test"
+            ]
+          ],
+          [
+            "test-extra-psa",
+            [
+              "Prostate Specific Antigen PSA",
+              "প্রোস্টেট স্পেসিফিক অ্যান্টিজেন",
+              "psa test"
+            ]
+          ],
+          [
+            "test-extra-beta-hcg",
+            [
+              "Beta hCG Blood",
+              "বিটা এইচসিজি",
+              "beta hcg"
+            ]
+          ],
+          [
+            "test-extra-ferritin",
+            [
+              "Serum Ferritin",
+              "সিরাম ফেরিটিন",
+              "ferritin test"
+            ]
+          ],
+          [
+            "test-extra-d-dimer",
+            [
+              "D-Dimer",
+              "ডি ডাইমার",
+              "d dimer"
+            ]
+          ],
+          [
+            "test-extra-pt-inr",
+            [
+              "Prothrombin Time PT INR",
+              "প্রোথ্রম্বিন টাইম",
+              "pt inr"
+            ]
+          ],
+          [
+            "test-extra-aptt",
+            [
+              "Activated Partial Thromboplastin Time",
+              "এপিটিটি",
+              "aptt test"
+            ]
+          ],
+          [
+            "test-extra-reticulocyte-count",
+            [
+              "Reticulocyte Count",
+              "রেটিকুলোসাইট কাউন্ট",
+              "reticulocyte count"
+            ]
+          ],
+          [
+            "test-extra-pbf",
+            [
+              "Peripheral Blood Film",
+              "পেরিফেরাল ব্লাড ফিল্ম",
+              "pbf"
+            ]
+          ],
+          [
+            "test-extra-platelet-count",
+            [
+              "Platelet Count",
+              "প্লেটলেট কাউন্ট",
+              "platelet count"
+            ]
+          ],
+          [
+            "test-extra-hb-electrophoresis",
+            [
+              "Hemoglobin Electrophoresis",
+              "হিমোগ্লোবিন ইলেক্ট্রোফোরেসিস",
+              "hb electrophoresis"
+            ]
+          ],
+          [
+            "test-extra-hemoglobin",
+            [
+              "Hemoglobin Hb",
+              "হিমোগ্লোবিন",
+              "hemoglobin test"
+            ]
+          ],
+          [
+            "test-extra-wbc-count",
+            [
+              "Total White Blood Cell Count",
+              "টোটাল ডব্লিউবিসি",
+              "wbc count"
+            ]
+          ],
+          [
+            "test-extra-blood-culture",
+            [
+              "Blood Culture",
+              "ব্লাড কালচার",
+              "blood culture"
+            ]
+          ],
+          [
+            "test-extra-urine-culture",
+            [
+              "Urine Culture",
+              "ইউরিন কালচার",
+              "urine culture"
+            ]
+          ],
+          [
+            "test-extra-sputum-afb",
+            [
+              "Sputum AFB Smear",
+              "স্পুটাম এএফবি",
+              "sputum afb"
+            ]
+          ],
+          [
+            "test-extra-sputum-culture",
+            [
+              "Sputum Culture",
+              "স্পুটাম কালচার",
+              "sputum culture"
+            ]
+          ],
+          [
+            "test-extra-gram-stain",
+            [
+              "Gram Stain",
+              "গ্রাম স্টেইন",
+              "gram stain"
+            ]
+          ],
+          [
+            "test-extra-hbsag",
+            [
+              "Hepatitis B Surface Antigen HBsAg",
+              "হেপাটাইটিস বি পরীক্ষা",
+              "hbsag"
+            ]
+          ],
+          [
+            "test-extra-anti-hcv",
+            [
+              "Anti HCV Antibody",
+              "অ্যান্টি এইচসিভি",
+              "anti hcv"
+            ]
+          ],
+          [
+            "test-extra-hiv-screen",
+            [
+              "HIV 1 and 2 Screening",
+              "এইচআইভি স্ক্রিনিং",
+              "hiv test"
+            ]
+          ],
+          [
+            "test-extra-dengue-ns1",
+            [
+              "Dengue NS1 Antigen",
+              "ডেঙ্গু এনএস১",
+              "dengue ns1"
+            ]
+          ],
+          [
+            "test-extra-dengue-igm-igg",
+            [
+              "Dengue IgM IgG Antibodies",
+              "ডেঙ্গু অ্যান্টিবডি",
+              "dengue igm"
+            ]
+          ],
+          [
+            "test-extra-malaria-parasite",
+            [
+              "Malaria Parasite Test",
+              "ম্যালেরিয়া প্যারাসাইট",
+              "malaria test"
+            ]
+          ],
+          [
+            "test-extra-widal",
+            [
+              "Widal Test",
+              "উইডাল টেস্ট",
+              "widal test"
+            ]
+          ],
+          [
+            "test-extra-vdrl",
+            [
+              "VDRL Test",
+              "ভিডিআরএল",
+              "vdrl test"
+            ]
+          ],
+          [
+            "test-extra-aso",
+            [
+              "Anti Streptolysin O ASO Titre",
+              "এএসও টাইটার",
+              "aso titre"
+            ]
+          ],
+          [
+            "test-extra-rf",
+            [
+              "Rheumatoid Factor RF",
+              "রিউমাটয়েড ফ্যাক্টর",
+              "rf test"
+            ]
+          ],
+          [
+            "test-extra-urine-pregnancy",
+            [
+              "Urine Pregnancy Test hCG",
+              "প্রস্রাবের প্রেগন্যান্সি পরীক্ষা",
+              "urine pregnancy test"
+            ]
+          ],
+          [
+            "test-extra-stool-re",
+            [
+              "Stool Routine Examination",
+              "স্টুল রুটিন পরীক্ষা",
+              "stool routine"
+            ]
+          ],
+          [
+            "test-extra-fobt",
+            [
+              "Fecal Occult Blood Test",
+              "মলে গোপন রক্ত পরীক্ষা",
+              "fobt"
+            ]
+          ],
+          [
+            "test-extra-procalcitonin",
+            [
+              "Procalcitonin PCT",
+              "প্রোক্যালসিটোনিন",
+              "procalcitonin"
+            ]
+          ],
+          [
+            "test-extra-troponin-i",
+            [
+              "High Sensitivity Troponin I",
+              "হাই সেনসিটিভ ট্রোপোনিন",
+              "troponin i"
+            ]
+          ],
+          [
+            "test-extra-bun",
+            [
+              "Blood Urea Nitrogen BUN",
+              "ব্লাড ইউরিয়া নাইট্রোজেন",
+              "blood urea nitrogen"
+            ]
+          ]
+        ];
+                  for (const [id,terms] of extraDiagnosticChecks) {
             for (const term of terms) {
               const found = await get("/health-platform/search?q="+encodeURIComponent(term)+"&type=diagnostic_test&limit=30");
               if (!(found.results || []).some(x => x.entity_id === id)) {
