@@ -6,8 +6,16 @@
     "strength": "500 mg",
     "dosage_form": "Immediate-release tablet",
     "route": "Oral",
-    "applies_to_brands": [],
-    "identity_note": "Shared monograph only for exact single-ingredient 500 mg immediate-release oral tablets. Populate the brand links only after re-reading the current verified production records; do not infer an eight-brand list from the aggregate count. Do not apply to modified-release, dispersible, combination, liquid, suppository or other strengths."
+    "applies_to_brands": [
+      "Napa 500 mg Tablet — Beximco Pharmaceuticals Ltd. (manufacturer product insert confirms Paracetamol BP 500 mg; distinct from Napa Extra and Napa Rapid)",
+      "Ace 500 mg Tablet — Square Pharmaceuticals PLC (official product information confirms Paracetamol BP 500 mg)",
+      "Fast 500 mg Tablet — The ACME Laboratories Ltd. (official product information confirms Paracetamol BP 500 mg)",
+      "Xcel 500 mg Tablet — ACI Limited (official product information confirms Paracetamol BP 500 mg)",
+      "Reset 500 mg Tablet — Incepta Pharmaceuticals Ltd. (official product information confirms Paracetamol BP 500 mg)",
+      "Pamix 500 mg Tablet — Ziska Pharmaceuticals Ltd. (manufacturer product page confirms Paracetamol; strength/form corroborated by MedEx)",
+      "Renova 500 mg Tablet — Opsonin Pharma Ltd. (manufacturer brand page confirms Paracetamol; strength/form corroborated by MedEx)"
+    ],
+    "identity_note": "Seven individually identified Bangladesh-market 500 mg tablet brands are linked as candidate exact single-ingredient conventional tablets based on manufacturer and/or established Bangladesh product references. Before public release, confirm each current approved pack/leaflet, exact release characteristics and DGDA product identity. Napa Extra (paracetamol+caffeine), Napa Rapid (Actizorb caplet), 665 mg XR/ER, 1000 mg, dispersible, liquid, suppository and other strengths are excluded. The legacy aggregate count of eight is not used to invent an eighth brand."
   },
   "clinical_sections": {
     "identification_composition": {
@@ -20,13 +28,22 @@
         "release": "Immediate release; confirm against each manufacturer's product label"
       },
       "rationale": "Exact strength/form identity is required before linking a brand to this shared monograph.",
-      "source_ids": ["NHS_ADULT_2026", "FDA_OTC_2026"]
+      "source_ids": [
+        "NHS_ADULT_2026",
+        "FDA_OTC_2026"
+      ]
     },
     "indications": {
       "status": "complete",
-      "content": ["Temporary relief of mild-to-moderate pain, including headache, dental pain, musculoskeletal pain and sore throat.", "Reduction of fever."],
+      "content": [
+        "Temporary relief of mild-to-moderate pain, including headache, dental pain, musculoskeletal pain and sore throat.",
+        "Reduction of fever."
+      ],
       "rationale": "Symptomatic treatment; persistent or unexplained symptoms require clinical assessment.",
-      "source_ids": ["NHS_ADULT_2026", "MEDLINEPLUS_ACETAMINOPHEN"]
+      "source_ids": [
+        "NHS_ADULT_2026",
+        "MEDLINEPLUS_ACETAMINOPHEN"
+      ]
     },
     "dosage": {
       "status": "needs_review",
@@ -37,7 +54,11 @@
         "duration": "Do not self-treat for more than 3 days without clinician/pharmacist advice, or sooner if symptoms worsen."
       },
       "rationale": "Dose ceilings vary by jurisdiction and patient risk; Bangladesh product-specific leaflet and local prescribing guidance must be checked before marking complete.",
-      "source_ids": ["NHS_ADULT_2026", "NHS_CHILDREN_2026", "FDA_OTC_2026"]
+      "source_ids": [
+        "NHS_ADULT_2026",
+        "NHS_CHILDREN_2026",
+        "FDA_OTC_2026"
+      ]
     },
     "administration": {
       "status": "complete",
@@ -47,7 +68,10 @@
         "safety": "Count paracetamol from all prescription, OTC, cold/flu and combination products; avoid simultaneous use of multiple paracetamol-containing products."
       },
       "rationale": "Administration advice is for standard immediate-release oral tablets only.",
-      "source_ids": ["NHS_ADULT_2026", "FDA_OTC_2026"]
+      "source_ids": [
+        "NHS_ADULT_2026",
+        "FDA_OTC_2026"
+      ]
     },
     "contraindications": {
       "status": "needs_review",
@@ -56,7 +80,10 @@
         "clinical_caution": "Severe active hepatic disease or severe hepatic impairment requires clinician assessment and may preclude use depending on the product label."
       },
       "rationale": "Confirm exact contraindication wording against each Bangladesh-approved product leaflet; hepatic impairment warnings differ between labels.",
-      "source_ids": ["NHS_ADULT_2026", "FDA_OTC_2026"]
+      "source_ids": [
+        "NHS_ADULT_2026",
+        "FDA_OTC_2026"
+      ]
     },
     "precautions": {
       "status": "complete",
@@ -66,16 +93,28 @@
         "Seek assessment for persistent fever/pain, worsening symptoms or need for repeated dosing."
       ],
       "rationale": "Risk is strongly related to total exposure and patient factors.",
-      "source_ids": ["FDA_OTC_2026", "MEDLINEPLUS_ACETAMINOPHEN", "NHS_ADULT_2026"]
+      "source_ids": [
+        "FDA_OTC_2026",
+        "MEDLINEPLUS_ACETAMINOPHEN",
+        "NHS_ADULT_2026"
+      ]
     },
     "side_effects": {
       "status": "complete",
       "content": {
         "common": "Adverse effects are uncommon at recommended doses.",
-        "serious_rare": ["Hypersensitivity/anaphylaxis", "Severe skin reactions", "Blood dyscrasias", "Hepatic injury, especially with overdose or susceptible patients"]
+        "serious_rare": [
+          "Hypersensitivity/anaphylaxis",
+          "Severe skin reactions",
+          "Blood dyscrasias",
+          "Hepatic injury, especially with overdose or susceptible patients"
+        ]
       },
       "rationale": "Frequency and exact adverse-event list must be checked against the brand-specific leaflet.",
-      "source_ids": ["NHS_ADULT_2026", "MEDLINEPLUS_ACETAMINOPHEN"]
+      "source_ids": [
+        "NHS_ADULT_2026",
+        "MEDLINEPLUS_ACETAMINOPHEN"
+      ]
     },
     "drug_interactions": {
       "status": "needs_review",
@@ -87,7 +126,10 @@
         "Alcohol and other hepatotoxic agents may increase concern for liver injury, particularly with excessive dosing."
       ],
       "rationale": "Interaction magnitude and clinical action require pharmacist/clinician review and product-label confirmation.",
-      "source_ids": ["NHS_ADULT_2026", "FDA_OTC_2026"]
+      "source_ids": [
+        "NHS_ADULT_2026",
+        "FDA_OTC_2026"
+      ]
     },
     "pregnancy_guidelines": {
       "status": "needs_review",
@@ -112,7 +154,11 @@
         "clinical_recommendation": "May be considered when needed during any trimester at the lowest effective dose for the shortest duration, following clinician advice and local product labelling."
       },
       "rationale": "Trimester-specific evidence does not justify different routine dose advice; observational associations require careful causal interpretation. This profile needs local specialist review before publication.",
-      "source_ids": ["BUMPS_PARACETAMOL_2025", "MOTHERTObABY_2025", "BSR_PREGNANCY_LACTATION_2016"]
+      "source_ids": [
+        "BUMPS_PARACETAMOL_2025",
+        "MOTHERTObABY_2025",
+        "BSR_PREGNANCY_LACTATION_2016"
+      ]
     },
     "lactation_guidelines": {
       "status": "needs_review",
@@ -126,19 +172,27 @@
         "alternative_medicine": "No routine switch is required solely because of breastfeeding; select alternatives based on maternal indication and infant factors."
       },
       "rationale": "Low milk transfer and low estimated infant exposure support compatibility, but infant-specific clinical context still matters.",
-      "source_ids": ["LACTMED_ACETAMINOPHEN_2026", "MOTHERTObABY_2025"]
+      "source_ids": [
+        "LACTMED_ACETAMINOPHEN_2026",
+        "MOTHERTObABY_2025"
+      ]
     },
     "pediatric_use": {
       "status": "needs_review",
       "content": "Dose is weight- and age-dependent. A 500 mg tablet is not suitable for all children; use an age/weight-appropriate formulation and local paediatric dosing guidance. Avoid calculating a child's dose from adult directions.",
       "rationale": "A single fixed paediatric dose cannot be safely assigned to all children for this strength/form.",
-      "source_ids": ["NHS_CHILDREN_2026"]
+      "source_ids": [
+        "NHS_CHILDREN_2026"
+      ]
     },
     "geriatric_use": {
       "status": "needs_review",
       "content": "No automatic age-only dose reduction is established for every older adult, but frailty, low body weight, malnutrition, alcohol use, hepatic/renal impairment and polypharmacy may require a lower dose or longer interval. Review cumulative daily exposure.",
       "rationale": "Individualise according to weight, organ function and comorbidity; local geriatric formulary review required.",
-      "source_ids": ["FDA_OTC_2026", "NHS_ADULT_2026"]
+      "source_ids": [
+        "FDA_OTC_2026",
+        "NHS_ADULT_2026"
+      ]
     },
     "overdose_management": {
       "status": "complete",
@@ -149,7 +203,11 @@
         "specialist": "Modified-release ingestion, staggered/repeated ingestion, massive overdose, pregnancy, children or established hepatic injury require toxicology consultation."
       },
       "rationale": "Time-critical management; detailed antidote dosing is intentionally deferred to current hospital toxicology protocol.",
-      "source_ids": ["RCH_PARACETAMOL_POISONING_2026", "ACI_PARACETAMOL_OVERDOSE", "BMJ_PARACETAMOL_TOXICITY_2026"]
+      "source_ids": [
+        "RCH_PARACETAMOL_POISONING_2026",
+        "ACI_PARACETAMOL_OVERDOSE",
+        "BMJ_PARACETAMOL_TOXICITY_2026"
+      ]
     },
     "storage": {
       "status": "needs_review",
@@ -162,29 +220,163 @@
       "content": {
         "verified_on": "2026-12-06",
         "sources": [
-          {"id":"NHS_ADULT_2026","title":"NHS: Paracetamol for adults","url":"https://www.nhs.uk/medicines/paracetamol-for-adults/","accessed":"2026-12-06"},
-          {"id":"NHS_CHILDREN_2026","title":"NHS: Paracetamol for children","url":"https://www.nhs.uk/medicines/paracetamol-for-children/","accessed":"2026-12-06"},
-          {"id":"FDA_OTC_2026","title":"FDA: Acetaminophen safe use","url":"https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen","accessed":"2026-12-06"},
-          {"id":"MEDLINEPLUS_ACETAMINOPHEN","title":"MedlinePlus: Acetaminophen drug information","url":"https://medlineplus.gov/druginfo/meds/a681004.html","accessed":"2026-12-06"},
-          {"id":"LACTMED_ACETAMINOPHEN_2026","title":"LactMed: Acetaminophen, revised 15 April 2026","url":"https://www.ncbi.nlm.nih.gov/books/NBK501194/","accessed":"2026-12-06"},
-          {"id":"MOTHERTObABY_2025","title":"MotherToBaby: Acetaminophen (Paracetamol), 1 October 2025","url":"https://mothertobaby.org/fact-sheets/acetaminophen-pregnancy/","accessed":"2026-12-06"},
-          {"id":"BUMPS_PARACETAMOL_2025","title":"UKTIS/BUMPS: Paracetamol in pregnancy, September 2025","url":"https://www.medicinesinpregnancy.org/leaflets-a-z/paracetamol/","accessed":"2026-12-06"},
-          {"id":"BSR_PREGNANCY_LACTATION_2016","title":"BSR/BHPR guideline: prescribing in pregnancy and breastfeeding","url":"https://academic.oup.com/rheumatology/article/55/9/1698/1744537","accessed":"2026-12-06"},
-          {"id":"RCH_PARACETAMOL_POISONING_2026","title":"Royal Children's Hospital: Paracetamol poisoning guideline","url":"https://www.rch.org.au/clinicalguide/guideline_index/Paracetamol_Poisoning/","accessed":"2026-12-06"},
-          {"id":"ACI_PARACETAMOL_OVERDOSE","title":"NSW Emergency Care Institute: Management of paracetamol overdose","url":"https://aci.health.nsw.gov.au/networks/eci/clinical/tools/paracetamol","accessed":"2026-12-06"},
-          {"id":"BMJ_PARACETAMOL_TOXICITY_2026","title":"BMJ: Management of paracetamol (acetaminophen) toxicity, 30 April 2026","url":"https://www.bmj.com/content/393/bmj-2025-085033.full","accessed":"2026-12-06"},
-          {"id":"PARACETAMOL_MOA_2008","title":"Graham et al. Paracetamol (Acetaminophen): mechanisms of action","url":"https://pubmed.ncbi.nlm.nih.gov/18811827/","accessed":"2026-12-06"},
-          {"id":"PARACETAMOL_MOA_REVIEW_2023","title":"Updated review on AM404-mediated central mechanism of action","url":"https://pubmed.ncbi.nlm.nih.gov/37016715/","accessed":"2026-12-06"},
-          {"id":"NCBI_MOA_ACETAMINOPHEN","title":"NCBI Bookshelf: Acetaminophen pharmacology and mechanism of action","url":"https://www.ncbi.nlm.nih.gov/books/NBK482369/","accessed":"2026-12-06"}
+          {
+            "id": "NHS_ADULT_2026",
+            "title": "NHS: Paracetamol for adults",
+            "url": "https://www.nhs.uk/medicines/paracetamol-for-adults/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "NHS_CHILDREN_2026",
+            "title": "NHS: Paracetamol for children",
+            "url": "https://www.nhs.uk/medicines/paracetamol-for-children/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "FDA_OTC_2026",
+            "title": "FDA: Acetaminophen safe use",
+            "url": "https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "MEDLINEPLUS_ACETAMINOPHEN",
+            "title": "MedlinePlus: Acetaminophen drug information",
+            "url": "https://medlineplus.gov/druginfo/meds/a681004.html",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "LACTMED_ACETAMINOPHEN_2026",
+            "title": "LactMed: Acetaminophen, revised 15 April 2026",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK501194/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "MOTHERTObABY_2025",
+            "title": "MotherToBaby: Acetaminophen (Paracetamol), 1 October 2025",
+            "url": "https://mothertobaby.org/fact-sheets/acetaminophen-pregnancy/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BUMPS_PARACETAMOL_2025",
+            "title": "UKTIS/BUMPS: Paracetamol in pregnancy, September 2025",
+            "url": "https://www.medicinesinpregnancy.org/leaflets-a-z/paracetamol/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BSR_PREGNANCY_LACTATION_2016",
+            "title": "BSR/BHPR guideline: prescribing in pregnancy and breastfeeding",
+            "url": "https://academic.oup.com/rheumatology/article/55/9/1698/1744537",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "RCH_PARACETAMOL_POISONING_2026",
+            "title": "Royal Children's Hospital: Paracetamol poisoning guideline",
+            "url": "https://www.rch.org.au/clinicalguide/guideline_index/Paracetamol_Poisoning/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "ACI_PARACETAMOL_OVERDOSE",
+            "title": "NSW Emergency Care Institute: Management of paracetamol overdose",
+            "url": "https://aci.health.nsw.gov.au/networks/eci/clinical/tools/paracetamol",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BMJ_PARACETAMOL_TOXICITY_2026",
+            "title": "BMJ: Management of paracetamol (acetaminophen) toxicity, 30 April 2026",
+            "url": "https://www.bmj.com/content/393/bmj-2025-085033.full",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "PARACETAMOL_MOA_2008",
+            "title": "Graham et al. Paracetamol (Acetaminophen): mechanisms of action",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/18811827/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "PARACETAMOL_MOA_REVIEW_2023",
+            "title": "Updated review on AM404-mediated central mechanism of action",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/37016715/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "NCBI_MOA_ACETAMINOPHEN",
+            "title": "NCBI Bookshelf: Acetaminophen pharmacology and mechanism of action",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK482369/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_NAPA_PI",
+            "title": "Beximco Pharmaceuticals: Napa prescribing information / product insert",
+            "url": "https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_ACE_PI",
+            "title": "Square Pharmaceuticals: Ace prescribing information",
+            "url": "https://www.squarepharma.com.bd/downloads/1592097345_pdoc_Ace%20DS%20for%20website%20new%20copy.pdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_FAST_PI",
+            "title": "The ACME Laboratories: Fast prescribing information",
+            "url": "https://www.acmeglobal.com/wp-content/uploads/2024/10/Fast.pdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_XCEL_PI",
+            "title": "ACI Limited: Xcel product information",
+            "url": "https://www.aci-bd.com/Generic/Paracetamol.pdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_RESET_PI",
+            "title": "Incepta Pharmaceuticals: Reset product information",
+            "url": "https://inceptapharma.com/product-details.php?pid=111",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_PAMIX_MFR",
+            "title": "Ziska Pharmaceuticals: Pamix 500 product page",
+            "url": "https://www.ziskapharma.com.bd/product/pamix-500",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_RENOVA_MFR",
+            "title": "Opsonin Pharma: Renova product page",
+            "url": "https://www.opsonin-pharma.com/product-details.php?pid=268",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_PAMIX_MEDEX",
+            "title": "MedEx: Pamix 500 mg Tablet product identity",
+            "url": "https://medex.com.bd/brands/10477/pamix-500-mg-tablet",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BD_RENOVA_MEDEX",
+            "title": "MedEx: Renova 500 mg Tablet product identity",
+            "url": "https://medex.com.bd/brands/10496/renova-500-mg-tablet",
+            "accessed": "2026-12-06"
+          }
         ],
         "limitations": [
-          "This evidence packet is a draft for clinician review, not a substitute for Bangladesh-approved product inserts.",
-          "No exact DGDA registration number, manufacturer leaflet, pregnancy exposure registry or brand-specific storage condition is inferred here.",
-          "Brand linking must be restricted to exact single-ingredient 500 mg immediate-release tablets after product identity recheck."
+          "Draft evidence supports seven named single-ingredient 500 mg tablet brands; the older aggregate seed count of eight remains unresolved and no eighth product is fabricated.",
+          "Manufacturer sources establish ingredient and product/strength for most candidates; the current Bangladesh DGDA registration number and current pack-specific release designation were not independently confirmed for every brand.",
+          "Napa Extra and other combination products are excluded from this single-ingredient monograph and require separate profiles.",
+          "This evidence packet is a draft for clinician review, not a substitute for Bangladesh-approved current product inserts."
         ]
       },
-      "rationale": "Evidence packet compiled from public authoritative sources; brand-specific and Bangladesh regulatory verification remains a separate gate.",
-      "source_ids": ["NHS_ADULT_2026","FDA_OTC_2026","LACTMED_ACETAMINOPHEN_2026","MOTHERTObABY_2025","BUMPS_PARACETAMOL_2025","RCH_PARACETAMOL_POISONING_2026","PARACETAMOL_MOA_2008","PARACETAMOL_MOA_REVIEW_2023"]
+      "rationale": "Evidence packet includes current manufacturer product pages/inserts for Napa, Ace, Fast, Xcel, Reset and manufacturer/product-reference corroboration for Pamix and Renova. Brand links remain provisional until exact current pack, release type and DGDA identity are checked.",
+      "source_ids": [
+        "NHS_ADULT_2026",
+        "FDA_OTC_2026",
+        "LACTMED_ACETAMINOPHEN_2026",
+        "MOTHERTObABY_2025",
+        "BUMPS_PARACETAMOL_2025",
+        "RCH_PARACETAMOL_POISONING_2026",
+        "PARACETAMOL_MOA_2008",
+        "PARACETAMOL_MOA_REVIEW_2023"
+      ]
     }
   },
   "mode_of_action": {
@@ -198,11 +390,20 @@
       ],
       "physiological_mechanism": "Reduced central prostaglandin signalling contributes to analgesia and hypothalamic temperature regulation; central AM404-related signalling may modulate nociceptive transmission.",
       "therapeutic_link": "Analgesia reduces pain perception; antipyresis lowers elevated hypothalamic temperature set-point. Limited peripheral anti-inflammatory activity explains why it is not a substitute for anti-inflammatory treatment when that effect is required.",
-      "enzymes_receptors": ["COX/PGHS pathway (mechanistic model; exact interaction debated)", "FAAH", "TRPV1", "CB1 receptor-related signalling"],
+      "enzymes_receptors": [
+        "COX/PGHS pathway (mechanistic model; exact interaction debated)",
+        "FAAH",
+        "TRPV1",
+        "CB1 receptor-related signalling"
+      ],
       "evidence_caveat": "Mechanism is multifactorial and not completely resolved; COX-3 as a clinically established human target is unverified and is not asserted."
     },
     "rationale": "Mechanistic account distinguishes established pharmacology from evolving experimental pathways.",
-    "source_ids": ["PARACETAMOL_MOA_2008","PARACETAMOL_MOA_REVIEW_2023","NCBI_MOA_ACETAMINOPHEN"]
+    "source_ids": [
+      "PARACETAMOL_MOA_2008",
+      "PARACETAMOL_MOA_REVIEW_2023",
+      "NCBI_MOA_ACETAMINOPHEN"
+    ]
   },
   "publication_gate": {
     "status": "draft_needs_clinical_review",
