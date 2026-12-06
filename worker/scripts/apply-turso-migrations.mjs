@@ -51,7 +51,8 @@ try {
   const unsafe = [];
   for (const name of pending) {
     const sql = await readFile(resolve(directory, name), "utf8");
-    if (/\b(?:BEGIN|COMMIT|ROLLBACK|PRAGMA|VACUUM|ATTACH|DETACH)\b/i.test(sql)) unsafe.push(name);
+    const executableSql = sql.replace(/--[^\\r\\n]*/g, "").replace(/\\/\\*[\\s\\S]*?\\*\\//g, "");
+    if (/\\b(?:BEGIN|COMMIT|ROLLBACK|PRAGMA|VACUUM|ATTACH|DETACH)\\b/i.test(executableSql)) unsafe.push(name);
   }
   if (unsafe.length) throw new Error("Migration files contain transaction/connection commands; refusing automatic execution: " + unsafe.join(", "));
   console.log(JSON.stringify({
