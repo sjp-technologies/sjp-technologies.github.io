@@ -1,0 +1,78 @@
+name: MediSondhan Turso Migration Audit
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/medisondhan-turso-migration-audit.yml"
+      - "worker/migrations/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-turso-migration-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Turso client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+      - name: Audit production Turso (read-only)
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          import { readdir } from "node:fs/promises";
+          import { createHash } from "node:crypto";
+          const url="libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+          if(!process.env.TURSO_AUTH_TOKEN) throw new Error("TURSO_AUTH_TOKEN missing");
+          const db=createClient({url,authToken:process.env.TURSO_AUTH_TOKEN});
+          try {
+            const objects=await db.execute("SELECT name,type,sql FROM sqlite_master WHERE type IN ('table','index') ORDER BY type,name");
+            const tables=objects.rows.filter(x=>x.type==="table");
+            const names=new Set(tables.map(x=>String(x.name)));
+            if(!names.has("d1_migrations")) throw new Error("d1_migrations ledger absent; stop migration failover");
+            const ledger=await db.execute("SELECT * FROM d1_migrations ORDER BY name");
+            const applied=new Set(ledger.rows.map(x=>String(x.name)));
+            const files=(await readdir("migrations")).filter(x=>x.endsWith(".sql") && x!=="0002_development_seed_records.sql").sort();
+            const pending=files.filter(x=>!applied.has(x));
+            const unknown=[...applied].filter(x=>!files.includes(x));
+            const core=["medicines","medicine_brands","facilities","doctors","diagnostic_tests","health_articles","audit_logs","search_index","geography_nodes","emergency_services"];
+            const rowCounts={};
+            for(const t of core) if(names.has(t)) {
+              const r=await db.execute("SELECT COUNT(*) AS n FROM \""+t+"\"");
+              rowCounts[t]=Number(r.rows[0].n);
+            }
+            const schema=objects.rows.map(x=>[x.type,x.name,x.sql||""].join("\\t")).join("\\n");
+            console.log(JSON.stringify({
+              result:"AUDIT_ONLY_NO_WRITES",
+              tableCount:tables.length,
+              schemaObjectCount:objects.rows.length,
+              coreTables:Object.fromEntries(core.map(t=>[t,names.has(t)])),
+              missingCoreTables:core.filter(t=>!names.has(t)),
+              repositoryMigrationFiles:files.length,
+              ledgerRows:ledger.rows.length,
+              appliedMigrationNames:[...applied].sort(),
+              pendingMigrations:pending,
+              unknownLedgerEntries:unknown,
+              rowCounts,
+              schemaSha256:createHash("sha256").update(schema).digest("hex"),
+              hybridJournalMarkerPresent:names.has("_medisondhan_applied_events")
+            },null,2));
+            if(pending.length||unknown.length||core.some(t=>!names.has(t))) process.exitCode=2;
+          } finally { await db.close(); }
+          NODE
