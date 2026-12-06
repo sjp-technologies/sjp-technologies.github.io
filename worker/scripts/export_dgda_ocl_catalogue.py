@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-COLLECTION = "https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/"
+COLLECTION = "https://api.tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/"
 DEFAULT_PAGE_SIZE = 100
 USER_AGENT = "MediSondhan-DGDA-ReadOnly-Exporter/1.0"
 
@@ -20,7 +20,12 @@ USER_AGENT = "MediSondhan-DGDA-ReadOnly-Exporter/1.0"
 def get_json(url: str, timeout: int = 90):
     req = Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
     with urlopen(req, timeout=timeout) as response:
-        return json.loads(response.read().decode("utf-8"))
+        body = response.read()
+        try:
+            return json.loads(body.decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            preview = body[:300].decode("utf-8", "replace").replace("\\n", " ")
+            raise RuntimeError(f"Non-JSON OCL response (HTTP {response.status}, content-type={response.headers.get('Content-Type')}): {preview}") from exc
 
 
 def records_and_next(payload):
