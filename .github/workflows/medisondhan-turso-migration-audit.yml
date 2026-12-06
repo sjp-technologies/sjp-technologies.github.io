@@ -47,6 +47,8 @@ jobs:
             const names=new Set(tables.map(x=>String(x.name)));
             if(!names.has("d1_migrations")) throw new Error("d1_migrations ledger absent; stop migration failover");
             const ledger=await db.execute("SELECT * FROM d1_migrations ORDER BY name");
+            const brandColumns=names.has("medicine_brands") ? (await db.execute("PRAGMA table_info(medicine_brands)")).rows.map(x=>String(x.name)) : [];
+            const guidelineTable=names.has("medicine_clinical_guidelines");
             const applied=new Set(ledger.rows.map(x=>String(x.name)));
             const files=(await readdir("migrations")).filter(x=>x.endsWith(".sql") && x!=="0002_development_seed_records.sql").sort();
             const pending=files.filter(x=>!applied.has(x));
@@ -61,6 +63,10 @@ jobs:
             console.log(JSON.stringify({
               result:"AUDIT_ONLY_NO_WRITES",
               tableCount:tables.length,
+              tableNames:tables.map(x=>String(x.name)).sort(),
+              medicineBrandsHasClinicalGuidelineId:brandColumns.includes("clinical_guideline_id"),
+              medicineBrandColumnNames:brandColumns,
+              medicineClinicalGuidelinesTablePresent:guidelineTable,
               schemaObjectCount:objects.rows.length,
               coreTables:Object.fromEntries(core.map(t=>[t,names.has(t)])),
               missingCoreTables:core.filter(t=>!names.has(t)),
