@@ -46,7 +46,7 @@ test("verified-only detail endpoint returns whitelisted public doctor, facility 
       INSERT INTO doctors VALUES('doc-1','ডা. পরীক্ষা','Test Doctor','এমবিবিএস','MBBS','[]','[]','[]','01700000000',NULL,'2026-12-01','verified','secret-source','admin');
       INSERT INTO doctors VALUES('doc-pending','অযাচাইকৃত','Pending Doctor',NULL,NULL,'[]','[]','[]',NULL,NULL,NULL,'pending_review','[]','admin');
       INSERT INTO facilities VALUES('facility-1','hospital','পরীক্ষা হাসপাতাল','Test Hospital','চট্টগ্রাম','Chattogram','Panchlaish','Chattogram','Chattogram','[]',NULL,'[]',NULL,NULL,NULL,'2026-12-01','verified','secret-source');
-      INSERT INTO diagnostic_tests VALUES('test-1','রক্ত পরীক্ষা','Blood Test','blood','বিবরণ','Description','প্রস্তুতি','Preparation',500,'BDT','provider','2026-12-01','[]','রক্ত','নির্ণয়','context','range','same day','2026-12-01','verified','secret-source');
+      INSERT INTO diagnostic_tests VALUES('test-1','রক্ত পরীক্ষা','Blood Test','blood','বিবরণ','Description','প্রস্তুতি','Preparation',500,NULL,NULL,'BDT','provider','2026-12-01','[]','রক্ত','নির্ণয়','context','range','same day','2026-12-01','verified','secret-source');
     `);
 
     const env = { MEDISONDHAN_DB: db, MEDISONDHAN_JOURNAL: journalBinding() };
