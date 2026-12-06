@@ -23,7 +23,8 @@ if (parsed.protocol !== "libsql:" || parsed.hostname !== EXPECTED_HOST || parsed
 const sql = await readFile(filename, "utf8");
 if (!sql.trim() || sql.length > 4 * 1024 * 1024) throw new Error("Import SQL is empty or exceeds the safe size limit");
 if (!/INSERT INTO medicine_brands/i.test(sql) || !/ON CONFLICT/i.test(sql)) throw new Error("Import SQL must contain idempotent medicine_brands upserts");
-if (/\b(?:DROP|DELETE|ALTER|CREATE|ATTACH|DETACH|PRAGMA|VACUUM)\b/i.test(sql)) throw new Error("Destructive or schema-changing SQL is not allowed in the discovery-import path");
+const executableSql = sql.replace(/--[^\r\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+if (/\b(?:DROP|DELETE|ALTER|CREATE|ATTACH|DETACH|PRAGMA|VACUUM)\b/i.test(executableSql)) throw new Error("Destructive or schema-changing SQL is not allowed in the discovery-import path");
 const db = createClient({ url, authToken: token });
 try {
   console.log("Mirroring idempotent discovery import to pinned Turso: " + filename);
