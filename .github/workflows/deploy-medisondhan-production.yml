@@ -49,7 +49,7 @@ jobs:
           node --check scripts/execute-turso-import.mjs
           bash -n scripts/run-import-with-turso-failover.sh
           npm run test:failover
-          grep -q '^name = "sjp-website-api"
+          grep -q '^name = "sjp-website-api"$' wrangler.toml
           grep -q 'class_name = "VisitorStore"' wrangler.toml
           grep -q 'class_name = "MediSondhanWriteJournal"' wrangler.toml
           test -d migrations
@@ -478,7 +478,6 @@ jobs:
             console.log("PASS: verified-only emergency 999 search");
           })().catch(e=>{console.error(e.stack||e);process.exit(1)});
           NODE
- wrangler.toml
           grep -q 'class_name = "VisitorStore"' wrangler.toml
           grep -q 'class_name = "MediSondhanWriteJournal"' wrangler.toml
           test -d migrations
