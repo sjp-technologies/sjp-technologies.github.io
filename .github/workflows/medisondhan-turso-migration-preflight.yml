@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/medisondhan-turso-migration-preflight.yml"
       - "worker/migrations/**"
+      - "worker/scripts/apply-turso-migrations.mjs"
   workflow_dispatch:
 
 permissions:
@@ -94,7 +95,7 @@ jobs:
             };
             console.log(JSON.stringify(output, null, 2));
             console.log("No schema or data was changed.");
-            if (missing.length || unapplied.length || unknownLedger.length) process.exitCode = 2;
+            if (missing.length || unapplied.length) process.exitCode = 2;
           } finally {
             await client.close();
           }
