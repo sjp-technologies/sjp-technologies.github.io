@@ -37,7 +37,7 @@ try {
   if (preGuidelinePending.length) {
     throw new Error("Turso migration history is missing a pre-0093 production migration; refusing out-of-order replay: " + preGuidelinePending.join(", "));
   }
-  if (pending.length && !applied.has("0092_publish_azin_500_and_hold_azimex_azilit.sql") && !applied.has("0092_publish_azin_500_and_hold_azimex_azilit.sql")) {
+  if (pending.length && !applied.has("0092_publish_azin_500_and_hold_azimex_azilit.sql")) {
     throw new Error("Expected production baseline through migration 0092 is not present in Turso ledger");
   }
   if (pending.includes("0093_shared_clinical_guidelines.sql")) {
@@ -65,10 +65,8 @@ try {
     baseline: "all current production migrations before 0093 must already be present",
     noProductionD1Writes: true
   }, null, 2));
-  if (!APPLY) {
-    if (pending.length) process.exitCode = 2;
-    process.exit();
-  }
+  if (!APPLY && pending.length) process.exitCode = 2;
+  if (APPLY) {
   for (const name of pending) {
     const sql = await readFile(resolve(directory, name), "utf8");
     const transaction = "BEGIN IMMEDIATE;\n" + sql + "\nINSERT INTO d1_migrations(name) VALUES (" + quote(name) + ");\nCOMMIT;";
@@ -92,6 +90,7 @@ try {
     throw new Error("Post-migration schema/ledger verification failed: " + JSON.stringify({remaining, guidelineTable:finalTables.has("medicine_clinical_guidelines"), guidelineColumn:finalBrandColumns.rows.some(row => row.name === "clinical_guideline_id")}));
   }
   console.log(JSON.stringify({ok:true,appliedThisRun:pending.length,productionMigrationCount:files.length,remaining:0,guidelineTable:true,guidelineColumn:true},null,2));
+  }
 } finally {
   await db.close();
 }
