@@ -1,6 +1,6 @@
 # MediSondhan Hybrid D1 + Turso Failover
 
-Status: isolated live Staging failover and recovery passed on 2026-12-06. Production cutover is the immediate next release action; Production has not yet been changed.
+Status: isolated live Staging failover/recovery passed and the hybrid Worker was deployed to Production on 2026-12-06 using the code-only release workflow.
 
 ## Goal
 
@@ -47,7 +47,7 @@ The journal/replay mechanism must handle inserts, updates, deletes, audit rows, 
 - [x] Seed both staging databases from the immutable 13-table / 3,602-row Production snapshot and verify the imported Turso table checksums.
 - [x] Inject a staging-only D1 Error 7500 write failure; verify the journal moved writes to Turso and retained the pending D1 replay.
 - [x] Restore D1, replay the journal, verify the probe row in both live databases, and confirm both journal backlogs returned to zero with D1 primary restored.
-- [ ] Deploy the hybrid Worker to Production using the code-only workflow; do not run D1 migrations or catalogue imports as part of this cutover.
+- [x] Deploy the hybrid Worker to Production using the code-only workflow; no D1 migrations or catalogue imports ran as part of the cutover.
 
 ## Worker mutation audit (2026-12-06)
 
@@ -117,3 +117,15 @@ The implementation is not live yet. Before merging PR #5 or deploying the Worker
 - D1 recovery replay completed. Final state: `mode=d1-primary`, `pendingD1=0`, `pendingTurso=0`; the unique probe row was independently verified in both live D1 and live Turso.
 - Production D1 and Production Worker were not changed by the staging run. `medisondhan-test` was not targeted.
 - The Production deployment workflow was adjusted so a Worker config/source change uses the code-only deployment path and does not accidentally launch the full catalogue/migration workflow.
+
+
+## Production cutover completed (2026-12-06)
+
+- PR #5 merged to `production/medisondhan` as commit `68d750c10d69f207dbb8f02ba5ea877cb044560f`.
+- Production deployment workflow: [GitHub Actions run 47609842545](https://github.com/sjp-technologies/sjp-technologies.github.io/actions/runs/47609842545) — **success**.
+- Production Worker `sjp-website-api` deployed, version `5e7efaa8-9f3a-4cd0-949e-1450a89c3c80`.
+- Runtime bindings confirmed: Production D1 `medisondhan-prod`, Durable Object `MediSondhanWriteJournal`, and the existing VisitorStore Durable Object.
+- Production Turso auth secret was configured from the existing repository secret; the configured URL remains pinned to `medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io`.
+- The deployment used the code-only workflow: no D1 migrations, no catalogue imports, and no Production D1 data rewrite were performed.
+- Post-deployment live API checks passed, including Worker health and the existing verified medicine brand/detail/search checks.
+- Production D1 remains intact as the rollback source. The isolated staging Worker and staging databases remain separate. `medisondhan-test` remains untouched.
