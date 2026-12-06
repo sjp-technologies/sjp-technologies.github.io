@@ -149,7 +149,7 @@ jobs:
           echo "$snapshot" > /tmp/medisondhan-snapshot-path
           sudo apt-get update -qq && sudo apt-get install -y sqlite3 >/dev/null
           sqlite3 "$snapshot" 'PRAGMA integrity_check;' | grep -qx ok
-          sqlite3 "$snapshot" '.dump' > /tmp/medisondhan-production-snapshot.sql
+          sqlite3 "$snapshot" '.dump' | sed -E '/^(BEGIN TRANSACTION|COMMIT);$/d; /^PRAGMA /d; /sqlite_sequence/d' > /tmp/medisondhan-production-snapshot.sql
           test -s /tmp/medisondhan-production-snapshot.sql
           echo "Read-only source snapshot integrity passed."
       - name: Seed only empty staging D1 and Turso databases
