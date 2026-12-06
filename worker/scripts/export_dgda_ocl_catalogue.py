@@ -12,7 +12,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-COLLECTION = "https://api.tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/"
+API = "https://api.tr.ocl.dghs.gov.bd"
+COLLECTION_PATH = "/orgs/MoHFW/collections/dgda-registered-drugs-valueset/"
+COLLECTION = API + COLLECTION_PATH
 DEFAULT_PAGE_SIZE = 100
 USER_AGENT = "MediSondhan-DGDA-ReadOnly-Exporter/1.0"
 
