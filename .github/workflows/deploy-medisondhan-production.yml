@@ -120,7 +120,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 d1 migrations apply medisondhan-prod --remote --config wrangler.production.toml
 
-      - name: Import and publish Curex Paracetamol catalogue
+      - name: Import Paracetamol discovery candidates (pending review)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -128,52 +128,52 @@ jobs:
           python -m pip install --disable-pip-version-check beautifulsoup4
           python scripts/import_paracetamol_curex.py
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file paracetamol-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_paracetamol_brands FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified';"
 
-      - name: Import and publish Curex Ibuprofen catalogue
+      - name: Import Ibuprofen discovery candidates (pending review)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           python scripts/import_ibuprofen_curex.py
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file ibuprofen-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_ibuprofen_brands FROM medicine_brands WHERE medicine_id='gen-ibuprofen' AND verification_status='verified';"
 
-      - name: Import and publish Curex Cetirizine catalogue
+      - name: Import Cetirizine discovery candidates (pending review)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           python scripts/import_cetirizine_curex.py
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file cetirizine-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_cetirizine_brands FROM medicine_brands WHERE medicine_id='gen-cetirizine' AND verification_status='verified';"
 
-      - name: Import and publish Curex Metformin catalogue
+      - name: Import Metformin discovery candidates (pending review)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           python scripts/import_metformin_curex.py
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file metformin-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_metformin_brands FROM medicine_brands WHERE medicine_id='gen-metformin' AND verification_status='verified';"
 
-      - name: Import and publish Curex Omeprazole catalogue
+      - name: Import Omeprazole discovery candidates (pending review)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           python scripts/import_omeprazole_curex.py
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file omeprazole-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_omeprazole_brands FROM medicine_brands WHERE medicine_id='gen-omeprazole' AND verification_status='verified';"
 
-      - name: Import and publish Curex Esomeprazole catalogue
+      - name: Import Esomeprazole discovery candidates (pending review)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           python scripts/import_esomeprazole_curex.py
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --file esomeprazole-curex-import.sql
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS published_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
 
       - name: Configure Turso Production Worker secret
         working-directory: worker
@@ -272,8 +272,9 @@ jobs:
                 throw new Error("Metformin brands missing from public search: "+JSON.stringify(metforminBrands));
               }
               const esomeprazoleBrands=await get("/health-platform/search?q=Esomeprazole&type=medicine&limit=30");
-            if(!(esomeprazoleBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
-              throw new Error("Esomeprazole brands missing from public search: "+JSON.stringify(esomeprazoleBrands));
+            const esomeprazoleItem=(esomeprazoleBrands.results||[]).find(item=>item.entity_id==="gen-esomeprazole");
+            if(!esomeprazoleItem || (esomeprazoleItem.alternatives||[]).length!==0){
+              throw new Error("Unverified Esomeprazole discovery products must remain hidden from public search: "+JSON.stringify(esomeprazoleBrands));
             }
             const omeprazoleBrands=await get("/health-platform/search?q=Omeprazole&type=medicine&limit=30");
             if(!(omeprazoleBrands.results||[]).some(item=>(item.alternatives||[]).length>0)){
