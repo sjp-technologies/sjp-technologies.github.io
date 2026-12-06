@@ -6,6 +6,7 @@ import { decodeJournalArgs } from "./write-journal.js";
 const STATEMENT = Symbol("medisondhan-journal-statement");
 const APPLIED_DDL = "CREATE TABLE IF NOT EXISTS _medisondhan_applied_events (event_id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)";
 const DEFAULT_TURSO_URL = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+const PRODUCTION_TURSO_HOST = "medisondshan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
 const markerReadyCache = new WeakMap();
 
 function isFailoverError(error) {
@@ -32,7 +33,11 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
 
   const journalId = env.MEDISONDHAN_JOURNAL.idFromName("medisondhan-write-journal-v1");
   const journal = env.MEDISONDHAN_JOURNAL.get(journalId);
-  const tursoUrl = String(env.TURSO_DATABASE_URL || DEFAULT_TURSO_URL).trim();
+  const runtimeEnvironment = String(env.MEDISONDHAN_ENV || "production").trim().toLowerCase();
+  if (runtimeEnvironment !== "production" && runtimeEnvironment !== "staging") {
+    throw new Error("Unsupported MEDISONDHAN_ENV; expected production or staging");
+  }
+  const tursoUrl = String(env.TURSO_DATABASE_URL || (runtimeEnvironment === "production" ? DEFAULT_TURSO_URL : "")).trim();
   const tursoToken = env.TURSO_AUTH_TOKEN;
   let tursoClient;
   let tursoCompat;
