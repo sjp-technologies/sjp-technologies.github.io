@@ -499,3 +499,8 @@ Deployment note:
 - An intermediate code-only deploy run 47554595979 deployed the Worker but its live detail check returned HTTP 502 while the database migration was still absent. A backward-compatible Worker fallback was committed so medicine detail continues to work before migration 0093.
 - Code-only run 47554717905 also failed its live detail validation during the same D1 read-limit window. The latest acceptance workflow now defers only the new shared-guideline assertions until migration 0093 is present.
 - Therefore: schema/API implementation is committed, but Production D1 application and live shared-guideline acceptance remain pending. Do not count the architecture as production-live until the migration workflow and live acceptance succeed.
+
+
+## Locked medicine-catalogue completion standard (2026-12-06)
+
+The project owner has locked the full medicine-catalogue completion roadmap. The authoritative acceptance contract is [`docs/MEDISONDHAN_MEDICINE_CATALOGUE_LOCKED_ROADMAP.md`](../../docs/MEDISONDHAN_MEDICINE_CATALOGUE_LOCKED_ROADMAP.md). It requires all 15 shared generic + exact strength + dosage-form clinical sections, including detailed Pregnancy (trimester-specific) and Lactation guidance, plus complete brand/product-specific identity, manufacturer, pack/price, source provenance, verification, and production publication checks. No brand may be called complete until it meets that definition of done. DGDA registry matching remains supplementary and must not block otherwise evidence-backed product verification.
