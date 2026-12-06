@@ -1,0 +1,80 @@
+name: MediSondhan Turso Migration Preflight
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/medisondhan-turso-migration-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-turso-migration-preflight
+  cancel-in-progress: false
+
+jobs:
+  inspect-turso:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install database client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+
+      - name: Read-only inspect Turso schema and migration ledger
+        env:
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          const url = process.env.TURSO_DATABASE_URL || "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+          const authToken = process.env.TURSO_AUTH_TOKEN;
+          if (!authToken) throw new Error("TURSO_AUTH_TOKEN repository secret is missing");
+          const parsed = new URL(url);
+          if (parsed.protocol !== "libsql:" || parsed.hostname !== "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io") {
+            throw new Error("Refusing to inspect an endpoint other than the pinned MediSondhan Production Turso database");
+          }
+          const client = createClient({ url, authToken });
+          try {
+            const tables = await client.execute("SELECT name, type, sql FROM sqlite_master WHERE type IN ('table','index') ORDER BY type,name");
+            const names = new Set(tables.rows.filter(r => r.type === "table").map(r => String(r.name)));
+            const required = ["medicines","medicine_brands","facilities","doctors","diagnostic_tests","health_articles","audit_logs"];
+            const missing = required.filter(x => !names.has(x));
+            const migrationLedger = await client.execute("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('d1_migrations','_cf_KV','_medisondhan_migrations','schema_migrations')");
+            const marker = await client.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='_medisondhan_applied_events'");
+            const output = {
+              ok: true,
+              mode: "READ_ONLY_PREFLIGHT",
+              databaseHost: parsed.hostname,
+              tableCount: names.size,
+              requiredTables: Object.fromEntries(required.map(x => [x, names.has(x)])),
+              missingRequiredTables: missing,
+              migrationLedgerTablesFound: migrationLedger.rows.map(r => r.name),
+              hybridJournalMarkerPresent: marker.rows.length === 1,
+              migrationFiles: (await import('node:fs/promises')).readdir("migrations").then ? undefined : undefined
+            };
+            console.log(JSON.stringify(output, null, 2));
+            console.log("No schema or data was changed.");
+            if (missing.length) process.exitCode = 2;
+          } finally {
+            await client.close();
+          }
+          NODE
+
+      - name: Inventory migration file hashes
+        run: |
+          find migrations -maxdepth 1 -type f -name '*.sql' -print0 | sort -z | xargs -0 sha256sum
