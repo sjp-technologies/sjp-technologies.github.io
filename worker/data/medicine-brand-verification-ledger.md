@@ -521,3 +521,28 @@ Commits on `production/medisondhan`:
 - API test coverage: `b98ab88d002f9aabe9b00b76127cfc458d5110f6`
 
 This is a schema/API foundation only. It does NOT complete any existing brand's clinical profile and does NOT prove migration/deployment/live API acceptance. Next work is to verify the production workflow, audit every currently published exact generic/strength/form profile, and complete evidence-backed sections one exact profile at a time. Existing profiles must not be marked complete merely because legacy flat fields are populated.
+
+
+## Clinical monograph drafting checkpoint — 2026-12-06 (latest)
+
+Four evidence-backed draft monographs are now present in `docs/clinical-profile-drafts/`:
+1. `paracetamol-500mg-immediate-release-tablet.json`
+2. `cetirizine-10mg-immediate-release-tablet.json`
+3. `metformin-500mg-immediate-release-tablet.json`
+4. `azithromycin-500mg-immediate-release-tablet.json`
+
+Each file contains all 15 required sections plus the mandatory Mode of Action section, a source list, explicit limitations and a publication gate. The Cetirizine, Metformin and Azithromycin drafts were further updated with current LactMed/MotherToBaby/FDA label evidence for lactation and pregnancy where available.
+
+**These are drafts, not completed or published profiles.** Their publication gates remain `draft_needs_clinical_review`. Product-specific Bangladesh inserts, clinician review and unresolved brand-specific data still need completion. No Production database/API write or Turso query/write/failover was performed for this drafting checkpoint.
+
+### Reconciliation warning — do not count 14 as live from the old aggregate
+
+The older shared-guideline seed plan lists Paracetamol 500 mg tablet as 8 brands, Cetirizine 10 mg tablet as 3, Metformin 500 mg tablet as 2 and Azithromycin 500 mg tablet as 1 (aggregate 14), but the brand verification ledger's detailed candidate table currently supports only 7 named Paracetamol candidates as product-verified/staged and explicitly states that they are not live-published. The ledger's earlier sections also contain superseded, contradictory status snapshots. Therefore the aggregate 14 is a planned/seeded association count, **not proof of 14 currently verified or live-published products**. Before any batch publication, reconcile the exact brand IDs, product identity evidence and Production state from the authoritative migrations/records. Do not invent the eighth Paracetamol brand or claim the batch is live.
+
+### Next required work
+
+- Complete clinician/local-label review for the four exact generic-strength-form profiles.
+- Create and review a separate combination profile for Paracetamol 500 mg + Caffeine 65 mg (Napa Extra); never reuse plain Paracetamol guidance.
+- Reconcile exact brand IDs and identity details (manufacturer, pack, price/date, DGDA match status) against the current product records.
+- Keep all incomplete records private. Publish as one batch only after every profile and brand record passes the locked roadmap gates.
+- Production deployment/live confirmation must be reported separately from GitHub commits. Avoid any workflow that runs the Turso failover proof unless separately authorised; the owner explicitly asked to preserve the Turso monthly quota.
