@@ -1,0 +1,370 @@
+{
+  "profile_id": "clinical-paracetamol-500mg-caffeine-65mg-immediate-release-tablet",
+  "identity": {
+    "generic": "Paracetamol + Caffeine",
+    "active_ingredient": "Paracetamol 500 mg + Caffeine 65 mg",
+    "strength": "500 mg + 65 mg per tablet",
+    "dosage_form": "Immediate-release tablet",
+    "route": "Oral",
+    "applies_to_brands": [
+      "Napa Extra 500 mg + 65 mg Tablet — Beximco Pharmaceuticals PLC"
+    ],
+    "identity_note": "Separate combination-product monograph. Never link to single-ingredient paracetamol 500 mg records. Verify exact product identity, local registration and pack-specific leaflet before publication."
+  },
+  "clinical_sections": {
+    "identification_composition": {
+      "status": "complete",
+      "content": {
+        "class": "Non-opioid analgesic/antipyretic combination",
+        "ingredients": [
+          {
+            "name": "Paracetamol (acetaminophen)",
+            "amount": "500 mg/tablet"
+          },
+          {
+            "name": "Caffeine",
+            "amount": "65 mg/tablet"
+          }
+        ],
+        "route": "Oral",
+        "release": "Immediate-release tablet; confirm against approved product pack"
+      },
+      "rationale": "Manufacturer product PDF identifies Napa Extra as 500 mg paracetamol BP plus 65 mg caffeine BP per tablet.",
+      "source_ids": [
+        "BEXIMCO_NAPA_PRODUCT_PDF",
+        "MEDEX_NAPA_EXTRA"
+      ]
+    },
+    "indications": {
+      "status": "complete",
+      "content": [
+        "Short-term symptomatic relief of headache, including migraine; toothache; neuralgia; backache and musculoskeletal pain; menstrual pain; sore throat; feverishness; and aches/pains associated with colds and flu."
+      ],
+      "rationale": "Indications reflect Bangladesh product references; persistent, severe or recurrent symptoms need assessment.",
+      "source_ids": [
+        "BEXIMCO_NAPA_PRODUCT_PDF",
+        "MEDEX_NAPA_EXTRA"
+      ]
+    },
+    "dosage": {
+      "status": "needs_review",
+      "content": {
+        "label_reference": "Bangladesh product references state adults: 1–2 tablets orally every 4–6 hours as needed; maximum 8 tablets in 24 hours. This equals a maximum of 4,000 mg paracetamol plus 520 mg caffeine per 24 hours.",
+        "important_limit": "This is a label-reported ceiling, not a suitable target for every patient. Do not exceed the lowest applicable product-label or clinician-set limit. Count paracetamol and caffeine from every medicine, beverage and supplement.",
+        "children": "Not recommended for children under 12 years in the cited Bangladesh brand information. Do not extrapolate this adult combination dose to children.",
+        "risk_adjustment": "Hepatic disease, renal impairment, low body weight, frailty, malnutrition, chronic alcohol use, pregnancy, breastfeeding, arrhythmia, uncontrolled hypertension, anxiety or insomnia require clinician/pharmacist review; a single-ingredient alternative may be preferable.",
+        "duration": "Use for the shortest necessary period. Seek medical advice if pain or fever persists, worsens or requires repeated dosing."
+      },
+      "rationale": "The manufacturer PDF confirms composition and pack but does not provide a complete contemporary dose/contraindication leaflet in the retrieved extract. Secondary Bangladesh references agree on the stated regimen; clinician and current approved insert review remain mandatory.",
+      "source_ids": [
+        "MEDEX_NAPA_EXTRA",
+        "MIMS_NAPA_EXTRA",
+        "BEXIMCO_NAPA_PRODUCT_PDF"
+      ]
+    },
+    "administration": {
+      "status": "needs_review",
+      "content": {
+        "route": "Oral; swallow with water.",
+        "instructions": "Follow the exact current package insert. May be taken with food if it causes stomach discomfort; do not crush unless the product leaflet permits.",
+        "duplicate_ingredient_warning": "Do not take with any other paracetamol-containing medicine. Include caffeine from tea, coffee, cola, energy drinks, chocolate, supplements and other medicines in the daily total.",
+        "missed_dose": "Use only as needed; do not double a dose."
+      },
+      "rationale": "Product-specific administration detail needs confirmation against the current Bangladesh-approved insert.",
+      "source_ids": [
+        "MEDEX_NAPA_EXTRA",
+        "UKPAR_PARACETAMOL_CAFFEINE_SPC"
+      ]
+    },
+    "contraindications": {
+      "status": "needs_review",
+      "content": {
+        "known_hypersensitivity": "Known allergy to paracetamol, caffeine or any excipient.",
+        "avoid_or_specialist_review": "Severe hepatic disease/impairment, active serious liver disease, or any condition where caffeine is contraindicated or clinically unsuitable; confirm exact wording in current approved local leaflet.",
+        "not_for": "Children below 12 years according to cited Bangladesh brand information."
+      },
+      "rationale": "Exact contraindication wording differs across product references; manufacturer-approved current insert and clinician review are required.",
+      "source_ids": [
+        "MEDEX_NAPA_EXTRA",
+        "MIMS_NAPA_EXTRA",
+        "UKPAR_PARACETAMOL_CAFFEINE_SPC"
+      ]
+    },
+    "precautions": {
+      "status": "needs_review",
+      "content": [
+        "Avoid duplicate paracetamol products: excess cumulative dose can cause delayed, life-threatening liver injury even when the patient initially feels well.",
+        "Avoid additional caffeine where possible; one tablet already supplies 65 mg and two tablets supply 130 mg. Include tea, coffee, energy drinks, cola, chocolate and other medicines.",
+        "Use only after professional review in liver or kidney disease, chronic heavy alcohol use, low body weight, malnutrition, dehydration or frailty.",
+        "Caffeine may cause palpitations, tremor, anxiety, restlessness, raised blood pressure or insomnia, particularly in sensitive people or when combined with other stimulants.",
+        "Do not use recurrently to mask persistent headache, migraine pattern change, fever or unexplained pain; investigate underlying cause.",
+        "Seek urgent care for suspected overdose, regardless of symptoms."
+      ],
+      "rationale": "Combination-specific caffeine burden and paracetamol cumulative toxicity both matter.",
+      "source_ids": [
+        "MEDEX_NAPA_EXTRA",
+        "FDA_ACETAMINOPHEN_SAFE_USE",
+        "LactMed_CAFFEINE_2026",
+        "WHO_CAFFEINE_PREGNANCY"
+      ]
+    },
+    "side_effects": {
+      "status": "needs_review",
+      "content": {
+        "paracetamol_component": "Usually tolerated at recommended doses; rare hypersensitivity, rash or severe skin reactions, blood dyscrasias and hepatic injury (especially overdose or susceptible patients) have been reported.",
+        "caffeine_component": "May cause insomnia, nervousness, anxiety, restlessness, tremor, palpitations, gastrointestinal upset or headache; effects increase with total caffeine exposure.",
+        "urgent_signs": "Facial/throat swelling, breathing difficulty, blistering rash, jaundice, persistent vomiting, severe abdominal pain, collapse or suspected overdose require urgent assessment."
+      },
+      "rationale": "A single reliable frequency table for this exact Bangladesh brand was not retrieved; frequencies should not be invented.",
+      "source_ids": [
+        "MEDEX_NAPA_EXTRA",
+        "FDA_ACETAMINOPHEN_SAFE_USE",
+        "LactMed_CAFFEINE_2026"
+      ]
+    },
+    "drug_interactions": {
+      "status": "needs_review",
+      "content": [
+        "Warfarin/coumarins: regular prolonged paracetamol use may increase anticoagulant effect/INR; monitor as clinically indicated.",
+        "Enzyme-inducing anticonvulsants (e.g., phenytoin, carbamazepine, barbiturates) may alter paracetamol exposure and increase concern for hepatic toxicity, especially with excess dosing.",
+        "Metoclopramide/domperidone may accelerate paracetamol absorption; cholestyramine may reduce absorption if taken close together.",
+        "Probenecid and chloramphenicol may alter paracetamol exposure; check current interaction references before co-prescribing.",
+        "Other caffeine/stimulants (including some decongestants and ADHD medicines) can add to tachycardia, blood pressure, anxiety and sleep effects.",
+        "Lithium: abrupt changes in caffeine intake can alter lithium concentrations; avoid large fluctuations and seek monitoring advice.",
+        "Smoking can increase caffeine clearance; stopping smoking may increase caffeine exposure from an unchanged intake."
+      ],
+      "rationale": "Interaction list requires pharmacist review against the current product leaflet and full medication list.",
+      "source_ids": [
+        "MEDEX_NAPA_EXTRA",
+        "LactMed_CAFFEINE_2026",
+        "FDA_ACETAMINOPHEN_SAFE_USE"
+      ]
+    },
+    "pregnancy_guidelines": {
+      "status": "needs_review",
+      "content": {
+        "combination_recommendation": "Do not assume the combination is appropriate in pregnancy merely because paracetamol alone is commonly used. The caffeine component must be included in the total daily caffeine exposure; prefer a single-ingredient paracetamol product if analgesic/antipyretic treatment is required, unless the treating clinician specifically recommends this combination.",
+        "first_trimester": {
+          "evidence": "MotherToBaby reports caffeine intake below 200 mg/day has not been associated with increased miscarriage risk in available studies; moderate/high intake findings are inconsistent and confounded. Caffeine has not been shown to increase birth-defect risk. Evidence is observational.",
+          "clinical_note": "Avoid unnecessary combination exposure; include all dietary and medicinal caffeine. Treat significant fever after clinical advice."
+        },
+        "second_trimester": {
+          "evidence": "No trimester-specific human evidence establishes safety of this fixed-dose combination. Caffeine crosses the placenta; maternal clearance slows during pregnancy. High intake has observational associations with adverse fetal growth/pregnancy outcomes, without proof of causation.",
+          "clinical_note": "If caffeine is used, keep total intake within the locally advised pregnancy limit; the 200 mg/day limit commonly cited by ACOG/NIH includes this tablet and all other sources."
+        },
+        "third_trimester": {
+          "evidence": "Caffeine half-life is prolonged later in pregnancy and fetal metabolism is limited. Very high maternal exposure has been associated with transient neonatal stimulation/withdrawal-like symptoms in reports; evidence is limited.",
+          "clinical_note": "Avoid routine use; clinician must assess the indication, total caffeine exposure and alternatives."
+        },
+        "fetal_maternal_risks": "Paracetamol overdose can cause severe maternal hepatic injury and fetal harm. Caffeine excess may cause maternal palpitations, sleep disturbance and stimulant effects; high pregnancy intake is associated observationally with fetal growth and pregnancy risks. These risks cannot be translated into a proven risk from a single tablet.",
+        "risk_benefit": "For pain/fever where medicine is needed, single-ingredient paracetamol generally avoids unnecessary caffeine exposure. Untreated significant fever also carries risk and should be assessed.",
+        "registry": "No exact Napa Extra or paracetamol+caffeine pregnancy exposure registry identified in the sources reviewed.",
+        "legacy_category": "No legacy FDA letter category assigned; do not infer a category from third-party databases.",
+        "clinical_recommendation": "Pregnant patients should not self-select this combination. Obtain obstetric/clinician advice; consider single-ingredient paracetamol at the lowest effective dose for the shortest duration. Count 65 mg caffeine per tablet in the total daily caffeine limit."
+      },
+      "rationale": "The fixed-dose combination is not equivalent to paracetamol alone. Guidance on caffeine intake is based largely on observational evidence and applies to total intake from all sources.",
+      "source_ids": [
+        "MOTHERTObABY_CAFFEINE_2025",
+        "WHO_CAFFEINE_PREGNANCY",
+        "NIH_ODS_PREGNANCY_CAFFEINE",
+        "ACOG_CAFFEINE_2010",
+        "BEXIMCO_NAPA_PRODUCT_PDF"
+      ]
+    },
+    "lactation_guidelines": {
+      "status": "needs_review",
+      "content": {
+        "milk_transfer": "Both components are relevant. Paracetamol passes into milk in low amounts and is generally compatible with breastfeeding. Caffeine enters milk rapidly, usually peaking about 1 hour after maternal intake; LactMed reports milk half-life around 6 hours in one study and notes slow caffeine clearance in newborn/preterm infants.",
+        "milk_concentration_and_rid": "Caffeine milk levels vary substantially with maternal dose. After 100 mg, mean peak milk concentration was about 2.5 mg/L; estimated infant exposure in studies varies and one study estimated about 10% of maternal weight-adjusted dose. No validated RID for this exact 500/65 mg combination is available. Paracetamol milk exposure is low; do not combine the two component RID values into a fictitious product RID.",
+        "infant_effects": "High maternal caffeine intake has been associated with infant fussiness, jitteriness and poor sleep. Premature and young newborn infants metabolize caffeine slowly and may accumulate it. Paracetamol adverse effects through milk are uncommon.",
+        "age_specific": "Use extra caution in premature infants and newborns, especially during the first months when caffeine metabolism is immature.",
+        "recommendation": "Prefer single-ingredient paracetamol when a breastfeeding parent needs analgesia/antipyresis. If the combination is specifically advised, count its 65 mg caffeine per tablet toward total daily caffeine; keep total maternal caffeine low (LactMed notes 200–300 mg/day guidance varies, while MotherToBaby suggests ≤300 mg/day). A more conservative limit may be appropriate for a young/preterm infant.",
+        "monitoring": "Observe infant for unusual irritability, jitteriness, disturbed sleep, feeding change or poor weight gain; seek paediatric advice if present. Monitor maternal total caffeine intake from all sources.",
+        "feed_timing": "Routine pump-and-discard or interruption is not automatically required solely for a usual isolated dose, but repeated/high-dose use should be reviewed. Timing feeds may not reliably eliminate exposure because caffeine persists in milk.",
+        "registry": "No product-specific lactation registry identified."
+      },
+      "rationale": "The combination introduces avoidable caffeine exposure; no exact fixed-combination milk pharmacokinetic study or product-specific infant RID was identified.",
+      "source_ids": [
+        "LACTMED_CAFFEINE_2026",
+        "MOTHERTObABY_CAFFEINE_2025",
+        "CDC_MATERNAL_DIET_2026",
+        "LACTMED_PARACETAMOL_2026"
+      ]
+    },
+    "pediatric_use": {
+      "status": "needs_review",
+      "content": "Bangladesh brand references state not recommended below 12 years. Do not use adult fixed-dose directions for a child or infer a paediatric dose. For children, use an age/weight-appropriate single-ingredient product and clinician/pharmacist advice; caffeine-containing analgesic combinations are generally avoidable.",
+      "rationale": "No validated paediatric dosing protocol for this exact brand was confirmed from the manufacturer leaflet.",
+      "source_ids": [
+        "MEDEX_NAPA_EXTRA",
+        "MIMS_NAPA_EXTRA"
+      ]
+    },
+    "geriatric_use": {
+      "status": "needs_review",
+      "content": "Older adults may be more susceptible to caffeine-related insomnia, tremor, palpitations and blood-pressure effects, and may have hepatic/renal impairment, low body weight, frailty or polypharmacy that alters paracetamol risk. Review all caffeine/paracetamol sources and consider a single-ingredient alternative or adjusted regimen.",
+      "rationale": "Individual assessment is required; no age-only universal dose can be assigned from the retrieved label.",
+      "source_ids": [
+        "FDA_ACETAMINOPHEN_SAFE_USE",
+        "LactMed_CAFFEINE_2026",
+        "MEDEX_NAPA_EXTRA"
+      ]
+    },
+    "overdose_management": {
+      "status": "complete",
+      "content": {
+        "urgency": "Any suspected acute or repeated overdose requires immediate emergency/poison-centre assessment even if the person feels well. Do not wait for symptoms.",
+        "paracetamol_toxicity": "Early symptoms may be absent or nonspecific; hepatic injury can be delayed. Determine exact dose, timing, repeated doses and co-ingestants. Obtain paracetamol concentration at the appropriate time and liver/coagulation/renal tests per toxicology protocol.",
+        "antidote": "N-acetylcysteine is the specific antidote when indicated. Use current hospital toxicology guidance; do not delay treatment in a potentially toxic ingestion when results are delayed.",
+        "caffeine_toxicity": "Excess caffeine may cause agitation, tremor, vomiting, tachycardia, arrhythmia, seizures or hypokalaemia. Requires emergency assessment and supportive/specialist management.",
+        "nomogram_limit": "Rumack–Matthew nomogram applies only to eligible single acute ingestion with known timing; not for repeated supratherapeutic ingestion or uncertain timing.",
+        "combination_note": "Assess both paracetamol and caffeine exposure; do not treat the combination as paracetamol-only overdose."
+      },
+      "rationale": "Time-critical emergency management; antidote dosing and advanced caffeine toxicity treatment are deferred to current hospital toxicology protocols.",
+      "source_ids": [
+        "RCH_PARACETAMOL_POISONING_2026",
+        "ACI_PARACETAMOL_OVERDOSE",
+        "BMJ_PARACETAMOL_TOXICITY_2026",
+        "LactMed_CAFFEINE_2026"
+      ]
+    },
+    "storage": {
+      "status": "needs_review",
+      "content": "Beximco product reference indicates protect from light and moisture and store in a cool, dry place; keep out of reach of children. Exact temperature range, shelf-life and pack-specific instructions must be read from the current carton/approved leaflet; do not invent a temperature limit.",
+      "rationale": "Brand-specific current stability wording requires pack/leaflet confirmation.",
+      "source_ids": [
+        "BEXIMCO_NAPA_PRODUCT_PDF",
+        "MEDEX_NAPA_EXTRA"
+      ]
+    },
+    "sources_verification": {
+      "status": "complete",
+      "content": {
+        "verified_on": "2026-12-06",
+        "sources": [
+          {
+            "id": "BEXIMCO_NAPA_PRODUCT_PDF",
+            "title": "Beximco Pharmaceuticals: Napa product information PDF (commercial pack confirms Napa Extra composition)",
+            "url": "https://beximco-pharma.com/cdn/bpl/product/pdf/napa.pdf",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "MEDEX_NAPA_EXTRA",
+            "title": "MedEx Bangladesh: Napa Extra 500 mg + 65 mg tablet",
+            "url": "https://medex.com.bd/index.php/brands/10592/napa-extra-500-mg-tablet/en",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "MIMS_NAPA_EXTRA",
+            "title": "MIMS Bangladesh: Napa Extra brand prescribing information",
+            "url": "https://www.mimsbangladesh.com/brands/napa-extra",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "MOTHERTObABY_CAFFEINE_2025",
+            "title": "MotherToBaby: Caffeine fact sheet, 1 November 2025",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK582613/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "WHO_CAFFEINE_PREGNANCY",
+            "title": "WHO: Restricting caffeine intake during pregnancy",
+            "url": "https://www.who.int/tools/elena/interventions/caffeine-pregnancy",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "NIH_ODS_PREGNANCY_CAFFEINE",
+            "title": "NIH Office of Dietary Supplements: Pregnancy and caffeine",
+            "url": "https://ods.od.nih.gov/factsheets/Pregnancy-HealthProfessional/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "ACOG_CAFFEINE_2010",
+            "title": "ACOG Committee Opinion 462: Moderate caffeine consumption during pregnancy",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/20664420/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "LACTMED_CAFFEINE_2026",
+            "title": "LactMed: Caffeine, revised 15 April 2026",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK501467/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "CDC_MATERNAL_DIET_2026",
+            "title": "CDC: Maternal diet and breastfeeding (caffeine)",
+            "url": "https://www.cdc.gov/breastfeeding-special-circumstances/hcp/diet-micronutrients/maternal-diet.html",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "LACTMED_PARACETAMOL_2026",
+            "title": "LactMed: Acetaminophen, revised 15 April 2026",
+            "url": "https://www.ncbi.nlm.nih.gov/books/NBK501194/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "RCH_PARACETAMOL_POISONING_2026",
+            "title": "Royal Children's Hospital: Paracetamol poisoning guideline",
+            "url": "https://www.rch.org.au/clinicalguide/guideline_index/Paracetamol_Poisoning/",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "ACI_PARACETAMOL_OVERDOSE",
+            "title": "NSW Emergency Care Institute: Management of paracetamol overdose",
+            "url": "https://aci.health.nsw.gov.au/networks/eci/clinical/tools/paracetamol",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "BMJ_PARACETAMOL_TOXICITY_2026",
+            "title": "BMJ: Management of paracetamol (acetaminophen) toxicity, 30 April 2026",
+            "url": "https://www.bmj.com/content/393/bmj-2025-085033.full",
+            "accessed": "2026-12-06"
+          },
+          {
+            "id": "UKPAR_PARACETAMOL_CAFFEINE_SPC",
+            "title": "UK product information: Paracetamol and Caffeine 500 mg/65 mg tablets",
+            "url": "https://medex.com.bd/attachments/lG1s8S4cuUBQrJhd795C6kLvX9HXSY/paracetamol-caffeine-prescribing-information",
+            "accessed": "2026-12-06"
+          }
+        ],
+        "limitations": [
+          "Clinical monograph is a draft for clinician review, not a substitute for current Bangladesh-approved package insert.",
+          "Exact DGDA registration number was not independently confirmed from a primary DGDA record in this work.",
+          "No exact product-specific pregnancy/lactation registry or fixed-combination milk pharmacokinetic study was identified.",
+          "Some dosing and interaction details are corroborated by Bangladesh secondary medicine references; current manufacturer-approved leaflet remains required."
+        ]
+      },
+      "rationale": "Source set separates manufacturer product identity evidence from clinical evidence; evidence limitations and local verification gaps are explicit.",
+      "source_ids": [
+        "BEXIMCO_NAPA_PRODUCT_PDF",
+        "MEDEX_NAPA_EXTRA",
+        "MIMS_NAPA_EXTRA",
+        "MOTHERTObABY_CAFFEINE_2025",
+        "WHO_CAFFEINE_PREGNANCY",
+        "LACTMED_CAFFEINE_2026",
+        "CDC_MATERNAL_DIET_2026"
+      ]
+    }
+  },
+  "mode_of_action": {
+    "status": "complete",
+    "content": {
+      "summary": "The combination pairs central analgesic/antipyretic paracetamol with caffeine, a methylxanthine stimulant that can enhance analgesic response in some acute pain conditions. The precise molecular basis of the combination benefit is not fully established.",
+      "paracetamol": "Paracetamol acts predominantly through central analgesic and antipyretic pathways involving modulation of prostaglandin signalling; proposed AM404/FAAH/TRPV1/endocannabinoid pathways remain under investigation. Its mechanism is multifactorial and incompletely resolved.",
+      "caffeine": "Caffeine antagonizes adenosine A1 and A2A receptors at usual pharmacological concentrations, increasing neuronal activity and altering pain processing. At higher concentrations it also inhibits phosphodiesterases, but this is not necessarily the dominant mechanism at the dose in this tablet.",
+      "combination_rationale": "Caffeine may enhance the analgesic effect of paracetamol in some headache and acute pain settings; it also contributes intrinsic central stimulant/vasoconstrictive effects. It is not an anti-inflammatory agent.",
+      "evidence_caveat": "Do not describe PDE inhibition as the sole or established mechanism at therapeutic exposure; do not imply that caffeine makes the combination universally superior or appropriate for all patients."
+    },
+    "rationale": "Mechanism distinguishes receptor pharmacology from concentration-dependent secondary actions and clinical adjunct effect.",
+    "source_ids": [
+      "MEDEX_NAPA_EXTRA",
+      "NCBI_CAFFEINE_PHARMACOLOGY",
+      "PARACETAMOL_MOA_2008",
+      "PARACETAMOL_MOA_REVIEW_2023"
+    ]
+  },
+  "publication_gate": {
+    "status": "draft_needs_clinical_review",
+    "reason": "The distinct combination monograph has been drafted with 15 sections and Mode of Action. It is not publishable yet: several sections require current Bangladesh-approved leaflet review, exact DGDA registration verification, clinician review, and brand-specific pack/storage confirmation. Do not link it to single-ingredient paracetamol."
+  }
+}
