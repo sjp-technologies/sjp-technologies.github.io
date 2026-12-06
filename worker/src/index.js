@@ -114,11 +114,9 @@ export default {
       const failingD1={
         prepare(sql){
           const original=env.MEDISONDHAN_DB.prepare(sql);
-          return {bind(...args){const bound=original.bind(...args);return {
-            run(){throw new Error("D1 Error 7500: daily row write quota exceeded (isolated staging fault injection)");},
-            first(){throw new Error("D1 Error 7500: daily row read quota exceeded (isolated staging fault injection)");},
-            all(){throw new Error("D1 Error 7500: daily row read quota exceeded (isolated staging fault injection)");}
-          };}};
+          const quotaWrite=()=>{throw new Error("D1 Error 7500: daily row write quota exceeded (isolated staging fault injection)");};
+          const quotaRead=()=>{throw new Error("D1 Error 7500: daily row read quota exceeded (isolated staging fault injection)");};
+          return {bind(...args){original.bind(...args);return {run:quotaWrite,first:quotaRead,all:quotaRead};},run:quotaWrite,first:quotaRead,all:quotaRead};
         },
         batch(){throw new Error("D1 Error 7500: daily row write quota exceeded (isolated staging fault injection)");}
       };
