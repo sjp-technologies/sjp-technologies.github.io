@@ -13,11 +13,11 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 COLLECTION = "https://tr.ocl.dghs.gov.bd/orgs/MoHFW/collections/dgda-registered-drugs-valueset/"
-DEFAULT_PAGE_SIZE = 500
+DEFAULT_PAGE_SIZE = 100
 USER_AGENT = "MediSondhan-DGDA-ReadOnly-Exporter/1.0"
 
 
-def get_json(url: str, timeout: int = 45):
+def get_json(url: str, timeout: int = 90):
     req = Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
     with urlopen(req, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
