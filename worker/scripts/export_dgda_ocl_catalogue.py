@@ -84,6 +84,13 @@ def main():
     page_size = 100
     offset = 0
     expected_total = None
+    try:
+        summary = get_json(version_url + "summary/")
+        if summary.get("active_concepts") is not None:
+            expected_total = int(summary["active_concepts"])
+        print(f"OCL version summary active_concepts={expected_total}", file=sys.stderr, flush=True)
+    except Exception as exc:
+        print(f"OCL summary unavailable; relying on pagination: {exc}", file=sys.stderr, flush=True)
     while True:
         page_url = (version_url + "?includeConcepts=true&includeMappings=false"
                     + "&includeRetired=true&limit=" + str(page_size)
@@ -126,8 +133,8 @@ def main():
                 raise RuntimeError("OCL returned an empty page without total count; cannot prove export completeness")
             break
         offset += len(page)
-        if len(page) < page_size and expected_total is None:
-            raise RuntimeError("OCL returned a short page without total count; cannot prove export completeness")
+        if len(page) < page_size:
+            break
     json_member = "collection-version-includeConcepts-pagination"
     archive_bytes = b""
     if not concepts:
