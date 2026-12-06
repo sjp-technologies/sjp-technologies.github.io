@@ -504,3 +504,20 @@ Deployment note:
 ## Locked medicine-catalogue completion standard (2026-12-06)
 
 The project owner has locked the full medicine-catalogue completion roadmap. The authoritative acceptance contract is [`docs/MEDISONDHAN_MEDICINE_CATALOGUE_LOCKED_ROADMAP.md`](../../docs/MEDISONDHAN_MEDICINE_CATALOGUE_LOCKED_ROADMAP.md). It requires all 15 shared generic + exact strength + dosage-form clinical sections, including detailed Pregnancy (trimester-specific) and Lactation guidance, plus complete brand/product-specific identity, manufacturer, pack/price, source provenance, verification, and production publication checks. No brand may be called complete until it meets that definition of done. DGDA registry matching remains supplementary and must not block otherwise evidence-backed product verification.
+
+
+
+## Full 15-section profile implementation started — 2026-12-06
+
+The first additive implementation layer is committed:
+- Migration 0112 adds persistent structured fields for all 15 clinical sections, detailed pregnancy/lactation JSON, per-section review state, evidence quality, reviewer, review date and completion-check date.
+- The existing legacy columns remain intact for compatibility. Empty structured JSON is explicitly incomplete; it is not interpreted as safe, verified or not applicable.
+- Public medicine detail API now detects whether the new columns exist and returns them when available, while retaining a backward-compatible response before the migration is applied.
+- Detail-route tests now cover structured profile payloads and preserve the legacy-schema compatibility path.
+
+Commits on `production/medisondhan`:
+- Migration 0112: `da2a7a37fda46c20920b054def5e7398ef152552`
+- API structured profile payload: `581d3728aeab5c633e9d48e4acd846ee74ae3946`
+- API test coverage: `b98ab88d002f9aabe9b00b76127cfc458d5110f6`
+
+This is a schema/API foundation only. It does NOT complete any existing brand's clinical profile and does NOT prove migration/deployment/live API acceptance. Next work is to verify the production workflow, audit every currently published exact generic/strength/form profile, and complete evidence-backed sections one exact profile at a time. Existing profiles must not be marked complete merely because legacy flat fields are populated.
