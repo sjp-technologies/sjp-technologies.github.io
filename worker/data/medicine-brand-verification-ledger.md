@@ -581,6 +581,37 @@ Additional DGDA Cetirizine entries such as Alater, Terzin, Allerzine, Rinzin and
 ### Deployment note
 - Production branch: production/medisondhan.
 - New migration: worker/migrations/0119_stage_cetirizine_dgda_matched_products.sql
-- Commit: 3abb59564ebb2ce7ca31d852d2e12e086dde44ae
+- Production-branch copy committed in 92f7c58783150755ae7ee40beee1097f5e7c0986; the initial 3abb595 commit was on the default branch and is not the production deployment reference.
 - Production deployment and database application must be confirmed from the corresponding GitHub Actions run before counting the three staged rows as present in production.
 - Production architecture at the last successful deploy used D1 with Turso failover; the 2026-12-06 run's smoke test reported 31 generic medicines and 166 verified diagnostic tests. Do not infer medicine brand totals from the generic count.
+
+
+## Production deployment and Paracetamol clinical-profile checkpoint — 2026-12-07
+
+### Production database / Worker
+- Production branch migration sequence now includes 0119, 0120, 0121 and 0122.
+- 0119/0120 staged Cezin, Arcet and Rotazin 10 mg tablets for Cetirizine with exact DGDA DAR identifiers and manufacturer provenance; all three remain pending_review.
+- 0121 populated the shared Paracetamol 500 mg Tablet clinical monograph with all 15 required structured sections, pregnancy trimester 1/2/3 evidence, and detailed lactation exposure/infant information.
+- 0122 added the second 500 mg product SmPC referenced by the paediatric/geriatric sections.
+- The shared Paracetamol guideline intentionally remains guideline_status='incomplete' and reviewer_id='ai-curation-pending-pharmacist-signoff'. AI evidence curation is not a substitute for qualified pharmacist/clinician sign-off.
+- The production API verification workflow run 47842660756 completed successfully: 15 clinical sections present; three pregnancy trimester sections present; lactation exposure/infant fields present; 8 verified Paracetamol brands returned; 3 verified Cetirizine brands returned; Cezin/Arcet/Rotazin were not exposed in the public verified list.
+- Production deployment run 47842274578 completed successfully. Its smoke test passed against the Turso failover database: Worker health OK, 15 tables, 31 generic medicines, Paracetamol search passed, 48 diagnostic search checks passed, and 166 verified diagnostic tests.
+- D1 daily write quota was exhausted, so the production deployment used Turso failover. The Worker was redeployed successfully with the Turso secret configured. The normal D1-only API verification step is skipped while failover is active; the dedicated read-only API verification workflow above passed.
+
+### Inventory snapshot at migration 0122
+The migration runner reported before the six discovery-import jobs completed:
+- Generic medicines: 31
+- Brand products: 2,260
+- Shared clinical guidelines: 18
+- Diagnostic tests: 166
+- Brand statuses: 209 verified, 2,050 pending_review, 1 rejected
+
+The six pending-candidate import jobs run after the migration snapshot and may increase pending_review counts. Do not treat the above pending count as the post-import final total.
+
+### Paracetamol publication state
+- Production API still returns the 8 product-verified brands: Ace, Fap, Napa, Pamix, Renova, Reset, Xcel and Fast.
+- Their shared clinical profile now has 15 populated sections, but the guideline remains incomplete pending professional sign-off. Do not describe it as clinically approved.
+- The 0121 profile was API-verified; 0122 provenance update was applied successfully and the production smoke test passed.
+
+### Next locked step
+Finish the Paracetamol 500 mg tablet review/sign-off gate before advancing the public catalogue to the next generic. Cetirizine Cezin, Arcet and Rotazin remain staged privately; do not publish until the Cetirizine shared clinical profile also passes the 15-section professional review gate.
