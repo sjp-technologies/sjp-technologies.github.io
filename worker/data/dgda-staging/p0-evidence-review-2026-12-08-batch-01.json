@@ -50,7 +50,8 @@
           ]
         }
       ],
-      "assessment": "The brand/generic/strength/form identities are distinct and independently corroborated. The shared DAR is repeated in secondary sources, so this is not safely fixable by guessing a replacement DAR. Retain both as separate product records; flag the shared DAR for DGDA source confirmation."
+      "assessment": "Both products are manufactured by Renata Pharmaceuticals (Renata Limited/PLC), but have different generic ingredients, strengths and dosage forms. This is a genuine cross-generic DAR identity collision, not a manufacturer mismatch and not a duplicate product. Keep both as separate product records; retain the shared DAR only as a disputed source value pending DGDA primary-record confirmation. Do not guess a replacement DAR.",
+      "manufacturer_note": "Same manufacturer: Renata Pharmaceuticals (Renata Limited/PLC). Distinct generics: Medroxyprogesterone Acetate vs Ethinylestradiol + Lynestrenol."
     },
     {
       "dar": "009-0117-007",
