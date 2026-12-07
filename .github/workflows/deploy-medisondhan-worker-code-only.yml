@@ -134,7 +134,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          if grep -Eq '^MEDISONDHAN_PRIMARY_DATABASE = "turso"
+          if grep -Eq '^MEDISONDHAN_PRIMARY_DATABASE = "turso"$' wrangler.toml; then
+            echo "Permanent Turso-primary mode is enabled; D1-to-Turso-to-D1 failback proof is not applicable."
+            echo "The following live search/detail regression step verifies the active Turso primary."
+            exit 0
+          fi
+          key="$(openssl rand -hex 32)"
+          cleanup() {
             npx --yes wrangler@4 secret delete PRODUCTION_FAILOVER_TEST_KEY --config wrangler.production-code-only.toml >/dev/null 2>&1 || true
           }
           trap cleanup EXIT
