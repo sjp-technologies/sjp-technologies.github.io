@@ -68,6 +68,15 @@ jobs:
             const brandCoverageByGeneric=names.has("medicine_brands")&&names.has("medicines")
               ? (await db.execute("SELECT m.id AS medicine_id,m.generic_name_en,COUNT(b.id) AS total_brands,SUM(CASE WHEN b.verification_status='verified' THEN 1 ELSE 0 END) AS verified_brands,SUM(CASE WHEN b.verification_status='pending_review' THEN 1 ELSE 0 END) AS pending_review_brands,SUM(CASE WHEN b.verification_status='rejected' THEN 1 ELSE 0 END) AS rejected_brands FROM medicines m LEFT JOIN medicine_brands b ON b.medicine_id=m.id GROUP BY m.id,m.generic_name_en ORDER BY m.generic_name_en")).rows
               : [];
+            const paracetamolGenericRows=names.has("medicines")
+              ? (await db.execute("SELECT id,generic_name_bn,generic_name_en,strength,dosage_form,verification_status FROM medicines WHERE id IN ('gen-paracetamol','med-paracetamol-generic') ORDER BY id")).rows
+              : [];
+            const paracetamolCandidates=names.has("medicine_brands")
+              ? (await db.execute("SELECT id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,verification_status,registry_match_status,clinical_guideline_id,source_refs_json FROM medicine_brands WHERE medicine_id IN ('gen-paracetamol','med-paracetamol-generic') ORDER BY CASE verification_status WHEN 'verified' THEN 0 WHEN 'pending_review' THEN 1 ELSE 2 END,lower(brand_name_en),manufacturer_name_en LIMIT 100")).rows
+              : [];
+            const paracetamolCounts=names.has("medicine_brands")
+              ? (await db.execute("SELECT medicine_id,verification_status,COUNT(*) AS n,COUNT(DISTINCT lower(brand_name_en)) AS distinct_brands FROM medicine_brands WHERE medicine_id IN ('gen-paracetamol','med-paracetamol-generic') GROUP BY medicine_id,verification_status ORDER BY medicine_id,verification_status")).rows
+              : [];
             const schema=objects.rows.map(x=>[x.type,x.name,x.sql||""].join("\\t")).join("\\n");
             console.log(JSON.stringify({
               result:"AUDIT_ONLY_NO_WRITES",
@@ -87,6 +96,15 @@ jobs:
               rowCounts,
               medicineBrandStatuses,
               brandCoverageByGeneric,
+              paracetamolGenericRows,
+              paracetamolCounts,
+              paracetamolCandidates:paracetamolCandidates.map(row=>({
+                id:row.id,medicine_id:row.medicine_id,brand_bn:row.brand_name_bn,brand_en:row.brand_name_en,
+                manufacturer:row.manufacturer_name_en||row.manufacturer_name_bn,
+                strength:row.strength,dosage_form:row.dosage_form,registration_number:row.registration_number,
+                verification_status:row.verification_status,registry_match_status:row.registry_match_status,
+                clinical_guideline_id:row.clinical_guideline_id,source_refs_json:row.source_refs_json
+              })),
               schemaSha256:createHash("sha256").update(schema).digest("hex"),
               hybridJournalMarkerPresent:names.has("_medisondhan_applied_events")
             },null,2));
