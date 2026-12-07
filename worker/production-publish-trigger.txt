@@ -52,3 +52,5 @@ Production verification after primary Pages deployment workflow and page-check c
 Validate actual MediSondhan page navigation and homepage-only live search wiring: 2026-12-03T03:25+06:00
 Doctor standalone detail API 404/CORS null confirmed by isolated live regression; republish approved Worker source and verify doctor detail route: 2026-12-03T09:33+06:00
 Production CORS wildcard for public read APIs + /health-platform visitor route aliases; deploy worker source 2640e39bd823e1738b4fb12ed715c9a55aa35b42 and verify doctor detail in browser: 2026-12-03T09:38+06:00
+
+Controlled production recovery requested: redeploy approved Worker to medisondhan-prod and run all production API/browser checks after diagnostic-test search HTTP 502 was reported: 2026-12-07
