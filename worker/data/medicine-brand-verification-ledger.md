@@ -546,3 +546,41 @@ The older shared-guideline seed plan lists Paracetamol 500 mg tablet as 8 brands
 - Reconcile exact brand IDs and identity details (manufacturer, pack, price/date, DGDA match status) against the current product records.
 - Keep all incomplete records private. Publish as one batch only after every profile and brand record passes the locked roadmap gates.
 - Production deployment/live confirmation must be reported separately from GitHub commits. Avoid any workflow that runs the Turso failover proof unless separately authorised; the owner explicitly asked to preserve the Turso monthly quota.
+
+
+## Production reconciliation and next batch — 2026-12-07
+
+### Paracetamol — reconciled against the production medicine detail API
+The production detail endpoint was read through the successful read-only diagnostic run on 2026-12-07. It returned **8 verified 500 mg tablet brands** linked to the shared Paracetamol 500 mg Tablet clinical profile:
+- Ace — Square Pharmaceuticals PLC.
+- Fap — Beacon Pharmaceuticals PLC.
+- Napa — Beximco Pharmaceuticals Ltd.
+- Pamix — Ziska Pharmaceuticals Ltd.
+- Renova — Opsonin Pharma Ltd.
+- Reset — Incepta Pharmaceuticals Ltd.
+- Xcel — ACI Limited.
+- Fast — The ACME Laboratories Ltd.
+
+The previous 2026-12-05 ledger count of 7 verified brands was stale. Current observed production detail count is 8. The locked 11-brand roster therefore reconciles as 8 verified, 2 pending (Nipa and Cetam), and 1 rejected as a plain 500 mg product (Depol; its documented variants are Depol Extended 665 mg ER and Depol Extra Paracetamol 500 mg + Caffeine 65 mg). All eight records still have registry_match_status='not_checked'; do not describe them as individually DAR-matched.
+
+### Cetirizine — 10 mg tablet
+The existing catalogue migrations publish three product-verified brands:
+- Alatrol — Square Pharmaceuticals PLC.
+- Alatin — Concord Pharmaceuticals Ltd.
+- Acitrin — ACI Limited.
+
+Alatrol has an exact DGDA/ADR product match: DAR 321-2-21. The official registry also contains product-level entries for Cezin 10 Tablet (238-30-21), Arcet Tablet (352-20-21), and Rotazin 10 Tablet (24-51-21). Manufacturer product information plus independent exact-product listings corroborate their 10 mg tablet presentations:
+- Cezin — Medicon Pharmaceuticals Ltd.; manufacturer confirms Cetirizine Dihydrochloride BP 10 mg per tablet.
+- Arcet — NIPRO JMI Pharma Limited; manufacturer confirms Cetirizine Dihydrochloride tablet presentation; MIMS/MedEx corroborate 10 mg tablet.
+- Rotazin — National Drug Company Ltd.; manufacturer insert confirms Cetirizine Dihydrochloride BP 10 mg per tablet.
+
+Migration 0119 stages these three records with exact DAR numbers and official source references. They are intentionally **pending_review**, not public, until the shared Cetirizine 10 mg Tablet clinical monograph is completed against the locked 15-section standard, including trimester-specific pregnancy and detailed lactation evidence. The existing structured clinical JSON fields are empty in the current record; do not treat the legacy guideline_status='verified' as satisfying the new completion contract.
+
+Additional DGDA Cetirizine entries such as Alater, Terzin, Allerzine, Rinzin and others must be individually checked for exact strength/form and manufacturer product evidence before publication. A DGDA registry entry that omits strength does not alone verify a 10 mg variant.
+
+### Deployment note
+- Production branch: production/medisondhan.
+- New migration: worker/migrations/0119_stage_cetirizine_dgda_matched_products.sql
+- Commit: 3abb59564ebb2ce7ca31d852d2e12e086dde44ae
+- Production deployment and database application must be confirmed from the corresponding GitHub Actions run before counting the three staged rows as present in production.
+- Production architecture at the last successful deploy used D1 with Turso failover; the 2026-12-06 run's smoke test reported 31 generic medicines and 166 verified diagnostic tests. Do not infer medicine brand totals from the generic count.
