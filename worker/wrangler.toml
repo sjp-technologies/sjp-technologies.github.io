@@ -4,6 +4,7 @@ compatibility_date = "2026-11-28"
 
 [vars]
 GA4_PROPERTY_ID = "566065632"
+MEDISONDHAN_PRIMARY_DATABASE = "turso"
 TURSO_DATABASE_URL = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io"
 
 [[durable_objects.bindings]]
