@@ -337,4 +337,5 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
 }
 
 // Production retry marker after shared-guideline migration 0093.
+// Production uses Turso as its permanent read/write primary; D1 is a reconciled replica.
 // Production retry marker after migration 0094: pending Azithromycin candidates.
