@@ -4,7 +4,7 @@ def get_json(url):
     req=urllib.request.Request(url, headers={"User-Agent":"MediSondhan-DGDA-Reconciliation/1.0","Accept":"application/json"})
     with urllib.request.urlopen(req, timeout=90) as r: return json.load(r)
 def fetch_ocl():
-    url=BASE+"?"+urllib.parse.urlencode({"limit":1000,"page":1})
+    page=1; url=BASE+"?"+urllib.parse.urlencode({"limit":1000,"page":page})
     rows=[]; seen=set(); pages=0
     while url:
         if url in seen: raise RuntimeError("Pagination loop at "+url)
@@ -20,10 +20,16 @@ def fetch_ocl():
         if not isinstance(batch,list):
             raise RuntimeError("OCL response has no results list: "+str(data)[:1000])
         rows.extend(batch)
-        if nxt and nxt.startswith("/"):
-            nxt="https://api.tr.ocl.dghs.gov.bd"+nxt
-        url=nxt
-        if pages>200:
+        if nxt:
+            if nxt.startswith("/"):
+                nxt="https://api.tr.ocl.dghs.gov.bd"+nxt
+            url=nxt
+        elif len(batch)==1000:
+            page+=1
+            url=BASE+"?"+urllib.parse.urlencode({"limit":1000,"page":page})
+        else:
+            url=None
+        if pages>100:
             raise RuntimeError("Unexpectedly high page count; refusing partial export")
     if len(rows) != 39196:
         raise RuntimeError(f"Incomplete DGHS OCL export: expected 39196 concepts, retrieved {len(rows)} across {pages} pages. No reconciliation report will be published.")
