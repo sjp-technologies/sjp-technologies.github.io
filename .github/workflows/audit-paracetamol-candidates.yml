@@ -51,8 +51,16 @@ jobs:
               args: ids
             });
             const candidates = await db.execute({
-              sql: "SELECT id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,verification_status,registry_match_status,clinical_guideline_id,source_refs_json FROM medicine_brands WHERE medicine_id IN (?,?) AND verification_status IN ('pending_review','verified') ORDER BY CASE verification_status WHEN 'verified' THEN 0 ELSE 1 END,lower(brand_name_en),manufacturer_name_en LIMIT 250",
-              args: ids
+              sql: "SELECT id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,verification_status,registry_match_status,clinical_guideline_id,source_refs_json FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='pending_review' ORDER BY lower(brand_name_en),manufacturer_name_en,strength,dosage_form LIMIT 600",
+              args: []
+            });
+            const verifiedCanonical = await db.execute({
+              sql: "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,clinical_guideline_id FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified' ORDER BY lower(brand_name_en),manufacturer_name_en",
+              args: []
+            });
+            const legacyHold = await db.execute({
+              sql: "SELECT verification_status,COUNT(*) AS n,COUNT(DISTINCT lower(brand_name_en)) AS distinct_brands FROM medicine_brands WHERE medicine_id='med-paracetamol-generic' GROUP BY verification_status ORDER BY verification_status",
+              args: []
             });
             const publicApi = await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search?q=paracetamol&type=medicine&limit=30", {
               headers: {Origin:"https://medisondhan.github.io","Cache-Control":"no-cache"}
@@ -64,14 +72,16 @@ jobs:
               mode:"READ_ONLY_NO_WRITES",
               genericRows:medicineRows.rows,
               brandCountsByGenericAndStatus:counts.rows,
-              candidateRowsReturned:candidates.rows.length,
-              paracetamolBrandCandidates:candidates.rows.map(row=>({
-                id:row.id,medicine_id:row.medicine_id,brand_bn:row.brand_name_bn,brand_en:row.brand_name_en,
+              canonicalPendingCandidateRows:candidates.rows.length,
+              canonicalVerifiedBrands:verifiedCanonical.rows,
+              legacyGenericBrandStatuses:legacyHold.rows,
+              paracetamolPendingCandidates:candidates.rows.map(row=>({
+                id:row.id,brand_bn:row.brand_name_bn,brand_en:row.brand_name_en,
                 manufacturer:row.manufacturer_name_en||row.manufacturer_name_bn,
                 strength:row.strength,dosage_form:row.dosage_form,
-                DAR:row.registration_number,verification_status:row.verification_status,
-                registry_match_status:row.registry_match_status,
-                clinical_guideline_id:row.clinical_guideline_id
+                DAR:row.registration_number,registry_match_status:row.registry_match_status,
+                clinical_guideline_id:row.clinical_guideline_id,
+                source_refs_json:row.source_refs_json
               })),
               publicSearchResults:(api.results||[]).map(row=>({id:row.entity_id,name:row.display_en||row.display_bn,brand_count:(row.alternatives||[]).length})),
               database:"Pinned MediSondhan Production Turso"
