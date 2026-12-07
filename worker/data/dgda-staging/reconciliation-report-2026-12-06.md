@@ -1,0 +1,1594 @@
+# Allopathic dataset vs DGDA OCL reconciliation
+
+- OCL pages fetched: 40
+- OCL API-reported total: not supplied
+- Historical expected total (reference only): 39196
+- Difference from historical reference: -1
+- Allopathic source rows: 35000
+- Source unique DARs: 34828
+- Source duplicate-DAR extra rows: 172
+- OCL concepts retrieved: 39195
+- OCL valid-format DARs: 38826
+- OCL malformed/non-standard IDs: 220
+- Source DARs found in OCL: 33521
+- Source DARs not found in OCL: 1307
+- OCL DARs not in source snapshot: 5305
+- Source rows missing DAR: 0
+- Duplicate DAR groups: 165
+- Conflicting duplicate DAR groups: 158
+
+DAR presence does not prove current registration status, brand identity, strength, or clinical approval.
+
+## Source DARs absent from OCL
+
+- 0.5-0262-047: Pizo A   0.5 | Pizotifen | The ACME Laboratories Ltd.
+- 002-0112-077: Deminth Vet | Morantel | Renata Limited
+- 002-0204-077: Sulpha-3   PLUS | Sulfaclozine | Renata Limited
+- 002-0208-023: Alexin    250 | Cephalexin | Renata Limited
+- 002-0209-023: Alexin    500 | Cephalexin | Renata Limited
+- 002-0210-023: Alsporin | Cephalexin | Renata Limited
+- 002-0231-077: Nitronex Vet  25% | Nitroxynil | Renata Limited
+- 002-0233-077: Coxicure    30% | Sulfaclozine | Renata Limited
+- 002-0238-077: Enrocin  Vet  10 | Enrofloxacin | Renata Limited
+- 002-0242-077: Ectorid (Vet) Inj | Imidocarb dipropionate | Renata Limited
+- 002-0259-077: Anticox Plus  Vet | Amprolium + Ethopabate | Renata Limited
+- 002-0260-077: Mycostop    20% | Tylosin | Renata Limited
+- 002-0261-077: Nitronex VET  34% | Nitroxynil | Renata Limited
+- 002-0277-077: Enrocin Vet | Enrofloxacin | Renata Limited
+- 002-0289-023: Alsporin | Cephalexin | Renata Limited
+- 002-0290-023: Alsporin    500 | Cephalexin | Renata Limited
+- 002-0302-077: Renagard 45% Vet | Tiamulin Hydrogen Fumerate | Renata Limited
+- 002-0423-077: Deminth F Vet | Morantel Citrate + Oxyclozanide | Renata Limited
+- 002-0642-058: Phenocept | Mycophenolate Mofetil | Renata Limited
+- 002-0676-045: Feristar | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Renata Limited
+- 002-0679-023: Toplon 320 mg | Gemefloxacin | Renata Limited
+- 002-0724-077: Tilmisin (Vet) | Tilmicosin | Renata Limited
+- 002-0748-062: Calcin-O | Calcium Orotate | Renata Limited
+- 002-0755-: Arbecin IV | Carbetocin | Renata Limited
+- 002-0758-: Azisan-40 | Azilsartan Medoxomil | Renata Limited
+- 002-0759-: Azisan-80 | Azilsartan Medoxomil | Renata Limited
+- 002-0769-062: Calcin-O DS | Calcium Orotate | Renata Limited
+- 002-0771-077: Fevenil (Vet) | Tolfenamic Acid | Renata Limited
+- 002-0772-077: Melocam (Vet) | Meloxicam | Renata Limited
+- 002-0774-007: Melocam (Vet) | Meloxicam | Renata Limited
+- 002-0775-007: Myco-Out (Vet) | Bromhexine + Erythromycin + Neomycin + Sulfadimidine + Trimethoprim | Renata Limited
+- 002-0776-007: Iveclor (Vet) | Clorsulon + Ivermectin | Renata Limited
+- 002-0782-077: Tylvaren (Vet) | Tylvalosin | Renata Limited
+- 002-0792-077: Flumixine-10 Vet | Flunixin | Renata Limited
+- 002-0793-077: Flumixine-30 (Vet) | Flunixin | Renata Limited
+- 002-0794-077: Flumixine-50 Vet | Flunixin | Renata Limited
+- 002-0795-077: Flumixine-100 (Vet) | Flunixin | Renata Limited
+- 002-0802-077: Renaflox (Vet) | Ciprofloxacin | Renata Limited
+- 002-0882-077: Pyralgin (Vet) | Paracetamol | Renata Limited
+- 002-0886-077: Renaflor | Florfenicol | Renata Limited
+- 002-0916-077: Iveren (Vet) Oral Solution | Ivermectin | Renata Limited
+- 002-0917-077: Tylophos (Vet) | Tylosin | Renata Limited
+- 002-0931-077: Dexaren (Vet) | Dexamethasone | Renata Limited
+- 002-0932-077: Dexaren (Vet) | Dexamethasone Sodium Phosphate | Renata Limited
+- 002-0933-077: Dexaren (Vet) 100 ml | Dexamethasone Sodium Phosphate | Renata Limited
+- 002-0935-077: Rentocin (Vet) | Oxytocin | Renata Limited
+- 002-0944-022: Novelip | Bempedoic Acid | Renata Limited
+- 002-0946-077: Alluren (Vet) | Allopurinol | Renata Limited
+- 002-0947-077: Febenazol (Vet) | Fenbendazole | Renata Limited
+- 002-0948-077: Renamic (Vet) | Tranexamic Acid | Renata Limited
+- 002-0949-056: Depian | Dehydroepiandrosterone | Renata Limited
+- 002-1024-077: Renadex-DS (Vet) | Levamisole + Triclabendazole | Renata Limited
+- 002-1025-077: Hexi-Ren (Vet) | Bromhexine Hydrochloride | Renata Limited
+- 002-1026-077: Futic (Vet) Bolus | Furosemide | Renata Limited
+- 002-1027-077: Rena Sel-E (Vet) 10 | Sodium Selenate + Vitamin E | Renata Limited
+- 002-1028-077: Rena Sel-E (Vet) 30 | Sodium Selenate + Vitamin E | Renata Limited
+- 002-1029-077: Dexaren (Vet) | Dexamethasone | Renata Limited
+- 002-1030-077: Renaflox (Vet) | Ciprofloxacin | Renata Limited
+- 002-1031-077: P-20 (Vet) 10 | Prednisolone Sodium Phosphate | Renata Limited
+- 002-1032-077: P-20 (Vet) 50 | Prednisolone Sodium Phosphate | Renata Limited
+- 002-1033-077: P-20 (Vet) 100 | Prednisolone Sodium Phosphate | Renata Limited
+- 002-1037-075: PCAB-10 F.C. Tablet | Vonoprazan | Renata Limited
+- 002-1038-075: PCAB-20 F.C. Tablet | Vonoprazan | Renata Limited
+- 002-1081-077: Marboren (Vet) | Marbofloxacin | Renata Limited
+- 002-1082-077: Marboren DS | Marbofloxacin | Renata Limited
+- 002-1083-077: Marboren (Vet) 10 | Marbofloxacin | Renata Limited
+- 002-1084-077: Marboren (Vet)-30 | Marbofloxacin | Renata Limited
+- 002-1085-077: Marboren (Vet)-100 | Marbofloxacin | Renata Limited
+- 003-0432-062: Vortiox 740 mg | Calcium Orotate | Synovia Pharma PLC.
+- 003-0474-071: Vtapa Cream | Tapinarof | Synovia Pharma PLC.
+- 005-0254-023: Avloxin    250 | Cephalexin | Advanced Chemical Industries Limited
+- 005-0255-023: Avloxin    500 | Cephalexin | Advanced Chemical Industries Limited
+- 005-0256-023: Avloxin | Cephalexin | Advanced Chemical Industries Limited
+- 005-0328-077: Antiworm (vet) | Levamisole + Triclabendazole | Advanced Chemical Industries Limited
+- 005-0393-077: Acinex (Vet) | Triclabendazole | Advanced Chemical Industries Limited
+- 005-0437-077: Acivit C (Vet) | Vitamin C | Advanced Chemical Industries Limited
+- 005-0438-077: Acivit B1B2B6 Powder (Vet) | Pyridoxine Hydrochloride + Riboflavine-5-Phosphate + Thiamine Hydrochloride | Advanced Chemical Industries Limited
+- 005-0489-020: Xeldrin    20 | Omeprazole | Advanced Chemical Industries Limited
+- 005-0507-077: Acivit-ADE (Vet) | Vitamin A + Vitamin D3 + Vitamin E | Advanced Chemical Industries Limited
+- 005-0551-077: Eryvet (Vet) Powder | Erythromycin + Sulphadiazine + Trimethoprim | Advanced Chemical Industries Limited
+- 005-0750-077: Aqu Para (Vet) | Copper Sulphate | Advanced Chemical Industries Limited
+- 005-0751-077: Nitroxynil | Nitroxynil | Advanced Chemical Industries Limited
+- 005-0752-077: Hozom (Vet) | Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate | Advanced Chemical Industries Limited
+- 005-0949-077: Acitamol (Vet) | Paracetamol | Advanced Chemical Industries Limited
+- 005-1086-062: Rotacal Max | Calcium Orotate | Advanced Chemical Industries Limited
+- 005-1106-051: Milk Aid | Lactase | Advanced Chemical Industries Limited
+- 005-1112-077: Fixin Vet Inj | Flunixin | Advanced Chemical Industries Limited
+- 005-1113-077: Fixin Vet Inj | Flunixin | Advanced Chemical Industries Limited
+- 005-1140-077: Acilin (Vet) Oral Powder | Lincomycin | Advanced Chemical Industries Limited
+- 005-1178-052: Bepost Eye Drops | Bepotastine Besilate | Advanced Chemical Industries Limited
+- 005-1227-077: Ampro-50 Vet | Amprolium Hydrochloride | Advanced Chemical Industries Limited
+- 005-1228-077: F-Nil (Vet) | Tolfenamic Acid | Advanced Chemical Industries Limited
+- 005-1229-077: F-Nil (Vet) | Tolfenamic Acid | Advanced Chemical Industries Limited
+- 005-1230-077: Acimec Plus (Vet) | Clorsulon + Ivermectin | Advanced Chemical Industries Limited
+- 005-1231-077: Antigout (Vet) | Allopurinol | Advanced Chemical Industries Limited
+- 005-1232-077: Acimec Plus (Vet) | Clorsulon + Ivermectin | Advanced Chemical Industries Limited
+- 005-1266-077: Acimec (Vet) 0.5%Oral Solution | Ivermectin | Advanced Chemical Industries Limited
+- 005-1267-077: ACI-CTC (Vet) Powder | Chlortetracycline Hydrochloride | Advanced Chemical Industries Limited
+- 005-1268-077: Myco-Nil (Vet) Oral Powder | Bromhexine + Erythromycin + Neomycin + Sulfadimidine + Trimethoprim | Advanced Chemical Industries Limited
+- 005-1270-077: ACICEF-4 Vet | Ceftiofur | Advanced Chemical Industries Limited
+- 005-1271-077: ACICEF-4 Vet | Ceftiofur | Advanced Chemical Industries Limited
+- 005-1272-077: M-Flox Vet Bolus | Marbofloxacin | Advanced Chemical Industries Limited
+- 005-1312-077: Cocci-Tol Plus Vet Oral Soluti | Toltrazuril | Advanced Chemical Industries Limited
+- 005-1327-077: Aciflo (Vet) Oral Solution | Florfenicol | Advanced Chemical Industries Limited
+- 005-1328-077: Tyvasin (Vet) Powder | Tylvalosin | Advanced Chemical Industries Limited
+- 005-1329-077: Uni-Flo Plus (Vet) | Florfenicol + Flunixin | Advanced Chemical Industries Limited
+- 005-1330-077: Uni-Flo Plus (Vet) 100 ml | Florfenicol + Flunixin | Advanced Chemical Industries Limited
+- 005-1335-015: Marzev 25 | Omarigliptin | Advanced Chemical Industries Limited
+- 005-1336-075: Ornova 10 | Vonoprazan | Advanced Chemical Industries Limited
+- 005-1337-075: Ornova 20 | Vonoprazan | Advanced Chemical Industries Limited
+- 006-0262-071: Nucrisa Ointment | Crisaborole | Nuvista Pharma Ltd
+- 006-0265-071: Tapirof Cream | Tapinarof | Nuvista Pharma Ltd
+- 009-0085-023: Edicef    250 | Cephalexin | Edruc Ltd.
+- 009-0090-023: Edicef    500 | Cephalexin | Edruc Ltd.
+- 009-0096-023: Edicef | Cephalexin | Edruc Ltd.
+- 012--050: Flonasin Metered Dose | Azelastine + Fluticasone Propionate | Square Pharmaceuticals PLC, Pabna
+- 012-0132-023: Ceporin    250 | Cephalexin | Square Pharmaceuticals PLC, Pabna
+- 012-0156-023: Ceporin | Cephalexin | Square Pharmaceuticals PLC, Pabna
+- 012-0268-023: Ceporin    500 | Cephalexin | Square Pharmaceuticals PLC, Pabna
+- 012-0276-023: Ceporin  DT  250 | Cephalexin | Square Pharmaceuticals PLC, Pabna
+- 012-0482-077: Enflox | Enrofloxacin | Square Pharmaceuticals PLC, Pabna
+- 012-0560-077: Tam    20% | Tylosin | Square Pharmaceuticals PLC, Pabna
+- 012-0691-029: Peuritar    1 | Sodium Dichloroisocyanurate | Square Pharmaceuticals PLC, Pabna
+- 012-0692-029: Peuritar    3 | Sodium Dichloroisocyanurate | Square Pharmaceuticals PLC, Pabna
+- 012-0693-029: Peuritar    25 | Sodium Dichloroisocyanurate | Square Pharmaceuticals PLC, Pabna
+- 012-0869-: Uriten | Alfuzosin Hydrochloride | Square Pharmaceuticals PLC, Pabna
+- 012-0926-045: Defiron | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Square Pharmaceuticals PLC, Pabna
+- 012-0931-077: Moxacil (Vet) | Amoxicillin | Square Pharmaceuticals PLC, Pabna
+- 012-0998-077: Stiagen Vet | Tiamulin Hydrogen Fumerate | Square Pharmaceuticals PLC, Pabna
+- 012-1076-023: Facticin | Gemefloxacin | Square Pharmaceuticals PLC, Pabna
+- 012-1161-022: Alisken 150 | Aliskiren | Square Pharmaceuticals PLC, Pabna
+- 012-1162-022: Alisken 300 | Aliskiren | Square Pharmaceuticals PLC, Pabna
+- 012-1166-071: Retabac | Retapamulin | Square Pharmaceuticals PLC, Pabna
+- 012-1201-: Betamin Vet | Ascorbic Acid + Betaine + Calcium Chloride Dihydrate + Magnesium Chloride Hexahydrate + Potassium Chloride + Sodium Chloride | Square Pharmaceuticals PLC, Pabna
+- 012-1216-077: Coxitril Vet | Toltrazuril | Square Pharmaceuticals PLC, Pabna
+- 012-1221-077: Peuritar Vet | Sodium Dichloroisocyanurate | Square Pharmaceuticals PLC, Pabna
+- 012-1225-077: Tilcosin Vet | Tilmicosin | Square Pharmaceuticals PLC, Pabna
+- 012-1231-077: Coxitril Vet | Toltrazuril | Square Pharmaceuticals PLC, Pabna
+- 012-1261-077: Amprium Vet Powder | Amprolium | Square Pharmaceuticals PLC, Pabna
+- 012-1273-075: Zanthin 2 Licap | Astaxanthin | Square Pharmaceuticals PLC, Pabna
+- 012-1274-075: Zanthin 4 Licap | Astaxanthin | Square Pharmaceuticals PLC, Pabna
+- 012-1275-: Luraprex 40 | Lurasidone Hydrochloride | Square Pharmaceuticals PLC, Pabna
+- 012-1278-: Garlin | Garlic Oil | Square Pharmaceuticals PLC, Pabna
+- 012-1284-: Femastin | Estriol | Square Pharmaceuticals PLC, Pabna
+- 012-1286-: Ariprex 2 | Aripiprazole | Square Pharmaceuticals PLC, Pabna
+- 012-1287-: Ariprex | Aripiprazole | Square Pharmaceuticals PLC, Pabna
+- 012-1288-: RivaXa 2.5 | Rivaroxaban | Square Pharmaceuticals PLC, Pabna
+- 012-1291-: Virux HC | Acyclovir + Hydrocortisone | Square Pharmaceuticals PLC, Pabna
+- 012-1294-: Utal | Ulipristal Acetate | Square Pharmaceuticals PLC, Pabna
+- 012-1379-026: Betrixa 40 | Betrixaban | Square Pharmaceuticals PLC, Pabna
+- 012-1380-026: Betrixa 80 | Betrixaban | Square Pharmaceuticals PLC, Pabna
+- 012-1457-077: Maroxacin-Vet Inj | Marbofloxacin | Square Pharmaceuticals PLC, Pabna
+- 012-1474-077: Floricol - vet | Florfenicol | Square Pharmaceuticals PLC, Pabna
+- 012-1476-077: Necrocin-Vet | Enramycin | Square Pharmaceuticals PLC, Pabna
+- 013-0102-054: Tinct. Iodine | Iodine | Jayson Pharmaceuticals Ltd.
+- 013-0198-023: Ultrasporin    250 | Cephalexin | Jayson Pharmaceuticals Ltd.
+- 013-0199-023: Ultrasporin | Cephalexin | Jayson Pharmaceuticals Ltd.
+- 013-0403-023: Jayson Cephalexin    500 | Cephalexin | Jayson Pharmaceuticals Ltd.
+- 013-0433-077: Jasolin Vet | Tiamulin Hydrogen Fumerate | Jayson Pharmaceuticals Ltd.
+- 015--018: Promactil | Chlorpromazine Hydrochloride | G. A. Company Ltd.
+- 015--030: Isonid    300 | Isoniazid | G. A. Company Ltd.
+- 015--052: Opthohomatropine    1% | Homatropine Hydrobromide | G. A. Company Ltd.
+- 015--071: Nivacin | Nitrofurazone | G. A. Company Ltd.
+- 015--078: Vitamadex | Nicotinamide + Pantothenic acid + Pyridoxine Hydrochloride + Riboflavin + Vitamin A + Vitamin B1 + Vitamin C + Vitamin D | G. A. Company Ltd.
+- 015-0458-023: Hexin | Cephalexin | G. A. Company Ltd.
+- 015-0459-023: Hexin    500 | Cephalexin | G. A. Company Ltd.
+- 015-0460-023: Hexin    250 | Cephalexin | G. A. Company Ltd.
+- 022--071: Scabimul | Benzyl Benzoate | National Laboratories Ltd.
+- 023-0124-078: Asitrum   GOLD | Ascorbic Acid + Biotin + Boron + Calcium + Chromium + Copper + Cyanocobalamin + Elemental Iron + Folic Acid + Iodine + Lutein + Magnesium + Manganese + Molybdenum + Niacin + Nickel + Pantothenic acid + Phosphorous + Pottassium + Pyridoxine Hydrochloride + Riboflavin + Selenium + Silicon + Tin + Vanadium + Vitamin A + Vitamin B1 + Vitamin D3 + Vitamin E + Vitamin K + Zinc | Asiatic Laboratories Ltd.
+- 023-0125-078: Asitrum   SILVER | Ascorbic Acid + Biotin + Boron + Calcium Carbonate + Chromium + Copper + Cyanocobalamin + Diabasic Calcium Phosphate + Elemental Iron + Folic Acid + Iodine + Lutein + Magnesium + Manganese + Molybdenum + Niacin + Nickel + Pantothenic acid + Potassium Chloride + Pyridoxine Hydrochloride + Riboflavin + Selenium + Silicon + Tin + Vanadium + Vitamin B1 + Vitamin D + Vitamin E + Vitamin K + Zinc | Asiatic Laboratories Ltd.
+- 023-0284-052: I-Bestin | Bepotastine Besilate | Asiatic Laboratories Ltd.
+- 023-0291-023: Asiflocin | Gemefloxacin | Asiatic Laboratories Ltd.
+- 025-0078-023: Keflin | Cephalexin | Opsonin Pharma Limited
+- 025-0197-023: Keflin    500 | Cephalexin | Opsonin Pharma Limited
+- 025-0541-077: Nixil | Nitroxynil | Opsonin Pharma Limited
+- 025-0542-077: Tiogen-45 | Tiamulin Hydrogen Fumerate | Opsonin Pharma Limited
+- 025-0543-077: Clozivet | Sulphaclozine | Opsonin Pharma Limited
+- 025-0667-023: Flogem 320 | Gemefloxacin | Opsonin Pharma Limited
+- 025-0694-045: Anefer | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Opsonin Pharma Limited
+- 025-0858-: Decason T | Dexamethasone + Tobramycin | Opsonin Pharma Limited
+- 025-0952-: Zoledron IV Infusion | Zoledronic Acid | Opsonin Pharma Limited
+- 025-0954-062: Ortical 400 mg | Calcium Orotate | Opsonin Pharma Limited
+- 025-1014-022: Aliren 150 mg | Aliskiren | Opsonin Pharma Limited
+- 025-1015-022: Aliren 300 mg | Aliskiren | Opsonin Pharma Limited
+- 025-1057-067: Lantidex DR 30 mg | Dexlansoprazole | Opsonin Pharma Limited
+- 025-1384-062: Ortical 740 mg | Calcium Orotate | Opsonin Pharma Limited
+- 025-1535-075: Freecal 12 | Sucralose | Opsonin Pharma Limited
+- 025-1536-075: Freecal6.5 mg | Sucralose | Opsonin Pharma Limited
+- 025-1537-075: Frecal 8 mg | Sucralose | Opsonin Pharma Limited
+- 025-1539-075: Lowcal 18 | Aspartame | Opsonin Pharma Limited
+- 025-1609-022: Bemvas 180 | Bempedoic Acid | Opsonin Pharma Limited
+- 028-0177-075: Halazone 7.5 mg | Halazone | Amico Laboratories Ltd.
+- 028-0178-075: Halazone 15 mg | Halazone | Amico Laboratories Ltd.
+- 028-0213-017: AmiClean Tab. | Sodium Thiosulfate | Amico Laboratories Ltd.
+- 028-0214-017: AmiClean Tab. | Sodium Thiosulfate | Amico Laboratories Ltd.
+- 029--078: Heptavit | Nicotinamide + Pantothenic acid + Pyridoxine Hydrochloride + Riboflavin + Vitamin A + Vitamin B1 + Vitamin C + Vitamin D | Doctor's Chemicals Works Ltd.
+- 029-0077-023: Cefex    250 | Cephalexin | Doctor's Chemicals Works Ltd.
+- 029-0083-023: Cefex    500 | Cephalexin | Doctor's Chemicals Works Ltd.
+- 029-0084-023: Cefex | Cephalexin | Doctor's Chemicals Works Ltd.
+- 030-0050-023: Selex | Cephalexin | Orion Pharma Ltd.
+- 030-0076-023: Selex    500 | Cephalexin | Orion Pharma Ltd.
+- 030-0092-075: Halazone    7.5 | Halazone | Orion Pharma Ltd.
+- 030-0093-017: S-Thio    7.5 | Sodium Thiosulfate | Orion Pharma Ltd.
+- 030-0296-045: Feroven | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Orion Pharma Ltd.
+- 030-0334-023: Xemi | Gemefloxacin | Orion Pharma Ltd.
+- 030-0403-077: Veticon (Vet) | Simethicone | Orion Pharma Ltd.
+- 030-0408-062: Kal-Forte | Calcium Orotate | Orion Pharma Ltd.
+- 030-0478-075: Vonion-10 | Vonoprazan | Orion Pharma Ltd.
+- 030-0479-075: Vonion-20 | Vonoprazan | Orion Pharma Ltd.
+- 031-0123-045: Iromate | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Novatek Pharmaceuticals Ltd.
+- 032-0077-017: Clear-Plus | Sodium Thiosulfate | Indo-Bangla Pharmaceuticals Ltd.
+- 032-0078-017: Clear | Sodium Thiosulfate | Indo-Bangla Pharmaceuticals Ltd.
+- 032-0080-075: Puretab-Plus | Halazone | Indo-Bangla Pharmaceuticals Ltd.
+- 032-0081-075: Puretab | Halazone | Indo-Bangla Pharmaceuticals Ltd.
+- 036--077: Combipen Vet | Benzyl Penicillin + Procaine Penicillin | The ACME Laboratories Ltd.
+- 036-0113-023: Acelex    250 | Cephalexin | The ACME Laboratories Ltd.
+- 036-0114-023: Acelex | Cephalexin | The ACME Laboratories Ltd.
+- 036-0134-075: Sucrol | Aspartame | The ACME Laboratories Ltd.
+- 036-0150-023: Acelex    500 | Cephalexin | The ACME Laboratories Ltd.
+- 036-0189-023: Acelex | Cephalexin | The ACME Laboratories Ltd.
+- 036-0255-077: Tylovet    20% | Tylosin | The ACME Laboratories Ltd.
+- 036-0283-077: Enrovet | Enrofloxacin | The ACME Laboratories Ltd.
+- 036-0288-077: Scz | Sulfaclozine | The ACME Laboratories Ltd.
+- 036-0536-075: Zero | Sucralose | The ACME Laboratories Ltd.
+- 036-0555-077: Nitrox-A | Nitroxynil | The ACME Laboratories Ltd.
+- 036-0609-077: Babecure | Imidocarb dipropionate | The ACME Laboratories Ltd.
+- 036-0630-077: Tylovet | Tylosin | The ACME Laboratories Ltd.
+- 036-0681-077: Alin Vet | Tiamulin Hydrogen Fumerate | The ACME Laboratories Ltd.
+- 036-0785-023: Floxigem | Gemefloxacin | The ACME Laboratories Ltd.
+- 036-0843-077: Tifur Vet | Ceftiofur | The ACME Laboratories Ltd.
+- 036-0852-: Moxilin Vet LA | Amoxicillin | The ACME Laboratories Ltd.
+- 036-0853-: Moxilin Vet LA | Amoxicillin | The ACME Laboratories Ltd.
+- 036-0856-: Betalyte Vet | Ascorbic Acid + Betaine + Calcium Chloride Dihydrate + Magnesium Chloride Hexahydrate + Potassium Chloride + Sodium Chloride | The ACME Laboratories Ltd.
+- 036-0864-: Limbix | Amitriptyline + Chlordiazepoxide | The ACME Laboratories Ltd.
+- 036-0870-: Magvet Plus | Liquid Paraffin + Magnesium Hydroxide | The ACME Laboratories Ltd.
+- 036-0871-: Oxecone-S Vet | Aluminium Hydroxide + Aluminium Hydroxide Gel + Magnesium Hydroxide + Simethicone | The ACME Laboratories Ltd.
+- 036-0872-: Dirovet WSP | Metronidazole | The ACME Laboratories Ltd.
+- 036-0873-: Trizon Vet | Ceftriaxone | The ACME Laboratories Ltd.
+- 036-0874-: Phenadryl Vet | Diphenhydramine Hydrochloride | The ACME Laboratories Ltd.
+- 036-0875-: CP-Vet | Calcium Carbonate + Cyanocobalamin + Diabasic Calcium Phosphate + Magnesium + Vitamin D3 | The ACME Laboratories Ltd.
+- 036-0888-: Zilsart-40 | Azilsartan Medoxomil | The ACME Laboratories Ltd.
+- 036-0889-: Zilsart-80 | Azilsartan Medoxomil | The ACME Laboratories Ltd.
+- 036-0890-062: O-Cal | Calcium Orotate | The ACME Laboratories Ltd.
+- 036-0899-: Lactos | Lactase | The ACME Laboratories Ltd.
+- 036-0919-077: Tylvasin Vet | Tylvalosin | The ACME Laboratories Ltd.
+- 036-0920-077: Tifur Vet | Ceftiofur | The ACME Laboratories Ltd.
+- 036-0923-051: Lactos | Lactase | The ACME Laboratories Ltd.
+- 036-0924-075: Zero Sachet | Sucralose | The ACME Laboratories Ltd.
+- 036-0940-077: Xtrol Vet Premix | Melengestrol Acetate + Zilpaterol Hydrochloride | The ACME Laboratories Ltd.
+- 036-1026-077: Amflor Vet Oral Solution | Florfenicol | The ACME Laboratories Ltd.
+- 036-1030-077: Acmetil Vet | Tilmicosin | The ACME Laboratories Ltd.
+- 036-1053-056: DHEA Tablet | Dehydroepiandrosterone | The ACME Laboratories Ltd.
+- 036-1060-071: Crisa 2% | Crisaborole | The ACME Laboratories Ltd.
+- 036-1123-077: Arbocin Vet | Marbofloxacin | The ACME Laboratories Ltd.
+- 036-1124-077: Arbocin Vet 10 | Marbofloxacin | The ACME Laboratories Ltd.
+- 036-1125-077: Arbocin Vet 30 | Marbofloxacin | The ACME Laboratories Ltd.
+- 036-1126-077: Arbocin Vet 100 | Marbofloxacin | The ACME Laboratories Ltd.
+- 036-1160-077: Lega vet | Flunixin | The ACME Laboratories Ltd.
+- 036-1161-077: ARBOCIN VET DS | Marbofloxacin | The ACME Laboratories Ltd.
+- 036-1162-077: Lega Vet 0.5 g Inj | Flunixin | The ACME Laboratories Ltd.
+- 036-1163-077: Lega Vet 1.5 G Inj | Flunixin | The ACME Laboratories Ltd.
+- 036-1196-035: Verigat 2.5 | Vericiguat | The ACME Laboratories Ltd.
+- 036-1197-035: Verigat 5 | Vericiguat | The ACME Laboratories Ltd.
+- 036-1198-035: Verigat 10 | Vericiguat | The ACME Laboratories Ltd.
+- 036-1213-077: Tulavet Injection | Tulathromycin | The ACME Laboratories Ltd.
+- 036-1214-077: Tulavet Injection, 10 ml | Tulathromycin | The ACME Laboratories Ltd.
+- 036-1242-075: Vonix 10 | Vonoprazan | The ACME Laboratories Ltd.
+- 036-1243-075: Vonix 20 | Vonoprazan | The ACME Laboratories Ltd.
+- 036-1258-071: Trifera Cream | Trifarotene | The ACME Laboratories Ltd.
+- 036-1264-015: Omari 12.5 Tablet | Omarigliptin | The ACME Laboratories Ltd.
+- 036-1265-015: Omari 25 Tablet | Omarigliptin | The ACME Laboratories Ltd.
+- 036-1301-077: Eprivet Pour-on | Eprinomectin | The ACME Laboratories Ltd.
+- 036-798(-077: Anticoc | Toltrazuril | The ACME Laboratories Ltd.
+- 040-0056-077: Maxgard | Tiamulin Hydrogen Fumerate | Gentry Pharmaceuticals Ltd.
+- 040-0059-077: FMD Clean Vet | Natril Carbonate | Gentry Pharmaceuticals Ltd.
+- 040-0066-077: Gcotil Vet | Tilmicosin | Gentry Pharmaceuticals Ltd.
+- 040-0070-077: Tolcox Vet Oral Solution | Toltrazuril | Gentry Pharmaceuticals Ltd.
+- 040-0072-077: Enroxin Vet Oral | Enrofloxacin | Gentry Pharmaceuticals Ltd.
+- 040-0073-077: Marbocin vet | Marbofloxacin | Gentry Pharmaceuticals Ltd.
+- 040-0076-077: Geniflor Vet | Florfenicol | Gentry Pharmaceuticals Ltd.
+- 040-0080-077: Tylocare | Tylosin | Gentry Pharmaceuticals Ltd.
+- 040-0085-077: Marbocin Vet | Marbofloxacin | Gentry Pharmaceuticals Ltd.
+- 047-0015-023: Rephalex | Cephalexin | Rephco Pharmaceuticals Ltd.
+- 047-0079-023: Rephalex    250 | Cephalexin | Rephco Pharmaceuticals Ltd.
+- 048-0239-023: D-Cephal | Cephalexin | Delta Pharma Limited
+- 048-0240-023: D-Cephal | Cephalexin | Delta Pharma Limited
+- 048-0306-062: Boni Gold | Calcium Orotate | Delta Pharma Limited
+- 048-0382-022: BMD Tablet | Bempedoic Acid | Delta Pharma Limited
+- 048-0392-075: Vonozan 10 | Vonoprazan | Delta Pharma Limited
+- 048-0393-075: vonozan 20 | Vonoprazan | Delta Pharma Limited
+- 049-0075-077: Ocimax 20 WSP (Vet) | Ciprofloxacin | One Pharma Ltd.
+- 049-0160-077: Digestive Powder (Vet) | Ammonium Bicarbonate + Gentian + Ginger + Nux vomica + Sodium Bicarbonate | One Pharma Ltd.
+- 049-0161-077: AnoFat Bolus (Vet) | Choline + Cobalt + Cyanocobalamin + Ferrous Sulphate + Vitamin B1 | One Pharma Ltd.
+- 049-0163-077: OneMetro Bolus (Vet) | Metronidazole | One Pharma Ltd.
+- 049-0165-077: Onemycin WSP (Vet) | Oxytetracycline | One Pharma Ltd.
+- 049-0166-077: One-Aceta Bolus (Vet) | Paracetamol | One Pharma Ltd.
+- 049-0167-077: OnMide Powder (Vet) | Sulphanilamide | One Pharma Ltd.
+- 049-0189-077: NitroMax Vet | Nitroxynil | One Pharma Ltd.
+- 049-0203-077: Onesol (Vet) Solution | Benzalkonium Chloride | One Pharma Ltd.
+- 050-0074-023: Chemosef    250 | Cephalexin | Chemist Laboratories Ltd.
+- 050-0075-023: Chemosef | Cephalexin | Chemist Laboratories Ltd.
+- 050-0102-023: Chemosef    500 | Cephalexin | Chemist Laboratories Ltd.
+- 050-0115-023: Abac    500 | Cephalexin | Chemist Laboratories Ltd.
+- 050-0162-077: Tylochem | Tylosin | Chemist Laboratories Ltd.
+- 050-0174-077: Tylochem | Tylosin | Chemist Laboratories Ltd.
+- 050-0229-077: Nitronil | Nitroxynil | Chemist Laboratories Ltd.
+- 050-0235-077: Metagen | Toldimfos Sodium | Chemist Laboratories Ltd.
+- 050-0250-077: Nitronil 34% Vet | Nitroxynil | Chemist Laboratories Ltd.
+- 050-0254-077: Tiam Vet | Tiamulin Hydrogen Fumerate | Chemist Laboratories Ltd.
+- 050-0298-077: M P (Vet) | Meloxicam + Paracetamol | Chemist Laboratories Ltd.
+- 050-0300-045: Nefrofer | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Chemist Laboratories Ltd.
+- 050-0310-077: Supercef Injection (Vet) | Cefquinome | Chemist Laboratories Ltd.
+- 050-0335-062: Easycal | Calcium Orotate | Chemist Laboratories Ltd.
+- 050-0380-077: MARBOCHEM INJECTION (VET) | Marbofloxacin | Chemist Laboratories Ltd.
+- 050-0382-077: Metagen Bolus | Toldimfos Sodium | Chemist Laboratories Ltd.
+- 050-0397-077: Marbochem Bolus (Vet) | Marbofloxacin | Chemist Laboratories Ltd.
+- 050-0402-077: Chempro Injection (Vet) | Cloprostenol | Chemist Laboratories Ltd.
+- 051-0029-023: Tycep    250 | Cephalexin | Somatec Pharmaceuticals Ltd.
+- 051-0036-023: Tycep | Cephalexin | Somatec Pharmaceuticals Ltd.
+- 051-0039-023: Tycep    500 | Cephalexin | Somatec Pharmaceuticals Ltd.
+- 052-0119-: Norline | Noradrenaline | Radiant Pharmaceuticals Ltd.
+- 052-0230-075: Vono 10 | Vonoprazan | Radiant Pharmaceuticals Ltd.
+- 052-0231-075: Vono 20 | Vonoprazan | Radiant Pharmaceuticals Ltd.
+- 060-0036-023: Cypor    250 | Cephalexin | Central Pharmaceutical Ltd.
+- 060-0038-023: Cypor | Cephalexin | Central Pharmaceutical Ltd.
+- 060-0047-023: Cypor    500 | Cephalexin | Central Pharmaceutical Ltd.
+- 062-0148-075: Zero sugar | Sucralose | Pharmatek Chemicals Ltd.
+- 064-0105-023: Sulpralex    500 | Cephalexin | Biopharma Ltd.
+- 064-0111-023: Supralex    250 | Cephalexin | Biopharma Ltd.
+- 064-0112-023: Supralex | Cephalexin | Biopharma Ltd.
+- 064-0243-077: Biomycin (Vet) | Oxytetracycline | Biopharma Ltd.
+- 064-0244-077: Cipcin (Vet) | Ciprofloxacin | Biopharma Ltd.
+- 064-0343-077: Tylost (Oral) Vet | Tylosin | Biopharma Ltd.
+- 064-0362-023: Gefcin | Gemefloxacin | Biopharma Ltd.
+- 064-0456-062: Orthorate | Calcium Orotate | Biopharma Ltd.
+- 064-0474-077: Timosin (Vet) | Tilmicosin | Biopharma Ltd.
+- 065--023: Flox    500 | Ciprofloxacin | Maks Drugs Ltd.
+- 076--023: Acefra    500 | Cephradine | Apollo Pharmaceutical Laboratories Ltd.
+- 076-0051-023: Asef    500 | Cephalexin | Apollo Pharmaceutical Laboratories Ltd.
+- 076-0056-023: Asef Dry Syrup | Cephalexin | Apollo Pharmaceutical Laboratories Ltd.
+- 078-0027-077: Oxyben | Oxybendazole | Ethical Drug Ltd.
+- 078-0065-077: Nitril | Nitroxynil | Ethical Drug Ltd.
+- 078-0080-077: Morentel | Morantel | Ethical Drug Ltd.
+- 078-0110-077: Tylopol    20% | Tylosin | Ethical Drug Ltd.
+- 078-0163-077: Nitril 34% | Nitroxynil | Ethical Drug Ltd.
+- 081-0029-023: Omnacep    250 | Cephalexin | Dider Pharma Ltd.,
+- 083-0058-023: Cepa    500 | Cephalexin | Globe Pharmaceuticals Ltd.
+- 083-0081-023: Cepa    250 | Cephalexin | Globe Pharmaceuticals Ltd.
+- 083-0086-023: Cepa | Cephalexin | Globe Pharmaceuticals Ltd.
+- 083-0139-077: En Vet | Enrofloxacin | Globe Pharmaceuticals Ltd.
+- 083-0216-077: Amp    20% | Tylosin | Globe Pharmaceuticals Ltd.
+- 083-0254-075: Pure    15 | Halazone | Globe Pharmaceuticals Ltd.
+- 083-0290-077: Phosvet Inj. (Vet) | Cyanocobalamin + Toldimfos Sodium | Globe Pharmaceuticals Ltd.
+- 083-0369-077: Coxina | Sulfaclozine | Globe Pharmaceuticals Ltd.
+- 083-0425-077: Chemodine (Vet) | Sulphadimidine | Globe Pharmaceuticals Ltd.
+- 083-0426-077: Chemodine (Vet) | Sulphadimidine | Globe Pharmaceuticals Ltd.
+- 083-0484-062: Effical | Calcium Orotate | Globe Pharmaceuticals Ltd.
+- 083-0518-: KayOn | Phytomenadione | Globe Pharmaceuticals Ltd.
+- 083-0582-077: N-Nil Vet | Nitroxynil | Globe Pharmaceuticals Ltd.
+- 083-0593-071: Glorisa | Crisaborole | Globe Pharmaceuticals Ltd.
+- 084--008: Aldaben    200 | Albendazole | Ad-din Pharmaceuticals Ltd.
+- 084-0162-075: Calonil | Sucralose | Ad-din Pharmaceuticals Ltd.
+- 085-0016-077: Nitrovet | Nitroxynil | Bridge Pharmaceuticals Ltd.
+- 085-0017-077: Tysinvet | Tylosin | Bridge Pharmaceuticals Ltd.
+- 085-0018-077: Buparvet | Buparvaquone | Bridge Pharmaceuticals Ltd.
+- 085-0034-077: Toltrazuril Solution | Toltrazuril | Bridge Pharmaceuticals Ltd.
+- 085-0035-077: Maxcool Powder (Vet) | Acetylsalicylic Acid + Ascorbic Acid | Bridge Pharmaceuticals Ltd.
+- 085-0041-077: Bre-Cal Powder (Vet) | Calcium Propionate + Cobalt Carbonate + DL-Methionine + Gentian + Pyridoxine Hydrochloride + Silicon Dioxide | Bridge Pharmaceuticals Ltd.
+- 085-0042-: B.T.Phosphan (Vet) | Tonophosphan + Vitamin B12 | Bridge Pharmaceuticals Ltd.
+- 085-0046-077: Oxyconide Bolus (Vet) | Oxyclozanide | Bridge Pharmaceuticals Ltd.
+- 085-0047-077: Nitrovet Plus (Vet) | Nitroxynil | Bridge Pharmaceuticals Ltd.
+- 085-0052-077: Marboflox | Marbofloxacin | Bridge Pharmaceuticals Ltd.
+- 085-0055-077: Fenacid Injection (Vet) | Tolfenamic Acid | Bridge Pharmaceuticals Ltd.
+- 085-0056-077: Paratin Injection (Vet) | Ivermectin | Bridge Pharmaceuticals Ltd.
+- 085-0057-077: Linospin Injection (Vet) 100ml | Lincomycin + Spectinomycin | Bridge Pharmaceuticals Ltd.
+- 085-0058-077: Marboflox Bolus | Marbofloxacin | Bridge Pharmaceuticals Ltd.
+- 085-0065-077: Sobivet Super Injection (Vet) | Sodium Bicarbonate | Bridge Pharmaceuticals Ltd.
+- 092-0020-075: Hazontab    7.5 | Halazone | Supreme Pharmaceuticals Ltd.
+- 092-0021-017: Tastitab    7.5 | Sodium Thiosulfate | Supreme Pharmaceuticals Ltd.
+- 095-0001-034: Magnesium Stearate | Magnesium Stearate | Naafco Pharma Ltd.
+- 095-0006-077: Oxynaf Bolus (Vet) | Oxytetracycline | Naafco Pharma Ltd.
+- 095-0007-077: Naftrizole Bolus (Vet) | Sulphamethoxazole + Trimethoprim | Naafco Pharma Ltd.
+- 095-0008-077: Nafsulpha Bolus (Vet) | Streptomycin + Sulfadiazine + Sulfadimidine + Sulfapyridine | Naafco Pharma Ltd.
+- 095-0009-077: Metronaf Bolus (Vet) | Metronidazole | Naafco Pharma Ltd.
+- 095-0010-077: Amovet-Naf (Vet) | Choline + Cobalt + Cyanocobalamin + Iron + Vitamin B1 | Naafco Pharma Ltd.
+- 095-0011-077: Naftrizole (Vet) | Sulphamethoxazole + Trimethoprim | Naafco Pharma Ltd.
+- 095-0012-077: Cipronaf (Vet) | Ciprofloxacin | Naafco Pharma Ltd.
+- 095-0014-077: Cocciout-Naf Powder (Vet) | Amprolium + Sulfaquinoxaline Sodium + Vitamin K | Naafco Pharma Ltd.
+- 095-0043-077: Naaflu-Q (Vet) | Flumequine | Naafco Pharma Ltd.
+- 095-0044-077: Naafzin-3 (Vet) | Sulphadiazine + Trimethoprim | Naafco Pharma Ltd.
+- 095-0045-077: Naafvit ADE (Vet) | Vitamin A + Vitamin D3 + Vitamin E | Naafco Pharma Ltd.
+- 095-0046-077: Naafsele (Vet) | Sodium Selenate + Vitamin E | Naafco Pharma Ltd.
+- 095-0049-077: Naaftoltra-Vet | Toltrazuril | Naafco Pharma Ltd.
+- 095-0077-077: ESB3  30% Powder | Sulfaclozine | Naafco Pharma Ltd.
+- 095-0081-077: Denagard 45% | Tiamulin Hydrogen Fumerate | Naafco Pharma Ltd.
+- 095-0127-077: Enronaaf (Vet) Oral Solution | Enrofloxacin | Naafco Pharma Ltd.
+- 096--079: Oral Saline Albion | Dextrose Anhydrous + Potassium Chloride + Sodium Chloride + Trisodium Citrate | Albion Laboratories Ltd.
+- 096-0066-023: Cephalexin    250 | Cephalexin | Albion Laboratories Ltd.
+- 096-0218-077: Albixon (Vet) | Choline + Cobalt + Cyanocobalamin + Ferrous Sulphate + Vitamin B1 | Albion Laboratories Ltd.
+- 096-0219-077: Altrim (Vet) | Sulphadiazine + Trimethoprim | Albion Laboratories Ltd.
+- 096-0220-077: Doxin-Al Powder (Vet) | Doxycycline | Albion Laboratories Ltd.
+- 096-0237-077: Tylox-Al Vet | Tylosin | Albion Laboratories Ltd.
+- 096-0270-007: Albi-S 30% | Sulfaclozine | Albion Laboratories Ltd.
+- 096-0271-077: Cefalexin Vet | Cephalexin | Albion Laboratories Ltd.
+- 096-0272-077: Amolium 20% Vet | Amprolium | Albion Laboratories Ltd.
+- 096-0273-077: Amolium Plus (Vet) | Amprolium + Sulfaquinoxaline Sodium + Vitamin K | Albion Laboratories Ltd.
+- 096-0284-077: Nagavon Plus (Vet) | Trichlorfon | Albion Laboratories Ltd.
+- 096-0300-077: Enromax 10% Vet | Enrofloxacin | Albion Laboratories Ltd.
+- 096-0318-077: tiamulin-Al 45% Vet | Tiamulin Hydrogen Fumerate | Albion Laboratories Ltd.
+- 096-0345-077: Erotid (Vet) | Erythromycin Thiocyanate + Sulphadiazine + Trimethoprim | Albion Laboratories Ltd.
+- 096-0378-077: Sulnid (Vet) | Sulphadimidine | Albion Laboratories Ltd.
+- 096-0387-077: Albixon-DS (Vet) | Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1) | Albion Laboratories Ltd.
+- 096-0405-007: Calfast (Vet) | Calcium Gluconate + Dextrose + Magnesium Hypophosphite | Albion Laboratories Ltd.
+- 096-0407-007: Albivit-B (Vet) | Cyanocobalamin + DL-Methionine + Inositol + Nicotinamide + Pantothenic acid + Pyridoxine Hydrochloride + Riboflavin + Vitamin B1 | Albion Laboratories Ltd.
+- 096-0408-007: Vetmectin (Vet) | Ivermectin | Albion Laboratories Ltd.
+- 096-0409-007: Phenmet (Vet) | Pheniramine Maleate | Albion Laboratories Ltd.
+- 096-0412-077: Dexason (Vet) | Dexamethasone Sodium Phosphate | Albion Laboratories Ltd.
+- 096-0413-077: Albivit AD3E (Vet) | Vitamin A + Vitamin D3 + Vitamin E | Albion Laboratories Ltd.
+- 096-0414-077: Nitrofast (Vet) | Nitroxynil | Albion Laboratories Ltd.
+- 096-0415-077: Gentanor (Vet) | Gentamicin | Albion Laboratories Ltd.
+- 096-0416-077: Phosmin (Vet) | Butaphosphan + Cyanocobalamin | Albion Laboratories Ltd.
+- 096-0470-077: Nor-Al 30% (Vet) | Norfloxacine | Albion Laboratories Ltd.
+- 096-0471-077: JNeo-Al 50% (Vet) | Neomycin Sulphate | Albion Laboratories Ltd.
+- 096-0472-077: Oxyclozid (Vet) | Oxyclozanide | Albion Laboratories Ltd.
+- 096-0473-077: Neema (Vet) | Furosemide | Albion Laboratories Ltd.
+- 096-0474-077: Niclomid (Vet) | Niclosamide | Albion Laboratories Ltd.
+- 096-0504-077: Tilcofast vet | Tilmicosin | Albion Laboratories Ltd.
+- 096-0514-077: FENICOL Vet Oral Solution | Florfenicol | Albion Laboratories Ltd.
+- 100--007: Cosmacid | Aluminium Oxide + Magnesium Hydroxide | Cosmic Pharma Ltd.
+- 100-0037-023: Brodacef  DS  500 | Cephalexin | Cosmic Pharma Ltd.
+- 100-0038-023: Brodacef | Cephalexin | Cosmic Pharma Ltd.
+- 116-0242-045: Puron | Carbonyl Iron | Incepta Pharmaceuticals Ltd.
+- 116-0265-075: Haloclin    15 | Halazone | Incepta Pharmaceuticals Ltd.
+- 116-0588-: Alfasin  XR | Alfuzosin Hydrochloride | Incepta Pharmaceuticals Ltd.
+- 116-0730-045: Ferimax IV | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Incepta Pharmaceuticals Ltd.
+- 116-0772-: Zolenic | Zoledronic Acid | Incepta Pharmaceuticals Ltd.
+- 116-0850-: Drometa | Zoledronic Acid | Incepta Pharmaceuticals Ltd.
+- 116-0891-: Beuflox | Ciprofloxacin | Incepta Pharmaceuticals Ltd.
+- 116-0902-052: Betastin | Bepotastine Besilate | Incepta Pharmaceuticals Ltd.
+- 116-0971-062: IntraCal | Calcium Orotate | Incepta Pharmaceuticals Ltd.
+- 116-0982-075: AztaCap | Astaxanthin | Incepta Pharmaceuticals Ltd.
+- 116-0991-023: Orasquin | Gemefloxacin | Incepta Pharmaceuticals Ltd.
+- 116-1054-: Glyset Mix | Insulin Aspert 30/70 | Incepta Pharmaceuticals Ltd.
+- 116-1055-: Windel Nebuliser Solution | Salbutamol | Incepta Pharmaceuticals Ltd.
+- 116-1056-: Windel Plus Neubilser Solution | Ipratropium Bromide + Salbutamol | Incepta Pharmaceuticals Ltd.
+- 116-1060-071: Retapex | Retapamulin | Incepta Pharmaceuticals Ltd.
+- 116-1061-: Twinvir | Ledipasvir + Sofosbuvir | Incepta Pharmaceuticals Ltd.
+- 116-1067-062: IntraCal 750 | Calcium Orotate | Incepta Pharmaceuticals Ltd.
+- 116-1071-: Tiozol | Tioconazole | Incepta Pharmaceuticals Ltd.
+- 116-1075-: Virodacla | Daclatasvir | Incepta Pharmaceuticals Ltd.
+- 116-1078-: Racetril 10 | Racecadrotil | Incepta Pharmaceuticals Ltd.
+- 116-1079-: Racetril 30 | Racecadrotil | Incepta Pharmaceuticals Ltd.
+- 116-1081-: Ferimax 200 IV | Elemental Iron | Incepta Pharmaceuticals Ltd.
+- 116-1082-: Detomax IV | Dexmedetomidine | Incepta Pharmaceuticals Ltd.
+- 116-1096-: Advixa 40 | Adalimumab | Incepta Pharmaceuticals Ltd.
+- 116-1097-: Denosis 60 | Denosumab | Incepta Pharmaceuticals Ltd.
+- 116-1098-: Denosis 120 | Denosumab | Incepta Pharmaceuticals Ltd.
+- 116-1099-: Pertuza 420 | Pertuzumab | Incepta Pharmaceuticals Ltd.
+- 116-1166-062: Level-K Powder for Suspension | Calcium Polystyrene Sulfonate | Incepta Pharmaceuticals Ltd.
+- 116-1253-010: Origano DR 180 | Mycophenolate Acid | Incepta Pharmaceuticals Ltd.
+- 116-1254-010: Origano DR 360 Tablet | Mycophenolate Acid | Incepta Pharmaceuticals Ltd.
+- 116-1294-051: Ezymilk Paediatric Drops | Lactase | Incepta Pharmaceuticals Ltd.
+- 116-1486-025: Aric 20 | Istradefylline | Incepta Pharmaceuticals Ltd.
+- 116-1532-022: Winolip | Bempedoic Acid | Incepta Pharmaceuticals Ltd.
+- 116-1547-035: Capazi 2.5 | Vericiguat | Incepta Pharmaceuticals Ltd.
+- 116-1548-035: Capazi 5 | Vericiguat | Incepta Pharmaceuticals Ltd.
+- 116-1565-035: Capzi 10 | Vericiguat | Incepta Pharmaceuticals Ltd.
+- 116-1587-046: Afalino 12.5 Tablet | Cenobamate | Incepta Pharmaceuticals Ltd.
+- 116-1588-046: Afalino 25 Tablet | Cenobamate | Incepta Pharmaceuticals Ltd.
+- 116-1589-046: Afalino 50 Tablet | Cenobamate | Incepta Pharmaceuticals Ltd.
+- 116-1592-075: Bygerd 10 | Vonoprazan | Incepta Pharmaceuticals Ltd.
+- 116-1593-075: Bygerd 20 | Vonoprazan | Incepta Pharmaceuticals Ltd.
+- 117--078: E Tox | Betacarotene + Vitamin C + Vitamin E | Reliance Pharmaceuticals Ltd.
+- 117-0016-075: Halazone    15 | Halazone | Reliance Pharmaceuticals Ltd.
+- 118-0153-023: Gemibac | Gemefloxacin | Pharmasia Ltd.
+- 118-0196-045: HemoMax (IV) | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Pharmasia Ltd.
+- 118-0215-062: Xtracal-OT 400 | Calcium Orotate | Pharmasia Ltd.
+- 118-0216-062: Xtracal-OT 740 | Calcium Orotate | Pharmasia Ltd.
+- 118-0254-022: Nexterol | Bempedoic Acid | Pharmasia Ltd.
+- 118-0284-075: Novonil 10 | Vonoprazan | Pharmasia Ltd.
+- 118-0285-075: Novonil 20 | Vonoprazan | Pharmasia Ltd.
+- 125--067: Omeben    20 | Omeprazole | Benham Pharmaceuticals Ltd.
+- 125-0071-062: Carben-O | Calcium Orotate | Benham Pharmaceuticals Ltd.
+- 125-0131-075: Sucratab | Sucralose | Benham Pharmaceuticals Ltd.
+- 125-0156-020: Itracap | Itraconazole | Benham Pharmaceuticals Ltd.
+- 127-0107-075: Halazone    15 | Halazone | EDCL (Dhaka)
+- 127-0145-023: Cephalexin | Cephalexin | EDCL (Dhaka)
+- 127-0150-023: Cephalexin    250 | Cephalexin | EDCL (Dhaka)
+- 127-0186-023: Cephalexin    500 | Cephalexin | EDCL (Dhaka)
+- 131-0001-077: Elosin-T | Tylosin | Eon Pharmaceuticals Ltd.
+- 131-0030-077: Levaben (Vet) | Levamisole + Triclabendazole | Eon Pharmaceuticals Ltd.
+- 131-0032-077: Sulcox Powder (Vet) | Sulfaclozine | Eon Pharmaceuticals Ltd.
+- 131-0035-077: Cox-Zero | Toltrazuril | Eon Pharmaceuticals Ltd.
+- 131-0052-077: ParaSafe (Vet) | Ivermectin | Eon Pharmaceuticals Ltd.
+- 135--023: Zeocin    500 | Azithromycin | APC Pharma Limited
+- 138-0098-023: Factiq | Gemefloxacin | Monicopharma Limited
+- 138-0101-045: Anofer | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Monicopharma Limited
+- 142-0058-023: Keflex    500 | Cephalexin | Cipla Ltd.
+- 143-0033-023: Aristocef    250 | Cephalexin | Aristopharma Limited
+- 143-0034-023: Aristocef | Cephalexin | Aristopharma Limited
+- 143-0043-023: Aristocef    500 | Cephalexin | Aristopharma Limited
+- 143-0118-071: Arodin    10% | Iodine | Aristopharma Limited
+- 143-0423-045: Inofar IV | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Aristopharma Limited
+- 143-0545-052: Bepotas | Bepotastine Besilate | Aristopharma Limited
+- 143-0619-: Laczyme | Lactase | Aristopharma Limited
+- 143-0622-: Aristoderm | Betamethasone + Clotrimazole + Gentamicin | Aristopharma Limited
+- 143-0627-: Norzim | Amitriptyline Hydrochloride + Chlordiazepoxide | Aristopharma Limited
+- 143-0631-: Dualvir | Ledipasvir + Sofosbuvir | Aristopharma Limited
+- 143-0691-071: Reta Ointment | Retapamulin | Aristopharma Limited
+- 143-0787-035: Verica 2.5 | Vericiguat | Aristopharma Limited
+- 143-0788-035: Verica 5 | Vericiguat | Aristopharma Limited
+- 143-0789-035: Verica 10 | Vericiguat | Aristopharma Limited
+- 143-0796-075: Vonofix 10 | Vonoprazan | Aristopharma Limited
+- 143-0797-075: Vonofix 20 | Vonoprazan | Aristopharma Limited
+- 143-0798-015: Wikitin 12.5 | Omarigliptin | Aristopharma Limited
+- 143-0799-015: Wikitin 25 | Omarigliptin | Aristopharma Limited
+- 143-0810-045: Renvista 20 | Roxadustat | Aristopharma Limited
+- 143-0811-045: Renvista 50 | Roxadustat | Aristopharma Limited
+- 143-0812-045: Renvista 100 | Roxadustat | Aristopharma Limited
+- 143-0818-015: Wikijet 2.5 | Tirzepatide | Aristopharma Limited
+- 143-0819-015: Wikijet 5 | Tirzepatide | Aristopharma Limited
+- 143-0820-015: Wikijet 7.5 | Tirzepatide | Aristopharma Limited
+- 143-1306-077: Coctreat EP (Vet) | Amprolium + Ascorbic Acid + Ethopabate + Mendione Sodium Bisulphite (Vitamin-K) + Sulphaquinoxaline | Aristopharma Limited
+- 15-0500-028: Sizopra    15 | Aripiprazole | The ACME Laboratories Ltd.
+- 156-0020-034: Vaseline | Vasline | Unique Pharmaceutical Ltd.
+- 157-0187-010: Tucaxen 50 | Tucatinib | Everest Pharmaceuticals Ltd.
+- 157-0188-010: Tucaxen 150 | Tucatinib | Everest Pharmaceuticals Ltd.
+- 157-0234-010: Capmaxen Tablet | Capmatibin | Everest Pharmaceuticals Ltd.
+- 157-0235-045: Renofix 20 | Roxadustat | Everest Pharmaceuticals Ltd.
+- 157-0236-045: Renofix 50 | Roxadustat | Everest Pharmaceuticals Ltd.
+- 157-0249-075: Vonosil 10 | Vonoprazan | Everest Pharmaceuticals Ltd.
+- 157-0250-075: Vonosil 20 | Vonoprazan | Everest Pharmaceuticals Ltd.
+- 157-0275-046: Cenomate Tablet | Cenobamate | Everest Pharmaceuticals Ltd.
+- 157-0280-045: Renofix 70 | Roxadustat | Everest Pharmaceuticals Ltd.
+- 157-0285-076: Dotiric Tablet | Dotinurad | Everest Pharmaceuticals Ltd.
+- 160--022: Tenomin 50 | Atenolol | Pacific Pharmaceuticals Ltd.
+- 160-0267-: Sevelax | Liquid Paraffin + Magnesium Hydroxide | Pacific Pharmaceuticals Ltd.
+- 160-0354-075: Astasoft 2 Soft Gelatin Cap. | Astaxanthin | Pacific Pharmaceuticals Ltd.
+- 160-0355-075: Astasoft 4 Soft Gelatin Cap. | Astaxanthin | Pacific Pharmaceuticals Ltd.
+- 165-0023-023: Hi Cef | Cephalexin | Hudson Pharmaceuticals Ltd.
+- 165-0024-023: Hi Cef    500 | Cephalexin | Hudson Pharmaceuticals Ltd.
+- 170-0253-023: Gemifix | Gemefloxacin | Apex Pharma Ltd.
+- 170-0257-: Adnor 3 | Doxepin | Apex Pharma Ltd.
+- 170-0288-062: Trucal | Calcium Orotate | Apex Pharma Ltd.
+- 170-0294-045: Venopex Injection | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Apex Pharma Ltd.
+- 174--023: Euro | Erythromycin | Nipa Pharmaceuticals Ltd.
+- 174--045: Fefa  TR | Ferrous Sulphate + Folic Acid + Zinc | Nipa Pharmaceuticals Ltd.
+- 174-0090-023: Celexin    250 | Cephalexin | Nipa Pharmaceuticals Ltd.
+- 174-0129-023: Celexin    500 | Cephalexin | Nipa Pharmaceuticals Ltd.
+- 178-0056-077: LH Vet (Vet) | Levamisole | Alkad Laboratories
+- 178-0057-077: Vet-C (Vet) | Vitamin C | Alkad Laboratories
+- 178-0058-077: Glu Plus (Vet) | Anhydrous Glucose + Vitamin C | Alkad Laboratories
+- 185--037: Neostigmine | Neostigmine Methyl Sulphate | Gonoshasthaya Pharmaceuticals Ltd.
+- 185-0027-023: G Cephalexin    250 | Cephalexin | Gonoshasthaya Pharmaceuticals Ltd.
+- 185-0077-023: G Cephalexin | Cephalexin | Gonoshasthaya Pharmaceuticals Ltd.
+- 185-0084-034: Ampicillin | Ampicillin Trihydrate | Gonoshasthaya Pharmaceuticals Ltd.
+- 185-0196-023: G Cephalexin    500 | Cephalexin | Gonoshasthaya Pharmaceuticals Ltd.
+- 185-0232-: G-Azathioprine | Azathioprine | Gonoshasthaya Pharmaceuticals Ltd.
+- 186-0001-034: Amicillin Trihydrate | Ampicillin Trihydrate | Bangladesh Antibiotic Industries Limited
+- 186-0002-034: Amoxicillin Trihydrate | Amoxicillin Trihydrate | Bangladesh Antibiotic Industries Limited
+- 186-0004-034: Flucloxacillin | Flucloxacillin Sodium | Bangladesh Antibiotic Industries Limited
+- 186-0037-023: Cephalen    250 | Cephalexin | Beximco Pharmaceuticals Ltd.
+- 186-0054-023: Cephalen | Cephalexin | Beximco Pharmaceuticals Ltd.
+- 186-0106-023: Cephalen    500 | Cephalexin | Beximco Pharmaceuticals Ltd.
+- 186-0181-034: Cefalexin | Cephalexin | Beximco Pharmaceuticals Ltd.
+- 186-0186-034: Ciprofloxacin | Ciprofloxacin Hydrochloride | Beximco Pharmaceuticals Ltd.
+- 186-0487-029: Purator    17 | Sodium Dichloroisocyanurate | Beximco Pharmaceuticals Ltd.
+- 186-0488-029: Purator    51 | Sodium Dichloroisocyanurate | Beximco Pharmaceuticals Ltd.
+- 186-0489-029: Purator    425 | Sodium Dichloroisocyanurate | Beximco Pharmaceuticals Ltd.
+- 186-0715-045: Veniron IV | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Beximco Pharmaceuticals Ltd.
+- 186-0788-062: Calorate | Calcium Orotate | Beximco Pharmaceuticals Ltd.
+- 186-0847-062: Calorate 740 | Calcium Orotate | Beximco Pharmaceuticals Ltd.
+- 186-0900-: Lesovir-C | Ledipasvir + Sofosbuvir | Beximco Pharmaceuticals Ltd.
+- 186-0904-: Zoltero | Zoledronic Acid | Beximco Pharmaceuticals Ltd.
+- 186-0913-: NuFrenxit | Amitriptyline Hydrochloride + Chlordiazepoxide | Beximco Pharmaceuticals Ltd.
+- 186-1166-045: Xadu 50 | Roxadustat | Beximco Pharmaceuticals Ltd.
+- 186-1167-045: Xadu 100 | Roxadustat | Beximco Pharmaceuticals Ltd.
+- 186-1176-045: Xadu 20 | Roxadustat | Beximco Pharmaceuticals Ltd.
+- 186-1190-075: Vonocab10 | Vonoprazan | Beximco Pharmaceuticals Ltd.
+- 186-1191-075: Vonocab 20 | Vonoprazan | Beximco Pharmaceuticals Ltd.
+- 186-1200-071: Tapina Cream | Tapinarof | Beximco Pharmaceuticals Ltd.
+- 186-1224-035: Cardiver 2.5 | Vericiguat | Beximco Pharmaceuticals Ltd.
+- 186-1225-035: Cardiver 5 | Vericiguat | Beximco Pharmaceuticals Ltd.
+- 186-1226-035: Cardiver 10 | Vericiguat | Beximco Pharmaceuticals Ltd.
+- 188-0086-023: Neorex    250 | Cephalexin | Eskayef Pharmaceuticals Ltd. Mirpur.
+- 188-0087-023: Neorex    500 | Cephalexin | Eskayef Pharmaceuticals Ltd. Mirpur.
+- 188-0088-023: Neorex | Cephalexin | Eskayef Pharmaceuticals Ltd. Mirpur.
+- 188-0156-077: Dfn Vet IM/ IV/SC | Danofloxacin | Eskayef Pharmaceuticals Ltd. Mirpur.
+- 191-0044-023: Cephaxil    250 | Cephalexin | Peoples Pharma Ltd.
+- 191-0046-023: Cephaxil | Cephalexin | Peoples Pharma Ltd.
+- 191-0060-023: Cephaxil    500 | Cephalexin | Peoples Pharma Ltd.
+- 196-0051-023: Gemtif 320 mg | Gemefloxacin | Pharmacil Ltd.
+- 20-0121-067: Imax 20 | Esomeprazole | Delta Pharma Limited
+- 201-0037-023: Ceporal    250 | Cephalexin | Medimet Pharmaceuticals Ltd.
+- 201-0038-023: Ceporal | Cephalexin | Medimet Pharmaceuticals Ltd.
+- 201-0070-023: Ceporal    500 | Cephalexin | Medimet Pharmaceuticals Ltd.
+- 207-0023-023: Ucep    250 | Cephalexin | Union Pharmaceuticals Ltd.
+- 20M-0515-062: Mazic    20mg/5ml | Zinc | Renata Limited
+- 210-0019-023: Cefalex    250 | Cephalexin | Drug International Ltd.
+- 210-0046-023: Cefalex | Cephalexin | Drug International Ltd.
+- 210-0094-023: Cefalex    500 | Cephalexin | Drug International Ltd.
+- 210-0095-062: I Cap | Iodine | Drug International Ltd.
+- 210-0193-034: Non Pareil Seed | Non Pareil Seed | Drug International Ltd.
+- 210-0467-045: Ferofar IV | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Drug International Ltd.
+- 210-0486-023: Gelcin | Gemefloxacin | Drug International Ltd.
+- 210-0594-062: Caldil OT | Calcium Orotate | Drug International Ltd.
+- 210-0595-075: Asta-King-2 Soft | Astaxanthin | Drug International Ltd.
+- 210-0596-075: Asta-King-4 Soft | Astaxanthin | Drug International Ltd.
+- 213-0025-041: Sheflip | Pvc Bags For Iv Infusion | Libra Infusion Limited
+- 213-0026-041: Sheflex | Pvc Bags For Iv Infusion | Libra Infusion Limited
+- 214--078: Winvit B | Nicotinamide + Pyridoxine Hydrochloride + Riboflavin + Vitamin B1 | The White Horse Pharmaceuticals Ltd.
+- 214-0025-075: Diasweet | Aspartame | The White Horse Pharmaceuticals Ltd.
+- 214-0172-075: D-Sweet | Sucralose | The White Horse Pharmaceuticals Ltd.
+- 218-0003-034: Ampicillin | Ampicillin Trihydrate | Square Pharmaceuticals PLC, (Chemical Division)
+- 218-0005-034: Amoxycillin Trihydra | Amoxicillin Trihydrate | Square Pharmaceuticals PLC, (Chemical Division)
+- 218-0006-034: Ciprofloxacin Hydroc | Ciprofloxacin Hydrochloride | Square Pharmaceuticals PLC, (Chemical Division)
+- 218-0009-034: 6 Apa | 6-Aminopenicillanic Acid | Square Pharmaceuticals PLC, (Chemical Division)
+- 218-0011-034: Diclofenac Diethylam | Diclofenac Diethylamine | Square Pharmaceuticals PLC, (Chemical Division)
+- 218-0013-034: Cephalexine Monohydrate | Cephalexin | Square Pharmaceuticals PLC, (Chemical Division)
+- 218-0014-034: Flucloxacillin | Flucloxacillin Sodium | Square Pharmaceuticals PLC, (Chemical Division)
+- 218-0023-034: Amoxicillin Trihydrate (DC Gr) | Amoxicillin Trihydrate | Square Pharmaceuticals PLC, (Chemical Division)
+- 220-0004-: Liquid Medical Oxygen | Liquid Medical Oxygen | Linde Bangladesh Limited
+- 220-0005-: Compressed Breathing Oxygen | Liquid Medical Oxygen Compressed | Linde Bangladesh Limited
+- 220-0007-: Medical Air | Medical Compressed Gas | Linde Bangladesh Limited
+- 225-0429-: Alfumax ER 10 | Alfuzosin Hydrochloride | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0475-075: Sweet'n zero | Sucralose | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0476-075: Sweet'n Zero | Sucralose | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0477-: Unifarin-1 | Warfarin Sodium | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0478-: Unifarin-2 | Warfarin Sodium | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0479-: Unifarin-2.5 | Warfarin Sodium | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0483-: Pepto-Care | Bismuth Subsalicylate | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0485-: Dilinda 150 Unicap | Indacaterol | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0486-: Dilinda 300 Unicap | Indacaterol | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0491-: Alfumax 2.5 | Alfuzosin Hydrochloride | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0498-: Pulmodox 200 mg | Doxophylline | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0552-075: Vitalasta 2 mg Soft Gelatin | Astaxanthin | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0553-075: Vitalasta 4 mg Soft Gelatin | Astaxanthin | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0782-045: Erenzo 20 | Roxadustat | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0783-045: Erenzo 50 | Roxadustat | Unimed Unihealth Pharmaceuticals Ltd.
+- 225-0784-045: Erenzo 100 | Roxadustat | Unimed Unihealth Pharmaceuticals Ltd.
+- 228-0001-034: Empty Hard Gelatine Capsules, Size # 0 | Empty Hard Gelatin Capsule | Global Capsules Ltd.
+- 228-0002-034: Empty Hard Gelatine Capsules Size # 1 | Empty Hard Gelatin Capsule | Global Capsules Ltd.
+- 228-0003-034: Empty Hard Gelatine Capsules Size # 2 | Empty Hard Gelatin Capsule | Global Capsules Ltd.
+- 228-0004-034: Empty Hard Gelatine Capsules Size # 3 | Empty Hard Gelatin Capsule | Global Capsules Ltd.
+- 228-0005-034: Empty Hard Gelatine Capsule Size # 4 | Empty Hard Gelatin Capsule | Global Capsules Ltd.
+- 228-0006-034: Empty Hard Gelatine Capsules Size #00 | Empty Hard Gelatin Capsule | Global Capsules Ltd.
+- 228-0007-034: Empty Hard Gelatin Cap. 0 EL | Empty Hard Gelatin Capsule | Global Capsules Ltd.
+- 237-0262-077: Mycosef Vet | Tylosin | Kemiko Pharmaceuticals Ltd.
+- 237-0285-077: Enron Vet | Enrofloxacin | Kemiko Pharmaceuticals Ltd.
+- 237-0294-045: Aniron IV | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Kemiko Pharmaceuticals Ltd.
+- 237-0297-077: Kemidin (Vet) | Sulphadiazine + Sulphadimidine + Sulphapyridine | Kemiko Pharmaceuticals Ltd.
+- 237-0300-077: Promazin (Vet) | Promethazine Hydrochloride | Kemiko Pharmaceuticals Ltd.
+- 237-0301-077: Suldin (Vet) | Sulphadimidine | Kemiko Pharmaceuticals Ltd.
+- 237-0302-077: Anovet (Vet) | Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1) | Kemiko Pharmaceuticals Ltd.
+- 237-0303-077: Grow-Max | Toldimfos Sodium | Kemiko Pharmaceuticals Ltd.
+- 237-0330-023: Kmi | Gemefloxacin | Kemiko Pharmaceuticals Ltd.
+- 237-0331-077: Coxi-Vet | Toltrazuril | Kemiko Pharmaceuticals Ltd.
+- 237-0349-077: Kemidex (Vet) | Levamisole + Triclabendazole | Kemiko Pharmaceuticals Ltd.
+- 237-0351-077: Bacsil (Vet) | Bromhexine + Erythromycin + Neomycin + Sulfadimidine + Trimethoprim | Kemiko Pharmaceuticals Ltd.
+- 237-0362-077: Stomacare (Vet) | Ammonium Bicarbonate + Gentian + Ginger + Nux vomica + Sodium Bicarbonate | Kemiko Pharmaceuticals Ltd.
+- 237-0363-077: Kvit AD3E (Vet) | Vitamin A + Vitamin D3 + Vitamin E | Kemiko Pharmaceuticals Ltd.
+- 237-0364-077: Kemet (Vet) | Metronidazole | Kemiko Pharmaceuticals Ltd.
+- 238-0105-077: Tyret    20% | Tylosin | Medicon Pharmaceuticals Ltd.
+- 238-0155-077: Medizol (Vet) | Metronidazole | Medicon Pharmaceuticals Ltd.
+- 238-0172-077: Medicoc-25 (Vet) | Toltrazuril | Medicon Pharmaceuticals Ltd.
+- 238-0173-077: Macrotyl (Vet) | Tilmicosin | Medicon Pharmaceuticals Ltd.
+- 238-0204-062: Calpo-O | Calcium Orotate | Medicon Pharmaceuticals Ltd.
+- 239-0344-023: Gemitab 320 | Gemefloxacin | Ibn Sina Pharmaceutical Ind. Ltd.
+- 239-0345-052: Betasil | Bepotastine Besilate | Ibn Sina Pharmaceutical Ind. Ltd.
+- 239-0375-045: Sucraven IV | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Ibn Sina Pharmaceutical Ind. Ltd.
+- 239-0427-062: Orcical | Calcium Orotate | Ibn Sina Pharmaceutical Ind. Ltd.
+- 239-0451-: Peroxyl | Hydrogen Peroxide 50% | Ibn Sina Pharmaceutical Ind. Ltd.
+- 239-0484-062: Orcical-740 | Calcium Orotate | Ibn Sina Pharmaceutical Ind. Ltd.
+- 240-0040-023: Nufex | Cephalexin | General Pharmaceuticals Ltd.
+- 240-0041-023: Nufex    500 | Cephalexin | General Pharmaceuticals Ltd.
+- 240-0403-075: Astagen 2 | Astaxanthin | General Pharmaceuticals Ltd.
+- 240-0404-075: Astagen 4 | Astaxanthin | General Pharmaceuticals Ltd.
+- 240-0447-: Mirabeg | Mirabegron | General Pharmaceuticals Ltd.
+- 240-0467-062: Caltrate 400 | Calcium Orotate | General Pharmaceuticals Ltd.
+- 240-0606-075: Vonity 10 Tablet | Vonoprazan | General Pharmaceuticals Ltd.
+- 240-0607-075: Vonity 20 Tablet | Vonoprazan | General Pharmaceuticals Ltd.
+- 240-0625-071: Tapisis | Tapinarof | General Pharmaceuticals Ltd.
+- 240-0627-076: Dotin 0.5 | Dotinurad | General Pharmaceuticals Ltd.
+- 240-0628-076: Dotin 1 | Dotinurad | General Pharmaceuticals Ltd.
+- 240-0629-076: Dotin 2 | Dotinurad | General Pharmaceuticals Ltd.
+- 241-0002-034: Liquid | Liquid Glucose | Rahman Chemicals Ltd.
+- 242-0043-023: Acreocep    500 | Cephalexin | Ziska Pharmaceuticals Ltd.
+- 242-0210-045: Unifer | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Ziska Pharmaceuticals Ltd.
+- 242-0289-: Pink Bismol Oral Suspension | Bismuth Subsalicylate | Ziska Pharmaceuticals Ltd.
+- 242-0291-062: Rotate | Calcium Orotate | Ziska Pharmaceuticals Ltd.
+- 242-0294-: Uliroid | Ulipristal Acetate | Ziska Pharmaceuticals Ltd.
+- 242-0295-: Aggreno | Aspirin Immediate Release Tablet + Dipyridamole Extended Release Pellets | Ziska Pharmaceuticals Ltd.
+- 242-0296-: Z-Lidocain Plus | Epinephrine + Lidocaine | Ziska Pharmaceuticals Ltd.
+- 242-0300-: Unifer DS | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Ziska Pharmaceuticals Ltd.
+- 242-0301-: Vitilen | Methoxsalen | Ziska Pharmaceuticals Ltd.
+- 242-0302-: Limitrol | Amitriptyline Hydrochloride + Chlordiazepoxide | Ziska Pharmaceuticals Ltd.
+- 242-0472-058: Filgotin 100 | Filgotinib | Ziska Pharmaceuticals Ltd.
+- 242-0486-075: Xanthia 2 | Astaxanthin | Ziska Pharmaceuticals Ltd.
+- 242-0487-075: Xanthia 4 | Astaxanthin | Ziska Pharmaceuticals Ltd.
+- 259-0032-041: Steripack | Disposable Syringe | OSL Pharma Ltd.
+- 259-0033-041: Steripack | Disposable Syringe | OSL Pharma Ltd.
+- 259-0034-041: Steripack | Disposable Syringe | OSL Pharma Ltd.
+- 259-0058-041: Steripack | Disposable Syringe | OSL Pharma Ltd.
+- 259-0067-041: Steripack | Disposable Syringe | OSL Pharma Ltd.
+- 259-0068-041: Steripack | Disposable Syringe | OSL Pharma Ltd.
+- 259-0069-041: Scalp | Needle | OSL Pharma Ltd.
+- 259-0070-041: Steripack | Needle | OSL Pharma Ltd.
+- 259-0076-041: Steripack | Disposable Syringe | OSL Pharma Ltd.
+- 259-0153-062: Ostorate 400 mg | Calcium Orotate | OSL Pharma Ltd.
+- 259-0154-062: Ostorate 740 mg | Calcium Orotate | OSL Pharma Ltd.
+- 267--052: OCUPROST 0.005% STERILE EYE | Latanoprost | Navana Pharmaceuticals Ltd.
+- 267-0016-023: Navalexin    250 | Cephalexin | Navana Pharmaceuticals Ltd.
+- 267-0027-023: Navalexin | Cephalexin | Navana Pharmaceuticals Ltd.
+- 267-0028-023: Navalexin    500 | Cephalexin | Navana Pharmaceuticals Ltd.
+- 267-0079-077: Tylos V   20% | Tylosin | Navana Pharmaceuticals Ltd.
+- 267-0086-077: Enro | Enrofloxacin | Navana Pharmaceuticals Ltd.
+- 267-0109-007: C-Flo (Vet) | Ciprofloxacin | Navana Pharmaceuticals Ltd.
+- 267-0113-077: Navacox | Sulfaclozine | Navana Pharmaceuticals Ltd.
+- 267-0258-023: Gemelon | Gemefloxacin | Navana Pharmaceuticals Ltd.
+- 267-0313-077: Rumix DS (Vet) | Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1) | Navana Pharmaceuticals Ltd.
+- 267-0314-071: Pamulin | Retapamulin | Navana Pharmaceuticals Ltd.
+- 267-0401-077: phenira (vet) | Pheniramine Maleate | Navana Pharmaceuticals Ltd.
+- 267-0403-023: C-FLO (VET) | Ciprofloxacin | Navana Pharmaceuticals Ltd.
+- 267-0442-077: Resmulin 45% Vet | Tiamulin Hydrogen Fumerate | Navana Pharmaceuticals Ltd.
+- 267-0444-077: Tilcon Vet | Tilmicosin | Navana Pharmaceuticals Ltd.
+- 267-0445-077: Coczul Vet | Toltrazuril | Navana Pharmaceuticals Ltd.
+- 267-0500-071: Zenocin Cream | Ozenoxacin | Navana Pharmaceuticals Ltd.
+- 267-0541-022: Belopid | Bempedoic Acid | Navana Pharmaceuticals Ltd.
+- 267-0553-077: Marquin Vet Bolus | Marbofloxacin | Navana Pharmaceuticals Ltd.
+- 267-0559-077: Navaprin Vet Pour On | Eprinomectin | Navana Pharmaceuticals Ltd.
+- 267-0560-077: Navaprin Vet Pour On | Eprinomectin | Navana Pharmaceuticals Ltd.
+- 267-0561-077: Resuf Vet 0.25 g IM/SC | Ceftiofur | Navana Pharmaceuticals Ltd.
+- 267-0562-077: Resuf Vet 0.5 g IM/SC | Ceftiofur | Navana Pharmaceuticals Ltd.
+- 267-0563-077: Resuf Vet 1 g IM/SC | Ceftiofur | Navana Pharmaceuticals Ltd.
+- 267-0572-077: Navafen Vet | Florfenicol | Navana Pharmaceuticals Ltd.
+- 267-0578-077: Navatyl (Vet) Powder | Tylvalosin | Navana Pharmaceuticals Ltd.
+- 267-0583-044: Ziluton ER Tablet | Zileuton | Navana Pharmaceuticals Ltd.
+- 267-0589-064: Agonil Cream | Diethylamine Salicylate | Navana Pharmaceuticals Ltd.
+- 267-0607-035: Verivo 2.5 | Vericiguat | Navana Pharmaceuticals Ltd.
+- 267-0608-035: Verivo 5 | Vericiguat | Navana Pharmaceuticals Ltd.
+- 267-0609-035: Verivo 10 | Vericiguat | Navana Pharmaceuticals Ltd.
+- 267-0620-077: Marquin Vet, 10 ml | Marbofloxacin | Navana Pharmaceuticals Ltd.
+- 267-0621-077: Navafen Vet | Florfenicol | Navana Pharmaceuticals Ltd.
+- 267-0622-077: Navafen Vet | Florfenicol | Navana Pharmaceuticals Ltd.
+- 267-0626-077: INIL Vet, 10 ml | Flunixin | Navana Pharmaceuticals Ltd.
+- 267-0627-077: INIL Vet, 30 ml | Flunixin | Navana Pharmaceuticals Ltd.
+- 267-0639-015: Omaglip 12.5 | Omarigliptin | Navana Pharmaceuticals Ltd.
+- 267-0640-015: Omaglip 25 | Omarigliptin | Navana Pharmaceuticals Ltd.
+- 267-0653-077: Respicon Vet Injection 5ml | Tulathromycin | Navana Pharmaceuticals Ltd.
+- 267-0654-077: Respicon Vet Injection 10 ml | Tulathromycin | Navana Pharmaceuticals Ltd.
+- 267-0655-077: Bovirex Vet | Tildipirosin | Navana Pharmaceuticals Ltd.
+- 267-0656-077: Bovirex Vet 10 ml | Tildipirosin | Navana Pharmaceuticals Ltd.
+- 267-0657-077: Bovirex Vet 30 ml | Tildipirosin | Navana Pharmaceuticals Ltd.
+- 267-0658-077: Respicon Vet 30 ml | Tulathromycin | Navana Pharmaceuticals Ltd.
+- 267-0662-075: Vontac | Vonoprazan | Navana Pharmaceuticals Ltd.
+- 267-0663-075: Vontac 20 | Vonoprazan | Navana Pharmaceuticals Ltd.
+- 272--023: Erycin    250 | Erythromycin | Alco Pharma Limited
+- 272--024: Malquin | Chloroquine Phosphate | Alco Pharma Limited
+- 272--027: Ornizol | Ornidazole | Alco Pharma Limited
+- 272--028: Tixol | Flupenthixol + Melitracen | Alco Pharma Limited
+- 272-0237-023: Geminy 320 | Gemefloxacin | Alco Pharma Limited
+- 272-0260-: Dumaflox | Ciprofloxacin | Alco Pharma Limited
+- 272-0263-: Emiset Oral Solution | Ondansetron | Alco Pharma Limited
+- 274-0105-062: Monocal Gold | Calcium Orotate | Concord Pharmaceuticals Ltd.
+- 276-0118-077: Iosan | Iodine + Nonoxinel | Novartis  (Bangladesh) Ltd.
+- 276-0236-077: Meximol (Vet) | Meloxicam | Ethical Drug Ltd.
+- 276-0249-077: E-Til Vet | Tilmicosin | Ethical Drug Ltd.
+- 294-0004-077: Tylotrat 20    20% | Tylosin | Al-Madina Pharmaceuticals Ltd.
+- 294-0012-077: Al-Doxil (Vet) | Doxycycline | Al-Madina Pharmaceuticals Ltd.
+- 294-0018-077: Alenrol Vet | Enrofloxacin | Al-Madina Pharmaceuticals Ltd.
+- 294-0019-077: Alcocci Pow Vet | Sulfaclozine | Al-Madina Pharmaceuticals Ltd.
+- 294-0027-077: Set-3 Powder (Vet) | Erythromycin Thiocyanate + Sulphadiazine + Trimethoprim | Al-Madina Pharmaceuticals Ltd.
+- 294-0029-077: Antifever Bolus (Vet) | Paracetamol | Al-Madina Pharmaceuticals Ltd.
+- 294-0030-077: Anticocci-K Powder (Vet) | Diaverdin + Nicotinamide + Sulphadimethoxine Sodium + Sulphadimidine + Vitamin K | Al-Madina Pharmaceuticals Ltd.
+- 294-0031-077: Sulmidine Bolus (Vet) | Sulphadimidine | Al-Madina Pharmaceuticals Ltd.
+- 294-0040-077: Nitroworm-Vet | Nitroxynil | Al-Madina Pharmaceuticals Ltd.
+- 294-0042-077: Albu-Vet | Buparvaquone | Al-Madina Pharmaceuticals Ltd.
+- 294-0047-077: Mexicam Bolus (Vet) | Meloxicam | Al-Madina Pharmaceuticals Ltd.
+- 294-0048-077: T-Zuril Vet | Toltrazuril | Al-Madina Pharmaceuticals Ltd.
+- 294-0049-077: Tilvet Liquid | Tilmicosin | Al-Madina Pharmaceuticals Ltd.
+- 294-0051-077: SummerCool Powder (Vet) | Acetylsalicylic Acid + Vitamin C | Al-Madina Pharmaceuticals Ltd.
+- 294-0052-077: Glue-C Powder (Vet) | Anhydrous Glucose + Vitamin C | Al-Madina Pharmaceuticals Ltd.
+- 294-0053-077: Hyvit ES Liquid (Vet) | Sodium Selenate + Vitamin E | Al-Madina Pharmaceuticals Ltd.
+- 294-0054-077: Asvit-C Powder (Vet) | Vitamin C | Al-Madina Pharmaceuticals Ltd.
+- 294-0055-077: Thiarip Powder (Vet) | Pyridoxine Hydrochloride + Riboflavine-5-Phosphate + Thiamine Hydrochloride | Al-Madina Pharmaceuticals Ltd.
+- 294-0056-077: Apitazym Powder (Vet) | Ammonium Bicarbonate + Gentian + Ginger + Nux vomica + Sodium Bicarbonate | Al-Madina Pharmaceuticals Ltd.
+- 294-0058-077: Hylyte Powder (Vet) | Dextrose Anhydrous + Potassium Chloride + Sodium Bicarbonate + Sodium Chloride + Vitamin A | Al-Madina Pharmaceuticals Ltd.
+- 294-0059-077: Hyvit-BC (Vet) | Ascorbic Acid + Biotin + Calcium Pantothenate + Dextrose Anhydrous + Folic Acid + Nicotinamide + Pyridoxine Hydrochloride + Riboflavine Sodium Phosphate + Thiamine Hydrochloride + Vitamin B12 | Al-Madina Pharmaceuticals Ltd.
+- 294-0070-077: AMPO-VET Powder | Amprolium | Al-Madina Pharmaceuticals Ltd.
+- 294-0099-077: Tylva-Vet Powder | Tylvalosin | Al-Madina Pharmaceuticals Ltd.
+- 294-0109-077: Altiguard Vet Powder | Tiamulin Hydrogen Fumerate | Al-Madina Pharmaceuticals Ltd.
+- 294-0154-077: Antifever Powder (Vet) | Paracetamol | Al-Madina Pharmaceuticals Ltd.
+- 294-0155-077: Altetra DS Bolus (Vet) | Oxytetracycline | Al-Madina Pharmaceuticals Ltd.
+- 294-0157-077: Triclaben Bolus (Vet) | Triclabendazole | Al-Madina Pharmaceuticals Ltd.
+- 294-0163-077: FC -Vet | Florfenicol | Al-Madina Pharmaceuticals Ltd.
+- 294-0174-077: Marboquin DS Vet | Marbofloxacin | Al-Madina Pharmaceuticals Ltd.
+- 296-0016-023: Clocep    250 | Cephalexin | Quality Pharmaceuticals (Pvt) Ltd.
+- 296-0017-023: Clocep | Cephalexin | Quality Pharmaceuticals (Pvt) Ltd.
+- 299-0008-077: Autoprim (Vet) | Sulphadiazine + Trimethoprim | Super Power Pharmaceuticals Ltd.
+- 299-0010-077: Rolium 20 | Amprolium | Super Power Pharmaceuticals Ltd.
+- 299-0018-077: Diagent (Vet) | Chalk + Kaolin | Super Power Pharmaceuticals Ltd.
+- 299-0019-077: Neozyme (Vet) | Ginger + Nux vomica + Sodium Bicarbonate | Super Power Pharmaceuticals Ltd.
+- 299-0024-077: Aperex (Vet) | Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1) | Super Power Pharmaceuticals Ltd.
+- 299-0030-077: Cromax | Cephalexin | Super Power Pharmaceuticals Ltd.
+- 299-0039-077: Binizol (Vet) | Fenbendazole | Super Power Pharmaceuticals Ltd.
+- 299-0040-077: Oxicide (Vet) | Oxyclozanide | Super Power Pharmaceuticals Ltd.
+- 299-0041-077: Todix (Vet) | Metronidazole | Super Power Pharmaceuticals Ltd.
+- 299-0042-077: R-Ton (Vet) | Antimony Potassium Tartrate + Ferrous Sulphate | Super Power Pharmaceuticals Ltd.
+- 299-0043-077: Ero-pa (Vet) | Paracetamol | Super Power Pharmaceuticals Ltd.
+- 299-0044-077: Netrofon (Vet) | Trichlorfon | Super Power Pharmaceuticals Ltd.
+- 299-0045-077: Toltarex (Vet) | Toltrazuril | Super Power Pharmaceuticals Ltd.
+- 299-0046-077: Bloat Kill (Vet) | Simethicone | Super Power Pharmaceuticals Ltd.
+- 299-0048-077: Cipro-SP (Vet) | Ciprofloxacin | Super Power Pharmaceuticals Ltd.
+- 299-0049-077: SP-Ben DS (Vet) | Albendazole | Super Power Pharmaceuticals Ltd.
+- 299-0050-077: SP-Zin (Vet) | Promethazine Hydrochloride | Super Power Pharmaceuticals Ltd.
+- 299-0051-077: Jilocam (Vet) | Meloxicam | Super Power Pharmaceuticals Ltd.
+- 299-0053-077: Sundex DS (Vet) | Levamisole + Triclabendazole | Super Power Pharmaceuticals Ltd.
+- 299-0054-077: Redex (Vet) | Levamisole + Triclabendazole | Super Power Pharmaceuticals Ltd.
+- 299-0055-077: Losin (Vet) | Tylosin | Super Power Pharmaceuticals Ltd.
+- 299-0056-077: DH (VET) | Doxycycline | Super Power Pharmaceuticals Ltd.
+- 299-0057-077: Poxa DM (Vet) | Pefloxacin | Super Power Pharmaceuticals Ltd.
+- 299-0058-077: Cipro-SP (Vet) | Ciprofloxacin | Super Power Pharmaceuticals Ltd.
+- 299-0059-077: Nisil (Vet) | Neomycin Sulphate | Super Power Pharmaceuticals Ltd.
+- 299-0060-077: I-Tin (Vet) | Ivermectin | Super Power Pharmaceuticals Ltd.
+- 299-0061-077: I-Tin (Vet) | Ivermectin | Super Power Pharmaceuticals Ltd.
+- 300-0021-023: Ceporum    500 | Cephalexin | Kumudini Pharma Ltd.
+- 300-0022-023: Ceporum    250 | Cephalexin | Kumudini Pharma Ltd.
+- 300-0023-023: Ceporum | Cephalexin | Kumudini Pharma Ltd.
+- 301-0114-023: Gemitem | Gemefloxacin | Team Pharmaceuticals Ltd.
+- 304--012: Oxaprin | Enoxaprin | Techno Drugs Ltd.
+- 304--077:  | Cypermethrin | Techno Drugs Ltd.
+- 304-0013-077: Oxizole | Oxybendazole | Techno Drugs Ltd.
+- 304-0029-077: Metafos | Toldimfos Sodium | Techno Drugs Ltd.
+- 304-0035-077: Tiamul    45% | Tiamulin Hydrogen Fumerate | Techno Drugs Ltd.
+- 304-0037-077: Coccinil    20 | Amprolium | Techno Drugs Ltd.
+- 304-0039-077: Coccidil | Sulfaclozine | Techno Drugs Ltd.
+- 304-0046-077: Oxynil | Nitroxynil | Techno Drugs Ltd.
+- 304-0051-077: Enrox    10 | Enrofloxacin | Techno Drugs Ltd.
+- 304-0064-077: Tylosin    20% | Tylosin | Techno Drugs Ltd.
+- 304-0067-077: Rantal | Morantel | Techno Drugs Ltd.
+- 304-0082-077: Tylosin-20    20% | Tylosin | Techno Drugs Ltd.
+- 304-0086-077: Babenil | Imidocarb dipropionate | Techno Drugs Ltd.
+- 304-0167-075: Ultracare    7.5 | Halazone | Techno Drugs Ltd.
+- 304-0168-017: St Tab    7.5 | Sodium Thiosulfate | Techno Drugs Ltd.
+- 304-0236-077: Nicsavet Bolus (Vet) | Niclosamide | Techno Drugs Ltd.
+- 304-0278-077: Tylosin   VET 20% | Tylosin | Techno Drugs Ltd.
+- 304-0323-058: Mycotil | Mycophenolate Mofetil | Techno Drugs Ltd.
+- 304-0330-077: Estrotech | Cloprostenol | Techno Drugs Ltd.
+- 304-0387-: Ostometa | Zoledronic Acid | Techno Drugs Ltd.
+- 304-0414-077: Melovet Bolus (Vet) | Meloxicam | Techno Drugs Ltd.
+- 304-0415-077: Melovet 2% Inj (Vet) | Meloxicam | Techno Drugs Ltd.
+- 304-0416-077: Marbosol Bolus | Marbofloxacin | Techno Drugs Ltd.
+- 304-0417-077: Marbosol Injection | Marbofloxacin | Techno Drugs Ltd.
+- 304-0423-077: Ticor (Vet) Oral Solution | Tilmicosin | Techno Drugs Ltd.
+- 304-0424-077: FM (Vet) | Flunixin | Techno Drugs Ltd.
+- 304-0440-077: FM (Vet) | Flunixin | Techno Drugs Ltd.
+- 304-0441-077: FM (Vet) Injection 50 ml | Flunixin | Techno Drugs Ltd.
+- 304-0442-077: FM (Vet) Injection 100 ml | Flunixin | Techno Drugs Ltd.
+- 304-0444-077: Flortec (Vet) | Florfenicol | Techno Drugs Ltd.
+- 304-0445-077: Butec Injection | Buparvaquone | Techno Drugs Ltd.
+- 304-0459-077: Sobilite (Vet) Injection | Sodium Bicarbonate | Techno Drugs Ltd.
+- 306-0004-034: Ciprofloxacin Hcl | Ciprofloxacin Hydrochloride | Opsonin Bulk Drugs Ltd.
+- 306-0006-034: Amoxicillin Trihydrate | Amoxicillin Trihydrate | Opsonin Bulk Drugs Ltd.
+- 306-0009-034: Flucloxacillin | Flucloxacillin Sodium | Opsonin Bulk Drugs Ltd.
+- 308--060:  | Lactulose | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0037-077: Amprol | Amprolium | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0043-077: Coccino    30% | Sulfaclozine | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0044-077: Tylosef    20% | Tylosin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0047-077: Enroflox    10 | Enrofloxacin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0063-077: Tialin | Tiamulin Hydrogen Fumerate | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0203-: Zatral | Alfuzosin Hydrochloride | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0307-023: Neorex    500 | Cephalexin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0308-023: Neorex    250 | Cephalexin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0320-023: Neorex | Cephalexin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0338-062: Calofast | Calcium Orotate | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0387-077: Novoflor Vet | Florfenicol | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0423-075: Kalfree | Sucralose | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0462-023: Geminox | Gemefloxacin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0534-077: Niloxin SC Inj (Vet) | Nitroxynil | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0536-077: Tylosef IM Inj | Tylosin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0562-045: Feofer | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0603-: Valenty 10 | Vardenafil Hydrochloride | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0604-: Valenty 20 | Vardenafil Hydrochloride | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0623-: Reelife | Amitriptyline Hydrochloride + Chlordiazepoxide | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0624-045: Feofer DS | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0697-077: Pif R IV/IM Injection (Vet) | Flunixin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0722-077: MARBO VET Bolus | Marbofloxacin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0726-077: Hitil Vet | Tilmicosin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0746-077: MARBO VET  IM/IV/SC Injection | Marbofloxacin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0749-077: Xmeria Vet Oral Solution | Toltrazuril | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0765-077: Dedicef Vet 0.5 gm IM/SC | Ceftiofur | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0766-077: Dedicef Vet 1g | Ceftiofur | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0831-077: DFN Vet IM/IV/SC Injection | Danofloxacin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0840-077: EDENA (Vet) | Furosemide | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0845-077: Marbo DS Vet | Marbofloxacin | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0861-022: Bempid | Bempedoic Acid | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0886-035: Corazon 2.5 | Vericiguat | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0887-035: Corazon 5 | Vericiguat | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0903-045: Oroxat 20 | Roxadustat | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0904-045: Oroxat 50 | Roxadustat | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0905-045: Oroxat 100 | Roxadustat | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0943-045: Oroxat 70 | Roxadustat | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 308-0965-057: Remizol IV Injection | Remimazolam | Eskayef Pharmaceuticals Ltd., Tongi,Gazipur
+- 309-0001-034: Amoxicillin Trihydrate | Amoxicillin Trihydrate | Drug International Ltd., Squib Road
+- 309-0002-034: Cephalexin | Cephalexin | Drug International Ltd., Squib Road
+- 309-0004-034: Ampicillin | Ampicillin Trihydrate | Drug International Ltd., Squib Road
+- 309-0006-034: Flucloxacillin | Flucloxacillin Sodium | Drug International Ltd., Squib Road
+- 309-0193-010: Erdanib-3 | Erdafitinib | Drug International Ltd., Squib Road
+- 309-0194-010: Erdanib-4 | Erdafitinib | Drug International Ltd., Squib Road
+- 309-0195-010: Erdanib-5 | Erdafitinib | Drug International Ltd., Squib Road
+- 311-0019-023: Polyrex    500 | Cephalexin | Silco Pharmaceuticlas Ltd.
+- 311-0109-062: Silcal-O 400 | Calcium Orotate | Silco Pharmaceuticlas Ltd.
+- 311-0110-062: Silcal-O 740 | Calcium Orotate | Silco Pharmaceuticlas Ltd.
+- 317-0207-075: Vonopres 10 | Vonoprazan | Silva Pharmaceuticals Ltd.
+- 317-0208-075: Vonopres 20 | Vonoprazan | Silva Pharmaceuticals Ltd.
+- 318-0006-034: Magnesium Stearate | Magnesium Stearate | Remo Chemical Ltd.
+- 318-0033-034: Calcium Hydrogen | Calcium Hydrogen Phosphate | Remo Chemical Ltd.
+- 320-0006-077: Embazin | Sulphaquinoxaline | Rampart-Power Bangladesh Ltd.
+- 320-0017-077: Enorsol | Enrofloxacin | Rampart-Power Bangladesh Ltd.
+- 320-0019-077: Tyloram | Tylosin | Rampart-Power Bangladesh Ltd.
+- 320-0028-077: Anticoccid Vet | Sulphaclozine | Rampart-Power Bangladesh Ltd.
+- 320-0029-077: Tiamulirin Vet | Tiamulin Hydrogen Fumerate | Rampart-Power Bangladesh Ltd.
+- 321--014: Diliner  DR | Duloxetine | Square Pharmaceuticals PLC, Gazipur
+- 321--045: Zif | Ferrous Sulphate + Folic Acid + Zinc | Square Pharmaceuticals PLC, Gazipur
+- 321-0301-023: Ceporin DT 250 | Cephalexin | Square Pharmaceuticals PLC, Gazipur
+- 321-0302-023: Ceporin 250 | Cephalexin | Square Pharmaceuticals PLC, Gazipur
+- 321-0303-023: Ceporin 500 | Cephalexin | Square Pharmaceuticals PLC, Gazipur
+- 321-0304-023: Ceporin | Cephalexin | Square Pharmaceuticals PLC, Gazipur
+- 321-0318-062: Calborate 740 | Calcium Orotate | Square Pharmaceuticals PLC, Gazipur
+- 321-0319-062: Calborate 400 | Calcium Orotate | Square Pharmaceuticals PLC, Gazipur
+- 321-0354-: Bonizol IV | Zoledronic Acid | Square Pharmaceuticals PLC, Gazipur
+- 321-0361-045: Defiron | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Square Pharmaceuticals PLC, Gazipur
+- 321-0573-075: Voniza 20 | Vonoprazan | Square Pharmaceuticals PLC, Gazipur
+- 321-0583-075: Voniza 10 | Vonoprazan | Square Pharmaceuticals PLC, Gazipur
+- 323-0157-075: Raftilose 18 mg | Aspartame | Healthcare Pharmaceuticals Ltd.
+- 323-0200-058: Graftcept | Mycophenolate Mofetil | Healthcare Pharmaceuticals Ltd.
+- 323-0298-045: Hemofast | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Healthcare Pharmaceuticals Ltd.
+- 323-0299-023: Gemicin | Gemefloxacin | Healthcare Pharmaceuticals Ltd.
+- 323-0403-052: Reprova | Bepotastine Besilate | Healthcare Pharmaceuticals Ltd.
+- 323-0410-: Zoclast 4mg/5ml | Zoledronic Acid | Healthcare Pharmaceuticals Ltd.
+- 323-0418-022: Renesa 150 mg | Aliskiren | Healthcare Pharmaceuticals Ltd.
+- 323-0419-022: Renesa 300 mg | Aliskiren | Healthcare Pharmaceuticals Ltd.
+- 323-0446-: Neufil 120 mcg/0.2 ml | Filgrastim | Healthcare Pharmaceuticals Ltd.
+- 323-0450-: Angiodin | Bivalirudin | Healthcare Pharmaceuticals Ltd.
+- 323-0482-: Initer Prefilled Syringe | Erythropoietin | Healthcare Pharmaceuticals Ltd.
+- 323-0586-062: Rocal-O Tablet 400 mg | Calcium Orotate | Healthcare Pharmaceuticals Ltd.
+- 323-0596-075: Avanza 2 mg | Astaxanthin | Healthcare Pharmaceuticals Ltd.
+- 323-0597-075: Avanza 4 mg | Astaxanthin | Healthcare Pharmaceuticals Ltd.
+- 323-0804-045: Roxatat 20 | Roxadustat | Healthcare Pharmaceuticals Ltd.
+- 323-0805-045: Roxata 50 | Roxadustat | Healthcare Pharmaceuticals Ltd.
+- 323-0806-045: Roxatat 100 | Roxadustat | Healthcare Pharmaceuticals Ltd.
+- 323-0842-075: Kenzo 10 | Vonoprazan | Healthcare Pharmaceuticals Ltd.
+- 323-0843-075: Kenzo 20 | Vonoprazan | Healthcare Pharmaceuticals Ltd.
+- 325-0001-041: Disposable Syringe    1 ml | Disposable Syringe | JMI Syringes & Medical Devices Ltd.
+- 325-0002-041: Disposable | Disposable Syringe | JMI Syringes & Medical Devices Ltd.
+- 325-0003-041: Disposable Syringe | Disposable Syringe | JMI Syringes & Medical Devices Ltd.
+- 325-0004-041: Disposable    10 ml | Disposable Syringe | JMI Syringes & Medical Devices Ltd.
+- 325-0006-041: Disposamle Syringe | Disposable Syringe | JMI Syringes & Medical Devices Ltd.
+- 325-0007-041: Disposable Syringe    5 | Disposable Syringe | JMI Syringes & Medical Devices Ltd.
+- 325-0008-041: Disposable Syruinge | Disposable Syringe | JMI Syringes & Medical Devices Ltd.
+- 326-0018-023: Lexin    250 | Cephalexin | Astra Biopharmaceuticals Ltd.
+- 326-0019-023: Lexin    500 | Cephalexin | Astra Biopharmaceuticals Ltd.
+- 326-0020-023: Lexin | Cephalexin | Astra Biopharmaceuticals Ltd.
+- 326-0115-075: Puritab | Halazone | Astra Biopharmaceuticals Ltd.
+- 327-0088-077: Cfcin Vet Inj (Vet) | Ciprofloxacin | FnF Pharmaceuticals Ltd.
+- 327-0094-077: Marflox Vet Bolus | Marbofloxacin | FnF Pharmaceuticals Ltd.
+- 327-0097-077: Tiamuvet Powder | Tiamulin Hydrogen Fumerate | FnF Pharmaceuticals Ltd.
+- 327-0104-077: F-Tilco Vet Solution | Tilmicosin | FnF Pharmaceuticals Ltd.
+- 327-0106-077: Marflox Vet Inj | Marbofloxacin | FnF Pharmaceuticals Ltd.
+- 327-0114-077: Flocol Vet Solution | Florfenicol | FnF Pharmaceuticals Ltd.
+- 327-0115-077: Dancin Vet Injection | Danofloxacin | FnF Pharmaceuticals Ltd.
+- 327-0116-077: Dancin Vet Solution | Danofloxacin | FnF Pharmaceuticals Ltd.
+- 328-0015-077: Enflomed 10 | Enrofloxacin | MedRx Life Science Ltd.
+- 328-0051-077: Tylomed 20 | Tylosin | MedRx Life Science Ltd.
+- 328-0084-062: Carlomed 400 | Calcium Orotate | MedRx Life Science Ltd.
+- 330-0001-034: Custic | Sodium Hydroxide | Global Heavy Chemicals Ltd.
+- 335--023: Meronix IV | Meropenem | Novo Healthcare and Pharma Ltd.
+- 335-0011-034: Non Pareil Seed | Non Pareil Seed | Novo Healthcare and Pharma Ltd.
+- 335-0118-034: Ciprofloxacin Taste Masked | Ciprofloxacin Hydrochloride | Novo Healthcare and Pharma Ltd.
+- 335-0199-045: Xoferon | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Novo Healthcare and Pharma Ltd.
+- 336-0269-077: Gentabac (VET) | Gentamicin | Popular Pharmaceuticals Ltd.
+- 336-0270-077: Becovet Inj (Vet) | Cyanocobalamin + Nicotinamide + Pyridoxine Hydrochloride + Riboflavin + Vitamin B1 | Popular Pharmaceuticals Ltd.
+- 336-0271-077: Megasol Inj (Vet) | Butaphosphan + Cyanocobalamin | Popular Pharmaceuticals Ltd.
+- 336-0284-023: Gemiflox | Gemefloxacin | Popular Pharmaceuticals Ltd.
+- 336-0301-045: Hemofer | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Popular Pharmaceuticals Ltd.
+- 336-0312-058: Celguard | Mycophenolate Mofetil | Popular Pharmaceuticals Ltd.
+- 336-0320-077: Navet | Nitroxynil | Popular Pharmaceuticals Ltd.
+- 336-0334-077: Enrex Vet | Enrofloxacin | Popular Pharmaceuticals Ltd.
+- 336-0342-077: Tylobac Vet | Tylosin | Popular Pharmaceuticals Ltd.
+- 336-0399-077: Cefa-1 Vet | Cephalexin | Popular Pharmaceuticals Ltd.
+- 336-0414-077: Megagard Vet | Tiamulin Hydrogen Fumerate | Popular Pharmaceuticals Ltd.
+- 336-0581-052: Ocustin | Bepotastine Besilate | Popular Pharmaceuticals Ltd.
+- 336-0601-: Fatisol IV | Refined Soyabeen Oil | Popular Pharmaceuticals Ltd.
+- 336-0611-077: Aminovit Plus (Vet) | Calcium Chloride + D-Pantothenol + DL-Methionine + Dextrose + L-Arginine Hcl + L-Cysteine Hcl + L-Histidine Hcl + L-Isolencine + L-Leucine + L-Lysine HCl + L-Phenylalamine + L-Threonine + L-Tryptophane + L-Valine + Magnesium Sulphate + Monosodium Glutamate + Nicotinamide + Potassium Chloride + Pyridoxine + Riboflavin + Sodium Acetate + Thiamine Hydrochloride | Popular Pharmaceuticals Ltd.
+- 336-0612-: Lotenol G | Gatifloxacin + Loteprednol Etabonate | Popular Pharmaceuticals Ltd.
+- 336-0613-: Optafenac TS | Nepafenac | Popular Pharmaceuticals Ltd.
+- 336-0652-077: Tolicox oral  Solution | Toltrazuril | Popular Pharmaceuticals Ltd.
+- 336-0686-071: Topibace Ointment | Retapamulin | Popular Pharmaceuticals Ltd.
+- 336-0690-062: K-Nor Powder for Suspension | Calcium Polystyrene Sulfonate | Popular Pharmaceuticals Ltd.
+- 336-0750-075: Astamax 2 | Astaxanthin | Popular Pharmaceuticals Ltd.
+- 336-0751-075: Astamax 4 | Astaxanthin | Popular Pharmaceuticals Ltd.
+- 336-0754-077: Tilmibac Vet | Tilmicosin | Popular Pharmaceuticals Ltd.
+- 336-0755-077: Meglunix Vet | Flunixin | Popular Pharmaceuticals Ltd.
+- 336-0797-077: Marbac Vet Bolus | Marbofloxacin | Popular Pharmaceuticals Ltd.
+- 336-0798-077: Marbac DS Vet Bolus | Marbofloxacin | Popular Pharmaceuticals Ltd.
+- 336-0824-075: Vonomax -10 | Vonoprazan | Popular Pharmaceuticals Ltd.
+- 336-0825-075: Vonomax -20 | Vonoprazan | Popular Pharmaceuticals Ltd.
+- 337-0102-023: Geloxin | Gemefloxacin | Euro Pharma Ltd.
+- 341--078: Lique - E    200 | Vitamin E | Beacon Pharmaceuticals PLC
+- 341-0057-045: Xenofer | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Beacon Pharmaceuticals PLC
+- 341-0133-: Xoleron | Zoledronic Acid | Beacon Pharmaceuticals PLC
+- 341-0158-023: Gemif | Gemefloxacin | Beacon Pharmaceuticals PLC
+- 341-0237-: Duratocin | Carbetocin | Beacon Pharmaceuticals PLC
+- 341-0241-062: Humphry | Calcium Orotate | Beacon Pharmaceuticals PLC
+- 341-0257-062: Humphry 740 | Calcium Orotate | Beacon Pharmaceuticals PLC
+- 341-0266-: Cytabin 500 | Cytarabine | Beacon Pharmaceuticals PLC
+- 341-0267-: Pemetrex 500 | Pemetrexed | Beacon Pharmaceuticals PLC
+- 341-0268-: Pemetrex | Pemetrexed | Beacon Pharmaceuticals PLC
+- 341-0273-: Linamide 10 | Lenalidomide | Beacon Pharmaceuticals PLC
+- 341-0274-: Linamide 25 | Lenalidomide | Beacon Pharmaceuticals PLC
+- 341-0276-: Paloxi | Palonosetron | Beacon Pharmaceuticals PLC
+- 341-0279-: Daclavir | Daclatasvir | Beacon Pharmaceuticals PLC
+- 341-0280-: Slipaid | Doxepin | Beacon Pharmaceuticals PLC
+- 341-0283-: Tetrazin | Tetrabenazine | Beacon Pharmaceuticals PLC
+- 341-0286-: Arsenor | Apremilast | Beacon Pharmaceuticals PLC
+- 341-0288-: Doxoven 200 | Doxophylline | Beacon Pharmaceuticals PLC
+- 341-0289-: Slipaid 6 | Doxepin | Beacon Pharmaceuticals PLC
+- 341-0327-: Dacarzin | Dacarbazine | Beacon Pharmaceuticals PLC
+- 341-0328-079: Lipofit | Refined Soyabeen Oil | Beacon Pharmaceuticals PLC
+- 341-0435-026: Bexiban 40 | Betrixaban | Beacon Pharmaceuticals PLC
+- 341-0436-026: Bexiban 80 | Betrixaban | Beacon Pharmaceuticals PLC
+- 341-0445-058: MMF 500 | Mycophenolate Mofetil | Beacon Pharmaceuticals PLC
+- 341-0481-045: Renesis 20 | Roxadustat | Beacon Pharmaceuticals PLC
+- 341-0482-045: Renesis 50 | Roxadustat | Beacon Pharmaceuticals PLC
+- 341-0483-045: Renesis 100 | Roxadustat | Beacon Pharmaceuticals PLC
+- 341-0525-010: Erdafinix 3 | Erdafitinib | Beacon Pharmaceuticals PLC
+- 341-0526-010: Erdafinix 4 | Erdafitinib | Beacon Pharmaceuticals PLC
+- 341-0527-010: Erdafinix 5 | Erdafitinib | Beacon Pharmaceuticals PLC
+- 341-0562-075: Vonopa 10 | Vonoprazan | Beacon Pharmaceuticals PLC
+- 341-0563-075: Vonopa 20 | Vonoprazan | Beacon Pharmaceuticals PLC
+- 341-0564-010: Capanix 150 | Capmatibin | Beacon Pharmaceuticals PLC
+- 341-0565-010: Capanix 200 | Capmatibin | Beacon Pharmaceuticals PLC
+- 341-0568-045: Renesis 70 | Roxadustat | Beacon Pharmaceuticals PLC
+- 341-0599-045: Renesis 150 | Roxadustat | Beacon Pharmaceuticals PLC
+- 341-0611-022: Camzoy 2.5 | Mavacamten | Beacon Pharmaceuticals PLC
+- 341-0612-022: Camzoy 5 | Mavacamten | Beacon Pharmaceuticals PLC
+- 341-0613-022: Camzoy 10 | Mavacamten | Beacon Pharmaceuticals PLC
+- 341-0627-015: Sarozar 2 | Saroglitazar | Beacon Pharmaceuticals PLC
+- 342-0021-023: Ceporin DT | Cephalexin | Square Cephalosporins Ltd.
+- 342-0022-023: Ceporin    250 | Cephalexin | Square Cephalosporins Ltd.
+- 342-0023-023: Ceporin    500 | Cephalexin | Square Cephalosporins Ltd.
+- 342-0024-023: Ceporin | Cephalexin | Square Cephalosporins Ltd.
+- 344-0023-: Hyperoxi | Hydrogen Peroxide 50% | Momtaz Pharmaceuticals Ltd.
+- 346-0032-077: Cefgard | Ceftiofur | Guardian Healthcare Ltd.
+- 346-0046-077: Coxistop Vet | Sulphaclozine | Guardian Healthcare Ltd.
+- 346-0057-077: Tyloguard | Tylosin | Guardian Healthcare Ltd.
+- 346-0085-077: Coxguard (Vet) | Toltrazuril | Guardian Healthcare Ltd.
+- 351-0021-001: OVAXA 100 | Niraparib | Jenphar Bangladesh Ltd.
+- 351-0080-023: Gemiquin 320 | Gemefloxacin | Jenphar Bangladesh Ltd.
+- 351-0139-: Daclacee 60 | Daclatasvir | Jenphar Bangladesh Ltd.
+- 351-0141-075: Greenox 4 | Astaxanthin | Jenphar Bangladesh Ltd.
+- 351-0146-: Harvocee | Ledipasvir + Sofosbuvir | Jenphar Bangladesh Ltd.
+- 351-0159-075: Greenox 2 | Astaxanthin | Jenphar Bangladesh Ltd.
+- 351-0248-012: Avatrom 20 | Avatrombopag | Jenphar Bangladesh Ltd.
+- 352-0145-: Adarbi 40 | Azilsartan Medoxomil | NIPRO JMI Pharma Limited
+- 352-0153-: Doxiva 200 | Doxophylline | NIPRO JMI Pharma Limited
+- 352-0154-: Adarbi 80 | Azilsartan Medoxomil | NIPRO JMI Pharma Limited
+- 352-0215-062: Caltic | Calcium Orotate | NIPRO JMI Pharma Limited
+- 352-0249-075: Unigerd 10 | Vonoprazan | NIPRO JMI Pharma Limited
+- 352-0250-075: Unigerd 20 | Vonoprazan | NIPRO JMI Pharma Limited
+- 353-0008-077: Oxynil | Nitroxynil | Techno Drugs Ltd., Gazipur
+- 353-0040-077: Pronacillin (Vet) | Benzyl Penicillin + Procaine Penicillin | Techno Drugs Ltd., Gazipur
+- 353-0041-077: Amoxyvet-30 Powder (Vet) | Amoxicillin | Techno Drugs Ltd., Gazipur
+- 353-0042-077: Amoxyvet Injection (Vet) | Amoxicillin | Techno Drugs Ltd., Gazipur
+- 353-0060-077: Prostenol Inj. (Vet) | Cloprostenol | Techno Drugs Ltd., Gazipur
+- 353-0063-077: Dexavet Inj. (Vet) | Dexamethasone Sodium Phosphate | Techno Drugs Ltd., Gazipur
+- 353-0065-: Meropen 250 | Meropenem | Renata Limited, Gazipur
+- 353-0080-077: Ceftiren-0.5 gm Inj (Vet) | Ceftiofur | Renata Limited, Gazipur
+- 353-0081-077: Ceftiren-1 gm Injection (Vet) | Ceftiofur | Renata Limited, Gazipur
+- 353-0087-077: Cefixon 500 IV Inj (Vet) | Ceftriaxone | Techno Drugs Ltd., Gazipur
+- 353-0088-077: Cefixon 1 gm IV Inj (Vet) | Ceftriaxone | Techno Drugs Ltd., Gazipur
+- 353-0089-077: Cefixon 2 gm IV Inj (Vet) | Ceftriaxone | Techno Drugs Ltd., Gazipur
+- 353-0128-077: Xfur Injection | Ceftiofur | Techno Drugs Ltd., Gazipur
+- 353-0129-077: Xfur Injection | Ceftiofur | Techno Drugs Ltd., Gazipur
+- 353-0130-077: Cefavet Powder | Cephalexin | Techno Drugs Ltd., Gazipur
+- 353-0140-023: Alsporin | Cephalexin | Renata Limited, Gazipur
+- 353-0141-023: Alsporin | Cephalexin | Renata Limited, Gazipur
+- 353-0200-077: Xfur Injection (Vet) | Ceftiofur | Techno Drugs Ltd., Gazipur
+- 353-0201-077: Renamox 1 (Vet) | Amoxicillin | Renata Limited, Gazipur
+- 353-0202-077: Renamox-1.5 (Vet) | Amoxicillin | Renata Limited, Gazipur
+- 353-0203-077: Renamox-2 (Vet) | Amoxicillin | Renata Limited, Gazipur
+- 360-0064-023: Geoflox | Gemefloxacin | Sharif Pharmaceuticals Ltd.
+- 360-0197-045: Exiron IV | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Sharif Pharmaceuticals Ltd.
+- 362-0075-052: Bepogen | Bepotastine Besilate | General Pharmaceuticals Ltd, Unit-2
+- 362-0091-: Loteflam | Loteprednol Etabonate | General Pharmaceuticals Ltd, Unit-2
+- 362-0100-: Pentazo IM/IV/SC | Pentazocine | General Pharmaceuticals Ltd, Unit-2
+- 363-0016-: Antivenom Injection | Snake Venom Antiserum | Incepta Pharmaceuticals Ltd., Vaccine Division
+- 363-0019-: Rubavax-M | Measles And Rubella Vaccine | Incepta Pharmaceuticals Ltd., Vaccine Division
+- 363-0020-: Protet-IG | Human Tetanus Immunoglobulin | Incepta Pharmaceuticals Ltd., Vaccine Division
+- 363-0021-: Vaxitet Vaccine 5 ml | Adsorbed Tetanus Vaccine | Incepta Pharmaceuticals Ltd., Vaccine Division
+- 365-0046-045: Ferocare | Iron Sucrose (Iron (Iii) Hydroxide Sucrose Complex) | Veritas Pharmaceuticals Ltd.
+- 366-0018-077: Enoxin Vet | Enrofloxacin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0021-077: Tiavet Vet | Tiamulin Hydrogen Fumerate | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0025-077: Tylorest Vet | Tylosin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0037-: Intamycin Vet | Gentamicin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0047-077: Toltacox Vet | Toltrazuril | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0049-: Duozol DS Vet | Levamisole + Triclabendazole | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0105-077: Avitil Vet | Tilmicosin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0108-075: AztaCap Soft Capsule | Astaxanthin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0151-077: ImiCarb-Vet Injection (10 ml) | Imidocarb dipropionate | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0153-071: Crisaderm | Crisaborole | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0170-071: Retapex | Retapamulin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0210-077: ColiFlor Vet | Florfenicol | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0295-071: Qupet Cream | Ozenoxacin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0322-077: Ultibac Vet | Marbofloxacin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0324-005: Rovanox Injection | Ropivacaine Hydrochloride | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0331-077: Ultibac-Vet Bolus | Marbofloxacin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 366-0347-077: Ultibac-Vet Injection | Marbofloxacin | Incepta Pharmaceuticals Ltd. (Dhamrai Unit)
+- 367-0027-077: Tilfos Oral Solution | Tilmicosin | Advent Pharma Ltd.
+- 367-0038-077: Adzuril Liquid | Toltrazuril | Advent Pharma Ltd.
+- 367-0039-077: Flor Super Oral Solution | Florfenicol | Advent Pharma Ltd.
+- 370-0001-041: Blood Tubing Set Hemodialysis | Blood Tubing Set For Hemodialysis | NIPRO JMI Company Ltd.
+- 372-0058-062: Calbostar 400 | Calcium Orotate | Square Formulations Ltd.
+- 372-0059-062: Calbostar 740 | Calcium Orotate | Square Formulations Ltd.
+- 375-0001-077: Remegest Powder (Vet) | Ammonium Bicarbonate + Gentian + Ginger + Nux vomica + Sodium Bicarbonate | Bengal Remedies Ltd.
+- 375-0002-077: Relaben Bolus (Vet) | Albendazole | Bengal Remedies Ltd.
+- 375-0003-077: Refenda Bolus (Vet) | Fenbendazole | Bengal Remedies Ltd.
+- 375-0004-077: Benaquin Oral Liquid (Vet) | Flumequine | Bengal Remedies Ltd.
+- 375-0005-077: Remsal Plus Bolus (Vet) | Streptomycin + Sulfadiazine + Sulfadimidine + Sulfapyridine | Bengal Remedies Ltd.
+- 375-0006-077: Remecox (Vet) | Amprolium + Sulfaquinoxaline Sodium + Vitamin K | Bengal Remedies Ltd.
+- 375-0007-077: Benaflox N (Vet) | Norfloxacine | Bengal Remedies Ltd.
+- 375-0008-077: Remeflox C (Vet) | Ciprofloxacin | Bengal Remedies Ltd.
+- 375-0009-077: Tclovet (Vet) | Oxyclozanide + Tetramisole Hydrochloride | Bengal Remedies Ltd.
+- 375-0010-077: Remotet DS (Vet) | Oxytetracycline | Bengal Remedies Ltd.
+- 375-0011-077: Remotet (Vet) | Oxytetracycline | Bengal Remedies Ltd.
+- 375-0012-077: Remetrim (Vet) | Sulphamethoxazole + Trimethoprim | Bengal Remedies Ltd.
+- 375-0013-077: Enrosol (Vet) | Enrofloxacin | Bengal Remedies Ltd.
+- 375-0014-077: Remevit ADE (Vet) | Vitamin A + Vitamin D3 + Vitamin E | Bengal Remedies Ltd.
+- 375-0015-077: Benasol (Vet) | Ciprofloxacin | Bengal Remedies Ltd.
+- 375-0016-077: Levatrim (Vet) | Levamisole + Triclabendazole | Bengal Remedies Ltd.
+- 375-0017-077: Feramin (Vet) | Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1) | Bengal Remedies Ltd.
+- 375-0018-077: Remeneo (Vet) | Neomycin Sulphate | Bengal Remedies Ltd.
+- 375-0020-077: Bentedox (Vet) | Doxycycline Hydrochloride + Tylosin Tartrate | Bengal Remedies Ltd.
+- 375-0021-077: Remedy (Vet) | Paracetamol | Bengal Remedies Ltd.
+- 375-0022-077: Remenid (Vet) | Metronidazole | Bengal Remedies Ltd.
+- 375-0023-077: Camadex (Vet) | Calcium Gluconate + Dextrose + Magnesium Hypophosphite | Bengal Remedies Ltd.
+- 375-0024-077: Remedex (Vet) | Dexamethasone | Bengal Remedies Ltd.
+- 375-0025-077: Gonarelin (Vet) | Gonadorelin | Bengal Remedies Ltd.
+- 375-0026-077: Remexon (Vet) 1 gm IM | Ceftriaxone | Bengal Remedies Ltd.
+- 375-0027-077: Remexon (Vet) 2 gm IM | Ceftriaxone | Bengal Remedies Ltd.
+- 375-0028-077: Procaben (Vet) | Benzyl Penicillin + Procaine Penicillin | Bengal Remedies Ltd.
+- 375-0029-077: Remeflox C (Vet) | Ciprofloxacin | Bengal Remedies Ltd.
+- 375-0030-077: Bencillin (Vet) | Amoxicillin | Bengal Remedies Ltd.
+- 375-0031-077: Intermectin (Vet) | Ivermectin | Bengal Remedies Ltd.
+- 375-0032-077: Regenta 10% (Vet) | Gentamicin | Bengal Remedies Ltd.
+- 375-0033-077: Regenta 5% (Vet) | Gentamicin | Bengal Remedies Ltd.
+- 375-0034-077: Bentronil (Vet) | Nitroxynil | Bengal Remedies Ltd.
+- 375-0037-077: Remevit ADE (Vet) | Vitamin A + Vitamin D3 + Vitamin E | Bengal Remedies Ltd.
+- 375-0038-077: Remevit Fort (Vet) | Calcium d-Pantothenate + DL-Methionine + Inositol + Nicotinamide + Vitamin B1 + Vitamin B12 + Vitamin B2 + Vitamin B6 | Bengal Remedies Ltd.
+- 375-0039-077: Remefos Plus (Vet) | Cyanocobalamin + Toldimfos Sodium | Bengal Remedies Ltd.
+- 375-0040-077: Flunixin (Vet) | Flunixin | Bengal Remedies Ltd.
+- 375-0041-077: Remeprost (Vet) | Cloprostenol | Bengal Remedies Ltd.
+- 375-0043-077: Phenbrox (Vet) | Bromhexine Hydrochloride + Phenylbutazone | Bengal Remedies Ltd.
+- 375-0044-077: Benagard (Vet) | Tiamulin Hydrogen Fumerate | Bengal Remedies Ltd.
+- 375-0045-077: Remeflox C (Vet) | Ciprofloxacin | Bengal Remedies Ltd.
+- 375-0046-077: Bentil (Vet) | Tilmicosin | Bengal Remedies Ltd.
+- 375-0047-077: Remefos (Vet) | Toldimfos Sodium | Bengal Remedies Ltd.
+- 375-0048-077: BENHISTA (VET) | Pheniramine Maleate | Bengal Remedies Ltd.
+- 377-0010-077: NEW PROVITILLC 25% VET | Tilmicosin | Newtec Pharmaceuticals Ltd.
+- 377-0014-077: NEW AMPROTECT 20% VET | Amprolium | Newtec Pharmaceuticals Ltd.
+- 377-0016-077: COCCITEC VET POWDER | Sulfaclozine | Newtec Pharmaceuticals Ltd.
+- 377-0030-077: Newmulin 45% Vet | Tiamulin Hydrogen Fumerate | Newtec Pharmaceuticals Ltd.
+- 377-0031-077: Tylotec 20% Vet | Tylosin | Newtec Pharmaceuticals Ltd.
+- 377-0034-077: Marvet Bolus | Marbofloxacin | Newtec Pharmaceuticals Ltd.
+- 377-0036-077: Coccilock Vet | Toltrazuril | Newtec Pharmaceuticals Ltd.
+- 377-0039-077: Flor Vet | Florfenicol | Newtec Pharmaceuticals Ltd.
+- 378-0007-023: Aristocef 250 | Cephalexin | Aristopharma Limited, Gazipur
+- 378-0008-023: Aristocef 500 | Cephalexin | Aristopharma Limited, Gazipur
+- 378-0009-023: Aristocef | Cephalexin | Aristopharma Limited, Gazipur
+- 378-0110-052: Bepotas Ophthalmic Solution | Bepotastine Besilate | Aristopharma Limited, Gazipur
+- 383-0001-: Ethylene Oxide 20%+Carbon Di | Carbon Di Oxide + Ethylene Oxide | JMI Industrial Gas Ltd.
+- 383-0002-: Ethylene Oxide 30% + Carbon Di | Carbon Di Oxide + Ethylene Oxide | JMI Industrial Gas Ltd.
+- 383-0003-: Ethylene Oxide 70% + Carbon Di | Carbon Di Oxide + Ethylene Oxide | JMI Industrial Gas Ltd.
+- 384-0001-041: Getwell 3 ml Disposable Syring | Disposable Syringe | Get Well Limited
+- 384-0002-041: Getwell 5 ml Disposable Syring | Disposable Syringe | Get Well Limited
+- 384-0003-041: Getwell 10ml Disposible Syring | Disposable Syringe | Get Well Limited
+- 384-0004-041: Getwell 20 ml Disposable Syrin | Disposable Syringe | Get Well Limited
+- 387-0001-077: Neoxel 50% Powder (Vet) | Neomycin Sulphate | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0002-077: Tialin 45% Powder (Vet) | Tiamulin Hydrogen Fumerate | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0003-077: Tylosef 20% Powder (Vet) | Tylosin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0004-077: Eskamycin 20% Powder (Vet) | Oxytetracycline | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0007-077: Eskanex 30% Powder (Vet) | Levamisole | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0008-077: Amprol 20% | Amprolium | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0010-077: Eskapar 100% Powder (Vet) | Piperazine | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0011-077: Digimax Powder (Vet) | Amonium Bicarbonate + Gelatin + Ginger + Nux vomica + Sodium Bicarbonate | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0012-077: Eska-CTC Powder (Vet) | Chlortetracycline Hydrochloride | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0037-077: Eskamox 300 (Vet) Powder | Amoxicillin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0062-077: Maxtor (Vet) | Chlortetracycline Hydrochloride | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0085-077: Valotil Vet | Tylvalosin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0086-077: Marbo Vet Bolus | Marbofloxacin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0091-077: Triclazol Bolus (Vet) | Levamisole + Triclabendazole | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0092-077: Rexon Bolus (Vet) | Choline + Cobalt + Cyanocobalamin + Ferrous Sulphate + Vitamin B1 | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0098-077: Ciproflox (Vet) Bolus | Ciprofloxacin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0099-077: Qtills Vet Oral Solution | Tilmicosin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0102-077: Enroflox 10% | Enrofloxacin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0107-077: Novoflor Vet Oral solution | Florfenicol | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0112-077: DFN Vet Oral Solution | Danofloxacin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0119-077: Marbo DS Vet Bolus | Marbofloxacin | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0120-077: Amprol L Oral Solution | Amprolium | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 387-0130-077: Dmeria Vet | Diclazuril | Eskayef Pharmaceuticals Ltd., Narayanganj
+- 394-0003-034: Sitagliptin Phosphate Monohydr | Sitagliptin Phosphate Monohydrate | Incepta Pharmaceuticals Ltd., Chemical Division
+- 398-0011-077: Meqdaz Bolus (Vet) | Metronidazole | Adova Pharmaceuticals Ltd.
+- 398-0018-077: AdovaEnro (Vet) | Enrofloxacin | Adova Pharmaceuticals Ltd.
+- 398-0020-077: AdCflox (Vet) | Ciprofloxacin | Adova Pharmaceuticals Ltd.
+- 398-0022-077: AdCflox (Vet) | Ciprofloxacin | Adova Pharmaceuticals Ltd.
+- 398-0023-077: AdLeflox (Vet) Powder | Levofloxacin | Adova Pharmaceuticals Ltd.
+- 398-0027-077: Adoxter (Vet) | Oxytetracycline | Adova Pharmaceuticals Ltd.
+- 398-0030-077: AToltra (Vet) | Toltrazuril | Adova Pharmaceuticals Ltd.
+- 398-0032-077: AdNeocin (Vet) | Neomycin Sulphate | Adova Pharmaceuticals Ltd.
+- 398-0033-077: AdMarbo (Vet) | Marbofloxacin | Adova Pharmaceuticals Ltd.
+- 398-0034-077: Gentava (Vet) | Gentamicin | Adova Pharmaceuticals Ltd.
+- 398-0035-077: AdLinco (Vet) | Lincomycin | Adova Pharmaceuticals Ltd.
+- 398-0036-077: Shinol WSP (Vet) | Allopurinol | Shinil Pharma Limited
+- 398-0037-077: Shifen Inj (Vet) | Tolfenamic Acid | Shinil Pharma Limited
+- 398-0038-077: LS WSP (Vet) | Levamisole | Shinil Pharma Limited
+- 398-0039-077: Simar Bolus (Vet) | Marbofloxacin | Shinil Pharma Limited
+- 398-0040-077: Shiflu Inj (Vet) | Flunixin | Shinil Pharma Limited
+- 398-0052-077: Bio-Kill Solution (Vet) | Benzalkonium Chloride | Shinil Pharma Limited
+- 398-0053-077: Simar DS Bolus (Vet) | Marbofloxacin | Shinil Pharma Limited
+- 398-0054-077: S-Sulpha Bolus (Vet) | Sulphadiazine + Sulphadimidine + Sulphapyridine | Shinil Pharma Limited
+- 398-0055-077: Best-N Powder (Vet) | Bromhexine + Erythromycin + Neomycin + Sulfadimidine + Trimethoprim | Shinil Pharma Limited
+- 398-0057-077: Shitamol Powder (Vet) | Paracetamol | Shinil Pharma Limited
+- 398-0058-077: Bloat Clean Suspension (Vet) | Simethicone | Shinil Pharma Limited
+- 398-0059-077: SI AD3E Injection (Vet) | Vitamin A + Vitamin D3 + Vitamin E | Shinil Pharma Limited
+- 398-0060-077: B-Mix Injection (Vet) | Cobalt Gluconate + Copper Gluconate + Cyanocobalamin + D-Pantothenol + Ferric Ammonium Citrate + Nicotinamide + Pyridoxine Hydrochloride + Riboflavine-5-Phosphate + Vitamin B1 | Shinil Pharma Limited
+- 398-0063-077: Shifen Injection (Vet) | Tolfenamic Acid | Shinil Pharma Limited
+- 398-0065-077: D-Cox Solution Vet | Diclazuril | Shinil Pharma Limited
+- 398-0070-077: Shiflu Injection | Flunixin | Shinil Pharma Limited
+- 398-0071-077: TilSol Solution Vet | Tilmicosin | Shinil Pharma Limited
+- 398-0073-077: Vermishin Inj.(Vet) | Ivermectin | Shinil Pharma Limited
+- 400-0226-062: Caldil-OT | Calcium Orotate | Drug International Ltd., Gopalpur
+- 400-0355-023: Gelcin | Gemefloxacin | Drug International Ltd., Gopalpur
+- 400-0552-075: Venocid- 10 | Vonoprazan | Drug International Ltd., Gopalpur
+- 400-0553-075: Venocid 20 | Vonoprazan | Drug International Ltd., Gopalpur
+- 400-0563-015: Omarol-12.5 | Omarigliptin | Drug International Ltd., Gopalpur
+- 400-0564-015: Omarol-25 | Omarigliptin | Drug International Ltd., Gopalpur
+- 404-0001-077: V-Moxcef Powder (Vet) | Amoxicillin | Vision Drugs Limited (Veterinary)
+- 404-0002-077: Neomicef Powder (Vet) | Neomycin Sulphate | Vision Drugs Limited (Veterinary)
+- 404-0003-077: CPL Liquid (Vet) | Ciprofloxacin | Vision Drugs Limited (Veterinary)
+- 404-0004-077: TMC Liquid (Vet) | Tilmicosin | Vision Drugs Limited (Veterinary)
+- 404-0006-077: CPL Bolus (Vet) | Ciprofloxacin | Vision Drugs Limited (Veterinary)
+- 404-0007-077: IPC Bolus | Albendazole | Vision Drugs Limited (Veterinary)
+- 404-0008-077: Vision OTC Bolus (VET) | Oxytetracycline | Vision Drugs Limited (Veterinary)
+- 404-0009-077: V-Dx Bolus (Vet) | Levamisole + Triclabendazole | Vision Drugs Limited (Veterinary)
+- 404-0010-077: Leride Bolus (Vet) | Levamisole | Vision Drugs Limited (Veterinary)
+- 404-0011-077: Coxidia Liquid (Vet) | Toltrazuril | Vision Drugs Limited (Veterinary)
+- 404-0012-077: Vision OTC Powder | Oxytetracycline | Vision Drugs Limited (Veterinary)
+- 404-0013-077: Gentasafe Powder | Gentamicin | Vision Drugs Limited (Veterinary)
+- 404-0014-077: VP Bolus | Promethazine Hydrochloride | Vision Drugs Limited (Veterinary)
+- 404-0015-077: Toldem Bolus | Toldimfos Sodium | Vision Drugs Limited (Veterinary)
+- 404-0062-023: Facticin | Gemefloxacin | Square Lifesciences Limited, Pabna
+- 405-0002-077: Stream (Vet) Solution | Sulphadiazine + Trimethoprim | Leader Pharmaceuticals Limited
+- 405-0003-077: LFC (Vet) | Ciprofloxacin | Leader Pharmaceuticals Limited
+- 405-0004-077: MC-Flox (Vet) | Marbofloxacin | Leader Pharmaceuticals Limited
+- 405-0005-077: OT-Cycline (Vet) | Oxytetracycline | Leader Pharmaceuticals Limited
+- 405-0006-077: LTSIN (Vet) | Tylosin | Leader Pharmaceuticals Limited
+- 405-0007-077: Hempro (Vet) | Amprolium + Sulfaquinoxaline Sodium + Vitamin K | Leader Pharmaceuticals Limited
+- 405-0008-077: Stream (Vet) | Sulphadiazine + Trimethoprim | Leader Pharmaceuticals Limited
+- 405-0009-077: Tri-S (Vet) | Sulphadiazine + Sulphadimidine + Sulphapyridine | Leader Pharmaceuticals Limited
+- 405-0010-077: Lidasal (Vet) | Levamisole | Leader Pharmaceuticals Limited
+- 405-0011-077: Hostin (Vet) | Promethazine Hydrochloride | Leader Pharmaceuticals Limited
+- 405-0012-077: MT-2 (Vet) | Metronidazole | Leader Pharmaceuticals Limited
+- 405-0013-077: Peraset (Vet) | Paracetamol | Leader Pharmaceuticals Limited
+- 405-0014-077: LFC-20 (Vet) Powder | Ciprofloxacin | Leader Pharmaceuticals Limited
+- 406-0001-034: Empty Hard Gelatin Capsule She | Empty Hard Gelatin Capsule | Zhaofeng Gelating Limited
+- 412-0001-077: Ciprovion Bolus | Ciprofloxacin | Vion Pharmaceuticals (Veterinary)
+- 412-0002-077: Vionzole Bolus | Albendazole | Vion Pharmaceuticals (Veterinary)
+- 412-0003-077: Oxyvion Bolus | Oxytetracycline | Vion Pharmaceuticals (Veterinary)
+- 412-0004-077: Levavion Bolus | Levamisole + Triclabendazole | Vion Pharmaceuticals (Veterinary)
+- 412-0005-077: Zinvion Vet Bolus | Zinc | Vion Pharmaceuticals (Veterinary)
+- 412-0006-077: Antivion-Vet Bolus | Oxytetracycline | Vion Pharmaceuticals (Veterinary)
+- 412-0007-077: Amvion-Vet Powder | Amoxicillin | Vion Pharmaceuticals (Veterinary)
+- 412-0008-077: Neovion-Vet Powder | Neomycin Sulphate | Vion Pharmaceuticals (Veterinary)
+- 412-0009-077: Paravion-Vet Powder | Paracetamol | Vion Pharmaceuticals (Veterinary)
+- 412-0010-077: Ciprovion-Vet Oral Solution | Ciprofloxacin | Vion Pharmaceuticals (Veterinary)
+- 412-0011-077: Genvion-Vet Powder | Gentamicin | Vion Pharmaceuticals (Veterinary)
+- 412-0012-077: Tolvion-Vet Oral Solution | Toltrazuril | Vion Pharmaceuticals (Veterinary)
+- 412-0013-077: Metrovion | Metronidazole | Vion Pharmaceuticals (Veterinary)
+- 412-0014-077: Viontil Vet Oral Solution | Tilmicosin | Vion Pharmaceuticals (Veterinary)
+- 412-0015-077: Lemisol DS Vet Bolus | Levamisole | Vion Pharmaceuticals (Veterinary)
+- 412-0016-077: Lemisol Vet Powder | Levamisole | Vion Pharmaceuticals (Veterinary)
+- 412-0017-077: Sulvion Vet Oral Suspension | Sulphadiazine + Trimethoprim | Vion Pharmaceuticals (Veterinary)
+- 412-0018-077: Zincvion Vet Oral Solution | Zinc Sulphate Monohydrate | Vion Pharmaceuticals (Veterinary)
+- 412-0019-077: Tylovion Vet | Tylosin | Vion Pharmaceuticals (Veterinary)
+- 412-0020-077: Viondox Vet | Doxycycline | Vion Pharmaceuticals (Veterinary)
+- 412-0021-077: Nigovion Vet | Trichlorfon | Vion Pharmaceuticals (Veterinary)
+- 420-0023-034: Empty Heard Gelatin Cap Size-0 | Empty Hard Gelatin Capsule | JR Pharmaceuticals Ltd.
+- 420-0024-034: Empty Hard Gelatin Cap Size-2 | Empty Hard Gelatin Capsule | JR Pharmaceuticals Ltd.
+- 427-0001-034: Boric Acid BP | Boric Acid | Pristine Chem Limited
+- 5-0086-078: Chemo C | Vitamin C | Chemist Laboratories Ltd.
+- 593-0347-077: Tylotar | Tylosin | Advanced Chemical Industries Limited
+- 593-0348-077: G-Enro | Enrofloxacin | Advanced Chemical Industries Limited
+- 593-0998-077: Hozom DS (Vet) | Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1) | Advanced Chemical Industries Limited
+- 593-0999-077: Mycogard Vet Oral Powder | Tiamulin Hydrogen Fumerate | Advanced Chemical Industries Limited
+- 593-1025-062: Rotacal | Calcium Orotate | Advanced Chemical Industries Limited
+- BIS-0329-052: Betaxol    0.5% | Betaxolol | Aristopharma Limited
+- N-0388-044: Windel    2 | Salbutamol | Incepta Pharmaceuticals Ltd.
+
+## Duplicate DAR conflicts
+
+- 002-0140-039: Medrogest / Medroxyprogesterone Acetate / 150 mg/ml / Renata Limited; Regumen / Ethinylestradiol + Lynestrenol / 50 mcg + 2.5 mg / Renata Limited
+- 002-0157-077: Helmex Vet / Albendazole / 600 mg / Renata Limited; Deminth / Morantel / 446 mg / Renata Limited
+- 002-0158-023: Bactipront / Sulphamethoxazole + Trimethoprim / 800 mg + 160 mg / Renata Limited; Streptopen / Streptomycin / 1 gm/vial / Renata Limited
+- 002-0214-078: Enex E   400 / Vitamin E / 400 mg / Renata Limited; E-Gel DS / Vitamin E / 400 mg / Renata Limited
+- 002-0229-077: Vitaphos / Toldimfos Sodium / 2 gm / Renata Limited; Stomavet Vet / Ammonium Bicarbonate + Gentian + Ginger + Nux vomica + Sodium Bicarbonate / 25 gm + 1.5 gm + 1.5 gm + 7 gm + 65 gm/100 gm / Renata Limited
+- 002-0230-077: Tremacid / Oxyclozanide / 1 gm / Renata Limited; Catophos  Vet / Butaphosphan + Cyanocobalamin / 10 gm + 5 mg/100 ml / Renata Limited
+- 002-0586-001: Epidron / Ephedrine Hydrochloride / 15 mg/3 ml / Renata Limited; Epidron / Ephedrine Hydrochloride / 25 mg/5 ml / Renata Limited
+- 005-0619-077: Acimec 1% / Ivermectin / 1 gm/100 gm / Advanced Chemical Industries Limited; Acimec / Ivermectin / 1 gm/100 gm / Advanced Chemical Industries Limited
+- 009-0117-007: Epazel / Aluminium Oxide + Magnesium Hydroxide / 175 mg + 225 mg/5 ml / Edruc Ltd.; Epazel / Aluminium Hydroxide + Magnesium Hydroxide / 250 mg + 400 mg / Edruc Ltd.
+- 012-0226-023: Benzapen    12 Lac / Benzathine Penicillin / 12 Lac Unit/vial / Square Pharmaceuticals PLC, Pabna; Benzapen    6 Lac / Benzathine Penicillin / 6 Lac Unit/vial / Square Pharmaceuticals PLC, Pabna
+- 012-0611-073: Orogel / Benzocaine / 200 mg / Square Pharmaceuticals PLC, Pabna; Orogel / Benzocaine / 20 gm/100 gm / Square Pharmaceuticals PLC, Pabna
+- 012-0631-050: Antazol   PLUS / Sodium Cromoglycate + Xylometazoline Hydrochloride / 2 gm + 25 mg/100 ml / Square Pharmaceuticals PLC, Pabna; Antazol Plus Metered Dose / Sodium Cromoglycate + Xylometazoline Hydrochloride / 2.6 mg + 32.5 mg/100 ml / Square Pharmaceuticals PLC, Pabna
+- 012-0674-045: Cif Z TR / Ferrous Sulphate + Folic Acid + Zinc / 150 mg + 500 mcg + 22.5 mg / Square Pharmaceuticals PLC, Pabna; Zif-CI  TR / Ferrous Sulphate + Folic Acid + Zinc / 150 mg + 500 mcg + 22.5 mg / Square Pharmaceuticals PLC, Pabna
+- 015--018: Promactil / Chlorpromazine Hydrochloride / 50 mg/2 ml / G. A. Company Ltd.; Promactil / Chlorpromazine Hydrochloride / 25 mg/5 ml / G. A. Company Ltd.; Unidon    10 / Domperidone / 10 mg / G. A. Company Ltd.
+- 015--052: Opthohomatropine    1% / Homatropine Hydrobromide / 1 gm/100 ml / G. A. Company Ltd.; Miocarpine    1% / Pilocarpine Hydrochloride / 1 % / G. A. Company Ltd.; Miocarpine    2% / Pilocarpine Hydrochloride / 2 % / G. A. Company Ltd.
+- 015-0185-021: Promergan / Promethazine Hydrochloride / 50 mg/2 ml / G. A. Company Ltd.; Promargan / Promethazine Hydrochloride / 5 mg/5 ml / G. A. Company Ltd.
+- 015-0422-071: Methovate R / Betamethasone + Lidocaine Hydrochloride + Phenylephrine Hydrochloride / 50 mg + 2.5 gm + 100 mg/100 gm / G. A. Company Ltd.; Methovate / Betamethasone / 100 mg/100 gm / G. A. Company Ltd.
+- 015-0471-071: F Beta / Betamethasone / 100 mg/100 gm / G. A. Company Ltd.; Fucort / Betamethasone + Fusidic Acid / 100 mg + 2 gm/100 gm / G. A. Company Ltd.
+- 015-0502-023: Fcx / Flucloxacillin / 125 mg/5 ml / G. A. Company Ltd.; Oflin / Ofloxacin / 3 mg/ml / G. A. Company Ltd.
+- 015-0504-023: Zecef / Cephradine / 125 mg/1.25 ml / G. A. Company Ltd.; G Fix / Cefixime / 100 mg/5 ml / G. A. Company Ltd.
+- 022-0039-023: Polycillin    250 / Ampicillin / 250 mg / National Laboratories Ltd.; Trimox / Sulphamethoxazole + Trimethoprim / 200 mg + 40 mg/5 ml / National Laboratories Ltd.
+- 022-0059-023: Erocin / Erythromycin / 125 mg/5 ml / National Laboratories Ltd.; Erocin  DS / Erythromycin / 250 mg/5 ml / National Laboratories Ltd.
+- 025-0048-079: Water For Injection / Water For Injection / 1 ml / Opsonin Pharma Limited; Water For Injection / Water For Injection / 20 ml / Opsonin Pharma Limited
+- 025-0062-023: Keflin    250 / Cephalexin / 250 mg / Opsonin Pharma Limited; Ciprox   DS / Ciprofloxacin / 250 mg/5 ml / Opsonin Pharma Limited
+- 025-0241-018: Anset 4 ODT / Ondansetron / 4 mg / Opsonin Pharma Limited; Anset 5 mg / Ondansetron / 4 mg / Opsonin Pharma Limited
+- 025-0349-023: Sefur / Cefuroxime / 125 mg/5 ml / Opsonin Pharma Limited; Adroxil / Cefadroxil / 250 mg/5 ml / Opsonin Pharma Limited
+- 025-0478-077: Vetomycin LA / Oxytetracycline / 20 gm/100 ml / Opsonin Pharma Limited; Vetomycin LA / Oxytetracycline / 200 mg/ml / Opsonin Pharma Limited
+- 025-0878-052: Torcin 0.3% / Tobramycin / 3 mg/ml / Opsonin Pharma Limited; Xolamid 1% / Brinzolamide / 10 mg/ml / Opsonin Pharma Limited
+- 025-1528-071: Betson -CG CREAM / Betamethasone / 100 mg/100 gm / Opsonin Pharma Limited; Bestson-CG CREAM / Betamethasone + Clotrimazole + Gentamicin / 50 mg + 1 gm + 100 mg/100 gm / Opsonin Pharma Limited
+- 025-1529-071: Betson- N / Betamethasone / 100 mg/100 gm / Opsonin Pharma Limited; Betson -N / Betamethasone + Neomycin Sulphate / 100 mg + 500 mg/100 gm / Opsonin Pharma Limited
+- 028-0151-071: Dermidex / Fluocinolone Acetonide / 25 mg/100 gm / Amico Laboratories Ltd.; Flupion    0.05% / Fluticasone Propionate / 50 mg/100 gm / Amico Laboratories Ltd.
+- 031-0031-023: Indomox    250 / Amoxicillin / 250 mg / Indo-Bangla Pharmaceuticals Ltd.; Orgamox    250 / Amoxicillin / 250 mg / Novatek Pharmaceuticals Ltd.
+- 031-0037-023: Orgaxim    200 / Cefixime / 200 mg / Novatek Pharmaceuticals Ltd.; Orgaxim / Cefixime / 100 mg / Novatek Pharmaceuticals Ltd.
+- 036-0415-078: Nutrum   GOLD / Ascorbic Acid + Biotin + Boron + Calcium + Chromium + Copper + Cyanocobalamin + Elemental Iron + Folic Acid + Iodine + Lutein + Magnesium + Manganese + Molybdenum + Niacin + Nickel + Pantothenic acid + Phosphorous + Pottassium + Pyridoxine Hydrochloride + Riboflavin + Selenium + Silicon + Tin + Vanadium + Vitamin A + Vitamin B1 + Vitamin D3 + Vitamin E + Vitamin K + Zinc / 60 mg + 30 mcg + 150 mcg + 162 mg + 120 mcg + 2 mg + 6 mcg + 18 mg + 400 mcg + 150 mcg + 250 mcg + 100 mg + 2 mg + 75 mcg + 20 mg + 5 mcg + 10 mg + 109 mg + 80 mg + 2 mg + 1.7 mg + 20 mcg + 2 mg + 10 mcg + 10 mcg + 5000 IU + 1.5 mg + 400 IU + 30 IU + 25 mcg + 15 mg / The ACME Laboratories Ltd.; TPC / Cyanocobalamin + Pyridoxine Hydrochloride + Vitamin B1 / 200 mcg + 200 mg + 100 mg / The ACME Laboratories Ltd.
+- 036-0534-078: Z-Plex / Nicotinamide + Pyridoxine Hydrochloride + Riboflavin + Vitamin B1 + Zinc / 20 mg + 2 mg + 2 mg + 5 mg + 10 mg/5 ml / The ACME Laboratories Ltd.; Z-Plex / Niacinamide + Pyridoxine Hydrochloride + Riboflavin + Thiamine Hydrochloride + Zinc / 400 mg + 40 mg + 40 mg + 100 mg + 200 mg/100 ml / The ACME Laboratories Ltd.
+- 042-0044-071: Clotrizole / Clotrimazole / 10 mg/gm / Reman Drug Laboratories Ltd.; Betason N / Betamethasone + Neomycin Sulphate / 100 mg + 500 mg/100 gm / Reman Drug Laboratories Ltd.
+- 047-0050-023: Reocin K   250 / Phenoxymethyl Penicillin / 250 mg / Rephco Pharmaceuticals Ltd.; Pronol    10 / Propranolol Hydrochloride / 40 mg / Rephco Pharmaceuticals Ltd.
+- 047-0108-015: Minirfor    850 / Metformin Hydrochloride / 850 mg / Rephco Pharmaceuticals Ltd.; Minifor / Metformin Hydrochloride / 850 mg / Rephco Pharmaceuticals Ltd.
+- 047-0119-022: Corel    12.5 / Carvedilol / 12.5 mg / Rephco Pharmaceuticals Ltd.; Imped    5 / Amlodipine / 5 mg / Rephco Pharmaceuticals Ltd.
+- 048-0106-023: Cusef  DS  250 / Cephradine / 250 mg/5 ml / Delta Pharma Limited; DFX    500 / Ciprofloxacin / 500 mg / Delta Pharma Limited
+- 048-0188-023: Xone-3   IV/IM 250 mg / Ceftriaxone / 250 mg / Delta Pharma Limited; Staxim  IV/IM / Cefuroxime / 250 mg/vial / Delta Pharma Limited
+- 048-0389-022: BMD Eze Tablet / Bempedoic Acid + Ezetimibe / 180 mg + 10 mg / Delta Pharma Limited; Olmenor H 20/12.5 / Hydrochlorothiazide + Olmesartan Medoxomil / 12.5 mg + 20 mg / Delta Pharma Limited
+- 052-0026-023: Rofecin  IV/IM  750 mg / Ceftriaxone / 750 mg / Radiant Pharmaceuticals Ltd.; Rofurox 750 mg / Cefuroxime / 750 mg/vial / Radiant Pharmaceuticals Ltd.
+- 052-0073-064: Naprosyn Plus 375/20 mg / Esomeprazole + Naproxen / 20 mg + 375 mg / Radiant Pharmaceuticals Ltd.; Carticare 250mg/200mg / Chondroitin + Glucosamine / 200 mg + 250 mg / Radiant Pharmaceuticals Ltd.
+- 069-0088-067: BPL Ratidin / Pantoprazole / 20 mg / Belsen Pharmaceuticals Ltd.; Ebelzole 40 / Esomeprazole / 40 mg / Belsen Pharmaceuticals Ltd.
+- 076-0036-022: Aminol    100 / Atenolol / 100 mg / Apollo Pharmaceutical Laboratories Ltd.; Aminol / Atenolol / 50 mg / Apollo Pharmaceutical Laboratories Ltd.
+- 078-0043-077: Supertrim / Sulphadiazine + Trimethoprim / 40 % + 8 % / Ethical Drug Ltd.; Oxynid / Oxyclozanide + Tetramisole Hydrochloride / 1.4 gm + 2 gm / Ethical Drug Ltd.
+- 078-0053-078: Carox / Betacarotene + Vitamin C + Vitamin E / 6 mg + 200 mg + 50 mg / Ethical Drug Ltd.; Evit C   250 / Vitamin C / 250 mg / Ethical Drug Ltd.
+- 083-0162-067: Panto    40 / Pantoprazole / 40 mg / Globe Pharmaceuticals Ltd.; P-Gut 40 / Pantoprazole / 40 mg / Globe Pharmaceuticals Ltd.
+- 083-0238-078: Ecovit S  Soft Gelatine 200 / Vitamin E / 200 mg / Globe Pharmaceuticals Ltd.; Ecovit-400 / Vitamin E / 400 mg / Globe Pharmaceuticals Ltd.
+- 090-0014-027: Benzol / Metronidazole / 200 mg/5 ml / Bengal Drugs & Chemical Works Pharm. Ltd.; Benzol    200 / Metronidazole / 200 mg / Bengal Drugs & Chemical Works Pharm. Ltd.; Bezol / Metronidazole / 400 mg / Bengal Drugs & Chemical Works Pharm. Ltd.
+- 096-0050-023: Cephalexin / Cephalexin / 125 mg/5 ml / Albion Laboratories Ltd.; Cloxacillin / Cloxacillin / 125 mg/5 ml / Albion Laboratories Ltd.
+- 096-0086-023: Albutrim / Sulphamethoxazole + Trimethoprim / 800 mg + 160 mg / Albion Laboratories Ltd.; Albutrim / Sulphamethoxazole + Trimethoprim / 400 mg + 80 mg / Albion Laboratories Ltd.
+- 116-0243-071: Tacrolin    0.03% / Tacrolimus / 30 mg/100 gm / Incepta Pharmaceuticals Ltd.; Clarizol / Clotrimazole / 10 mg/gm / Incepta Pharmaceuticals Ltd.
+- 117-0035-023: Semotrim / Sulphamethoxazole + Trimethoprim / 200 mg + 40 mg/5 ml / Reliance Pharmaceuticals Ltd.; Eliroxime / Cefuroxime / 125 mg/5 ml / Reliance Pharmaceuticals Ltd.
+- 117-0037-023: Recepra 500 / Cephradine / 500 mg / Reliance Pharmaceuticals Ltd.; Eliroxime    250 / Cefuroxime / 250 mg / Reliance Pharmaceuticals Ltd.
+- 118-0015-062: Xtracal / Calcium Carbonate / 625 mg / Pharmasia Ltd.; Xtracal / Calcium Carbonate / 1250 mg / Pharmasia Ltd.
+- 118-0059-023: Cefasia DS / Cephradine / 250 mg/5 ml / Pharmasia Ltd.; Induten 400 / Ceftibuten / 400 mg / Pharmasia Ltd.
+- 121-0051-023: Orfix / Cefixime / 100 mg/5 ml / Mystic Pharmaceuticals Ltd.; Orfix    200 / Cefixime / 200 mg / Mystic Pharmaceuticals Ltd.
+- 127-0036-008: Mebendazole    100 / Mebendazole / 100 mg / EDCL (Dhaka); Diethyl Carbamazine / Diethylcarbamazine Citrate / 50 mg / EDCL (Dhaka)
+- 127-0153-008: Mebendazole    500 / Mebendazole / 500 mg / EDCL (Dhaka); Albendazole    400 / Albendazole / 400 mg / EDCL (Dhaka)
+- 138-0077-023: Quilev 500 / Levofloxacin / 500 mg / Monicopharma Limited; Dxproxil / Cefpodoxime / 40 mg/5 ml / Monicopharma Limited
+- 138-0082-023: Orextil 500 / Cefuroxime / 250 mg / Monicopharma Limited; Orextil 500 / Cefuroxime / 500 mg / Monicopharma Limited
+- 143-0675-045:  / Darbepoetin / 60 mcg/.3 ml / Aristopharma Limited; Dipoetin 60 / Darbepoetin / 60 mcg/.5 ml / Aristopharma Limited
+- 156-0014-071: Vansish / Precipitated Sulpher + Salicylic Acid / 3 gm + 2 gm/100 gm / Unique Pharmaceutical Ltd.; Unique's Whitefild / Benzoic Acid + Salicylic Acid / 60 mg + 30 mg/gm / Unique Pharmaceutical Ltd.
+- 160-0128-023: Gigacef  DS  250 / Cephradine / 250 mg/5 ml / Pacific Pharmaceuticals Ltd.; Gigacef / Cephradine / 125 mg/1.25 ml / Pacific Pharmaceuticals Ltd.
+- 160-0261-067: Rabprazo / Rabeprazole Sodium / 20 mg / Pacific Pharmaceuticals Ltd.; Rabprazo / Rabeprazole Sodium / 10 mg / Pacific Pharmaceuticals Ltd.
+- 165-0030-023: Doxyson    100 / Doxycycline / 100 mg / Hudson Pharmaceuticals Ltd.; Hi Floxin / Sulphamethoxazole + Trimethoprim / 200 mg + 40 mg/5 ml / Hudson Pharmaceuticals Ltd.
+- 174--023: Euro / Erythromycin / 250 mg/5 ml / Nipa Pharmaceuticals Ltd.; Namicin    400 / Lomefloxacin / 400 mg / Nipa Pharmaceuticals Ltd.
+- 185-0146-062: G Calcium Gluconate    500 / Calcium Gluconate / 500 mg/5 ml / Gonoshasthaya Pharmaceuticals Ltd.; G-Calcium Gluconate / Calcium Gluconate / 1 gm/10 ml / Gonoshasthaya Pharmaceuticals Ltd.
+- 186-0159-044: Bexitrol   HFA / Salmeterol / 25 mcg/Metered Inhalation / Beximco Pharmaceuticals Ltd.; Bexitrol Inhalation Aerosol / Salmeterol / 25 mcg / Beximco Pharmaceuticals Ltd.
+- 186-0968-023: Fosamin 3 gm / Fosfomycin / 3 gm / Beximco Pharmaceuticals Ltd.; Fosamin 3gm / Fosfomycin / 3 gm / Beximco Pharmaceuticals Ltd.
+- 188-0324-073: Orogurd Oral Gel / Miconazole / 20 mg/gm / Eskayef Pharmaceuticals Ltd. Mirpur.; Sorex / Amlexanox / 50 mg/1 gm / Eskayef Pharmaceuticals Ltd. Mirpur.
+- 188-0350-071: LICNIL Lotion / Ivermectin / 500 mg/100 gm / Eskayef Pharmaceuticals Ltd. Mirpur.; Lulizol Cream / Luliconazole / 10 mg/gm / Eskayef Pharmaceuticals Ltd. Mirpur.
+- 196-0011-023: Ampicillin / Ampicillin / 125 mg/5ml / Pharmacil Ltd.; Roxicil 500 mg / Cefuroxime / 500 mg / Pharmacil Ltd.
+- 196-0016-023: Oxaprim / Sulphamethoxazole + Trimethoprim / 200 mg + 40 mg/5 ml / Pharmacil Ltd.; Merocil 500 / Meropenem / 500 mg/vial / Pharmacil Ltd.
+- 210-0522-064: Napsec 500 / Esomeprazole + Naproxen / 20 mg + 500 mg / Drug International Ltd.; Napsec 375 / Esomeprazole + Naproxen / 20 mg + 375 mg / Drug International Ltd.
+- 210-0794-020: Voriol-200 / Voriconazole / 200 mg/vial / Drug International Ltd.; Amphocin B / Amphotericin B / 50 mg/vial / Drug International Ltd.
+- 218-0017-034: Cetrizine / Cetirizine Dihydrochloride / 100 % / Square Pharmaceuticals PLC, (Chemical Division); Cetirizine Dihydroch / Cetirizine Dihydrochloride / 100 % / Square Pharmaceuticals PLC, (Chemical Division)
+- 218-0018-034: Cefradine Monohydrate / Cephradine / 100 % / Square Pharmaceuticals PLC, (Chemical Division); Cefradine / Cephradine / 100 % / Square Pharmaceuticals PLC, (Chemical Division)
+- 238-0005-023: Neotrim / Sulphamethoxazole + Trimethoprim / 400 mg + 80 mg / Medicon Pharmaceuticals Ltd.; Bactocycline    250 / Tetracycline Hydrochloride / 250 mg / Medicon Pharmaceuticals Ltd.
+- 239-0180-023: Gen 4    1g / Cefepime / 1 gm/vial / Ibn Sina Pharmaceutical Ind. Ltd.; Levosina    750 / Levofloxacin / 750 mg / Ibn Sina Pharmaceutical Ind. Ltd.
+- 239-0481-028: Fludipen 0.5 / Flupenthixol / .5 mg / Ibn Sina Pharmaceutical Ind. Ltd.; Fludipen 1 / Flupenthixol / 1 mg / Ibn Sina Pharmaceutical Ind. Ltd.
+- 240-0313-018: Meclixine / Meclizine Hydrochloride + Pyridoxine Hydrochloride / 25 mg + 50 mg / General Pharmaceuticals Ltd.; Melixin / Meclizine Hydrochloride + Pyridoxine Hydrochloride / 25 mg + 50 mg / General Pharmaceuticals Ltd.
+- 259-0036-052: Tropicamide   OSL 1% / Tropicamide / 1 gm/100 ml / OSL Pharma Ltd.; Tobracin    1% / Tropicamide / 1 gm/100 ml / OSL Pharma Ltd.
+- 268-0034-023: Demox / Amoxicillin / 125 mg/5 ml / Desh Pharmaceuticals Ltd.; Demox    500 / Amoxicillin / 500 mg / Desh Pharmaceuticals Ltd.
+- 272--023: Erycin    250 / Erythromycin / 250 mg / Alco Pharma Limited; Erycin / Erythromycin / 125 mg/5 ml / Alco Pharma Limited; Linezol    400 / Linezolid / 400 mg / Alco Pharma Limited; Linezol    600 / Linezolid / 600 mg / Alco Pharma Limited
+- 272-0074-024: Aloquin / Quinine Sulphate / 300 mg / Alco Pharma Limited; Malaquin    300 / Quinine Sulphate / 300 mg / Alco Pharma Limited
+- 276-0159-065: Doloran    100 / Tramadol Hydrochloride / 100 mg / Novartis  (Bangladesh) Ltd.; Doloran 100 mg/2 ml / Tramadol Hydrochloride / 100 mg/2 ml / Novartis  (Bangladesh) Ltd.
+- 276-0257-022: LOPTAN HZ / Hydrochlorothiazide + Losartan Potassium / 12.5 mg + 50 mg / Ethical Drug Ltd.; Exforge / Amlodipine + Valsartan / 5 mg + 80 mg / Novartis  (Bangladesh) Ltd.
+- 294-0008-077: Trimosul / Sulphadiazine + Trimethoprim / 40 gm + 8 gm/100 ml / Al-Madina Pharmaceuticals Ltd.; An - Worm Bolus Vet / Levamisole + Triclabendazole / 600 mg + 900 mg / Al-Madina Pharmaceuticals Ltd.
+- 304--012: Oxaprin / Enoxaprin / 60 mg/.6 ml / Techno Drugs Ltd.; Oxaprin / Enoxaprin / 80 mg/.8 ml / Techno Drugs Ltd.; Oxaprin / Enoxaprin / 40 mg/.4 ml / Techno Drugs Ltd.
+- 304-0015-077: Technomysol / Levamisole / 600 mg / Techno Drugs Ltd.; Technomisol / Tetramisole / 600 mg / Techno Drugs Ltd.
+- 304-0067-077: Rantal / Morantel / 446 mg / Techno Drugs Ltd.; Rantal / Morantel Citrate / 446 mg / Techno Drugs Ltd.
+- 304-0357-041: Dixanol 320 / Iodixanol / 652 mg/ml / Techno Drugs Ltd.; Dixanol 270 / Iodixanol / 550 mg/ml / Techno Drugs Ltd.
+- 309-0165-010: Bleocin -15 iv / Bleomycin / 15 Unit/vial / Drug International Ltd., Squib Road; PAZONIB-200 / Pazopanib / 200 mg / Drug International Ltd., Squib Road
+- 309-0179-010: Nab-Ontaxel Inj (IV) / Paclitaxel / 100 mg/vial / Drug International Ltd., Squib Road; Nab-ontaxel / Nanoparticle Albumin-Bound Paclitaxel / 100 mg/vial / Drug International Ltd., Squib Road
+- 317-0129-022: Vasopin   PLUS 5/25 / Amlodipine + Atenolol / 5 mg + 25 mg / Silva Pharmaceuticals Ltd.; Vasopin   PLUS 5/50 / Amlodipine + Atenolol / 5 mg + 50 mg / Silva Pharmaceuticals Ltd.
+- 317-0206-062: Calreef-DX / Calcium (Coral Calcium) + Vitamin D3 / 600 mg + 400 IU / Silva Pharmaceuticals Ltd.; Calreef-DX / Calcium + Cholecalciferol (Vit. D3) / 600 mg + 400 IU / Silva Pharmaceuticals Ltd.
+- 318-0002-034: Sodium Citrate / Sodium Citrate / 100 % / Remo Chemical Ltd.; Sodium / Sodium Citrate / 100 % / Remo Chemical Ltd.
+- 318-0003-034: Sodium Chloride / Sodium Chloride / 100 % / Remo Chemical Ltd.; Sodium / Sodium Chloride / 100 % / Remo Chemical Ltd.
+- 321-0380-065: Radirif 2 / Nalbuphine Hydrochloride / 10 mg/ml / Square Pharmaceuticals PLC, Gazipur; Radirif 2 / Nalbuphine Hydrochloride / 20 mg/2 ml / Square Pharmaceuticals PLC, Gazipur
+- 323-0221-031: Aroxol PD / Ambroxol / 15 mg/5 ml / Healthcare Pharmaceuticals Ltd.; Aroxol PD / Ambroxol / 6 mg/ml / Healthcare Pharmaceuticals Ltd.
+- 325-0004-041: Disposable    10 ml / Disposable Syringe / 10 ml / JMI Syringes & Medical Devices Ltd.; Disposable Syringe / Disposable Syringe / 3 ml / JMI Syringes & Medical Devices Ltd.
+- 334-0151-015: Exofrmin 500 / Metformin Hydrochloride / 500 mg / Sun Pharmaceutical (Bangladesh) Ltd.; Exformin 500 / Metformin Hydrochloride / 500 mg / Sun Pharmaceutical (Bangladesh) Ltd.
+- 336-0262-024: Miltefos 50 / Miltefosine / 50 mg / Popular Pharmaceuticals Ltd.; Miltefos 10 / Miltefosine / 10 mg / Popular Pharmaceuticals Ltd.
+- 337-0071-021: Desmin / Desloratadine / 2.5 mg/5 ml / Euro Pharma Ltd.; Arazin / Cinnarizine / 15 mg / Euro Pharma Ltd.
+- 352-0135-022: Lovapres 5 / Amlodipine / 5 mg / NIPRO JMI Pharma Limited; Losarva 50 / Losartan Potassium / 50 mg / NIPRO JMI Pharma Limited
+- 353-0030-039: Desolon / Desogestrel + Ethinylestradiol / 150 mcg + 30 mcg / Renata Limited, Gazipur; Ethila-FE / Ethinylestradiol + Ferrous Fumarate + Lynestrenol / 375 mcg + 75 mg + 750 mg / Techno Drugs Ltd., Gazipur
+- 353-0035-023: Fluster 250 mg / Flucloxacillin / 250 mg/vial / Renata Limited, Gazipur; Amoclav / Amoxicillin + Clavulanic Acid / 125 mg + 31.25 mg/5 ml / Techno Drugs Ltd., Gazipur
+- 353-0036-023: Fluster 500 mg / Flucloxacillin / 500 mg/vial / Renata Limited, Gazipur; Amoclav Forte / Amoxicillin + Clavulanic Acid / 400 mg + 57.5 mg/5 ml / Techno Drugs Ltd., Gazipur
+- 353-0047-023: Orcef 400 / Cefixime / 400 mg / Renata Limited, Gazipur; Dolopen-500 / Flucloxacillin / 500 mg / Techno Drugs Ltd., Gazipur
+- 353-0048-023: Cebuten / Ceftibuten / 400 mg / Renata Limited, Gazipur; Penmox-500 / Amoxicillin / 500 mg / Techno Drugs Ltd., Gazipur
+- 353-0075-023: Furocef DS / Cefuroxime / 250 mg/5 ml / Renata Limited, Gazipur; TDCef / Cefixime / 200 mg / Techno Drugs Ltd., Gazipur
+- 353-0076-023: Ernem-1 Powder for Infusion IM/IV / Ertapenem / 1 gm/vial / Renata Limited, Gazipur; TDCef / Cefixime / 400 mg / Techno Drugs Ltd., Gazipur
+- 353-0100-023: Ceftizone 500 mg IM / Ceftriaxone / 500 mg / Renata Limited, Gazipur; Avalon 500 / Azithromycin / 500 mg / Techno Drugs Ltd., Gazipur
+- 353-0142-023: Alexin / Cephalexin / 500 mg / Renata Limited, Gazipur; Avalon IV / Azithromycin / 500 mg / Techno Drugs Ltd., Gazipur
+- 353-0155-023: Polycef / Cephradine / 500 mg / Renata Limited, Gazipur; Maclar / Clarithromycin / 125 mg/5 ml / Techno Drugs Ltd., Gazipur
+- 353-0165-023: Orcef / Cefixime / 200 mg / Renata Limited, Gazipur; Doxym 50 / Doxycycline / 50 mg / Techno Drugs Ltd., Gazipur
+- 353-0166-023: Orcef / Cefixime / 200 mg / Renata Limited, Gazipur; Doxym 100 / Doxycycline / 100 mg / Techno Drugs Ltd., Gazipur
+- 353-0170-023: Trucef / Cefpodoxime / 40 mg/5 ml / Renata Limited, Gazipur; Ciplon / Ciprofloxacin / 200 mg/100 ml / Techno Drugs Ltd., Gazipur
+- 362-0088-052: Genclovir Ophthalmic Gel / Ganciclovir / 150 mg/100 gm / General Pharmaceuticals Ltd, Unit-2; Travagen Z / Travoprost / 4 mg/100 ml / General Pharmaceuticals Ltd, Unit-2
+- 365-0007-067: Ofcid 20 / Omeprazole / 10 mg / Veritas Pharmaceuticals Ltd.; Prazover 20 / Omeprazole / 20 mg / Veritas Pharmaceuticals Ltd.
+- 398-0001-077: Adpara Bolus Vet / Paracetamol / 2 gm / Adova Pharmaceuticals Ltd.; Shitril Bolus (Vet) / Levamisole + Triclabendazole / 600 mg + 900 mg / Shinil Pharma Limited
+- 398-0002-077: Levaqure Bolus Vet / Levamisole + Triclabendazole / 600 mg + 900 mg / Adova Pharmaceuticals Ltd.; Cipryl Bolus / Ciprofloxacin / 1 gm / Shinil Pharma Limited
+- 398-0003-077: Advasol / Levamisole / 1 % / Adova Pharmaceuticals Ltd.; Shinora Bolus / Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1) / 9.1 mg + 50 mg + 20 mg + 100 mg + 25 mg / Shinil Pharma Limited; Shinora Bolus VET / Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1) / 18.2 mg + 100 mg + 40 mcg + 200 mg + 50 mg / Shinil Pharma Limited
+- 398-0004-077: Adminth Bolus / Albendazole / 600 mg / Adova Pharmaceuticals Ltd.; Shillergen / Promethazine Hydrochloride / 150 mg / Shinil Pharma Limited
+- 398-0005-077: Thazine Bolus Vet / Promethazine Hydrochloride / 150 mg / Adova Pharmaceuticals Ltd.; Rumitop Powder / Ammonium Bicarbonate + Gentian + Ginger + Nux vomica + Sodium Bicarbonate / 25 gm + 1.5 gm + 1.5 gm + 7 gm + 65 gm/100 gm / Shinil Pharma Limited
+- 398-0006-077: Molaxivet Bolus / Meloxicam / 100 mg / Adova Pharmaceuticals Ltd.; Rumiguard Powder for Suspensio / Calcium Propionate + Cobalt Carbonate + DL-Methionine + Gentian + Pyridoxine Hydrochloride + Silicon Dioxide / 500 gm + 100 mg + 40 gm + 80 gm + 380 mg + 12.5 gm/KG / Shinil Pharma Limited
+- 398-0007-077: Adpyrin-D Powder (Vet) / Sulfadiazine + Sulphadimidine + Sulphapyridine / 1.66 gm + 1.66 gm + 1.66 gm / Adova Pharmaceuticals Ltd.; Shitrim Suspension / Sulphadiazine + Trimethoprim / 40 gm + 8 gm/100 ml / Shinil Pharma Limited
+- 398-0008-077: A-Toril Powder (Vet) / Allopurinol / 5 gm/100 gm / Adova Pharmaceuticals Ltd.; Levoshin Solution / Levofloxacin / 10 gm/100 ml / Shinil Pharma Limited
+- 398-0009-077: Salic Plus Powder / Acetylsalicylic Acid + Vitamin C / 60 gm + 6.65 gm/100 gm / Adova Pharmaceuticals Ltd.; Vermishin / Ivermectin / 1 gm/100 ml / Shinil Pharma Limited
+- 398-0010-077: Meqdaz Powder (Vet) / Metronidazole / 30 gm/100 gm / Adova Pharmaceuticals Ltd.; Shinamycin LA / Oxytetracycline / 20 gm/100 ml / Shinil Pharma Limited
+- 398-0011-077: Meqdaz Bolus (Vet) / Metronidazole / 2 gm / Adova Pharmaceuticals Ltd.; Shitamol Bolus (Vet) / Paracetamol / 2 gm / Shinil Pharma Limited
+- 398-0012-077: Vetphen Bolus (Vet) / Diphenhydramine Hydrochloride / 500 mg / Adova Pharmaceuticals Ltd.; Shizine Bolus / Zinc / 200 mg / Shinil Pharma Limited
+- 398-0013-077: Olinevet Powder / Amprolium + Sulfaquinoxaline Sodium + Vitamin K / 170 gm + 170 gm + 1 gm/KG / Adova Pharmaceuticals Ltd.; Shinamycin Bolus / Oxytetracycline / 500 mg / Shinil Pharma Limited
+- 398-0014-077: Levaqur DS Bolus (Vet) / Levamisole + Triclabendazole / 750 mg + 1.2 gm / Adova Pharmaceuticals Ltd.; Shinamycin WS Powder / Oxytetracycline / 20 gm/100 gm / Shinil Pharma Limited
+- 398-0015-077: Advasol Powder (Vet) / Levamisole / 30 % / Adova Pharmaceuticals Ltd.; Cipryl 20 WS Powder / Ciprofloxacin / 200 gm/Kg / Shinil Pharma Limited
+- 398-0016-077: Adminth Suspension (Vet) / Albendazole / 10 gm/100 ml / Adova Pharmaceuticals Ltd.; Ascarzin Powder / Piperazine / 100 % / Shinil Pharma Limited
+- 398-0017-077: Furisim Vet Bolus / Furosemide / 2 gm / Adova Pharmaceuticals Ltd.; Cipryl Solution / Ciprofloxacin / 10 gm/100 ml / Shinil Pharma Limited
+- 398-0018-077: AdovaEnro (Vet) / Enrofloxacin / 100 mg/ml / Adova Pharmaceuticals Ltd.; Norflox-20 Solution (Vet) / Norfloxacine / 20 gm/100 ml / Shinil Pharma Limited
+- 398-0019-077: Adoxte (Vet) / Oxytetracycline / 20 gm/100 gm / Adova Pharmaceuticals Ltd.; Vermishin Pour On / Ivermectin / 500 mg/100 ml / Shinil Pharma Limited
+- 398-0021-077: AdovaDox (Vet) / Doxycycline / 100 mg/gm / Adova Pharmaceuticals Ltd.; Shinaflox-P / Pefloxacin / 10 gm/100 ml / Shinil Pharma Limited
+- 398-0022-077: AdCflox (Vet) / Ciprofloxacin / 10 gm/100 ml / Adova Pharmaceuticals Ltd.; Shinityl Powder / Tylosin / 20 gm/100 gm / Shinil Pharma Limited
+- 398-0023-077: AdLeflox (Vet) Powder / Levofloxacin / 10 gm/100 gm / Adova Pharmaceuticals Ltd.; Tia-45 Powder (Vet) / Tiamulin Hydrogen Fumerate / 45 % / Shinil Pharma Limited
+- 398-0024-077: Chlorel (Vet) / Chlortetracycline Hydrochloride / 20 gm/100 gm / Adova Pharmaceuticals Ltd.; Shinidox Powder / Doxycycline / 100 mg/gm / Shinil Pharma Limited
+- 398-0025-077: AdLos (Vet) / Tylosin / 20 gm/100 gm / Adova Pharmaceuticals Ltd.; Khuranil Solution / Sodium Carbonate / 4 gm/100 ml / Shinil Pharma Limited
+- 398-0026-077: AdNorflox (Vet) / Norfloxacine / 100 mg/ml / Adova Pharmaceuticals Ltd.; Meloshin Injection / Meloxicam / 50 mg/10 ml / Shinil Pharma Limited
+- 398-0027-077: Adoxter (Vet) / Oxytetracycline / 500 mg / Adova Pharmaceuticals Ltd.; Nitroshin 34 / Nitroxynil / 34 gm/100 ml / Shinil Pharma Limited
+- 398-0028-077: Adotil (Vet) / Tilmicosin / 250 mg/ml / Adova Pharmaceuticals Ltd.; Vermishin Pus / Clorsulon + Ivermectin / 500 mg + 50 mg/5 ml / Shinil Pharma Limited
+- 398-0029-077: Adpoli (Vet) / Amprolium / 20 % / Adova Pharmaceuticals Ltd.; Shistavet / Pheniramine Maleate / 22.75 mg/ml / Shinil Pharma Limited
+- 398-0031-077: AdClozine (Vet) / Sulphaclozine / 300 mg/gm / Adova Pharmaceuticals Ltd.; Vermishin Solution / Ivermectin / 1 gm/100 gm / Shinil Pharma Limited
+- 398-0033-077: AdMarbo (Vet) / Marbofloxacin / 50 mg / Adova Pharmaceuticals Ltd.; Sigen 10 Inj (Vet) / Gentamicin / 100 mg/ml / Shinil Pharma Limited
+- 398-0034-077: Gentava (Vet) / Gentamicin / 20 gm/100 gm / Adova Pharmaceuticals Ltd.; Simar Inj (Vet) / Marbofloxacin / 100 mg/ml / Shinil Pharma Limited
+- 398-0035-077: AdLinco (Vet) / Lincomycin / 44 mg/gm / Adova Pharmaceuticals Ltd.; Neoshin-50 WSP (Vet) / Neomycin Sulphate / 50 gm/100 gm / Shinil Pharma Limited
+- 400-0326-042: Diretic / Frusemide + Spironolactone / 20 mg + 50 mg / Drug International Ltd., Gopalpur; Indapa pLUS-2 / Indapamide + Perindopril Erbumine / 625 mcg + 2 mg / Drug International Ltd., Gopalpur
+- 403-0010-062: CORSIL-D / Calcium (Coral Calcium) + Vitamin D3 / 500 mg + 200 IU / DBL Pharmaceuticals Limited; corsil-D / Calcium + Vitamin D3 / 500 mg + 200 IU / DBL Pharmaceuticals Limited
+- 403-0014-071: Bantovet -cl / Betamethasone / 50 mg/100 gm / DBL Pharmaceuticals Limited; Bantovet-CL / Betamethasone + Clotrimazole / 100 mg + 1 gm/100 gm / DBL Pharmaceuticals Limited
+
+## OCL-only DAR sample (first 100)
+
+- 001-0005-021: Piriton
+- 001-0007-060: Laxenna
+- 001-0009-044: Ventolin
+- 001-0020-072: Betnelan
+- 001-0033-078: Berin
+- 001-0036-078: Cytamen
+- 001-0039-064: Noflam
+- 001-0042-024: Stibatin
+- 001-0057-050: Betnesol
+- 001-0058-071: Betnovate
+- 001-0061-071: Betnovate
+- 001-0067-071: Neobacrin
+- 001-0075-023: Crystapen
+- 001-0080-023: Crystapen
+- 001-0084-071: Betnovate
+- 001-0085-071: Betnovate
+- 001-0087-050: Betnesol
+- 001-0088-044: Ventolin
+- 001-0090-020: Grisovin
+- 001-0091-006: Parapyrol
+- 001-0092-021: Piriton
+- 001-0094-023: Amoxil
+- 001-0096-014: Amitriptyline
+- 001-0096-057: Dyapam
+- 001-0099-044: Ventolin
+- 001-0100-023: Pentacillin
+- 001-0101-023: Pentacillin
+- 001-0104-050: Beconase
+- 001-0105-023: Amoxil
+- 001-0109-071: Betnovate
+- 001-0110-071: Dermovate
+- 001-0111-022: Lorten
+- 001-0112-011: Antispam
+- 001-0112-064: Lonac
+- 001-0113-071: Betovate
+- 001-0115-023: Lysiclox
+- 001-0116-023: Lysiclox
+- 001-0117-071: Tinatrim
+- 001-0118-064: Noflam
+- 001-0119-022: Lorten
+- 001-0120-044: Ventolin
+- 001-0121-044: Ventolin
+- 001-0121-078: Celin
+- 001-0123-078: Complavit
+- 001-0124-052: Neosporin
+- 001-0125-064: Lonac
+- 001-0127-023: Septrin
+- 001-0128-052: Otosporin
+- 001-0129-078: Berin
+- 001-0130-050: Flixonase
+- 001-0131-023: Kefdrin
+- 001-0132-023: Kefdrin
+- 001-0133-023: Kefdrin
+- 001-0134-071: Cutivate
+- 001-0135-071: Cutivate
+- 001-0136-023: Peflon
+- 001-0137-044: Ventolin
+- 001-0138-072: Prednisolone
+- 001-0140-071: Dermovate
+- 001-0141-006: Parapyrol
+- 001-0142-044: Ventolin
+- 001-0143-008: Monoben
+- 001-0144-020: Fluvin
+- 001-0145-020: Fluvin
+- 001-0146-071: Eumovate
+- 001-0147-071: Eumovate
+- 001-0148-025: Kemadrin
+- 001-0149-023: Amoxil
+- 001-0150-023: Zinnat
+- 001-0151-023: Zinnat
+- 001-0152-023: Zinnat
+- 001-0153-023: Amoxil
+- 001-0154-023: Zinnat
+- 001-0155-071: Bactroban
+- 001-0156-032: Zeffix
+- 001-0157-023: Glaxipro
+- 001-0158-072: Prednelan
+- 001-0159-062: Caldivit
+- 001-0160-014: Amitriptyline
+- 001-0161-006: Panadol
+- 001-0163-067: Norain 20
+- 001-0166-023: Cexime
+- 001-0167-023: Cexime
+- 001-0168-078: Berin
+- 001-0171-044: Ventolin Evohaler 100 mcg
+- 001-0431-078: Hiposul
+- 002-0001-032: Renavir
+- 002-0002-032: Renavir
+- 002-0022-071: Renamycin Topical Ointment
+- 002-0160-005: Lidocaine
+- 002-0251-052: Neoren
+- 002-0254-045: Fetab
+- 002-0262-077: Predexanol
+- 002-0410-078: Feronex
+- 002-0416-045: Chewrol
+- 002-0904-046: Denixil-0.25
+- 002-1045-071: LULIREN
+- 002-1046-015: GLINTA MXR-2.5/1000
+- 002-1060-028: SPERID-3
+- 002-1061-028: SPERID-4

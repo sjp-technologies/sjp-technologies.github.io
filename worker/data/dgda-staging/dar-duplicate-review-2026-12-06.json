@@ -1,0 +1,4534 @@
+[
+  {
+    "dar": "002-0140-039",
+    "source_rows": [
+      {
+        "SL": "26855",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Medrogest",
+        "Generic Name": "Medroxyprogesterone Acetate",
+        "Strength": "150 mg/ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "002-0140-039"
+      },
+      {
+        "SL": "26969",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Regumen",
+        "Generic Name": "Ethinylestradiol + Lynestrenol",
+        "Strength": "50 mcg + 2.5 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "4.77 Tk",
+        "Use for": "Human",
+        "DAR": "002-0140-039"
+      }
+    ]
+  },
+  {
+    "dar": "002-0157-077",
+    "source_rows": [
+      {
+        "SL": "26504",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Helmex Vet",
+        "Generic Name": "Albendazole",
+        "Strength": "600 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "7.61 Tk",
+        "Use for": "Veterinary",
+        "DAR": "002-0157-077"
+      },
+      {
+        "SL": "26659",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Deminth",
+        "Generic Name": "Morantel",
+        "Strength": "446 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "13.65 Tk",
+        "Use for": "Veterinary",
+        "DAR": "002-0157-077"
+      }
+    ]
+  },
+  {
+    "dar": "002-0158-023",
+    "source_rows": [
+      {
+        "SL": "26654",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Bactipront",
+        "Generic Name": "Sulphamethoxazole + Trimethoprim",
+        "Strength": "800 mg + 160 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "2.03 Tk",
+        "Use for": "Human",
+        "DAR": "002-0158-023"
+      },
+      {
+        "SL": "26700",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Streptopen",
+        "Generic Name": "Streptomycin",
+        "Strength": "1 gm/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "002-0158-023"
+      }
+    ]
+  },
+  {
+    "dar": "002-0214-078",
+    "source_rows": [
+      {
+        "SL": "26471",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Enex E   400",
+        "Generic Name": "Vitamin E",
+        "Strength": "400 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "002-0214-078"
+      },
+      {
+        "SL": "26996",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "E-Gel DS",
+        "Generic Name": "Vitamin E",
+        "Strength": "400 mg",
+        "Dosage Description": "Soft Gelatin Capsule",
+        "Retail Price(TK.)": "6.02 Tk",
+        "Use for": "Human",
+        "DAR": "002-0214-078"
+      }
+    ]
+  },
+  {
+    "dar": "002-0229-077",
+    "source_rows": [
+      {
+        "SL": "26631",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Vitaphos",
+        "Generic Name": "Toldimfos Sodium",
+        "Strength": "2 gm",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "002-0229-077"
+      },
+      {
+        "SL": "26652",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Stomavet Vet",
+        "Generic Name": "Ammonium Bicarbonate + Gentian + Ginger + Nux vomica + Sodium Bicarbonate",
+        "Strength": "25 gm + 1.5 gm + 1.5 gm + 7 gm + 65 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "12.17 Tk",
+        "Use for": "Veterinary",
+        "DAR": "002-0229-077"
+      }
+    ]
+  },
+  {
+    "dar": "002-0230-077",
+    "source_rows": [
+      {
+        "SL": "26622",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Tremacid",
+        "Generic Name": "Oxyclozanide",
+        "Strength": "1 gm",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "002-0230-077"
+      },
+      {
+        "SL": "26697",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Catophos  Vet",
+        "Generic Name": "Butaphosphan + Cyanocobalamin",
+        "Strength": "10 gm + 5 mg/100 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(112309)'>Price List</a>",
+        "Use for": "Veterinary",
+        "DAR": "002-0230-077"
+      }
+    ]
+  },
+  {
+    "dar": "002-0292-078",
+    "source_rows": [
+      {
+        "SL": "26972",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Re-Gel 200000",
+        "Generic Name": "Vitamin A",
+        "Strength": "2 Lac IU",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "002-0292-078"
+      },
+      {
+        "SL": "26980",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Re-Gel 200000",
+        "Generic Name": "Vitamin A",
+        "Strength": "2 Lac IU",
+        "Dosage Description": "Soft Gelatin Capsule",
+        "Retail Price(TK.)": "4.00 Tk",
+        "Use for": "Human",
+        "DAR": "002-0292-078"
+      }
+    ]
+  },
+  {
+    "dar": "002-0586-001",
+    "source_rows": [
+      {
+        "SL": "26833",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Epidron",
+        "Generic Name": "Ephedrine Hydrochloride",
+        "Strength": "15 mg/3 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "002-0586-001"
+      },
+      {
+        "SL": "26846",
+        "Name of the Pharmaceutical": "Renata Limited",
+        "Brand Name": "Epidron",
+        "Generic Name": "Ephedrine Hydrochloride",
+        "Strength": "25 mg/5 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "12.05 Tk",
+        "Use for": "Human",
+        "DAR": "002-0586-001"
+      }
+    ]
+  },
+  {
+    "dar": "005-0619-077",
+    "source_rows": [
+      {
+        "SL": "619",
+        "Name of the Pharmaceutical": "Advanced Chemical Industries Limited",
+        "Brand Name": "Acimec 1%",
+        "Generic Name": "Ivermectin",
+        "Strength": "1 gm/100 gm",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "115.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "005-0619-077"
+      },
+      {
+        "SL": "662",
+        "Name of the Pharmaceutical": "Advanced Chemical Industries Limited",
+        "Brand Name": "Acimec",
+        "Generic Name": "Ivermectin",
+        "Strength": "1 gm/100 gm",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "005-0619-077"
+      }
+    ]
+  },
+  {
+    "dar": "009-0117-007",
+    "source_rows": [
+      {
+        "SL": "10173",
+        "Name of the Pharmaceutical": "Edruc Ltd.",
+        "Brand Name": "Epazel",
+        "Generic Name": "Aluminium Oxide + Magnesium Hydroxide",
+        "Strength": "175 mg + 225 mg/5 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "009-0117-007"
+      },
+      {
+        "SL": "10203",
+        "Name of the Pharmaceutical": "Edruc Ltd.",
+        "Brand Name": "Epazel",
+        "Generic Name": "Aluminium Hydroxide + Magnesium Hydroxide",
+        "Strength": "250 mg + 400 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "009-0117-007"
+      }
+    ]
+  },
+  {
+    "dar": "012-0226-023",
+    "source_rows": [
+      {
+        "SL": "29489",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Pabna",
+        "Brand Name": "Benzapen    12 Lac",
+        "Generic Name": "Benzathine Penicillin",
+        "Strength": "12 Lac Unit/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "28.04 Tk",
+        "Use for": "Human",
+        "DAR": "012-0226-023"
+      },
+      {
+        "SL": "29973",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Pabna",
+        "Brand Name": "Benzapen    6 Lac",
+        "Generic Name": "Benzathine Penicillin",
+        "Strength": "6 Lac Unit/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "012-0226-023"
+      }
+    ]
+  },
+  {
+    "dar": "012-0611-073",
+    "source_rows": [
+      {
+        "SL": "29563",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Pabna",
+        "Brand Name": "Orogel",
+        "Generic Name": "Benzocaine",
+        "Strength": "200 mg",
+        "Dosage Description": "Gel",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "012-0611-073"
+      },
+      {
+        "SL": "30181",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Pabna",
+        "Brand Name": "Orogel",
+        "Generic Name": "Benzocaine",
+        "Strength": "20 gm/100 gm",
+        "Dosage Description": "Oral Dental Gel",
+        "Retail Price(TK.)": "50.15 Tk",
+        "Use for": "Human",
+        "DAR": "012-0611-073"
+      }
+    ]
+  },
+  {
+    "dar": "012-0631-050",
+    "source_rows": [
+      {
+        "SL": "29452",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Pabna",
+        "Brand Name": "Antazol   PLUS",
+        "Generic Name": "Sodium Cromoglycate + Xylometazoline Hydrochloride",
+        "Strength": "2 gm + 25 mg/100 ml",
+        "Dosage Description": "Nasal Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "012-0631-050"
+      },
+      {
+        "SL": "30502",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Pabna",
+        "Brand Name": "Antazol Plus Metered Dose",
+        "Generic Name": "Sodium Cromoglycate + Xylometazoline Hydrochloride",
+        "Strength": "2.6 mg + 32.5 mg/100 ml",
+        "Dosage Description": "Nasal Spray",
+        "Retail Price(TK.)": "130.00 Tk",
+        "Use for": "Human",
+        "DAR": "012-0631-050"
+      }
+    ]
+  },
+  {
+    "dar": "012-0674-045",
+    "source_rows": [
+      {
+        "SL": "29995",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Pabna",
+        "Brand Name": "Cif Z TR",
+        "Generic Name": "Ferrous Sulphate + Folic Acid + Zinc",
+        "Strength": "150 mg + 500 mcg + 22.5 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "012-0674-045"
+      },
+      {
+        "SL": "30039",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Pabna",
+        "Brand Name": "Zif-CI  TR",
+        "Generic Name": "Ferrous Sulphate + Folic Acid + Zinc",
+        "Strength": "150 mg + 500 mcg + 22.5 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "3.01 Tk",
+        "Use for": "Human",
+        "DAR": "012-0674-045"
+      }
+    ]
+  },
+  {
+    "dar": "015--018",
+    "source_rows": [
+      {
+        "SL": "12503",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Promactil",
+        "Generic Name": "Chlorpromazine Hydrochloride",
+        "Strength": "50 mg/2 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015--018"
+      },
+      {
+        "SL": "12504",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Promactil",
+        "Generic Name": "Chlorpromazine Hydrochloride",
+        "Strength": "25 mg/5 ml",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015--018"
+      },
+      {
+        "SL": "12509",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Unidon    10",
+        "Generic Name": "Domperidone",
+        "Strength": "10 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015--018"
+      }
+    ]
+  },
+  {
+    "dar": "015--052",
+    "source_rows": [
+      {
+        "SL": "12514",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Opthohomatropine    1%",
+        "Generic Name": "Homatropine Hydrobromide",
+        "Strength": "1 gm/100 ml",
+        "Dosage Description": "Eye Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015--052"
+      },
+      {
+        "SL": "12549",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Miocarpine    1%",
+        "Generic Name": "Pilocarpine Hydrochloride",
+        "Strength": "1 %",
+        "Dosage Description": "Eye Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015--052"
+      },
+      {
+        "SL": "12551",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Miocarpine    2%",
+        "Generic Name": "Pilocarpine Hydrochloride",
+        "Strength": "2 %",
+        "Dosage Description": "Eye Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015--052"
+      }
+    ]
+  },
+  {
+    "dar": "015-0185-021",
+    "source_rows": [
+      {
+        "SL": "12385",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Promergan",
+        "Generic Name": "Promethazine Hydrochloride",
+        "Strength": "50 mg/2 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015-0185-021"
+      },
+      {
+        "SL": "12482",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Promargan",
+        "Generic Name": "Promethazine Hydrochloride",
+        "Strength": "5 mg/5 ml",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "12.04 Tk",
+        "Use for": "Human",
+        "DAR": "015-0185-021"
+      }
+    ]
+  },
+  {
+    "dar": "015-0422-071",
+    "source_rows": [
+      {
+        "SL": "12361",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Methovate R",
+        "Generic Name": "Betamethasone + Lidocaine Hydrochloride + Phenylephrine Hydrochloride",
+        "Strength": "50 mg + 2.5 gm + 100 mg/100 gm",
+        "Dosage Description": "Rectal Ointment",
+        "Retail Price(TK.)": "30.09 Tk",
+        "Use for": "Human",
+        "DAR": "015-0422-071"
+      },
+      {
+        "SL": "12479",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Methovate",
+        "Generic Name": "Betamethasone",
+        "Strength": "100 mg/100 gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "18.57 Tk",
+        "Use for": "Human",
+        "DAR": "015-0422-071"
+      }
+    ]
+  },
+  {
+    "dar": "015-0471-071",
+    "source_rows": [
+      {
+        "SL": "12295",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "F Beta",
+        "Generic Name": "Betamethasone",
+        "Strength": "100 mg/100 gm",
+        "Dosage Description": "Cream",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015-0471-071"
+      },
+      {
+        "SL": "12526",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Fucort",
+        "Generic Name": "Betamethasone + Fusidic Acid",
+        "Strength": "100 mg + 2 gm/100 gm",
+        "Dosage Description": "Cream",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015-0471-071"
+      }
+    ]
+  },
+  {
+    "dar": "015-0502-023",
+    "source_rows": [
+      {
+        "SL": "12375",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Fcx",
+        "Generic Name": "Flucloxacillin",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015-0502-023"
+      },
+      {
+        "SL": "12545",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Oflin",
+        "Generic Name": "Ofloxacin",
+        "Strength": "3 mg/ml",
+        "Dosage Description": "Eye and Ear Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "015-0502-023"
+      }
+    ]
+  },
+  {
+    "dar": "015-0504-023",
+    "source_rows": [
+      {
+        "SL": "12444",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "Zecef",
+        "Generic Name": "Cephradine",
+        "Strength": "125 mg/1.25 ml",
+        "Dosage Description": "Paediatric Drops",
+        "Retail Price(TK.)": "50.15 Tk",
+        "Use for": "Human",
+        "DAR": "015-0504-023"
+      },
+      {
+        "SL": "12530",
+        "Name of the Pharmaceutical": "G. A. Company Ltd.",
+        "Brand Name": "G Fix",
+        "Generic Name": "Cefixime",
+        "Strength": "100 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "195.59 Tk",
+        "Use for": "Human",
+        "DAR": "015-0504-023"
+      }
+    ]
+  },
+  {
+    "dar": "022-0039-023",
+    "source_rows": [
+      {
+        "SL": "20023",
+        "Name of the Pharmaceutical": "National Laboratories Ltd.",
+        "Brand Name": "Polycillin    250",
+        "Generic Name": "Ampicillin",
+        "Strength": "250 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "022-0039-023"
+      },
+      {
+        "SL": "20027",
+        "Name of the Pharmaceutical": "National Laboratories Ltd.",
+        "Brand Name": "Trimox",
+        "Generic Name": "Sulphamethoxazole + Trimethoprim",
+        "Strength": "200 mg + 40 mg/5 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "022-0039-023"
+      }
+    ]
+  },
+  {
+    "dar": "022-0059-023",
+    "source_rows": [
+      {
+        "SL": "20082",
+        "Name of the Pharmaceutical": "National Laboratories Ltd.",
+        "Brand Name": "Erocin",
+        "Generic Name": "Erythromycin",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "022-0059-023"
+      },
+      {
+        "SL": "20084",
+        "Name of the Pharmaceutical": "National Laboratories Ltd.",
+        "Brand Name": "Erocin  DS",
+        "Generic Name": "Erythromycin",
+        "Strength": "250 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "022-0059-023"
+      }
+    ]
+  },
+  {
+    "dar": "025-0048-079",
+    "source_rows": [
+      {
+        "SL": "22369",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Water For Injection",
+        "Generic Name": "Water For Injection",
+        "Strength": "1 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "4.03 Tk",
+        "Use for": "Human",
+        "DAR": "025-0048-079"
+      },
+      {
+        "SL": "22464",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Water For Injection",
+        "Generic Name": "Water For Injection",
+        "Strength": "20 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "025-0048-079"
+      }
+    ]
+  },
+  {
+    "dar": "025-0062-023",
+    "source_rows": [
+      {
+        "SL": "22190",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Keflin    250",
+        "Generic Name": "Cephalexin",
+        "Strength": "250 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "025-0062-023"
+      },
+      {
+        "SL": "22551",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Ciprox   DS",
+        "Generic Name": "Ciprofloxacin",
+        "Strength": "250 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "100.30 Tk",
+        "Use for": "Human",
+        "DAR": "025-0062-023"
+      }
+    ]
+  },
+  {
+    "dar": "025-0241-018",
+    "source_rows": [
+      {
+        "SL": "22510",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Anset 4 ODT",
+        "Generic Name": "Ondansetron",
+        "Strength": "4 mg",
+        "Dosage Description": "Orodispersible Tablet",
+        "Retail Price(TK.)": "6.00 Tk",
+        "Use for": "Human",
+        "DAR": "025-0241-018"
+      },
+      {
+        "SL": "22871",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Anset 5 mg",
+        "Generic Name": "Ondansetron",
+        "Strength": "4 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "025-0241-018"
+      }
+    ]
+  },
+  {
+    "dar": "025-0349-023",
+    "source_rows": [
+      {
+        "SL": "22326",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Sefur",
+        "Generic Name": "Cefuroxime",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "225.00 Tk",
+        "Use for": "Human",
+        "DAR": "025-0349-023"
+      },
+      {
+        "SL": "22491",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Adroxil",
+        "Generic Name": "Cefadroxil",
+        "Strength": "250 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "025-0349-023"
+      }
+    ]
+  },
+  {
+    "dar": "025-0478-077",
+    "source_rows": [
+      {
+        "SL": "22793",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Vetomycin LA",
+        "Generic Name": "Oxytetracycline",
+        "Strength": "20 gm/100 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "025-0478-077"
+      },
+      {
+        "SL": "22796",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Vetomycin LA",
+        "Generic Name": "Oxytetracycline",
+        "Strength": "200 mg/ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "52.36 Tk",
+        "Use for": "Veterinary",
+        "DAR": "025-0478-077"
+      }
+    ]
+  },
+  {
+    "dar": "025-0878-052",
+    "source_rows": [
+      {
+        "SL": "22826",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Torcin 0.3%",
+        "Generic Name": "Tobramycin",
+        "Strength": "3 mg/ml",
+        "Dosage Description": "Eye Drops",
+        "Retail Price(TK.)": "90.27 Tk",
+        "Use for": "Human",
+        "DAR": "025-0878-052"
+      },
+      {
+        "SL": "22899",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Xolamid 1%",
+        "Generic Name": "Brinzolamide",
+        "Strength": "10 mg/ml",
+        "Dosage Description": "Eye Drops",
+        "Retail Price(TK.)": "501.50 Tk",
+        "Use for": "Human",
+        "DAR": "025-0878-052"
+      }
+    ]
+  },
+  {
+    "dar": "025-1528-071",
+    "source_rows": [
+      {
+        "SL": "23117",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Betson -CG CREAM",
+        "Generic Name": "Betamethasone",
+        "Strength": "100 mg/100 gm",
+        "Dosage Description": "Cream",
+        "Retail Price(TK.)": "75.00 Tk",
+        "Use for": "Human",
+        "DAR": "025-1528-071"
+      },
+      {
+        "SL": "23119",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Bestson-CG CREAM",
+        "Generic Name": "Betamethasone + Clotrimazole + Gentamicin",
+        "Strength": "50 mg + 1 gm + 100 mg/100 gm",
+        "Dosage Description": "Cream",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "025-1528-071"
+      }
+    ]
+  },
+  {
+    "dar": "025-1529-071",
+    "source_rows": [
+      {
+        "SL": "23116",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Betson- N",
+        "Generic Name": "Betamethasone",
+        "Strength": "100 mg/100 gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "025-1529-071"
+      },
+      {
+        "SL": "23120",
+        "Name of the Pharmaceutical": "Opsonin Pharma Limited",
+        "Brand Name": "Betson -N",
+        "Generic Name": "Betamethasone + Neomycin Sulphate",
+        "Strength": "100 mg + 500 mg/100 gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "22.00 Tk",
+        "Use for": "Human",
+        "DAR": "025-1529-071"
+      }
+    ]
+  },
+  {
+    "dar": "028-0151-071",
+    "source_rows": [
+      {
+        "SL": "2417",
+        "Name of the Pharmaceutical": "Amico Laboratories Ltd.",
+        "Brand Name": "Dermidex",
+        "Generic Name": "Fluocinolone Acetonide",
+        "Strength": "25 mg/100 gm",
+        "Dosage Description": "Cream",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "028-0151-071"
+      },
+      {
+        "SL": "2419",
+        "Name of the Pharmaceutical": "Amico Laboratories Ltd.",
+        "Brand Name": "Flupion    0.05%",
+        "Generic Name": "Fluticasone Propionate",
+        "Strength": "50 mg/100 gm",
+        "Dosage Description": "Cream",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "028-0151-071"
+      }
+    ]
+  },
+  {
+    "dar": "031-0031-023",
+    "source_rows": [
+      {
+        "SL": "17318",
+        "Name of the Pharmaceutical": "Indo-Bangla Pharmaceuticals Ltd.",
+        "Brand Name": "Indomox    250",
+        "Generic Name": "Amoxicillin",
+        "Strength": "250 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0.40 Tk",
+        "Use for": "Human",
+        "DAR": "031-0031-023"
+      },
+      {
+        "SL": "21310",
+        "Name of the Pharmaceutical": "Novatek Pharmaceuticals Ltd.",
+        "Brand Name": "Orgamox    250",
+        "Generic Name": "Amoxicillin",
+        "Strength": "250 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "3.54 Tk",
+        "Use for": "Human",
+        "DAR": "031-0031-023"
+      }
+    ]
+  },
+  {
+    "dar": "031-0037-023",
+    "source_rows": [
+      {
+        "SL": "21306",
+        "Name of the Pharmaceutical": "Novatek Pharmaceuticals Ltd.",
+        "Brand Name": "Orgaxim    200",
+        "Generic Name": "Cefixime",
+        "Strength": "200 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "35.00 Tk",
+        "Use for": "Human",
+        "DAR": "031-0037-023"
+      },
+      {
+        "SL": "21370",
+        "Name of the Pharmaceutical": "Novatek Pharmaceuticals Ltd.",
+        "Brand Name": "Orgaxim",
+        "Generic Name": "Cefixime",
+        "Strength": "100 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "031-0037-023"
+      }
+    ]
+  },
+  {
+    "dar": "036-0402-044",
+    "source_rows": [
+      {
+        "SL": "32429",
+        "Name of the Pharmaceutical": "The ACME Laboratories Ltd.",
+        "Brand Name": "Salflu",
+        "Generic Name": "Fluticasone Propionate + Salmeterol",
+        "Strength": "500 mcg + 50 mcg",
+        "Dosage Description": "Inhalation Capsule",
+        "Retail Price(TK.)": "15.10 Tk",
+        "Use for": "Human",
+        "DAR": "036-0402-044"
+      },
+      {
+        "SL": "32581",
+        "Name of the Pharmaceutical": "The ACME Laboratories Ltd.",
+        "Brand Name": "Salflu",
+        "Generic Name": "Fluticasone Propionate + Salmeterol",
+        "Strength": "500 mcg + 50 mcg",
+        "Dosage Description": "Inhalation Capsule",
+        "Retail Price(TK.)": "16.00 Tk",
+        "Use for": "Human",
+        "DAR": "036-0402-044"
+      }
+    ]
+  },
+  {
+    "dar": "036-0415-078",
+    "source_rows": [
+      {
+        "SL": "32389",
+        "Name of the Pharmaceutical": "The ACME Laboratories Ltd.",
+        "Brand Name": "Nutrum   GOLD",
+        "Generic Name": "Ascorbic Acid + Biotin + Boron + Calcium + Chromium + Copper + Cyanocobalamin + Elemental Iron + Folic Acid + Iodine + Lutein + Magnesium + Manganese + Molybdenum + Niacin + Nickel + Pantothenic acid + Phosphorous + Pottassium + Pyridoxine Hydrochloride + Riboflavin + Selenium + Silicon + Tin + Vanadium + Vitamin A + Vitamin B1 + Vitamin D3 + Vitamin E + Vitamin K + Zinc",
+        "Strength": "60 mg + 30 mcg + 150 mcg + 162 mg + 120 mcg + 2 mg + 6 mcg + 18 mg + 400 mcg + 150 mcg + 250 mcg + 100 mg + 2 mg + 75 mcg + 20 mg + 5 mcg + 10 mg + 109 mg + 80 mg + 2 mg + 1.7 mg + 20 mcg + 2 mg + 10 mcg + 10 mcg + 5000 IU + 1.5 mg + 400 IU + 30 IU + 25 mcg + 15 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "8.00 Tk",
+        "Use for": "Human",
+        "DAR": "036-0415-078"
+      },
+      {
+        "SL": "32603",
+        "Name of the Pharmaceutical": "The ACME Laboratories Ltd.",
+        "Brand Name": "TPC",
+        "Generic Name": "Cyanocobalamin + Pyridoxine Hydrochloride + Vitamin B1",
+        "Strength": "200 mcg + 200 mg + 100 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "8.00 Tk",
+        "Use for": "Human",
+        "DAR": "036-0415-078"
+      }
+    ]
+  },
+  {
+    "dar": "036-0534-078",
+    "source_rows": [
+      {
+        "SL": "32571",
+        "Name of the Pharmaceutical": "The ACME Laboratories Ltd.",
+        "Brand Name": "Z-Plex",
+        "Generic Name": "Nicotinamide + Pyridoxine Hydrochloride + Riboflavin + Vitamin B1 + Zinc",
+        "Strength": "20 mg + 2 mg + 2 mg + 5 mg + 10 mg/5 ml",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "45.29 Tk",
+        "Use for": "Human",
+        "DAR": "036-0534-078"
+      },
+      {
+        "SL": "32624",
+        "Name of the Pharmaceutical": "The ACME Laboratories Ltd.",
+        "Brand Name": "Z-Plex",
+        "Generic Name": "Niacinamide + Pyridoxine Hydrochloride + Riboflavin + Thiamine Hydrochloride + Zinc",
+        "Strength": "400 mg + 40 mg + 40 mg + 100 mg + 200 mg/100 ml",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "55.00 Tk",
+        "Use for": "Human",
+        "DAR": "036-0534-078"
+      }
+    ]
+  },
+  {
+    "dar": "042-0044-071",
+    "source_rows": [
+      {
+        "SL": "26308",
+        "Name of the Pharmaceutical": "Reman Drug Laboratories Ltd.",
+        "Brand Name": "Clotrizole",
+        "Generic Name": "Clotrimazole",
+        "Strength": "10 mg/gm",
+        "Dosage Description": "Cream",
+        "Retail Price(TK.)": "30.11 Tk",
+        "Use for": "Human",
+        "DAR": "042-0044-071"
+      },
+      {
+        "SL": "26369",
+        "Name of the Pharmaceutical": "Reman Drug Laboratories Ltd.",
+        "Brand Name": "Betason N",
+        "Generic Name": "Betamethasone + Neomycin Sulphate",
+        "Strength": "100 mg + 500 mg/100 gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "18.00 Tk",
+        "Use for": "Human",
+        "DAR": "042-0044-071"
+      }
+    ]
+  },
+  {
+    "dar": "047-0050-023",
+    "source_rows": [
+      {
+        "SL": "27605",
+        "Name of the Pharmaceutical": "Rephco Pharmaceuticals Ltd.",
+        "Brand Name": "Reocin K   250",
+        "Generic Name": "Phenoxymethyl Penicillin",
+        "Strength": "250 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "1.50 Tk",
+        "Use for": "Human",
+        "DAR": "047-0050-023"
+      },
+      {
+        "SL": "27632",
+        "Name of the Pharmaceutical": "Rephco Pharmaceuticals Ltd.",
+        "Brand Name": "Pronol    10",
+        "Generic Name": "Propranolol Hydrochloride",
+        "Strength": "40 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "047-0050-023"
+      }
+    ]
+  },
+  {
+    "dar": "047-0108-015",
+    "source_rows": [
+      {
+        "SL": "27612",
+        "Name of the Pharmaceutical": "Rephco Pharmaceuticals Ltd.",
+        "Brand Name": "Minirfor    850",
+        "Generic Name": "Metformin Hydrochloride",
+        "Strength": "850 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "6.00 Tk",
+        "Use for": "Human",
+        "DAR": "047-0108-015"
+      },
+      {
+        "SL": "27698",
+        "Name of the Pharmaceutical": "Rephco Pharmaceuticals Ltd.",
+        "Brand Name": "Minifor",
+        "Generic Name": "Metformin Hydrochloride",
+        "Strength": "850 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "047-0108-015"
+      }
+    ]
+  },
+  {
+    "dar": "047-0119-022",
+    "source_rows": [
+      {
+        "SL": "27509",
+        "Name of the Pharmaceutical": "Rephco Pharmaceuticals Ltd.",
+        "Brand Name": "Corel    12.5",
+        "Generic Name": "Carvedilol",
+        "Strength": "12.5 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "047-0119-022"
+      },
+      {
+        "SL": "27614",
+        "Name of the Pharmaceutical": "Rephco Pharmaceuticals Ltd.",
+        "Brand Name": "Imped    5",
+        "Generic Name": "Amlodipine",
+        "Strength": "5 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "047-0119-022"
+      }
+    ]
+  },
+  {
+    "dar": "048-0106-023",
+    "source_rows": [
+      {
+        "SL": "7939",
+        "Name of the Pharmaceutical": "Delta Pharma Limited",
+        "Brand Name": "Cusef  DS  250",
+        "Generic Name": "Cephradine",
+        "Strength": "250 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "048-0106-023"
+      },
+      {
+        "SL": "7951",
+        "Name of the Pharmaceutical": "Delta Pharma Limited",
+        "Brand Name": "DFX    500",
+        "Generic Name": "Ciprofloxacin",
+        "Strength": "500 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "048-0106-023"
+      }
+    ]
+  },
+  {
+    "dar": "048-0188-023",
+    "source_rows": [
+      {
+        "SL": "7997",
+        "Name of the Pharmaceutical": "Delta Pharma Limited",
+        "Brand Name": "Xone-3   IV/IM 250 mg",
+        "Generic Name": "Ceftriaxone",
+        "Strength": "250 mg",
+        "Dosage Description": "IV/IM Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "048-0188-023"
+      },
+      {
+        "SL": "8005",
+        "Name of the Pharmaceutical": "Delta Pharma Limited",
+        "Brand Name": "Staxim  IV/IM",
+        "Generic Name": "Cefuroxime",
+        "Strength": "250 mg/vial",
+        "Dosage Description": "IV/IM Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "048-0188-023"
+      }
+    ]
+  },
+  {
+    "dar": "048-0389-022",
+    "source_rows": [
+      {
+        "SL": "8174",
+        "Name of the Pharmaceutical": "Delta Pharma Limited",
+        "Brand Name": "BMD Eze Tablet",
+        "Generic Name": "Bempedoic Acid + Ezetimibe",
+        "Strength": "180 mg + 10 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "048-0389-022"
+      },
+      {
+        "SL": "8181",
+        "Name of the Pharmaceutical": "Delta Pharma Limited",
+        "Brand Name": "Olmenor H 20/12.5",
+        "Generic Name": "Hydrochlorothiazide + Olmesartan Medoxomil",
+        "Strength": "12.5 mg + 20 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "7.00 Tk",
+        "Use for": "Human",
+        "DAR": "048-0389-022"
+      }
+    ]
+  },
+  {
+    "dar": "052-0026-023",
+    "source_rows": [
+      {
+        "SL": "25828",
+        "Name of the Pharmaceutical": "Radiant Pharmaceuticals Ltd.",
+        "Brand Name": "Rofecin  IV/IM  750 mg",
+        "Generic Name": "Ceftriaxone",
+        "Strength": "750 mg",
+        "Dosage Description": "IV/IM Injection",
+        "Retail Price(TK.)": "200.60 Tk",
+        "Use for": "Human",
+        "DAR": "052-0026-023"
+      },
+      {
+        "SL": "25944",
+        "Name of the Pharmaceutical": "Radiant Pharmaceuticals Ltd.",
+        "Brand Name": "Rofurox 750 mg",
+        "Generic Name": "Cefuroxime",
+        "Strength": "750 mg/vial",
+        "Dosage Description": "IV/IM Injection",
+        "Retail Price(TK.)": "20.06 Tk",
+        "Use for": "Human",
+        "DAR": "052-0026-023"
+      }
+    ]
+  },
+  {
+    "dar": "052-0073-064",
+    "source_rows": [
+      {
+        "SL": "25873",
+        "Name of the Pharmaceutical": "Radiant Pharmaceuticals Ltd.",
+        "Brand Name": "Naprosyn Plus 375/20 mg",
+        "Generic Name": "Esomeprazole + Naproxen",
+        "Strength": "20 mg + 375 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "17.00 Tk",
+        "Use for": "Human",
+        "DAR": "052-0073-064"
+      },
+      {
+        "SL": "25875",
+        "Name of the Pharmaceutical": "Radiant Pharmaceuticals Ltd.",
+        "Brand Name": "Carticare 250mg/200mg",
+        "Generic Name": "Chondroitin + Glucosamine",
+        "Strength": "200 mg + 250 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "21.00 Tk",
+        "Use for": "Human",
+        "DAR": "052-0073-064"
+      }
+    ]
+  },
+  {
+    "dar": "069-0088-067",
+    "source_rows": [
+      {
+        "SL": "5034",
+        "Name of the Pharmaceutical": "Belsen Pharmaceuticals Ltd.",
+        "Brand Name": "BPL Ratidin",
+        "Generic Name": "Pantoprazole",
+        "Strength": "20 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "069-0088-067"
+      },
+      {
+        "SL": "5046",
+        "Name of the Pharmaceutical": "Belsen Pharmaceuticals Ltd.",
+        "Brand Name": "Ebelzole 40",
+        "Generic Name": "Esomeprazole",
+        "Strength": "40 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "069-0088-067"
+      }
+    ]
+  },
+  {
+    "dar": "076-0036-022",
+    "source_rows": [
+      {
+        "SL": "2956",
+        "Name of the Pharmaceutical": "Apollo Pharmaceutical Laboratories Ltd.",
+        "Brand Name": "Aminol    100",
+        "Generic Name": "Atenolol",
+        "Strength": "100 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "076-0036-022"
+      },
+      {
+        "SL": "3025",
+        "Name of the Pharmaceutical": "Apollo Pharmaceutical Laboratories Ltd.",
+        "Brand Name": "Aminol",
+        "Generic Name": "Atenolol",
+        "Strength": "50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "076-0036-022"
+      }
+    ]
+  },
+  {
+    "dar": "078-0043-077",
+    "source_rows": [
+      {
+        "SL": "11572",
+        "Name of the Pharmaceutical": "Ethical Drug Ltd.",
+        "Brand Name": "Supertrim",
+        "Generic Name": "Sulphadiazine + Trimethoprim",
+        "Strength": "40 % + 8 %",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "078-0043-077"
+      },
+      {
+        "SL": "11609",
+        "Name of the Pharmaceutical": "Ethical Drug Ltd.",
+        "Brand Name": "Oxynid",
+        "Generic Name": "Oxyclozanide + Tetramisole Hydrochloride",
+        "Strength": "1.4 gm + 2 gm",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "078-0043-077"
+      }
+    ]
+  },
+  {
+    "dar": "078-0053-078",
+    "source_rows": [
+      {
+        "SL": "11508",
+        "Name of the Pharmaceutical": "Ethical Drug Ltd.",
+        "Brand Name": "Carox",
+        "Generic Name": "Betacarotene + Vitamin C + Vitamin E",
+        "Strength": "6 mg + 200 mg + 50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "078-0053-078"
+      },
+      {
+        "SL": "11608",
+        "Name of the Pharmaceutical": "Ethical Drug Ltd.",
+        "Brand Name": "Evit C   250",
+        "Generic Name": "Vitamin C",
+        "Strength": "250 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "078-0053-078"
+      }
+    ]
+  },
+  {
+    "dar": "083-0162-067",
+    "source_rows": [
+      {
+        "SL": "13526",
+        "Name of the Pharmaceutical": "Globe Pharmaceuticals Ltd.",
+        "Brand Name": "Panto    40",
+        "Generic Name": "Pantoprazole",
+        "Strength": "40 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "083-0162-067"
+      },
+      {
+        "SL": "13581",
+        "Name of the Pharmaceutical": "Globe Pharmaceuticals Ltd.",
+        "Brand Name": "P-Gut 40",
+        "Generic Name": "Pantoprazole",
+        "Strength": "40 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "6.00 Tk",
+        "Use for": "Human",
+        "DAR": "083-0162-067"
+      }
+    ]
+  },
+  {
+    "dar": "083-0238-078",
+    "source_rows": [
+      {
+        "SL": "13569",
+        "Name of the Pharmaceutical": "Globe Pharmaceuticals Ltd.",
+        "Brand Name": "Ecovit S  Soft Gelatine 200",
+        "Generic Name": "Vitamin E",
+        "Strength": "200 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "083-0238-078"
+      },
+      {
+        "SL": "13873",
+        "Name of the Pharmaceutical": "Globe Pharmaceuticals Ltd.",
+        "Brand Name": "Ecovit-400",
+        "Generic Name": "Vitamin E",
+        "Strength": "400 mg",
+        "Dosage Description": "Soft Gelatin Capsule",
+        "Retail Price(TK.)": "6.00 Tk",
+        "Use for": "Human",
+        "DAR": "083-0238-078"
+      }
+    ]
+  },
+  {
+    "dar": "090-0014-027",
+    "source_rows": [
+      {
+        "SL": "5061",
+        "Name of the Pharmaceutical": "Bengal Drugs & Chemical Works Pharm. Ltd.",
+        "Brand Name": "Benzol",
+        "Generic Name": "Metronidazole",
+        "Strength": "200 mg/5 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "090-0014-027"
+      },
+      {
+        "SL": "5062",
+        "Name of the Pharmaceutical": "Bengal Drugs & Chemical Works Pharm. Ltd.",
+        "Brand Name": "Benzol    200",
+        "Generic Name": "Metronidazole",
+        "Strength": "200 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "090-0014-027"
+      },
+      {
+        "SL": "5086",
+        "Name of the Pharmaceutical": "Bengal Drugs & Chemical Works Pharm. Ltd.",
+        "Brand Name": "Bezol",
+        "Generic Name": "Metronidazole",
+        "Strength": "400 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "090-0014-027"
+      }
+    ]
+  },
+  {
+    "dar": "096-0050-023",
+    "source_rows": [
+      {
+        "SL": "1471",
+        "Name of the Pharmaceutical": "Albion Laboratories Ltd.",
+        "Brand Name": "Cephalexin",
+        "Generic Name": "Cephalexin",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "096-0050-023"
+      },
+      {
+        "SL": "1472",
+        "Name of the Pharmaceutical": "Albion Laboratories Ltd.",
+        "Brand Name": "Cloxacillin",
+        "Generic Name": "Cloxacillin",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "43.00 Tk",
+        "Use for": "Human",
+        "DAR": "096-0050-023"
+      }
+    ]
+  },
+  {
+    "dar": "096-0086-023",
+    "source_rows": [
+      {
+        "SL": "1484",
+        "Name of the Pharmaceutical": "Albion Laboratories Ltd.",
+        "Brand Name": "Albutrim",
+        "Generic Name": "Sulphamethoxazole + Trimethoprim",
+        "Strength": "800 mg + 160 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "2.00 Tk",
+        "Use for": "Human",
+        "DAR": "096-0086-023"
+      },
+      {
+        "SL": "1485",
+        "Name of the Pharmaceutical": "Albion Laboratories Ltd.",
+        "Brand Name": "Albutrim",
+        "Generic Name": "Sulphamethoxazole + Trimethoprim",
+        "Strength": "400 mg + 80 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "096-0086-023"
+      }
+    ]
+  },
+  {
+    "dar": "116-0243-071",
+    "source_rows": [
+      {
+        "SL": "15891",
+        "Name of the Pharmaceutical": "Incepta Pharmaceuticals Ltd.",
+        "Brand Name": "Tacrolin    0.03%",
+        "Generic Name": "Tacrolimus",
+        "Strength": "30 mg/100 gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(107526)'>Price List</a>",
+        "Use for": "Human",
+        "DAR": "116-0243-071"
+      },
+      {
+        "SL": "15982",
+        "Name of the Pharmaceutical": "Incepta Pharmaceuticals Ltd.",
+        "Brand Name": "Clarizol",
+        "Generic Name": "Clotrimazole",
+        "Strength": "10 mg/gm",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "50.00 Tk",
+        "Use for": "Human",
+        "DAR": "116-0243-071"
+      }
+    ]
+  },
+  {
+    "dar": "116-0451-062",
+    "source_rows": [
+      {
+        "SL": "16092",
+        "Name of the Pharmaceutical": "Incepta Pharmaceuticals Ltd.",
+        "Brand Name": "Ziflu    20",
+        "Generic Name": "Zinc",
+        "Strength": "20 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "116-0451-062"
+      },
+      {
+        "SL": "16268",
+        "Name of the Pharmaceutical": "Incepta Pharmaceuticals Ltd.",
+        "Brand Name": "Ziflu    20",
+        "Generic Name": "Zinc",
+        "Strength": "20 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "1.50 Tk",
+        "Use for": "Human",
+        "DAR": "116-0451-062"
+      }
+    ]
+  },
+  {
+    "dar": "117-0035-023",
+    "source_rows": [
+      {
+        "SL": "26250",
+        "Name of the Pharmaceutical": "Reliance Pharmaceuticals Ltd.",
+        "Brand Name": "Semotrim",
+        "Generic Name": "Sulphamethoxazole + Trimethoprim",
+        "Strength": "200 mg + 40 mg/5 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "117-0035-023"
+      },
+      {
+        "SL": "26259",
+        "Name of the Pharmaceutical": "Reliance Pharmaceuticals Ltd.",
+        "Brand Name": "Eliroxime",
+        "Generic Name": "Cefuroxime",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "117-0035-023"
+      }
+    ]
+  },
+  {
+    "dar": "117-0037-023",
+    "source_rows": [
+      {
+        "SL": "26265",
+        "Name of the Pharmaceutical": "Reliance Pharmaceuticals Ltd.",
+        "Brand Name": "Recepra 500",
+        "Generic Name": "Cephradine",
+        "Strength": "500 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "12.50 Tk",
+        "Use for": "Human",
+        "DAR": "117-0037-023"
+      },
+      {
+        "SL": "26269",
+        "Name of the Pharmaceutical": "Reliance Pharmaceuticals Ltd.",
+        "Brand Name": "Eliroxime    250",
+        "Generic Name": "Cefuroxime",
+        "Strength": "250 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "117-0037-023"
+      }
+    ]
+  },
+  {
+    "dar": "118-0015-062",
+    "source_rows": [
+      {
+        "SL": "24400",
+        "Name of the Pharmaceutical": "Pharmasia Ltd.",
+        "Brand Name": "Xtracal",
+        "Generic Name": "Calcium Carbonate",
+        "Strength": "625 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "3.00 Tk",
+        "Use for": "Human",
+        "DAR": "118-0015-062"
+      },
+      {
+        "SL": "24598",
+        "Name of the Pharmaceutical": "Pharmasia Ltd.",
+        "Brand Name": "Xtracal",
+        "Generic Name": "Calcium Carbonate",
+        "Strength": "1250 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "3.50 Tk",
+        "Use for": "Human",
+        "DAR": "118-0015-062"
+      }
+    ]
+  },
+  {
+    "dar": "118-0059-023",
+    "source_rows": [
+      {
+        "SL": "24441",
+        "Name of the Pharmaceutical": "Pharmasia Ltd.",
+        "Brand Name": "Cefasia DS",
+        "Generic Name": "Cephradine",
+        "Strength": "250 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "140.00 Tk",
+        "Use for": "Human",
+        "DAR": "118-0059-023"
+      },
+      {
+        "SL": "24660",
+        "Name of the Pharmaceutical": "Pharmasia Ltd.",
+        "Brand Name": "Induten 400",
+        "Generic Name": "Ceftibuten",
+        "Strength": "400 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "140.00 Tk",
+        "Use for": "Human",
+        "DAR": "118-0059-023"
+      }
+    ]
+  },
+  {
+    "dar": "121-0051-023",
+    "source_rows": [
+      {
+        "SL": "19858",
+        "Name of the Pharmaceutical": "Mystic Pharmaceuticals Ltd.",
+        "Brand Name": "Orfix",
+        "Generic Name": "Cefixime",
+        "Strength": "100 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "250.00 Tk",
+        "Use for": "Human",
+        "DAR": "121-0051-023"
+      },
+      {
+        "SL": "19870",
+        "Name of the Pharmaceutical": "Mystic Pharmaceuticals Ltd.",
+        "Brand Name": "Orfix    200",
+        "Generic Name": "Cefixime",
+        "Strength": "200 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "45.00 Tk",
+        "Use for": "Human",
+        "DAR": "121-0051-023"
+      }
+    ]
+  },
+  {
+    "dar": "127-0036-008",
+    "source_rows": [
+      {
+        "SL": "9962",
+        "Name of the Pharmaceutical": "EDCL (Dhaka)",
+        "Brand Name": "Mebendazole    100",
+        "Generic Name": "Mebendazole",
+        "Strength": "100 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0.49 Tk",
+        "Use for": "Human",
+        "DAR": "127-0036-008"
+      },
+      {
+        "SL": "10009",
+        "Name of the Pharmaceutical": "EDCL (Dhaka)",
+        "Brand Name": "Diethyl Carbamazine",
+        "Generic Name": "Diethylcarbamazine Citrate",
+        "Strength": "50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(104623)'>Price List</a>",
+        "Use for": "Human",
+        "DAR": "127-0036-008"
+      }
+    ]
+  },
+  {
+    "dar": "127-0153-008",
+    "source_rows": [
+      {
+        "SL": "9963",
+        "Name of the Pharmaceutical": "EDCL (Dhaka)",
+        "Brand Name": "Mebendazole    500",
+        "Generic Name": "Mebendazole",
+        "Strength": "500 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "1.17 Tk",
+        "Use for": "Human",
+        "DAR": "127-0153-008"
+      },
+      {
+        "SL": "10010",
+        "Name of the Pharmaceutical": "EDCL (Dhaka)",
+        "Brand Name": "Albendazole    400",
+        "Generic Name": "Albendazole",
+        "Strength": "400 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(104624)'>Price List</a>",
+        "Use for": "Human",
+        "DAR": "127-0153-008"
+      }
+    ]
+  },
+  {
+    "dar": "138-0077-023",
+    "source_rows": [
+      {
+        "SL": "19589",
+        "Name of the Pharmaceutical": "Monicopharma Limited",
+        "Brand Name": "Quilev 500",
+        "Generic Name": "Levofloxacin",
+        "Strength": "500 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "15.00 Tk",
+        "Use for": "Human",
+        "DAR": "138-0077-023"
+      },
+      {
+        "SL": "19593",
+        "Name of the Pharmaceutical": "Monicopharma Limited",
+        "Brand Name": "Dxproxil",
+        "Generic Name": "Cefpodoxime",
+        "Strength": "40 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "98.00 Tk",
+        "Use for": "Human",
+        "DAR": "138-0077-023"
+      }
+    ]
+  },
+  {
+    "dar": "138-0082-023",
+    "source_rows": [
+      {
+        "SL": "19598",
+        "Name of the Pharmaceutical": "Monicopharma Limited",
+        "Brand Name": "Orextil 500",
+        "Generic Name": "Cefuroxime",
+        "Strength": "250 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "45.00 Tk",
+        "Use for": "Human",
+        "DAR": "138-0082-023"
+      },
+      {
+        "SL": "19667",
+        "Name of the Pharmaceutical": "Monicopharma Limited",
+        "Brand Name": "Orextil 500",
+        "Generic Name": "Cefuroxime",
+        "Strength": "500 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "25.00 Tk",
+        "Use for": "Human",
+        "DAR": "138-0082-023"
+      }
+    ]
+  },
+  {
+    "dar": "143-0675-045",
+    "source_rows": [
+      {
+        "SL": "3646",
+        "Name of the Pharmaceutical": "Aristopharma Limited",
+        "Brand Name": "",
+        "Generic Name": "Darbepoetin",
+        "Strength": "60 mcg/.3 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "143-0675-045"
+      },
+      {
+        "SL": "3732",
+        "Name of the Pharmaceutical": "Aristopharma Limited",
+        "Brand Name": "Dipoetin 60",
+        "Generic Name": "Darbepoetin",
+        "Strength": "60 mcg/.5 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "5505.00 Tk",
+        "Use for": "Human",
+        "DAR": "143-0675-045"
+      }
+    ]
+  },
+  {
+    "dar": "156-0014-071",
+    "source_rows": [
+      {
+        "SL": "34123",
+        "Name of the Pharmaceutical": "Unique Pharmaceutical Ltd.",
+        "Brand Name": "Vansish",
+        "Generic Name": "Precipitated Sulpher + Salicylic Acid",
+        "Strength": "3 gm + 2 gm/100 gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "156-0014-071"
+      },
+      {
+        "SL": "34128",
+        "Name of the Pharmaceutical": "Unique Pharmaceutical Ltd.",
+        "Brand Name": "Unique's Whitefild",
+        "Generic Name": "Benzoic Acid + Salicylic Acid",
+        "Strength": "60 mg + 30 mg/gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "156-0014-071"
+      }
+    ]
+  },
+  {
+    "dar": "160-0128-023",
+    "source_rows": [
+      {
+        "SL": "23970",
+        "Name of the Pharmaceutical": "Pacific Pharmaceuticals Ltd.",
+        "Brand Name": "Gigacef  DS  250",
+        "Generic Name": "Cephradine",
+        "Strength": "250 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "160-0128-023"
+      },
+      {
+        "SL": "24177",
+        "Name of the Pharmaceutical": "Pacific Pharmaceuticals Ltd.",
+        "Brand Name": "Gigacef",
+        "Generic Name": "Cephradine",
+        "Strength": "125 mg/1.25 ml",
+        "Dosage Description": "Paediatric Drops",
+        "Retail Price(TK.)": "63.00 Tk",
+        "Use for": "Human",
+        "DAR": "160-0128-023"
+      }
+    ]
+  },
+  {
+    "dar": "160-0261-067",
+    "source_rows": [
+      {
+        "SL": "24159",
+        "Name of the Pharmaceutical": "Pacific Pharmaceuticals Ltd.",
+        "Brand Name": "Rabprazo",
+        "Generic Name": "Rabeprazole Sodium",
+        "Strength": "20 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "6.50 Tk",
+        "Use for": "Human",
+        "DAR": "160-0261-067"
+      },
+      {
+        "SL": "24176",
+        "Name of the Pharmaceutical": "Pacific Pharmaceuticals Ltd.",
+        "Brand Name": "Rabprazo",
+        "Generic Name": "Rabeprazole Sodium",
+        "Strength": "10 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "160-0261-067"
+      }
+    ]
+  },
+  {
+    "dar": "165-0030-023",
+    "source_rows": [
+      {
+        "SL": "15062",
+        "Name of the Pharmaceutical": "Hudson Pharmaceuticals Ltd.",
+        "Brand Name": "Doxyson    100",
+        "Generic Name": "Doxycycline",
+        "Strength": "100 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "2.50 Tk",
+        "Use for": "Human",
+        "DAR": "165-0030-023"
+      },
+      {
+        "SL": "15100",
+        "Name of the Pharmaceutical": "Hudson Pharmaceuticals Ltd.",
+        "Brand Name": "Hi Floxin",
+        "Generic Name": "Sulphamethoxazole + Trimethoprim",
+        "Strength": "200 mg + 40 mg/5 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "165-0030-023"
+      }
+    ]
+  },
+  {
+    "dar": "174--023",
+    "source_rows": [
+      {
+        "SL": "20755",
+        "Name of the Pharmaceutical": "Nipa Pharmaceuticals Ltd.",
+        "Brand Name": "Euro",
+        "Generic Name": "Erythromycin",
+        "Strength": "250 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "174--023"
+      },
+      {
+        "SL": "20766",
+        "Name of the Pharmaceutical": "Nipa Pharmaceuticals Ltd.",
+        "Brand Name": "Namicin    400",
+        "Generic Name": "Lomefloxacin",
+        "Strength": "400 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "15.00 Tk",
+        "Use for": "Human",
+        "DAR": "174--023"
+      }
+    ]
+  },
+  {
+    "dar": "178-0007-027",
+    "source_rows": [
+      {
+        "SL": "2111",
+        "Name of the Pharmaceutical": "Alkad Laboratories",
+        "Brand Name": "Alkazol",
+        "Generic Name": "Metronidazole",
+        "Strength": "200 mg/5 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "178-0007-027"
+      },
+      {
+        "SL": "2114",
+        "Name of the Pharmaceutical": "Alkad Laboratories",
+        "Brand Name": "Alkazol",
+        "Generic Name": "Metronidazole",
+        "Strength": "200 mg/5 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "29.00 Tk",
+        "Use for": "Human",
+        "DAR": "178-0007-027"
+      }
+    ]
+  },
+  {
+    "dar": "178-0010-078",
+    "source_rows": [
+      {
+        "SL": "2109",
+        "Name of the Pharmaceutical": "Alkad Laboratories",
+        "Brand Name": "Alkaplex",
+        "Generic Name": "Nicotinamide + Pyridoxine Hydrochloride + Riboflavin + Vitamin B1",
+        "Strength": "20 mg + 2 mg + 2 mg + 5 mg/5 ml",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "62.00 Tk",
+        "Use for": "Human",
+        "DAR": "178-0010-078"
+      },
+      {
+        "SL": "2115",
+        "Name of the Pharmaceutical": "Alkad Laboratories",
+        "Brand Name": "Alkaplex",
+        "Generic Name": "Nicotinamide + Pyridoxine Hydrochloride + Riboflavin + Vitamin B1",
+        "Strength": "20 mg + 2 mg + 2 mg + 5 mg/5 ml",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "38.03 Tk",
+        "Use for": "Human",
+        "DAR": "178-0010-078"
+      }
+    ]
+  },
+  {
+    "dar": "185-0146-062",
+    "source_rows": [
+      {
+        "SL": "14026",
+        "Name of the Pharmaceutical": "Gonoshasthaya Pharmaceuticals Ltd.",
+        "Brand Name": "G Calcium Gluconate    500",
+        "Generic Name": "Calcium Gluconate",
+        "Strength": "500 mg/5 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "9.19 Tk",
+        "Use for": "Human",
+        "DAR": "185-0146-062"
+      },
+      {
+        "SL": "14195",
+        "Name of the Pharmaceutical": "Gonoshasthaya Pharmaceuticals Ltd.",
+        "Brand Name": "G-Calcium Gluconate",
+        "Generic Name": "Calcium Gluconate",
+        "Strength": "1 gm/10 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "185-0146-062"
+      }
+    ]
+  },
+  {
+    "dar": "186-0159-044",
+    "source_rows": [
+      {
+        "SL": "5367",
+        "Name of the Pharmaceutical": "Beximco Pharmaceuticals Ltd.",
+        "Brand Name": "Bexitrol   HFA",
+        "Generic Name": "Salmeterol",
+        "Strength": "25 mcg/Metered Inhalation",
+        "Dosage Description": "Aerosol Inhalation",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "186-0159-044"
+      },
+      {
+        "SL": "6087",
+        "Name of the Pharmaceutical": "Beximco Pharmaceuticals Ltd.",
+        "Brand Name": "Bexitrol Inhalation Aerosol",
+        "Generic Name": "Salmeterol",
+        "Strength": "25 mcg",
+        "Dosage Description": "Inhalation Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "186-0159-044"
+      }
+    ]
+  },
+  {
+    "dar": "186-0968-023",
+    "source_rows": [
+      {
+        "SL": "6081",
+        "Name of the Pharmaceutical": "Beximco Pharmaceuticals Ltd.",
+        "Brand Name": "Fosamin 3 gm",
+        "Generic Name": "Fosfomycin",
+        "Strength": "3 gm",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "35.00 Tk",
+        "Use for": "Human",
+        "DAR": "186-0968-023"
+      },
+      {
+        "SL": "6094",
+        "Name of the Pharmaceutical": "Beximco Pharmaceuticals Ltd.",
+        "Brand Name": "Fosamin 3gm",
+        "Generic Name": "Fosfomycin",
+        "Strength": "3 gm",
+        "Dosage Description": "Granules For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "186-0968-023"
+      }
+    ]
+  },
+  {
+    "dar": "188-0324-073",
+    "source_rows": [
+      {
+        "SL": "10648",
+        "Name of the Pharmaceutical": "Eskayef Pharmaceuticals Ltd. Mirpur.",
+        "Brand Name": "Orogurd Oral Gel",
+        "Generic Name": "Miconazole",
+        "Strength": "20 mg/gm",
+        "Dosage Description": "Oral Gel",
+        "Retail Price(TK.)": "60.00 Tk",
+        "Use for": "Human",
+        "DAR": "188-0324-073"
+      },
+      {
+        "SL": "10657",
+        "Name of the Pharmaceutical": "Eskayef Pharmaceuticals Ltd. Mirpur.",
+        "Brand Name": "Sorex",
+        "Generic Name": "Amlexanox",
+        "Strength": "50 mg/1 gm",
+        "Dosage Description": "Oral Paste",
+        "Retail Price(TK.)": "75.00 Tk",
+        "Use for": "Human",
+        "DAR": "188-0324-073"
+      }
+    ]
+  },
+  {
+    "dar": "188-0350-071",
+    "source_rows": [
+      {
+        "SL": "10672",
+        "Name of the Pharmaceutical": "Eskayef Pharmaceuticals Ltd. Mirpur.",
+        "Brand Name": "LICNIL Lotion",
+        "Generic Name": "Ivermectin",
+        "Strength": "500 mg/100 gm",
+        "Dosage Description": "Lotion",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(358400001)'>Price List</a>",
+        "Use for": "Human",
+        "DAR": "188-0350-071"
+      },
+      {
+        "SL": "10673",
+        "Name of the Pharmaceutical": "Eskayef Pharmaceuticals Ltd. Mirpur.",
+        "Brand Name": "Lulizol Cream",
+        "Generic Name": "Luliconazole",
+        "Strength": "10 mg/gm",
+        "Dosage Description": "Cream",
+        "Retail Price(TK.)": "180.00 Tk",
+        "Use for": "Human",
+        "DAR": "188-0350-071"
+      }
+    ]
+  },
+  {
+    "dar": "196-0011-023",
+    "source_rows": [
+      {
+        "SL": "24325",
+        "Name of the Pharmaceutical": "Pharmacil Ltd.",
+        "Brand Name": "Ampicillin",
+        "Generic Name": "Ampicillin",
+        "Strength": "125 mg/5ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "196-0011-023"
+      },
+      {
+        "SL": "24337",
+        "Name of the Pharmaceutical": "Pharmacil Ltd.",
+        "Brand Name": "Roxicil 500 mg",
+        "Generic Name": "Cefuroxime",
+        "Strength": "500 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "50.15 Tk",
+        "Use for": "Human",
+        "DAR": "196-0011-023"
+      }
+    ]
+  },
+  {
+    "dar": "196-0016-023",
+    "source_rows": [
+      {
+        "SL": "24324",
+        "Name of the Pharmaceutical": "Pharmacil Ltd.",
+        "Brand Name": "Oxaprim",
+        "Generic Name": "Sulphamethoxazole + Trimethoprim",
+        "Strength": "200 mg + 40 mg/5 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "196-0016-023"
+      },
+      {
+        "SL": "24343",
+        "Name of the Pharmaceutical": "Pharmacil Ltd.",
+        "Brand Name": "Merocil 500",
+        "Generic Name": "Meropenem",
+        "Strength": "500 mg/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "852.56 Tk",
+        "Use for": "Human",
+        "DAR": "196-0016-023"
+      }
+    ]
+  },
+  {
+    "dar": "210-0522-064",
+    "source_rows": [
+      {
+        "SL": "9017",
+        "Name of the Pharmaceutical": "Drug International Ltd.",
+        "Brand Name": "Napsec 500",
+        "Generic Name": "Esomeprazole + Naproxen",
+        "Strength": "20 mg + 500 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "10.05 Tk",
+        "Use for": "Human",
+        "DAR": "210-0522-064"
+      },
+      {
+        "SL": "9018",
+        "Name of the Pharmaceutical": "Drug International Ltd.",
+        "Brand Name": "Napsec 375",
+        "Generic Name": "Esomeprazole + Naproxen",
+        "Strength": "20 mg + 375 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "8.05 Tk",
+        "Use for": "Human",
+        "DAR": "210-0522-064"
+      }
+    ]
+  },
+  {
+    "dar": "210-0794-020",
+    "source_rows": [
+      {
+        "SL": "9263",
+        "Name of the Pharmaceutical": "Drug International Ltd.",
+        "Brand Name": "Voriol-200",
+        "Generic Name": "Voriconazole",
+        "Strength": "200 mg/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "210-0794-020"
+      },
+      {
+        "SL": "9265",
+        "Name of the Pharmaceutical": "Drug International Ltd.",
+        "Brand Name": "Amphocin B",
+        "Generic Name": "Amphotericin B",
+        "Strength": "50 mg/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "210-0794-020"
+      }
+    ]
+  },
+  {
+    "dar": "218-0017-034",
+    "source_rows": [
+      {
+        "SL": "28962",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, (Chemical Division)",
+        "Brand Name": "Cetrizine",
+        "Generic Name": "Cetirizine Dihydrochloride",
+        "Strength": "100 %",
+        "Dosage Description": "Raw Materials",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "218-0017-034"
+      },
+      {
+        "SL": "28963",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, (Chemical Division)",
+        "Brand Name": "Cetirizine Dihydroch",
+        "Generic Name": "Cetirizine Dihydrochloride",
+        "Strength": "100 %",
+        "Dosage Description": "Raw Materials",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "218-0017-034"
+      }
+    ]
+  },
+  {
+    "dar": "218-0018-034",
+    "source_rows": [
+      {
+        "SL": "28960",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, (Chemical Division)",
+        "Brand Name": "Cefradine Monohydrate",
+        "Generic Name": "Cephradine",
+        "Strength": "100 %",
+        "Dosage Description": "Raw Materials",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "218-0018-034"
+      },
+      {
+        "SL": "28961",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, (Chemical Division)",
+        "Brand Name": "Cefradine",
+        "Generic Name": "Cephradine",
+        "Strength": "100 %",
+        "Dosage Description": "Raw Materials",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "218-0018-034"
+      }
+    ]
+  },
+  {
+    "dar": "238-0005-023",
+    "source_rows": [
+      {
+        "SL": "18971",
+        "Name of the Pharmaceutical": "Medicon Pharmaceuticals Ltd.",
+        "Brand Name": "Neotrim",
+        "Generic Name": "Sulphamethoxazole + Trimethoprim",
+        "Strength": "400 mg + 80 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0.90 Tk",
+        "Use for": "Human",
+        "DAR": "238-0005-023"
+      },
+      {
+        "SL": "18997",
+        "Name of the Pharmaceutical": "Medicon Pharmaceuticals Ltd.",
+        "Brand Name": "Bactocycline    250",
+        "Generic Name": "Tetracycline Hydrochloride",
+        "Strength": "250 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "1.10 Tk",
+        "Use for": "Human",
+        "DAR": "238-0005-023"
+      }
+    ]
+  },
+  {
+    "dar": "239-0180-023",
+    "source_rows": [
+      {
+        "SL": "15304",
+        "Name of the Pharmaceutical": "Ibn Sina Pharmaceutical Ind. Ltd.",
+        "Brand Name": "Gen 4    1g",
+        "Generic Name": "Cefepime",
+        "Strength": "1 gm/vial",
+        "Dosage Description": "IV/IM Injection",
+        "Retail Price(TK.)": "555.00 Tk",
+        "Use for": "Human",
+        "DAR": "239-0180-023"
+      },
+      {
+        "SL": "15306",
+        "Name of the Pharmaceutical": "Ibn Sina Pharmaceutical Ind. Ltd.",
+        "Brand Name": "Levosina    750",
+        "Generic Name": "Levofloxacin",
+        "Strength": "750 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "21.00 Tk",
+        "Use for": "Human",
+        "DAR": "239-0180-023"
+      }
+    ]
+  },
+  {
+    "dar": "239-0481-028",
+    "source_rows": [
+      {
+        "SL": "15590",
+        "Name of the Pharmaceutical": "Ibn Sina Pharmaceutical Ind. Ltd.",
+        "Brand Name": "Fludipen 0.5",
+        "Generic Name": "Flupenthixol",
+        "Strength": ".5 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "3.50 Tk",
+        "Use for": "Human",
+        "DAR": "239-0481-028"
+      },
+      {
+        "SL": "15591",
+        "Name of the Pharmaceutical": "Ibn Sina Pharmaceutical Ind. Ltd.",
+        "Brand Name": "Fludipen 1",
+        "Generic Name": "Flupenthixol",
+        "Strength": "1 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "5.00 Tk",
+        "Use for": "Human",
+        "DAR": "239-0481-028"
+      }
+    ]
+  },
+  {
+    "dar": "240-0313-018",
+    "source_rows": [
+      {
+        "SL": "12957",
+        "Name of the Pharmaceutical": "General Pharmaceuticals Ltd.",
+        "Brand Name": "Meclixine",
+        "Generic Name": "Meclizine Hydrochloride + Pyridoxine Hydrochloride",
+        "Strength": "25 mg + 50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "2.00 Tk",
+        "Use for": "Human",
+        "DAR": "240-0313-018"
+      },
+      {
+        "SL": "12982",
+        "Name of the Pharmaceutical": "General Pharmaceuticals Ltd.",
+        "Brand Name": "Melixin",
+        "Generic Name": "Meclizine Hydrochloride + Pyridoxine Hydrochloride",
+        "Strength": "25 mg + 50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "240-0313-018"
+      }
+    ]
+  },
+  {
+    "dar": "259-0036-052",
+    "source_rows": [
+      {
+        "SL": "23757",
+        "Name of the Pharmaceutical": "OSL Pharma Ltd.",
+        "Brand Name": "Tropicamide   OSL 1%",
+        "Generic Name": "Tropicamide",
+        "Strength": "1 gm/100 ml",
+        "Dosage Description": "Eye Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "259-0036-052"
+      },
+      {
+        "SL": "23768",
+        "Name of the Pharmaceutical": "OSL Pharma Ltd.",
+        "Brand Name": "Tobracin    1%",
+        "Generic Name": "Tropicamide",
+        "Strength": "1 gm/100 ml",
+        "Dosage Description": "Eye Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "259-0036-052"
+      }
+    ]
+  },
+  {
+    "dar": "268-0034-023",
+    "source_rows": [
+      {
+        "SL": "8212",
+        "Name of the Pharmaceutical": "Desh Pharmaceuticals Ltd.",
+        "Brand Name": "Demox",
+        "Generic Name": "Amoxicillin",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "268-0034-023"
+      },
+      {
+        "SL": "8213",
+        "Name of the Pharmaceutical": "Desh Pharmaceuticals Ltd.",
+        "Brand Name": "Demox    500",
+        "Generic Name": "Amoxicillin",
+        "Strength": "500 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "6.00 Tk",
+        "Use for": "Human",
+        "DAR": "268-0034-023"
+      }
+    ]
+  },
+  {
+    "dar": "268-0038-023",
+    "source_rows": [
+      {
+        "SL": "8259",
+        "Name of the Pharmaceutical": "Desh Pharmaceuticals Ltd.",
+        "Brand Name": "Demox",
+        "Generic Name": "Amoxicillin",
+        "Strength": "125 mg/1.25 ml",
+        "Dosage Description": "Paediatric Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "268-0038-023"
+      },
+      {
+        "SL": "8263",
+        "Name of the Pharmaceutical": "Desh Pharmaceuticals Ltd.",
+        "Brand Name": "Demox",
+        "Generic Name": "Amoxicillin",
+        "Strength": "125 mg/1.25 ml",
+        "Dosage Description": "Powder for Pedriatric Drop",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "268-0038-023"
+      }
+    ]
+  },
+  {
+    "dar": "272--023",
+    "source_rows": [
+      {
+        "SL": "1977",
+        "Name of the Pharmaceutical": "Alco Pharma Limited",
+        "Brand Name": "Erycin    250",
+        "Generic Name": "Erythromycin",
+        "Strength": "250 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "272--023"
+      },
+      {
+        "SL": "1978",
+        "Name of the Pharmaceutical": "Alco Pharma Limited",
+        "Brand Name": "Erycin",
+        "Generic Name": "Erythromycin",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "272--023"
+      },
+      {
+        "SL": "1990",
+        "Name of the Pharmaceutical": "Alco Pharma Limited",
+        "Brand Name": "Linezol    400",
+        "Generic Name": "Linezolid",
+        "Strength": "400 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "272--023"
+      },
+      {
+        "SL": "1991",
+        "Name of the Pharmaceutical": "Alco Pharma Limited",
+        "Brand Name": "Linezol    600",
+        "Generic Name": "Linezolid",
+        "Strength": "600 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "272--023"
+      }
+    ]
+  },
+  {
+    "dar": "272--028",
+    "source_rows": [
+      {
+        "SL": "2007",
+        "Name of the Pharmaceutical": "Alco Pharma Limited",
+        "Brand Name": "Tixol",
+        "Generic Name": "Flupenthixol + Melitracen",
+        "Strength": "500 mcg + 10 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "4.01 Tk",
+        "Use for": "Human",
+        "DAR": "272--028"
+      },
+      {
+        "SL": "2008",
+        "Name of the Pharmaceutical": "Alco Pharma Limited",
+        "Brand Name": "Tixol",
+        "Generic Name": "Flupenthixol + Melitracen",
+        "Strength": "500 mcg + 10 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "272--028"
+      }
+    ]
+  },
+  {
+    "dar": "272-0074-024",
+    "source_rows": [
+      {
+        "SL": "1891",
+        "Name of the Pharmaceutical": "Alco Pharma Limited",
+        "Brand Name": "Aloquin",
+        "Generic Name": "Quinine Sulphate",
+        "Strength": "300 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "3.41 Tk",
+        "Use for": "Human",
+        "DAR": "272-0074-024"
+      },
+      {
+        "SL": "1994",
+        "Name of the Pharmaceutical": "Alco Pharma Limited",
+        "Brand Name": "Malaquin    300",
+        "Generic Name": "Quinine Sulphate",
+        "Strength": "300 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "272-0074-024"
+      }
+    ]
+  },
+  {
+    "dar": "276-0159-065",
+    "source_rows": [
+      {
+        "SL": "21079",
+        "Name of the Pharmaceutical": "Novartis  (Bangladesh) Ltd.",
+        "Brand Name": "Doloran    100",
+        "Generic Name": "Tramadol Hydrochloride",
+        "Strength": "100 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "15.00 Tk",
+        "Use for": "Human",
+        "DAR": "276-0159-065"
+      },
+      {
+        "SL": "21287",
+        "Name of the Pharmaceutical": "Novartis  (Bangladesh) Ltd.",
+        "Brand Name": "Doloran 100 mg/2 ml",
+        "Generic Name": "Tramadol Hydrochloride",
+        "Strength": "100 mg/2 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "40.00 Tk",
+        "Use for": "Human",
+        "DAR": "276-0159-065"
+      }
+    ]
+  },
+  {
+    "dar": "276-0257-022",
+    "source_rows": [
+      {
+        "SL": "11695",
+        "Name of the Pharmaceutical": "Ethical Drug Ltd.",
+        "Brand Name": "LOPTAN HZ",
+        "Generic Name": "Hydrochlorothiazide + Losartan Potassium",
+        "Strength": "12.5 mg + 50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "276-0257-022"
+      },
+      {
+        "SL": "21283",
+        "Name of the Pharmaceutical": "Novartis  (Bangladesh) Ltd.",
+        "Brand Name": "Exforge",
+        "Generic Name": "Amlodipine + Valsartan",
+        "Strength": "5 mg + 80 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "50.50 Tk",
+        "Use for": "Human",
+        "DAR": "276-0257-022"
+      }
+    ]
+  },
+  {
+    "dar": "294-0008-077",
+    "source_rows": [
+      {
+        "SL": "1279",
+        "Name of the Pharmaceutical": "Al-Madina Pharmaceuticals Ltd.",
+        "Brand Name": "Trimosul",
+        "Generic Name": "Sulphadiazine + Trimethoprim",
+        "Strength": "40 gm + 8 gm/100 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(4400001)'>Price List</a>",
+        "Use for": "Veterinary",
+        "DAR": "294-0008-077"
+      },
+      {
+        "SL": "1289",
+        "Name of the Pharmaceutical": "Al-Madina Pharmaceuticals Ltd.",
+        "Brand Name": "An - Worm Bolus Vet",
+        "Generic Name": "Levamisole + Triclabendazole",
+        "Strength": "600 mg + 900 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "25.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "294-0008-077"
+      }
+    ]
+  },
+  {
+    "dar": "304--012",
+    "source_rows": [
+      {
+        "SL": "31840",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Oxaprin",
+        "Generic Name": "Enoxaprin",
+        "Strength": "60 mg/.6 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "304--012"
+      },
+      {
+        "SL": "31841",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Oxaprin",
+        "Generic Name": "Enoxaprin",
+        "Strength": "80 mg/.8 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "304--012"
+      },
+      {
+        "SL": "31842",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Oxaprin",
+        "Generic Name": "Enoxaprin",
+        "Strength": "40 mg/.4 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "304--012"
+      }
+    ]
+  },
+  {
+    "dar": "304-0015-077",
+    "source_rows": [
+      {
+        "SL": "31743",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Technomysol",
+        "Generic Name": "Levamisole",
+        "Strength": "600 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "5.77 Tk",
+        "Use for": "Veterinary",
+        "DAR": "304-0015-077"
+      },
+      {
+        "SL": "31790",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Technomisol",
+        "Generic Name": "Tetramisole",
+        "Strength": "600 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "304-0015-077"
+      }
+    ]
+  },
+  {
+    "dar": "304-0067-077",
+    "source_rows": [
+      {
+        "SL": "31769",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Rantal",
+        "Generic Name": "Morantel",
+        "Strength": "446 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "304-0067-077"
+      },
+      {
+        "SL": "31784",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Rantal",
+        "Generic Name": "Morantel Citrate",
+        "Strength": "446 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "304-0067-077"
+      }
+    ]
+  },
+  {
+    "dar": "304-0357-041",
+    "source_rows": [
+      {
+        "SL": "31941",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Dixanol 320",
+        "Generic Name": "Iodixanol",
+        "Strength": "652 mg/ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "304-0357-041"
+      },
+      {
+        "SL": "31942",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd.",
+        "Brand Name": "Dixanol 270",
+        "Generic Name": "Iodixanol",
+        "Strength": "550 mg/ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "304-0357-041"
+      }
+    ]
+  },
+  {
+    "dar": "309-0165-010",
+    "source_rows": [
+      {
+        "SL": "9835",
+        "Name of the Pharmaceutical": "Drug International Ltd., Squib Road",
+        "Brand Name": "Bleocin -15 iv",
+        "Generic Name": "Bleomycin",
+        "Strength": "15 Unit/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "309-0165-010"
+      },
+      {
+        "SL": "9838",
+        "Name of the Pharmaceutical": "Drug International Ltd., Squib Road",
+        "Brand Name": "PAZONIB-200",
+        "Generic Name": "Pazopanib",
+        "Strength": "200 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "309-0165-010"
+      }
+    ]
+  },
+  {
+    "dar": "309-0179-010",
+    "source_rows": [
+      {
+        "SL": "9817",
+        "Name of the Pharmaceutical": "Drug International Ltd., Squib Road",
+        "Brand Name": "Nab-Ontaxel Inj (IV)",
+        "Generic Name": "Paclitaxel",
+        "Strength": "100 mg/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "309-0179-010"
+      },
+      {
+        "SL": "9836",
+        "Name of the Pharmaceutical": "Drug International Ltd., Squib Road",
+        "Brand Name": "Nab-ontaxel",
+        "Generic Name": "Nanoparticle Albumin-Bound Paclitaxel",
+        "Strength": "100 mg/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "309-0179-010"
+      }
+    ]
+  },
+  {
+    "dar": "317-0129-022",
+    "source_rows": [
+      {
+        "SL": "28308",
+        "Name of the Pharmaceutical": "Silva Pharmaceuticals Ltd.",
+        "Brand Name": "Vasopin   PLUS 5/25",
+        "Generic Name": "Amlodipine + Atenolol",
+        "Strength": "5 mg + 25 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "317-0129-022"
+      },
+      {
+        "SL": "28310",
+        "Name of the Pharmaceutical": "Silva Pharmaceuticals Ltd.",
+        "Brand Name": "Vasopin   PLUS 5/50",
+        "Generic Name": "Amlodipine + Atenolol",
+        "Strength": "5 mg + 50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "4.52 Tk",
+        "Use for": "Human",
+        "DAR": "317-0129-022"
+      }
+    ]
+  },
+  {
+    "dar": "317-0206-062",
+    "source_rows": [
+      {
+        "SL": "28374",
+        "Name of the Pharmaceutical": "Silva Pharmaceuticals Ltd.",
+        "Brand Name": "Calreef-DX",
+        "Generic Name": "Calcium (Coral Calcium) + Vitamin D3",
+        "Strength": "600 mg + 400 IU",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "317-0206-062"
+      },
+      {
+        "SL": "28375",
+        "Name of the Pharmaceutical": "Silva Pharmaceuticals Ltd.",
+        "Brand Name": "Calreef-DX",
+        "Generic Name": "Calcium + Cholecalciferol (Vit. D3)",
+        "Strength": "600 mg + 400 IU",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "11.00 Tk",
+        "Use for": "Human",
+        "DAR": "317-0206-062"
+      }
+    ]
+  },
+  {
+    "dar": "318-0002-034",
+    "source_rows": [
+      {
+        "SL": "26402",
+        "Name of the Pharmaceutical": "Remo Chemical Ltd.",
+        "Brand Name": "Sodium Citrate",
+        "Generic Name": "Sodium Citrate",
+        "Strength": "100 %",
+        "Dosage Description": "Raw Materials",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "318-0002-034"
+      },
+      {
+        "SL": "26406",
+        "Name of the Pharmaceutical": "Remo Chemical Ltd.",
+        "Brand Name": "Sodium",
+        "Generic Name": "Sodium Citrate",
+        "Strength": "100 %",
+        "Dosage Description": "Raw Materials",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "318-0002-034"
+      }
+    ]
+  },
+  {
+    "dar": "318-0003-034",
+    "source_rows": [
+      {
+        "SL": "26401",
+        "Name of the Pharmaceutical": "Remo Chemical Ltd.",
+        "Brand Name": "Sodium Chloride",
+        "Generic Name": "Sodium Chloride",
+        "Strength": "100 %",
+        "Dosage Description": "Raw Materials",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "318-0003-034"
+      },
+      {
+        "SL": "26407",
+        "Name of the Pharmaceutical": "Remo Chemical Ltd.",
+        "Brand Name": "Sodium",
+        "Generic Name": "Sodium Chloride",
+        "Strength": "100 %",
+        "Dosage Description": "Raw Materials",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "318-0003-034"
+      }
+    ]
+  },
+  {
+    "dar": "321-0380-065",
+    "source_rows": [
+      {
+        "SL": "29306",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Gazipur",
+        "Brand Name": "Radirif 2",
+        "Generic Name": "Nalbuphine Hydrochloride",
+        "Strength": "10 mg/ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "321-0380-065"
+      },
+      {
+        "SL": "29308",
+        "Name of the Pharmaceutical": "Square Pharmaceuticals PLC, Gazipur",
+        "Brand Name": "Radirif 2",
+        "Generic Name": "Nalbuphine Hydrochloride",
+        "Strength": "20 mg/2 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "100.68 Tk",
+        "Use for": "Human",
+        "DAR": "321-0380-065"
+      }
+    ]
+  },
+  {
+    "dar": "323-0221-031",
+    "source_rows": [
+      {
+        "SL": "14729",
+        "Name of the Pharmaceutical": "Healthcare Pharmaceuticals Ltd.",
+        "Brand Name": "Aroxol PD",
+        "Generic Name": "Ambroxol",
+        "Strength": "15 mg/5 ml",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "323-0221-031"
+      },
+      {
+        "SL": "14730",
+        "Name of the Pharmaceutical": "Healthcare Pharmaceuticals Ltd.",
+        "Brand Name": "Aroxol PD",
+        "Generic Name": "Ambroxol",
+        "Strength": "6 mg/ml",
+        "Dosage Description": "Paediatric Drops",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "323-0221-031"
+      }
+    ]
+  },
+  {
+    "dar": "325-0004-041",
+    "source_rows": [
+      {
+        "SL": "17924",
+        "Name of the Pharmaceutical": "JMI Syringes & Medical Devices Ltd.",
+        "Brand Name": "Disposable    10 ml",
+        "Generic Name": "Disposable Syringe",
+        "Strength": "10 ml",
+        "Dosage Description": "Syringe",
+        "Retail Price(TK.)": "15.05 Tk",
+        "Use for": "Human",
+        "DAR": "325-0004-041"
+      },
+      {
+        "SL": "17929",
+        "Name of the Pharmaceutical": "JMI Syringes & Medical Devices Ltd.",
+        "Brand Name": "Disposable Syringe",
+        "Generic Name": "Disposable Syringe",
+        "Strength": "3 ml",
+        "Dosage Description": "Syringe",
+        "Retail Price(TK.)": "13.00 Tk",
+        "Use for": "Human",
+        "DAR": "325-0004-041"
+      }
+    ]
+  },
+  {
+    "dar": "334-0151-015",
+    "source_rows": [
+      {
+        "SL": "30864",
+        "Name of the Pharmaceutical": "Sun Pharmaceutical (Bangladesh) Ltd.",
+        "Brand Name": "Exofrmin 500",
+        "Generic Name": "Metformin Hydrochloride",
+        "Strength": "500 mg",
+        "Dosage Description": "Xr Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "334-0151-015"
+      },
+      {
+        "SL": "30866",
+        "Name of the Pharmaceutical": "Sun Pharmaceutical (Bangladesh) Ltd.",
+        "Brand Name": "Exformin 500",
+        "Generic Name": "Metformin Hydrochloride",
+        "Strength": "500 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "5.00 Tk",
+        "Use for": "Human",
+        "DAR": "334-0151-015"
+      }
+    ]
+  },
+  {
+    "dar": "336-0262-024",
+    "source_rows": [
+      {
+        "SL": "25070",
+        "Name of the Pharmaceutical": "Popular Pharmaceuticals Ltd.",
+        "Brand Name": "Miltefos 50",
+        "Generic Name": "Miltefosine",
+        "Strength": "50 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "165.00 Tk",
+        "Use for": "Human",
+        "DAR": "336-0262-024"
+      },
+      {
+        "SL": "25390",
+        "Name of the Pharmaceutical": "Popular Pharmaceuticals Ltd.",
+        "Brand Name": "Miltefos 10",
+        "Generic Name": "Miltefosine",
+        "Strength": "10 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "336-0262-024"
+      }
+    ]
+  },
+  {
+    "dar": "337-0071-021",
+    "source_rows": [
+      {
+        "SL": "11762",
+        "Name of the Pharmaceutical": "Euro Pharma Ltd.",
+        "Brand Name": "Desmin",
+        "Generic Name": "Desloratadine",
+        "Strength": "2.5 mg/5 ml",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "30.00 Tk",
+        "Use for": "Human",
+        "DAR": "337-0071-021"
+      },
+      {
+        "SL": "11822",
+        "Name of the Pharmaceutical": "Euro Pharma Ltd.",
+        "Brand Name": "Arazin",
+        "Generic Name": "Cinnarizine",
+        "Strength": "15 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "1.00 Tk",
+        "Use for": "Human",
+        "DAR": "337-0071-021"
+      }
+    ]
+  },
+  {
+    "dar": "352-0135-022",
+    "source_rows": [
+      {
+        "SL": "20953",
+        "Name of the Pharmaceutical": "NIPRO JMI Pharma Limited",
+        "Brand Name": "Lovapres 5",
+        "Generic Name": "Amlodipine",
+        "Strength": "5 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "5.00 Tk",
+        "Use for": "Human",
+        "DAR": "352-0135-022"
+      },
+      {
+        "SL": "20954",
+        "Name of the Pharmaceutical": "NIPRO JMI Pharma Limited",
+        "Brand Name": "Losarva 50",
+        "Generic Name": "Losartan Potassium",
+        "Strength": "50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "8.00 Tk",
+        "Use for": "Human",
+        "DAR": "352-0135-022"
+      }
+    ]
+  },
+  {
+    "dar": "353-0030-039",
+    "source_rows": [
+      {
+        "SL": "27328",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Desolon",
+        "Generic Name": "Desogestrel + Ethinylestradiol",
+        "Strength": "150 mcg + 30 mcg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "5.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0030-039"
+      },
+      {
+        "SL": "32036",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Ethila-FE",
+        "Generic Name": "Ethinylestradiol + Ferrous Fumarate + Lynestrenol",
+        "Strength": "375 mcg + 75 mg + 750 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0030-039"
+      }
+    ]
+  },
+  {
+    "dar": "353-0035-023",
+    "source_rows": [
+      {
+        "SL": "27332",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Fluster 250 mg",
+        "Generic Name": "Flucloxacillin",
+        "Strength": "250 mg/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0035-023"
+      },
+      {
+        "SL": "32040",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Amoclav",
+        "Generic Name": "Amoxicillin + Clavulanic Acid",
+        "Strength": "125 mg + 31.25 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "220.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0035-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0036-023",
+    "source_rows": [
+      {
+        "SL": "27331",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Fluster 500 mg",
+        "Generic Name": "Flucloxacillin",
+        "Strength": "500 mg/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0036-023"
+      },
+      {
+        "SL": "32039",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Amoclav Forte",
+        "Generic Name": "Amoxicillin + Clavulanic Acid",
+        "Strength": "400 mg + 57.5 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0036-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0047-023",
+    "source_rows": [
+      {
+        "SL": "27343",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Orcef 400",
+        "Generic Name": "Cefixime",
+        "Strength": "400 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "55.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0047-023"
+      },
+      {
+        "SL": "32051",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Dolopen-500",
+        "Generic Name": "Flucloxacillin",
+        "Strength": "500 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0047-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0048-023",
+    "source_rows": [
+      {
+        "SL": "27344",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Cebuten",
+        "Generic Name": "Ceftibuten",
+        "Strength": "400 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "120.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0048-023"
+      },
+      {
+        "SL": "32052",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Penmox-500",
+        "Generic Name": "Amoxicillin",
+        "Strength": "500 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0048-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0075-023",
+    "source_rows": [
+      {
+        "SL": "27380",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Furocef DS",
+        "Generic Name": "Cefuroxime",
+        "Strength": "250 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "250.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0075-023"
+      },
+      {
+        "SL": "32072",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "TDCef",
+        "Generic Name": "Cefixime",
+        "Strength": "200 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "35.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0075-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0076-023",
+    "source_rows": [
+      {
+        "SL": "27381",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Ernem-1 Powder for Infusion IM/IV",
+        "Generic Name": "Ertapenem",
+        "Strength": "1 gm/vial",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0076-023"
+      },
+      {
+        "SL": "32073",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "TDCef",
+        "Generic Name": "Cefixime",
+        "Strength": "400 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "50.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0076-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0100-023",
+    "source_rows": [
+      {
+        "SL": "27345",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Ceftizone 500 mg IM",
+        "Generic Name": "Ceftriaxone",
+        "Strength": "500 mg",
+        "Dosage Description": "IM Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0100-023"
+      },
+      {
+        "SL": "32093",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Avalon 500",
+        "Generic Name": "Azithromycin",
+        "Strength": "500 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "35.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0100-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0142-023",
+    "source_rows": [
+      {
+        "SL": "27275",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Alexin",
+        "Generic Name": "Cephalexin",
+        "Strength": "500 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0142-023"
+      },
+      {
+        "SL": "32125",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Avalon IV",
+        "Generic Name": "Azithromycin",
+        "Strength": "500 mg",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "460.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0142-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0155-023",
+    "source_rows": [
+      {
+        "SL": "27276",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Polycef",
+        "Generic Name": "Cephradine",
+        "Strength": "500 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "12.54 Tk",
+        "Use for": "Human",
+        "DAR": "353-0155-023"
+      },
+      {
+        "SL": "32146",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Maclar",
+        "Generic Name": "Clarithromycin",
+        "Strength": "125 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0155-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0165-023",
+    "source_rows": [
+      {
+        "SL": "27286",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Orcef",
+        "Generic Name": "Cefixime",
+        "Strength": "200 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "40.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0165-023"
+      },
+      {
+        "SL": "32155",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Doxym 50",
+        "Generic Name": "Doxycycline",
+        "Strength": "50 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0165-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0166-023",
+    "source_rows": [
+      {
+        "SL": "27297",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Orcef",
+        "Generic Name": "Cefixime",
+        "Strength": "200 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "35.00 Tk",
+        "Use for": "Human",
+        "DAR": "353-0166-023"
+      },
+      {
+        "SL": "32156",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Doxym 100",
+        "Generic Name": "Doxycycline",
+        "Strength": "100 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0166-023"
+      }
+    ]
+  },
+  {
+    "dar": "353-0170-023",
+    "source_rows": [
+      {
+        "SL": "27284",
+        "Name of the Pharmaceutical": "Renata Limited, Gazipur",
+        "Brand Name": "Trucef",
+        "Generic Name": "Cefpodoxime",
+        "Strength": "40 mg/5 ml",
+        "Dosage Description": "Powder For Suspension",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(77400001)'>Price List</a>",
+        "Use for": "Human",
+        "DAR": "353-0170-023"
+      },
+      {
+        "SL": "32160",
+        "Name of the Pharmaceutical": "Techno Drugs Ltd., Gazipur",
+        "Brand Name": "Ciplon",
+        "Generic Name": "Ciprofloxacin",
+        "Strength": "200 mg/100 ml",
+        "Dosage Description": "IV Infusion",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "353-0170-023"
+      }
+    ]
+  },
+  {
+    "dar": "362-0088-052",
+    "source_rows": [
+      {
+        "SL": "12673",
+        "Name of the Pharmaceutical": "General Pharmaceuticals Ltd, Unit-2",
+        "Brand Name": "Genclovir Ophthalmic Gel",
+        "Generic Name": "Ganciclovir",
+        "Strength": "150 mg/100 gm",
+        "Dosage Description": "Eye Gel",
+        "Retail Price(TK.)": "200.61 Tk",
+        "Use for": "Human",
+        "DAR": "362-0088-052"
+      },
+      {
+        "SL": "12682",
+        "Name of the Pharmaceutical": "General Pharmaceuticals Ltd, Unit-2",
+        "Brand Name": "Travagen Z",
+        "Generic Name": "Travoprost",
+        "Strength": "4 mg/100 ml",
+        "Dosage Description": "Eye Drops",
+        "Retail Price(TK.)": "870.00 Tk",
+        "Use for": "Human",
+        "DAR": "362-0088-052"
+      }
+    ]
+  },
+  {
+    "dar": "365-0007-067",
+    "source_rows": [
+      {
+        "SL": "34238",
+        "Name of the Pharmaceutical": "Veritas Pharmaceuticals Ltd.",
+        "Brand Name": "Ofcid 20",
+        "Generic Name": "Omeprazole",
+        "Strength": "10 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "365-0007-067"
+      },
+      {
+        "SL": "34312",
+        "Name of the Pharmaceutical": "Veritas Pharmaceuticals Ltd.",
+        "Brand Name": "Prazover 20",
+        "Generic Name": "Omeprazole",
+        "Strength": "20 mg",
+        "Dosage Description": "Capsule",
+        "Retail Price(TK.)": "5.01 Tk",
+        "Use for": "Human",
+        "DAR": "365-0007-067"
+      }
+    ]
+  },
+  {
+    "dar": "398-0001-077",
+    "source_rows": [
+      {
+        "SL": "191",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Adpara Bolus Vet",
+        "Generic Name": "Paracetamol",
+        "Strength": "2 gm",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0001-077"
+      },
+      {
+        "SL": "28039",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shitril Bolus (Vet)",
+        "Generic Name": "Levamisole + Triclabendazole",
+        "Strength": "600 mg + 900 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "25.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0001-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0002-077",
+    "source_rows": [
+      {
+        "SL": "192",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Levaqure Bolus Vet",
+        "Generic Name": "Levamisole + Triclabendazole",
+        "Strength": "600 mg + 900 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "25.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0002-077"
+      },
+      {
+        "SL": "28040",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Cipryl Bolus",
+        "Generic Name": "Ciprofloxacin",
+        "Strength": "1 gm",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "20.08 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0002-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0003-077",
+    "source_rows": [
+      {
+        "SL": "193",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Advasol",
+        "Generic Name": "Levamisole",
+        "Strength": "1 %",
+        "Dosage Description": "Syrup",
+        "Retail Price(TK.)": "20.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0003-077"
+      },
+      {
+        "SL": "28041",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shinora Bolus",
+        "Generic Name": "Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1)",
+        "Strength": "9.1 mg + 50 mg + 20 mg + 100 mg + 25 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0003-077"
+      },
+      {
+        "SL": "28078",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shinora Bolus VET",
+        "Generic Name": "Choline Bitartrate + Cobalt Sulfate + Cyanocobalamin + Ferrous Sulphate + Thiamine Mononitrate (B1)",
+        "Strength": "18.2 mg + 100 mg + 40 mcg + 200 mg + 50 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "2.75 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0003-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0004-077",
+    "source_rows": [
+      {
+        "SL": "194",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Adminth Bolus",
+        "Generic Name": "Albendazole",
+        "Strength": "600 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "7.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0004-077"
+      },
+      {
+        "SL": "28042",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shillergen",
+        "Generic Name": "Promethazine Hydrochloride",
+        "Strength": "150 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "3.34 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0004-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0005-077",
+    "source_rows": [
+      {
+        "SL": "195",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Thazine Bolus Vet",
+        "Generic Name": "Promethazine Hydrochloride",
+        "Strength": "150 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "3.34 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0005-077"
+      },
+      {
+        "SL": "28043",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Rumitop Powder",
+        "Generic Name": "Ammonium Bicarbonate + Gentian + Ginger + Nux vomica + Sodium Bicarbonate",
+        "Strength": "25 gm + 1.5 gm + 1.5 gm + 7 gm + 65 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "12.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0005-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0006-077",
+    "source_rows": [
+      {
+        "SL": "196",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Molaxivet Bolus",
+        "Generic Name": "Meloxicam",
+        "Strength": "100 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0006-077"
+      },
+      {
+        "SL": "28044",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Rumiguard Powder for Suspensio",
+        "Generic Name": "Calcium Propionate + Cobalt Carbonate + DL-Methionine + Gentian + Pyridoxine Hydrochloride + Silicon Dioxide",
+        "Strength": "500 gm + 100 mg + 40 gm + 80 gm + 380 mg + 12.5 gm/KG",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0006-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0007-077",
+    "source_rows": [
+      {
+        "SL": "197",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Adpyrin-D Powder (Vet)",
+        "Generic Name": "Sulfadiazine + Sulphadimidine + Sulphapyridine",
+        "Strength": "1.66 gm + 1.66 gm + 1.66 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0007-077"
+      },
+      {
+        "SL": "28045",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shitrim Suspension",
+        "Generic Name": "Sulphadiazine + Trimethoprim",
+        "Strength": "40 gm + 8 gm/100 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0007-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0008-077",
+    "source_rows": [
+      {
+        "SL": "198",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "A-Toril Powder (Vet)",
+        "Generic Name": "Allopurinol",
+        "Strength": "5 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "330.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0008-077"
+      },
+      {
+        "SL": "28046",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Levoshin Solution",
+        "Generic Name": "Levofloxacin",
+        "Strength": "10 gm/100 ml",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(484700008)'>Price List</a>",
+        "Use for": "Veterinary",
+        "DAR": "398-0008-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0009-077",
+    "source_rows": [
+      {
+        "SL": "199",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Salic Plus Powder",
+        "Generic Name": "Acetylsalicylic Acid + Vitamin C",
+        "Strength": "60 gm + 6.65 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "40.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0009-077"
+      },
+      {
+        "SL": "28047",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Vermishin",
+        "Generic Name": "Ivermectin",
+        "Strength": "1 gm/100 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "60.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0009-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0010-077",
+    "source_rows": [
+      {
+        "SL": "200",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Meqdaz Powder (Vet)",
+        "Generic Name": "Metronidazole",
+        "Strength": "30 gm/100 gm",
+        "Dosage Description": "Water Soluble Powder",
+        "Retail Price(TK.)": "130.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0010-077"
+      },
+      {
+        "SL": "28048",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shinamycin LA",
+        "Generic Name": "Oxytetracycline",
+        "Strength": "20 gm/100 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "52.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0010-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0011-077",
+    "source_rows": [
+      {
+        "SL": "201",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Meqdaz Bolus (Vet)",
+        "Generic Name": "Metronidazole",
+        "Strength": "2 gm",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0011-077"
+      },
+      {
+        "SL": "28049",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shitamol Bolus (Vet)",
+        "Generic Name": "Paracetamol",
+        "Strength": "2 gm",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "2.27 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0011-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0012-077",
+    "source_rows": [
+      {
+        "SL": "202",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Vetphen Bolus (Vet)",
+        "Generic Name": "Diphenhydramine Hydrochloride",
+        "Strength": "500 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "3.50 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0012-077"
+      },
+      {
+        "SL": "28050",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shizine Bolus",
+        "Generic Name": "Zinc",
+        "Strength": "200 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "6.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0012-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0013-077",
+    "source_rows": [
+      {
+        "SL": "203",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Olinevet Powder",
+        "Generic Name": "Amprolium + Sulfaquinoxaline Sodium + Vitamin K",
+        "Strength": "170 gm + 170 gm + 1 gm/KG",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "250.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0013-077"
+      },
+      {
+        "SL": "28051",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shinamycin Bolus",
+        "Generic Name": "Oxytetracycline",
+        "Strength": "500 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0013-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0014-077",
+    "source_rows": [
+      {
+        "SL": "204",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Levaqur DS Bolus (Vet)",
+        "Generic Name": "Levamisole + Triclabendazole",
+        "Strength": "750 mg + 1.2 gm",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "29.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0014-077"
+      },
+      {
+        "SL": "28052",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shinamycin WS Powder",
+        "Generic Name": "Oxytetracycline",
+        "Strength": "20 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0014-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0015-077",
+    "source_rows": [
+      {
+        "SL": "205",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Advasol Powder (Vet)",
+        "Generic Name": "Levamisole",
+        "Strength": "30 %",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "150.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0015-077"
+      },
+      {
+        "SL": "28053",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Cipryl 20 WS Powder",
+        "Generic Name": "Ciprofloxacin",
+        "Strength": "200 gm/Kg",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "45.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0015-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0016-077",
+    "source_rows": [
+      {
+        "SL": "206",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Adminth Suspension (Vet)",
+        "Generic Name": "Albendazole",
+        "Strength": "10 gm/100 ml",
+        "Dosage Description": "Suspension",
+        "Retail Price(TK.)": "230.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0016-077"
+      },
+      {
+        "SL": "28054",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Ascarzin Powder",
+        "Generic Name": "Piperazine",
+        "Strength": "100 %",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "173.50 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0016-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0017-077",
+    "source_rows": [
+      {
+        "SL": "207",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Furisim Vet Bolus",
+        "Generic Name": "Furosemide",
+        "Strength": "2 gm",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "20.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0017-077"
+      },
+      {
+        "SL": "28055",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Cipryl Solution",
+        "Generic Name": "Ciprofloxacin",
+        "Strength": "10 gm/100 ml",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(497600001)'>Price List</a>",
+        "Use for": "Veterinary",
+        "DAR": "398-0017-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0018-077",
+    "source_rows": [
+      {
+        "SL": "208",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdovaEnro (Vet)",
+        "Generic Name": "Enrofloxacin",
+        "Strength": "100 mg/ml",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "220.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0018-077"
+      },
+      {
+        "SL": "28056",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Norflox-20 Solution (Vet)",
+        "Generic Name": "Norfloxacine",
+        "Strength": "20 gm/100 ml",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0018-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0019-077",
+    "source_rows": [
+      {
+        "SL": "209",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Adoxte (Vet)",
+        "Generic Name": "Oxytetracycline",
+        "Strength": "20 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "95.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0019-077"
+      },
+      {
+        "SL": "28057",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Vermishin Pour On",
+        "Generic Name": "Ivermectin",
+        "Strength": "500 mg/100 ml",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "40.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0019-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0021-077",
+    "source_rows": [
+      {
+        "SL": "211",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdovaDox (Vet)",
+        "Generic Name": "Doxycycline",
+        "Strength": "100 mg/gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "230.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0021-077"
+      },
+      {
+        "SL": "28059",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shinaflox-P",
+        "Generic Name": "Pefloxacin",
+        "Strength": "10 gm/100 ml",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0021-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0022-077",
+    "source_rows": [
+      {
+        "SL": "212",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdCflox (Vet)",
+        "Generic Name": "Ciprofloxacin",
+        "Strength": "10 gm/100 ml",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "<a href='javascript://' onClick='onClickPriceBtn(594800006)'>Price List</a>",
+        "Use for": "Veterinary",
+        "DAR": "398-0022-077"
+      },
+      {
+        "SL": "28060",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shinityl Powder",
+        "Generic Name": "Tylosin",
+        "Strength": "20 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0022-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0023-077",
+    "source_rows": [
+      {
+        "SL": "221",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdLeflox (Vet) Powder",
+        "Generic Name": "Levofloxacin",
+        "Strength": "10 gm/100 gm",
+        "Dosage Description": "Oral Powder",
+        "Retail Price(TK.)": "280.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0023-077"
+      },
+      {
+        "SL": "28061",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Tia-45 Powder (Vet)",
+        "Generic Name": "Tiamulin Hydrogen Fumerate",
+        "Strength": "45 %",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0023-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0024-077",
+    "source_rows": [
+      {
+        "SL": "213",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Chlorel (Vet)",
+        "Generic Name": "Chlortetracycline Hydrochloride",
+        "Strength": "20 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "160.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0024-077"
+      },
+      {
+        "SL": "28062",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shinidox Powder",
+        "Generic Name": "Doxycycline",
+        "Strength": "100 mg/gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0024-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0025-077",
+    "source_rows": [
+      {
+        "SL": "214",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdLos (Vet)",
+        "Generic Name": "Tylosin",
+        "Strength": "20 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "210.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0025-077"
+      },
+      {
+        "SL": "28063",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Khuranil Solution",
+        "Generic Name": "Sodium Carbonate",
+        "Strength": "4 gm/100 ml",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "100.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0025-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0026-077",
+    "source_rows": [
+      {
+        "SL": "215",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdNorflox (Vet)",
+        "Generic Name": "Norfloxacine",
+        "Strength": "100 mg/ml",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "105.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0026-077"
+      },
+      {
+        "SL": "28064",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Meloshin Injection",
+        "Generic Name": "Meloxicam",
+        "Strength": "50 mg/10 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "35.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0026-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0027-077",
+    "source_rows": [
+      {
+        "SL": "216",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Adoxter (Vet)",
+        "Generic Name": "Oxytetracycline",
+        "Strength": "500 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "3.40 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0027-077"
+      },
+      {
+        "SL": "28065",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Nitroshin 34",
+        "Generic Name": "Nitroxynil",
+        "Strength": "34 gm/100 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0027-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0028-077",
+    "source_rows": [
+      {
+        "SL": "217",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Adotil (Vet)",
+        "Generic Name": "Tilmicosin",
+        "Strength": "250 mg/ml",
+        "Dosage Description": "Oral Solution",
+        "Retail Price(TK.)": "800.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0028-077"
+      },
+      {
+        "SL": "28066",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Vermishin Pus",
+        "Generic Name": "Clorsulon + Ivermectin",
+        "Strength": "500 mg + 50 mg/5 ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "75.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0028-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0029-077",
+    "source_rows": [
+      {
+        "SL": "218",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Adpoli (Vet)",
+        "Generic Name": "Amprolium",
+        "Strength": "20 %",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "213.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0029-077"
+      },
+      {
+        "SL": "28067",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Shistavet",
+        "Generic Name": "Pheniramine Maleate",
+        "Strength": "22.75 mg/ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0029-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0031-077",
+    "source_rows": [
+      {
+        "SL": "220",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdClozine (Vet)",
+        "Generic Name": "Sulphaclozine",
+        "Strength": "300 mg/gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0031-077"
+      },
+      {
+        "SL": "28069",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Vermishin Solution",
+        "Generic Name": "Ivermectin",
+        "Strength": "1 gm/100 gm",
+        "Dosage Description": "Solution",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0031-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0033-077",
+    "source_rows": [
+      {
+        "SL": "223",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdMarbo (Vet)",
+        "Generic Name": "Marbofloxacin",
+        "Strength": "50 mg",
+        "Dosage Description": "Bolus",
+        "Retail Price(TK.)": "25.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0033-077"
+      },
+      {
+        "SL": "28070",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Sigen 10 Inj (Vet)",
+        "Generic Name": "Gentamicin",
+        "Strength": "100 mg/ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0033-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0034-077",
+    "source_rows": [
+      {
+        "SL": "224",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "Gentava (Vet)",
+        "Generic Name": "Gentamicin",
+        "Strength": "20 gm/100 gm",
+        "Dosage Description": "Oral Powder",
+        "Retail Price(TK.)": "800.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0034-077"
+      },
+      {
+        "SL": "28071",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Simar Inj (Vet)",
+        "Generic Name": "Marbofloxacin",
+        "Strength": "100 mg/ml",
+        "Dosage Description": "Injection",
+        "Retail Price(TK.)": "350.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0034-077"
+      }
+    ]
+  },
+  {
+    "dar": "398-0035-077",
+    "source_rows": [
+      {
+        "SL": "225",
+        "Name of the Pharmaceutical": "Adova Pharmaceuticals Ltd.",
+        "Brand Name": "AdLinco (Vet)",
+        "Generic Name": "Lincomycin",
+        "Strength": "44 mg/gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "200.00 Tk",
+        "Use for": "Veterinary",
+        "DAR": "398-0035-077"
+      },
+      {
+        "SL": "28072",
+        "Name of the Pharmaceutical": "Shinil Pharma Limited",
+        "Brand Name": "Neoshin-50 WSP (Vet)",
+        "Generic Name": "Neomycin Sulphate",
+        "Strength": "50 gm/100 gm",
+        "Dosage Description": "Powder",
+        "Retail Price(TK.)": "0",
+        "Use for": "Veterinary",
+        "DAR": "398-0035-077"
+      }
+    ]
+  },
+  {
+    "dar": "400-0326-042",
+    "source_rows": [
+      {
+        "SL": "9545",
+        "Name of the Pharmaceutical": "Drug International Ltd., Gopalpur",
+        "Brand Name": "Diretic",
+        "Generic Name": "Frusemide + Spironolactone",
+        "Strength": "20 mg + 50 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "400-0326-042"
+      },
+      {
+        "SL": "9564",
+        "Name of the Pharmaceutical": "Drug International Ltd., Gopalpur",
+        "Brand Name": "Indapa pLUS-2",
+        "Generic Name": "Indapamide + Perindopril Erbumine",
+        "Strength": "625 mcg + 2 mg",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "6.50 Tk",
+        "Use for": "Human",
+        "DAR": "400-0326-042"
+      }
+    ]
+  },
+  {
+    "dar": "403-0010-062",
+    "source_rows": [
+      {
+        "SL": "7753",
+        "Name of the Pharmaceutical": "DBL Pharmaceuticals Limited",
+        "Brand Name": "CORSIL-D",
+        "Generic Name": "Calcium (Coral Calcium) + Vitamin D3",
+        "Strength": "500 mg + 200 IU",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "11.00 Tk",
+        "Use for": "Human",
+        "DAR": "403-0010-062"
+      },
+      {
+        "SL": "7763",
+        "Name of the Pharmaceutical": "DBL Pharmaceuticals Limited",
+        "Brand Name": "corsil-D",
+        "Generic Name": "Calcium + Vitamin D3",
+        "Strength": "500 mg + 200 IU",
+        "Dosage Description": "Tablet",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "403-0010-062"
+      }
+    ]
+  },
+  {
+    "dar": "403-0014-071",
+    "source_rows": [
+      {
+        "SL": "7756",
+        "Name of the Pharmaceutical": "DBL Pharmaceuticals Limited",
+        "Brand Name": "Bantovet -cl",
+        "Generic Name": "Betamethasone",
+        "Strength": "50 mg/100 gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "0",
+        "Use for": "Human",
+        "DAR": "403-0014-071"
+      },
+      {
+        "SL": "7758",
+        "Name of the Pharmaceutical": "DBL Pharmaceuticals Limited",
+        "Brand Name": "Bantovet-CL",
+        "Generic Name": "Betamethasone + Clotrimazole",
+        "Strength": "100 mg + 1 gm/100 gm",
+        "Dosage Description": "Ointment",
+        "Retail Price(TK.)": "45.00 Tk",
+        "Use for": "Human",
+        "DAR": "403-0014-071"
+      }
+    ]
+  }
+]
