@@ -71,6 +71,31 @@ jobs:
             const accidentallyPublished = cBrands.filter(x => ["cezin","arcet","rotazin"].includes(String(x.brand_name_en || "").toLowerCase()));
             if (accidentallyPublished.length) throw new Error("Pending Cetirizine products leaked into public verified list");
 
+            const expectedProducts = [
+              {generic:"ibuprofen", id:"gen-ibuprofen", brands:["Advel","Flamex"]},
+              {generic:"omeprazole", id:"gen-omeprazole", brands:["Seclo"]},
+              {generic:"pantoprazole", id:"gen-pantoprazole", brands:["Pantonix"]},
+              {generic:"famotidine", id:"gen-famotidine", brands:["Famodin"]},
+              {generic:"loratadine", id:"gen-loratadine", brands:["Loratin"]},
+              {generic:"amlodipine", id:"gen-amlodipine", brands:["Camlodin"]},
+              {generic:"losartan", id:"gen-losartan", brands:["Angilock"]},
+              {generic:"atorvastatin", id:"gen-atorvastatin", brands:["Atasin"]},
+              {generic:"montelukast", id:"gen-montelukast", brands:["Monas"]},
+              {generic:"esomeprazole", id:"gen-esomeprazole", brands:["Nexum"]},
+              {generic:"salbutamol", id:"gen-salbutamol", brands:["Salmolin"]},
+              {generic:"doxycycline", id:"gen-doxycycline", brands:["Doxy-A"]},
+              {generic:"albendazole", id:"gen-albendazole", brands:["Ben-A"]}
+            ];
+            const productAudit = [];
+            for (const item of expectedProducts) {
+              const detail = await get("/health-platform/detail?type=medicine&id=" + encodeURIComponent(item.id));
+              if (detail.ok !== true) throw new Error(item.generic + " detail endpoint failed");
+              const brands = detail.record?.verified_brands || [];
+              const missingBrands = item.brands.filter(name => !brands.some(b => String(b.brand_name_en || "").toLowerCase() === name.toLowerCase()));
+              if (missingBrands.length) throw new Error(item.generic + " missing verified brand(s): " + missingBrands.join(", "));
+              productAudit.push({generic:item.generic,verifiedBrands:item.brands.length,brandNames:item.brands});
+            }
+
             console.log(JSON.stringify({
               ok: true,
               generic: "Paracetamol",
@@ -81,7 +106,10 @@ jobs:
               guidelineStatus: guideline.guideline_status,
               verifiedParacetamolBrandsInDetail: pBrands.length,
               verifiedCetirizineBrandsInDetail: cBrands.length,
-              stagedCetirizineProductsRemainPrivate: true
+              stagedCetirizineProductsRemainPrivate: true,
+              additionalVerifiedGenericProducts: productAudit,
+              additionalGenericCount: productAudit.length,
+              additionalVerifiedBrandCount: productAudit.reduce((sum,x)=>sum+x.verifiedBrands,0)
             }, null, 2));
           })().catch(error => { console.error(error.stack || error); process.exit(1); });
           NODE
