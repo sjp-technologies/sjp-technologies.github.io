@@ -1,0 +1,87 @@
+name: Verify MediSondhan medicine clinical profile
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/verify-medicine-profile-production.yml"
+  workflow_run:
+    workflows: ["Deploy MediSondhan Production"]
+    types: [completed]
+    branches: [production/medisondhan]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-medicine-profile:
+    if: ${{ github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify live medicine API and clinical profile
+        env:
+          MEDISONDHAN_API: https://sjp-website-api.shahjalalpramanik-bpl.workers.dev
+          MEDISONDHAN_ORIGIN: https://medisondhan.github.io
+        run: |
+          node <<'NODE'
+          const base = process.env.MEDISONDHAN_API;
+          const origin = process.env.MEDISONDHAN_ORIGIN;
+          async function get(path) {
+            const response = await fetch(base + path, {
+              headers: { Origin: origin, "Cache-Control": "no-cache" }
+            });
+            const raw = await response.text();
+            if (!response.ok) throw new Error(path + " HTTP " + response.status + ": " + raw.slice(0, 400));
+            return JSON.parse(raw);
+          }
+          (async () => {
+            const health = await get("/health");
+            if (health.ok !== true) throw new Error("Worker health check failed");
+
+            const paracetamol = await get("/health-platform/detail?type=medicine&id=gen-paracetamol");
+            if (paracetamol.ok !== true) throw new Error("Paracetamol detail endpoint failed");
+            const pBrands = paracetamol.record?.verified_brands || [];
+            const pBrand = pBrands.find(x => x.clinical_guideline_id === "guideline-paracetamol-500-tablet" && x.clinical_guideline);
+            if (!pBrand) throw new Error("Shared Paracetamol 500 mg Tablet guideline is not linked to a verified product");
+            const guideline = pBrand.clinical_guideline;
+            const sections = JSON.parse(guideline.clinical_sections_json || "{}");
+            const expected = [
+              "identification_composition","indications","dosage","administration",
+              "contraindications","precautions","side_effects","drug_interactions",
+              "pregnancy_guidelines","lactation_guidelines","pediatric_use",
+              "geriatric_use","overdose_management","storage","sources_verification"
+            ];
+            const missing = expected.filter(key => !sections[key]);
+            if (missing.length) throw new Error("Clinical profile sections missing: " + missing.join(","));
+            const pregnancy = JSON.parse(guideline.pregnancy_guidelines_json || "{}");
+            const lactation = JSON.parse(guideline.lactation_guidelines_json || "{}");
+            if (!pregnancy.trimester_1 || !pregnancy.trimester_2 || !pregnancy.trimester_3 || !pregnancy.pregnancy_exposure_registry) {
+              throw new Error("Structured pregnancy details are incomplete");
+            }
+            if (!lactation.relative_infant_dose || !lactation.measured_milk_levels || !lactation.infant_age_specific) {
+              throw new Error("Structured lactation details are incomplete");
+            }
+            if (guideline.guideline_status !== "incomplete" || !String(guideline.reviewer_id || "").includes("pending-pharmacist-signoff")) {
+              throw new Error("Professional review gate is not correctly marked pending");
+            }
+
+            const cetirizine = await get("/health-platform/detail?type=medicine&id=gen-cetirizine");
+            if (cetirizine.ok !== true) throw new Error("Cetirizine detail endpoint failed");
+            const cBrands = cetirizine.record?.verified_brands || [];
+            const accidentallyPublished = cBrands.filter(x => ["cezin","arcet","rotazin"].includes(String(x.brand_name_en || "").toLowerCase()));
+            if (accidentallyPublished.length) throw new Error("Pending Cetirizine products leaked into public verified list");
+
+            console.log(JSON.stringify({
+              ok: true,
+              generic: "Paracetamol",
+              profile: "500 mg Tablet",
+              clinicalSections: Object.keys(sections).length,
+              pregnancyTrimesterSections: 3,
+              lactationExposureAndInfantSections: true,
+              guidelineStatus: guideline.guideline_status,
+              verifiedParacetamolBrandsInDetail: pBrands.length,
+              verifiedCetirizineBrandsInDetail: cBrands.length,
+              stagedCetirizineProductsRemainPrivate: true
+            }, null, 2));
+          })().catch(error => { console.error(error.stack || error); process.exit(1); });
+          NODE
