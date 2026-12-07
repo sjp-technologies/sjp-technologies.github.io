@@ -30,8 +30,8 @@ Scope: first 3 of 109 P0 groups; 6 product rows
 | Measure | Count |
 |---|---:|
 | P0 groups reviewed | 3 |
-| Product rows reviewed | 6 |
-| Rows corroborated by secondary sources | 5 |
+| Product rows reviewed | 7 |
+| Rows corroborated by secondary sources | 6 |
 | Official DGDA-verified rows | 0 |
 | Publishable rows | 0 |
 
