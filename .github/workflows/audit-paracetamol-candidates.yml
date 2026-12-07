@@ -1,0 +1,80 @@
+name: Audit Paracetamol brand candidates (read-only)
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/audit-paracetamol-candidates.yml"
+  workflow_run:
+    workflows: ["Deploy MediSondhan Production"]
+    types: [completed]
+    branches: [production/medisondhan]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: ${{ github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install read-only Turso client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+      - name: List Paracetamol brand candidates without changing data
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          const url = "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+          if (!process.env.TURSO_AUTH_TOKEN) throw new Error("TURSO_AUTH_TOKEN missing");
+          const db = createClient({url, authToken:process.env.TURSO_AUTH_TOKEN});
+          try {
+            const ids = ["gen-paracetamol","med-paracetamol-generic"];
+            const counts = await db.execute({
+              sql: "SELECT medicine_id,verification_status,COUNT(*) AS n,COUNT(DISTINCT lower(brand_name_en)) AS distinct_brands FROM medicine_brands WHERE medicine_id IN (?,?) GROUP BY medicine_id,verification_status ORDER BY medicine_id,verification_status",
+              args: ids
+            });
+            const medicineRows = await db.execute({
+              sql: "SELECT id,generic_name_bn,generic_name_en,strength,dosage_form,verification_status FROM medicines WHERE id IN (?,?) ORDER BY id",
+              args: ids
+            });
+            const candidates = await db.execute({
+              sql: "SELECT id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,verification_status,registry_match_status,clinical_guideline_id,source_refs_json FROM medicine_brands WHERE medicine_id IN (?,?) AND verification_status IN ('pending_review','verified') ORDER BY CASE verification_status WHEN 'verified' THEN 0 ELSE 1 END,lower(brand_name_en),manufacturer_name_en LIMIT 250",
+              args: ids
+            });
+            const publicApi = await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search?q=paracetamol&type=medicine&limit=30", {
+              headers: {Origin:"https://medisondhan.github.io","Cache-Control":"no-cache"}
+            });
+            const apiText = await publicApi.text();
+            if (!publicApi.ok) throw new Error("Production API search failed: " + apiText.slice(0,400));
+            const api = JSON.parse(apiText);
+            console.log(JSON.stringify({
+              mode:"READ_ONLY_NO_WRITES",
+              genericRows:medicineRows.rows,
+              brandCountsByGenericAndStatus:counts.rows,
+              candidateRowsReturned:candidates.rows.length,
+              paracetamolBrandCandidates:candidates.rows.map(row=>({
+                id:row.id,medicine_id:row.medicine_id,brand_bn:row.brand_name_bn,brand_en:row.brand_name_en,
+                manufacturer:row.manufacturer_name_en||row.manufacturer_name_bn,
+                strength:row.strength,dosage_form:row.dosage_form,
+                DAR:row.registration_number,verification_status:row.verification_status,
+                registry_match_status:row.registry_match_status,
+                clinical_guideline_id:row.clinical_guideline_id
+              })),
+              publicSearchResults:(api.results||[]).map(row=>({id:row.entity_id,name:row.display_en||row.display_bn,brand_count:(row.alternatives||[]).length})),
+              database:"Pinned MediSondhan Production Turso"
+            },null,2));
+          } finally { await db.close(); }
+          NODE
