@@ -1,4 +1,5 @@
 name: Diagnose MediSondhan Production Search
+# Recheck after permanent Turso-primary deployment
 on:
   push:
     branches: [production/medisondhan]
