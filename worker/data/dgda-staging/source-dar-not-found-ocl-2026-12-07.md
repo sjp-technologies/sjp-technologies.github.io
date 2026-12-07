@@ -11,7 +11,10 @@
 |---|---:|---:|
 | Human | 713 | 701 |
 | Veterinary | 614 | 605 |
+| R (raw material) | 1 | 1 |
 | R | 1 | 1 |
+
+**Data-quality note:** One absent source row is classified `R` (raw material), not Human or Veterinary; it is Amoxicillin Trihydrate, 100%, Raw Materials, Opsonin Bulk Drugs Ltd. Keep it out of the finished-medicine brand catalogue pending a separate raw-material policy decision.
 
 **Interpretation:** These DARs were not found in the 39,195 concepts retrieved from DGHS OCL on this run. Absence is not proof of invalid, cancelled, or expired registration. Keep candidates pending until checked against official product-level DGDA evidence.
 
