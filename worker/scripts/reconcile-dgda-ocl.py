@@ -4,16 +4,29 @@ def get_json(url):
     req=urllib.request.Request(url, headers={"User-Agent":"MediSondhan-DGDA-Reconciliation/1.0","Accept":"application/json"})
     with urllib.request.urlopen(req, timeout=90) as r: return json.load(r)
 def fetch_ocl():
-    url=BASE+"?"+urllib.parse.urlencode({"limit":1000,"page":1}); rows=[]; seen=set(); pages=0
+    url=BASE+"?"+urllib.parse.urlencode({"limit":1000,"page":1})
+    rows=[]; seen=set(); pages=0
     while url:
-        if url in seen: raise RuntimeError("Pagination loop")
-        seen.add(url); data=get_json(url); pages+=1
-        batch=data.get("results", data if isinstance(data,list) else [])
-        if not isinstance(batch,list): raise RuntimeError("Unexpected OCL response: "+str(data)[:500])
-        rows.extend(batch); nxt=data.get("next") if isinstance(data,dict) else None
-        if nxt and nxt.startswith("/"): nxt="https://api.tr.ocl.dghs.gov.bd"+nxt
+        if url in seen: raise RuntimeError("Pagination loop at "+url)
+        seen.add(url)
+        data=get_json(url); pages+=1
+        if isinstance(data,list):
+            batch=data; nxt=None
+        elif isinstance(data,dict):
+            batch=data.get("results")
+            nxt=data.get("next")
+        else:
+            raise RuntimeError("Unexpected OCL response type: "+type(data).__name__)
+        if not isinstance(batch,list):
+            raise RuntimeError("OCL response has no results list: "+str(data)[:1000])
+        rows.extend(batch)
+        if nxt and nxt.startswith("/"):
+            nxt="https://api.tr.ocl.dghs.gov.bd"+nxt
         url=nxt
-        if pages>200: raise RuntimeError("Unexpectedly high page count")
+        if pages>200:
+            raise RuntimeError("Unexpectedly high page count; refusing partial export")
+    if len(rows) != 39196:
+        raise RuntimeError(f"Incomplete DGHS OCL export: expected 39196 concepts, retrieved {len(rows)} across {pages} pages. No reconciliation report will be published.")
     return rows,pages
 def main():
     root=pathlib.Path("worker/data/dgda-staging/source-snapshot-2026-12-06"); src=[]
