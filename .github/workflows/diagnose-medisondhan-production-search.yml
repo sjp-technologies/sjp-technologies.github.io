@@ -1,0 +1,20 @@
+name: Diagnose MediSondhan Production Search
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/diagnose-medisondhan-production-search.yml"
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Capture production API diagnostics (read-only)
+        run: |
+          set +e
+          BASE="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
+          for path in "/health" "/health-platform/search?q=Paracetamol&debug=1" "/health-platform/search?q=Paracetamol&type=medicine&debug=1" "/health-platform/detail?type=medicine&id=gen-paracetamol"; do
+            echo "===== $path ====="
+            curl --silent --show-error --max-time 35 -H "Origin: https://medisondhan.github.io" -H "Cache-Control: no-cache" -w "\nHTTP_STATUS=%{http_code}\n" "$BASE$path"
+          done
