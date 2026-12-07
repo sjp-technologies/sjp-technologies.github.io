@@ -173,7 +173,11 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
       label,
       statements: statements.map((item) => ({ sql: item.sql, args: item.args })),
     });
-    const state = await getState();
+    let state = await getState();
+    if (env.MEDISONDHAN_PRIMARY_DATABASE === "turso" && state.mode !== "turso-primary") {
+      await setMode("turso-primary", "Turso is the configured permanent production primary; D1 is a secondary replica");
+      state = await getState();
+    }
     let primaryTarget = state.mode === "turso-primary" ? "turso" : "d1";
     let primaryResults;
 
@@ -202,7 +206,7 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
       try {
         await drainUntil("d1", eventId);
         const refreshed = await getState();
-        if (refreshed.pendingD1 === 0) await setMode("d1-primary", "D1 write replay succeeded; journal backlog reconciled");
+        if (env.MEDISONDHAN_PRIMARY_DATABASE !== "turso" && refreshed.pendingD1 === 0) await setMode("d1-primary", "D1 write replay succeeded; journal backlog reconciled");
       } catch {}
     } else {
       // D1 has committed the user's mutation. Turso mirroring is best-effort;
@@ -224,7 +228,13 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
   }
 
   async function read(sql, args, method, columnName) {
-    const state = await getState();
+    let state = await getState();
+    if (env.MEDISONDHAN_PRIMARY_DATABASE === "turso" && state.mode !== "turso-primary") {
+      await setMode("turso-primary", "Turso is the configured permanent production primary; D1 is a secondary replica");
+      await drainUntil("turso", "__read_failover_reconcile__", 1000);
+      state = await getState();
+      if (state.pendingTurso > 0) throw new Error("Turso primary read paused: journal backlog is not fully synchronized");
+    }
     if (state.mode === "turso-primary") {
       const stmt = getTurso().compat.prepare(sql).bind(...args);
       return method === "first" ? stmt.first(columnName) : stmt.all();
@@ -286,7 +296,11 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
   }
 
   async function reconcile({ maxEvents = 100 } = {}) {
-    const state = await getState();
+    let state = await getState();
+    if (env.MEDISONDHAN_PRIMARY_DATABASE === "turso" && state.mode !== "turso-primary") {
+      await setMode("turso-primary", "Turso is the configured permanent production primary; D1 is a secondary replica");
+      state = await getState();
+    }
     if (state.mode === "turso-primary") {
       // Finish any event whose append survived a Worker crash but whose Turso
       // apply/ack did not. Turso is the active writer until D1 is reconciled.
@@ -295,7 +309,7 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
         await probeD1ReadAndWrite();
         await drainUntil("d1", "__reconcile_probe__", maxEvents);
         const refreshed = await getState();
-        if (refreshed.pendingD1 === 0 && refreshed.pendingTurso === 0) {
+        if (env.MEDISONDHAN_PRIMARY_DATABASE !== "turso" && refreshed.pendingD1 === 0 && refreshed.pendingTurso === 0) {
           await setMode("d1-primary", "D1 read/write probes passed and bidirectional journal backlog is zero");
         }
       } catch {}
