@@ -13,7 +13,8 @@ Scope: first 3 of 109 P0 groups; 6 product rows
 - Regumen — Ethinylestradiol + Lynestrenol, 50 mcg + 2.5 mg tablet, Renata Limited (SL 26969).
   - [BD Medicines](https://bdmedicines.com/medicine/regumen-50mcg-25mg-tablet) lists this presentation with DAR 002-0140-039.
   - [RxAI Practice](https://practice.rxai.bd/drugs/brands/39143-regumen) corroborates brand, generic, manufacturer and strength.
-- **Assessment:** These are clearly distinct product identities, but secondary sources repeat the same DAR for both. Do not invent a replacement DAR or merge the products. DGDA source confirmation remains necessary.
+- **Manufacturer confirmation:** Both products are manufactured by Renata Pharmaceuticals (Renata Limited/PLC), but they have different generic ingredients, strengths and dosage forms.
+- **Assessment:** This is a genuine cross-generic DAR identity collision, not a manufacturer mismatch and not a duplicate product. Keep Medrogest and Regumen as two separate product records under Renata; retain the shared DAR only as a disputed source value pending DGDA primary-record confirmation. Do not invent a replacement DAR or merge the products.
 
 ### 2. DAR 009-0117-007 — Epazel suspension vs tablet
 - Epazel suspension — Aluminium Oxide + Magnesium Hydroxide, 175 mg + 225 mg/5 ml, Edruc Ltd. (SL 10173). [CareMit](https://caremit.bd/medicines/epazel) corroborates the presentation; [Social Bangla](https://socialbangla.com/medicine/epazel-suspension) repeats the DAR.
