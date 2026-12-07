@@ -1,0 +1,161 @@
+{
+  "title": "DGDA P0 duplicate-DAR evidence review — batch 01",
+  "generated_date": "2026-12-08",
+  "source_triage": "worker/data/dgda-staging/dar-duplicate-triage-2026-12-07.json",
+  "scope": "First 3 P0 groups selected for product-level evidence review",
+  "policy": "Independent medicine directories are secondary corroboration, not official DGDA proof. No record is marked DGDA-verified or publishable without official DGDA registration evidence.",
+  "reviewed_groups": [
+    {
+      "dar": "002-0140-039",
+      "status": "secondary_sources_confirm_distinct_product_identities_but_DAR_collision_remains_unresolved",
+      "records": [
+        {
+          "sl": "26855",
+          "brand": "Medrogest",
+          "generic": "Medroxyprogesterone Acetate",
+          "strength": "150 mg/ml",
+          "form": "Injection",
+          "manufacturer": "Renata Limited",
+          "evidence": [
+            {
+              "source": "ZaraPosBD",
+              "url": "https://zaraposbd.com/medicine/medrogest",
+              "finding": "Lists Medrogest 150 mg/ml injection by Renata PLC with DAR 002-0140-039."
+            },
+            {
+              "source": "RxAI Practice",
+              "url": "https://practice.rxai.bd/drugs/generics/2717-medroxyprogesterone-acetate",
+              "finding": "Lists Medrogest injection 150 mg/ml by Renata PLC under Medroxyprogesterone Acetate."
+            }
+          ]
+        },
+        {
+          "sl": "26969",
+          "brand": "Regumen",
+          "generic": "Ethinylestradiol + Lynestrenol",
+          "strength": "50 mcg + 2.5 mg",
+          "form": "Tablet",
+          "manufacturer": "Renata Limited",
+          "evidence": [
+            {
+              "source": "BD Medicines",
+              "url": "https://bdmedicines.com/medicine/regumen-50mcg-25mg-tablet",
+              "finding": "Lists Regumen 50 mcg + 2.5 mg tablet by Renata Limited with DAR 002-0140-039."
+            },
+            {
+              "source": "RxAI Practice",
+              "url": "https://practice.rxai.bd/drugs/brands/39143-regumen",
+              "finding": "Lists Regumen tablet 50 mcg + 2.5 mg by Renata PLC."
+            }
+          ]
+        }
+      ],
+      "assessment": "The brand/generic/strength/form identities are distinct and independently corroborated. The shared DAR is repeated in secondary sources, so this is not safely fixable by guessing a replacement DAR. Retain both as separate product records; flag the shared DAR for DGDA source confirmation."
+    },
+    {
+      "dar": "009-0117-007",
+      "status": "likely_same_brand_multi_presentation_not_a_true_generic_collision; official_confirmation_pending",
+      "records": [
+        {
+          "sl": "10173",
+          "brand": "Epazel",
+          "generic": "Aluminium Oxide + Magnesium Hydroxide",
+          "strength": "175 mg + 225 mg/5 ml",
+          "form": "Suspension",
+          "manufacturer": "Edruc Ltd.",
+          "evidence": [
+            {
+              "source": "CareMit",
+              "url": "https://caremit.bd/medicines/epazel",
+              "finding": "Lists Epazel oral suspension 175 mg + 225 mg/5 ml by Edruc Limited."
+            },
+            {
+              "source": "Social Bangla",
+              "url": "https://socialbangla.com/medicine/epazel-suspension",
+              "finding": "Lists this presentation with DAR 009-0117-007."
+            }
+          ]
+        },
+        {
+          "sl": "10203",
+          "brand": "Epazel",
+          "generic": "Aluminium Hydroxide + Magnesium Hydroxide",
+          "strength": "250 mg + 400 mg",
+          "form": "Tablet",
+          "manufacturer": "Edruc Ltd.",
+          "evidence": [
+            {
+              "source": "Curex",
+              "url": "https://curex.bd/brands/201799/epazel-250-mg-400-mg",
+              "finding": "Lists Epazel tablet 250 mg + 400 mg by Edruc Limited."
+            },
+            {
+              "source": "Social Bangla",
+              "url": "https://socialbangla.com/medicine/epazel-tablet",
+              "finding": "Lists this presentation with DAR 009-0117-007."
+            }
+          ]
+        }
+      ],
+      "assessment": "Secondary sources support the same brand, manufacturer and generic combination in two presentations; 'Aluminium Oxide' versus 'Aluminium Hydroxide' appears to be source nomenclature variation. Recommend reclassifying this group from critical identity collision to presentation/nomenclature review only after checking the raw DGDA register."
+    },
+    {
+      "dar": "015--018",
+      "status": "malformed_DAR_string_and_distinct_products_confirmed; DGDA_registration_unverified",
+      "records": [
+        {
+          "sl": "12503",
+          "brand": "Promactil",
+          "generic": "Chlorpromazine Hydrochloride",
+          "strength": "50 mg/2 ml",
+          "form": "Injection",
+          "manufacturer": "G. A. Company Ltd.",
+          "evidence": [
+            {
+              "source": "Dr PAD",
+              "url": "https://drpad.com.bd/medicines/page/687/",
+              "finding": "Lists Promactil Injection 50 mg/2 ml, Chlorpromazine Hydrochloride, G. A. Company Ltd."
+            },
+            {
+              "source": "ZaraPosBD",
+              "url": "https://zaraposbd.com/medicine/promactil",
+              "finding": "Lists Promactil 50 mg/2 ml injection and syrup but reproduces malformed DAR 015--018."
+            }
+          ]
+        },
+        {
+          "sl": "12504",
+          "brand": "Promactil",
+          "generic": "Chlorpromazine Hydrochloride",
+          "strength": "25 mg/5 ml",
+          "form": "Syrup",
+          "manufacturer": "G. A. Company Ltd.",
+          "evidence": [
+            {
+              "source": "ZaraPosBD",
+              "url": "https://zaraposbd.com/medicine/promactil",
+              "finding": "Lists Promactil syrup 25 mg/5 ml with malformed DAR 015--018."
+            }
+          ]
+        },
+        {
+          "sl": "12509",
+          "brand": "Unidon 10",
+          "generic": "Domperidone",
+          "strength": "10 mg",
+          "form": "Tablet",
+          "manufacturer": "G. A. Company Ltd.",
+          "evidence": []
+        }
+      ],
+      "assessment": "The DAR value '015--018' is not in the expected numeric DAR format and is attached to unrelated brands/generics. Treat it as a corrupted or non-standard source value, not a valid shared registration identifier. Keep all rows unverified until a valid DGDA DAR is found."
+    }
+  ],
+  "totals": {
+    "groups_reviewed": 3,
+    "product_rows_reviewed": 6,
+    "independently_corroborated_product_rows": 5,
+    "official_dgda_verified_rows": 0,
+    "publishable_rows": 0
+  }
+}
