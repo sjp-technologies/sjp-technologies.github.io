@@ -615,3 +615,70 @@ The six pending-candidate import jobs run after the migration snapshot and may i
 
 ### Next locked step
 Finish the Paracetamol 500 mg tablet review/sign-off gate before advancing the public catalogue to the next generic. Cetirizine Cezin, Arcet and Rotazin remain staged privately; do not publish until the Cetirizine shared clinical profile also passes the 15-section professional review gate.
+
+
+## Recovered 25-generic / DGDA–metadata reconciliation checkpoint — 2026-12-07
+
+This section supersedes the assumption that medicine work was still only the old Paracetamol/Cetirizine/Metformin/Azithromycin batch. The production migration history contains a larger sequential brand-verification batch, and a read-only live API audit has now confirmed the 13 additional generic groups below.
+
+### Additional product-verified brands — live production detail API confirmed
+
+The following migrations are present on `production/medisondhan` and the production medicine detail API was read successfully in GitHub Actions run 47845467972 (commit `ba40eac7acafba2773510fd3be06573d65c56104`). All 13 generic detail endpoints returned the expected verified brand records:
+
+| Generic | Verified product(s) | Count |
+|---|---|---:|
+| Ibuprofen 400 mg tablet | Advel — Opsonin Pharma Limited; Flamex — ACI Limited | 2 |
+| Omeprazole 20 mg enteric-coated capsule | Seclo — Square Pharmaceuticals PLC | 1 |
+| Pantoprazole 40 mg enteric-coated tablet | Pantonix — Incepta Pharmaceuticals Ltd. | 1 |
+| Famotidine 20 mg tablet | Famodin — The ACME Laboratories Ltd. | 1 |
+| Loratadine 10 mg tablet | Loratin — Square Pharmaceuticals PLC | 1 |
+| Amlodipine 5 mg tablet | Camlodin — Square Pharmaceuticals PLC | 1 |
+| Losartan 50 mg film-coated tablet | Angilock — Square Pharmaceuticals PLC | 1 |
+| Atorvastatin 10 mg coated tablet | Atasin — Advanced Chemical Industries PLC | 1 |
+| Montelukast 10 mg film-coated tablet | Monas — The ACME Laboratories Ltd. | 1 |
+| Esomeprazole 20 mg enteric-coated capsule | Nexum — Square Pharmaceuticals PLC | 1 |
+| Salbutamol 100 mcg/actuation metered-dose inhaler | Salmolin — The ACME Laboratories Ltd. | 1 |
+| Doxycycline 100 mg capsule | Doxy-A — The ACME Laboratories Ltd. | 1 |
+| Albendazole 400 mg chewable tablet | Ben-A — The ACME Laboratories Ltd. | 1 |
+| **Total additional batch** | **13 generic groups** | **14 products** |
+
+Evidence/implementation migrations:
+- 0096 Ibuprofen: Advel + Flamex.
+- 0097 Omeprazole: Seclo.
+- 0098 Pantoprazole: Pantonix.
+- 0099 Famotidine: Famodin.
+- 0100 Loratadine: Loratin.
+- 0101 Amlodipine: Camlodin.
+- 0102 Losartan: Angilock.
+- 0103 Atorvastatin: Atasin.
+- 0104 Montelukast: Monas.
+- 0105 Esomeprazole: Nexum.
+- 0106 Salbutamol: Salmolin MDI.
+- 0107 Doxycycline: Doxy-A.
+- 0108 Albendazole: Ben-A.
+
+The live API verification run confirmed 13/13 generic detail endpoints and 14/14 expected brand entries. The same run reconfirmed 8 Paracetamol brands and 3 Cetirizine brands in the live detail API. Earlier production acceptance records confirm 2 Metformin brands and 1 Azithromycin brand (Azin). Thus the reconciled known production batch is 17 generic groups and 28 product records (14 earlier + 14 additional), subject to the remaining caveats below.
+
+### Azithromycin hold decision
+- Azin 500 mg tablet remains the verified product from the earlier batch.
+- Azimex and Azilit 500 mg tablets were explicitly returned to `pending_review` by migration 0109 because their exact official registration/product match was not established. Do not count them as published.
+
+### DGDA 39,195/39,196 vs metadata 51,755 — keep this as a separate unfinished reconciliation stream
+
+The source manifest and README establish:
+- Secondary metadata snapshot total: 51,755 records across all medicine systems.
+- Allopathic subset: 35,015 rows; 34,843 unique DARs; 172 duplicate-DAR extra rows; 0 missing DAR; 3 missing brand names; 0 missing generic or manufacturer.
+- Other categories: Ayurvedic 5,138; Herbal 858; Homeopathic + Biochemic 2,481; Unani 8,263. These are not part of the allopathic DGDA product comparison and must not be mixed into the allopathic match denominator.
+- The national DGHS/DGDA OCL target is documented as 39,196 finished pharmaceutical product concepts. Earlier work used 39,195 as the collected/working count; the later exporter correction explicitly targeted all 39,196.
+
+Important status correction:
+- The 2026-12-06 staging README still reports direct OCL concepts retrieved = 0 and DAR reconciliation completed = 0 at the saved snapshot checkpoint.
+- A full DAR reconciliation script now exists at `worker/scripts/reconcile-dgda-ocl.py`, and the workflow `.github/workflows/reconcile-dgda-ocl.yml` is configured, but no generated `reconciliation-report-2026-12-06.md` or duplicate-review JSON is present in the production branch tree. Therefore the 39,196-vs-35,015 full reconciliation must still be run and its output reviewed.
+- Earlier 30/30 sample matches and the prior 34,828 unique-DAR figure are superseded by the corrected source manifest count of 34,843 unique DARs; do not treat the sample as full reconciliation.
+- Product-verification migrations 0096–0108 relied on manufacturer product information plus independent exact-product references. Their product records explicitly retain `registry_match_status='not_checked'`; they must not be described as individually matched to DGDA DARs.
+
+### Locked next sequence
+1. Preserve the 25-generic seed scope and the above 13-generic/14-product verified batch; do not restart the old Paracetamol-only roster.
+2. Complete the official OCL export/reconciliation against the 35,015 allopathic metadata rows using DAR as the primary join, then resolve duplicate/conflicting DARs and product-field mismatches.
+3. Keep generic/product identity verification separate from DGDA registration matching. Update registry status only where an exact official product concept is confirmed.
+4. Continue the remaining generic queue sequentially, with the locked clinical-profile and product publication gates unchanged.
