@@ -1,4 +1,5 @@
 name: MediSondhan Turso Migration Preflight
+# Read-only post-mirror verification after Production D1 migration rollout, 2026-12-08.
 
 on:
   push:
