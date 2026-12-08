@@ -292,18 +292,25 @@ export default {
       ).bind(id).first();
       if(!record)return json({ok:false,error:"Record not found or not verified"},404,request);
       if(type==="medicine"){
+        const productDetailValue=(raw,key)=>{
+          try{
+            const parsed=JSON.parse(raw||"{}");
+            const value=parsed?.[key]?.value;
+            return value==null||value===""||value==="তথ্য পাওয়া যায়নি"?null:value;
+          }catch{return null}
+        };
         const guidelineTable=await db.prepare(
           "SELECT name FROM sqlite_master WHERE type='table' AND name='medicine_clinical_guidelines' LIMIT 1"
         ).first();
         if(!guidelineTable){
           // Backward-compatible response while the additive D1 migration is awaiting application.
           const legacyBrands=await db.prepare(
-            "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,route_en,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,storage_en,overdose_management_en,source_refs_json,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn LIMIT 50"
+            "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,product_details_json,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn LIMIT 50"
           ).bind(id).all();
-          record.verified_brands=legacyBrands.results||[];
+          record.verified_brands=(legacyBrands.results||[]).map(brand=>({...brand,route_en:productDetailValue(brand.product_details_json,'route_of_administration'),storage_en:productDetailValue(brand.product_details_json,'storage_shelf_life'),overdose_management_en:null}));
         }else{
           const brands=await db.prepare(
-            "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,route_en,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,storage_en,overdose_management_en,source_refs_json,last_verified_at,clinical_guideline_id FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn LIMIT 50"
+            "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,product_details_json,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at,clinical_guideline_id FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn LIMIT 50"
           ).bind(id).all();
           const guidelineMap={};
           const guidelineColumns=(await db.prepare("PRAGMA table_info(medicine_clinical_guidelines)").all()).results||[];
@@ -318,6 +325,9 @@ export default {
           }
           record.verified_brands=(brands.results||[]).map(brand=>({
             ...brand,
+            route_en:productDetailValue(brand.product_details_json,'route_of_administration'),
+            storage_en:productDetailValue(brand.product_details_json,'storage_shelf_life'),
+            overdose_management_en:null,
             clinical_guideline:brand.clinical_guideline_id?guidelineMap[brand.clinical_guideline_id]||null:null
           }));
         }
