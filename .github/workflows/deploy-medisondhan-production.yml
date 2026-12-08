@@ -2,7 +2,7 @@ name: Deploy MediSondhan Production
 # Production data verification migrations are applied to D1/Turso before Worker smoke tests.
 # DGDA Cetirizine registry matching remains distinct from product-strength verification.
 # Apply the latest reviewed registry matches on every production migration run.
-# Brand-name searches prioritize matching verified alternatives before the generic catalogue list.
+# Brand-name searches prioritize exact and partial verified brand matches before the generic catalogue list.
 
 on:
   push:
