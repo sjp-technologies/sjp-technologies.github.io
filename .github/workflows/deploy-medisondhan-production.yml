@@ -15,6 +15,8 @@ on:
       - "worker/scripts/apply-turso-migrations.mjs"
       - "worker/scripts/execute-turso-import.mjs"
       - "worker/scripts/run-import-with-turso-failover.sh"
+      - "worker/src/**"
+      - "worker/wrangler.toml"
       - ".github/workflows/deploy-medisondhan-production.yml"
   schedule:
     - cron: "15 0 * * *"
