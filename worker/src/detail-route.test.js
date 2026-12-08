@@ -96,6 +96,7 @@ test("medicine detail includes only verified brand products", async () => {
         contraindications_en TEXT,interactions_en TEXT,source_refs_json TEXT,last_verified_at TEXT,
         verification_status TEXT,clinical_guideline_id TEXT
       );
+      ALTER TABLE medicine_brands ADD COLUMN product_details_json TEXT NOT NULL DEFAULT '{}';
       CREATE TABLE medicine_clinical_guidelines(
         id TEXT PRIMARY KEY,medicine_id TEXT,active_ingredients_json TEXT,strength TEXT,dosage_form TEXT,
         adult_dose_en TEXT,child_dose_en TEXT,pregnancy_category TEXT,pregnancy_note_en TEXT,
@@ -108,6 +109,7 @@ test("medicine detail includes only verified brand products", async () => {
       INSERT INTO medicines VALUES('para','প্যারাসিটামল','Paracetamol','tablet','500 mg','তথ্য','Info','সতর্কতা','Warnings','2026-12-01','verified');
       INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,last_verified_at,verification_status,clinical_guideline_id)
       VALUES('brand-1','para','নাপা','Napa','বেক্সিমকো','Beximco','500 mg','tablet','DAR-1','not_checked',1.5,'BDT','source','2026-12-01','verified','guideline-para-500');
+      UPDATE medicine_brands SET product_details_json='{"route_of_administration":{"value":"Oral"},"storage_shelf_life":{"value":"Store below 25 C"}}' WHERE id='brand-1';
       INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,last_verified_at,verification_status)
       VALUES('brand-pending','para','অন্য ব্র্যান্ড','Other Brand','কোম্পানি','Company','500 mg','tablet','DAR-2','not_checked',1.5,'BDT','source',NULL,'pending_review');
       INSERT INTO medicine_clinical_guidelines(
@@ -134,6 +136,8 @@ test("medicine detail includes only verified brand products", async () => {
     const data = await response.json();
     assert.equal(data.record.verified_brands.length, 1);
     assert.equal(data.record.verified_brands[0].brand_name_en, "Napa");
+    assert.equal(data.record.verified_brands[0].route_en, "Oral");
+    assert.equal(data.record.verified_brands[0].storage_en, "Store below 25 C");
     assert.equal(data.record.verified_brands[0].clinical_guideline.id, "guideline-para-500");
     assert.equal(data.record.verified_brands[0].clinical_guideline.adult_dose_en, "Shared adult dose");
     assert.equal(data.record.verified_brands[0].clinical_guideline.clinical_sections_json.includes("identification_composition"), true);
