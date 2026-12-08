@@ -109,7 +109,14 @@ jobs:
           # Exclude the explicitly development-only starter data migration.
           # All schema, Bangladesh geography, and curated source migrations remain.
           find migrations -maxdepth 1 -type f -name '*.sql' ! -name '0002_development_seed_records.sql' -print0 | sort -z | while IFS= read -r -d '' file; do
-            cp "$file" migrations-production/
+            target="migrations-production/$(basename "$file")"
+            bytes="$(wc -c < "$file")"
+            if [ "$bytes" -gt 90000 ]; then
+              printf '%s\n' "-- D1-safe marker: payload replayed by numbered chunk companion migrations." > "$target"
+              echo "Using chunk companions for $(basename "$file") ($bytes bytes)."
+            else
+              cp "$file" "$target"
+            fi
           done
           test -f migrations-production/0001_initial.sql
           test -f migrations-production/0002_seed_verified_emergency_services.sql
@@ -143,7 +150,7 @@ jobs:
             echo "D1 migrations applied successfully; mirroring the same migration set to Turso."
             test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN; cannot keep the fallback replica current."; exit 1; }
             MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
-          elif printf '%s' "$output" | grep -Eiq 'daily row read limit|daily row write limit|code: 7500|D1 Error 7500'; then
+          elif printf '%s' "$output" | grep -Eiq 'daily row read limit|daily row write limit|daily read quota.*exceeded|daily write quota.*exceeded'; then
             echo "D1 daily quota exhausted; applying the same production migration set to the pinned Turso database."
             test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN; cannot fail over safely."; exit 1; }
             MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
