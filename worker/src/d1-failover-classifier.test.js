@@ -48,6 +48,16 @@ test("does not fail over on application, SQL, authorization, or constraint error
   }
 });
 
+test("does not mistake SQLITE_TOOBIG statement-size errors for daily quota exhaustion", () => {
+  for (const message of [
+    "statement too long: SQLITE_TOOBIG [code: 7500]",
+    "D1_ERROR: 7500: statement too long",
+    "SQLITE_TOOBIG",
+  ]) {
+    assert.equal(classifyD1FailoverError(new Error(message)).failover, false, message);
+  }
+});
+
 test("unknown errors are not treated as failover signals", () => {
   assert.deepEqual(classifyD1FailoverError(null), {
     failover: false,
