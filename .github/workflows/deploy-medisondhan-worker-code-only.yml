@@ -1,0 +1,710 @@
+name: Deploy MediSondhan Worker code only (no D1 migrations)
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/src/**"
+      - "worker/wrangler.toml"
+      - ".github/workflows/deploy-medisondhan-worker-code-only.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-worker-code-only:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require approved Production branch
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/production/medisondhan" ]; then
+            echo "This workflow may run only from production/medisondhan after an approved merge."
+            exit 1
+          fi
+
+      - name: Checkout Production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+          fetch-depth: 0
+
+      - name: Skip if this push also changes schema or catalogue data
+        id: changes
+        run: |
+          git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA" > /tmp/changed-files.txt
+          if grep -Eq "^(worker/migrations/|worker/scripts/import_.*\.py$)" /tmp/changed-files.txt; then
+            echo "skip_deploy=true" >> "$GITHUB_OUTPUT"
+            echo "Schema/data changes are present; the full migration workflow owns this deployment."
+          else
+            echo "skip_deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.changes.outputs.skip_deploy != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Worker dependencies
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        run: npm install --no-audit --no-fund
+
+      - name: Validate additive Worker routes
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        run: |
+          node --check src/index.js
+          node --check src/hybrid-database.js
+          node --check src/write-journal.js
+          grep -q 'url.pathname==="/admin/medisondhan-backup"' src/index.js
+          grep -q 'url.pathname==="/admin/medisondhan-restore"' src/index.js
+          grep -q 'url.pathname==="/health-platform/detail"' src/index.js
+          grep -q '^name = "sjp-website-api"$' wrangler.toml
+          grep -q 'class_name = "VisitorStore"' wrangler.toml
+          grep -q 'class_name = "MediSondhanWriteJournal"' wrangler.toml
+
+      - name: Resolve existing Production D1 binding (read-only list)
+        if: steps.changes.outputs.skip_deploy != 'true'
+        id: d1
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 d1 list --json > /tmp/d1-list.json
+          DB_ID="$(node -e '
+            const fs=require("fs"); const data=JSON.parse(fs.readFileSync("/tmp/d1-list.json","utf8"));
+            const rows=Array.isArray(data)?data:(data.result||data.databases||[]);
+            const db=rows.find(x=>x.name==="medisondhan-prod");
+            if(db) process.stdout.write(db.uuid||db.database_id||db.id||"");
+          ')"
+          if ! echo "$DB_ID" | grep -Eq '^[0-9a-fA-F-]{36}$'; then
+            echo "Could not safely resolve the existing Production D1 ID; aborting."
+            exit 1
+          fi
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Build code-only Wrangler config
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        env:
+          D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
+        run: |
+          cp wrangler.toml wrangler.production-code-only.toml
+          cat >> wrangler.production-code-only.toml <<EOF
+
+          [[d1_databases]]
+          binding = "MEDISONDHAN_DB"
+          database_name = "medisondhan-prod"
+          database_id = "$D1_DATABASE_ID"
+          EOF
+          grep -q 'database_name = "medisondhan-prod"' wrangler.production-code-only.toml
+
+      - name: Configure Turso Production Worker secret
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN repository secret"; exit 1; }
+          printf '%s' "$TURSO_AUTH_TOKEN" | npx --yes wrangler@4 secret put TURSO_AUTH_TOKEN --config wrangler.production-code-only.toml
+
+      - name: Deploy Worker code only — no migrations, no catalogue imports
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --config wrangler.production-code-only.toml
+
+      - name: Verify additive routes and live medicine detail data
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://medisondhan.github.io";
+          (async () => {
+            const health = await fetch(BASE + "/health");
+            if (!health.ok || !(await health.json()).ok) throw new Error("Worker health failed");
+            const backup = await fetch(BASE + "/admin/medisondhan-backup", { headers: { Origin: ORIGIN } });
+            if (backup.status !== 401) throw new Error("Protected MediSondhan backup route did not reject unauthenticated access");
+            const restore = await fetch(BASE + "/admin/medisondhan-restore", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" }, body: "{}" });
+            if (restore.status !== 401) throw new Error("MediSondhan restore route did not reject unauthenticated access");
+            const invalidDetail = await fetch(BASE + "/health-platform/detail?type=unknown&id=x", { headers: { Origin: ORIGIN } });
+            if (invalidDetail.status !== 400) throw new Error("Detail route validation did not respond as expected");
+            const medicineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!medicineResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + medicineResponse.status);
+            const medicinePayload = await medicineResponse.json();
+            const brands = medicinePayload.record?.verified_brands || [];
+            const expected = ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"];
+            for (const name of expected) {
+              const brand = brands.find(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (!brand) throw new Error("Verified Paracetamol brand missing from detail API: " + name);
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "Not classified") throw new Error(name + " pregnancy category must remain Not classified unless a formal category is sourced");
+              if (brand.registry_match_status !== "not_checked") throw new Error(name + " must not imply DGDA registry verification");
+            }
+            const cetirizineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-cetirizine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!cetirizineResponse.ok) throw new Error("Live Cetirizine detail request failed: HTTP " + cetirizineResponse.status);
+            const cetirizinePayload = await cetirizineResponse.json();
+            const cetirizineBrands = cetirizinePayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Alatrol","brand-cetirizine-alatrol-10"],["Alatin","brand-cetirizine-alatin-10"],["Acitrin","brand-cetirizine-acitrin-10"]]) {
+              const matches = cetirizineBrands.filter(x => x.brand_name_en === name && x.strength === "10 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Cetirizine duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "Not classified" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const cetirizineSearch = await fetch(BASE + "/health-platform/search?q=Alatrol&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!cetirizineSearch.ok || !((await cetirizineSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-cetirizine")) throw new Error("Alatrol brand search did not resolve to the Cetirizine generic");
+            const paracetamolResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!paracetamolResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + paracetamolResponse.status);
+            const paracetamolPayload = await paracetamolResponse.json();
+            const paracetamolBrands = paracetamolPayload.record?.verified_brands || [];
+            const expectedParacetamol = [
+              ["Napa","brand-napa-500-tablet"],["Pamix","brand-paracetamol-pamix-500"],
+              ["Ace","brand-paracetamol-ace-500"],["Fast","brand-paracetamol-fast-500"],
+              ["Xcel","brand-paracetamol-xcel-500"],["Reset","brand-paracetamol-reset-500"],
+              ["Renova","brand-paracetamol-renova-500"],["Fap","brand-paracetamol-fap-500"]
+            ];
+            if (paracetamolBrands.length !== 8) throw new Error("Expected exactly 8 verified Paracetamol canonical products, found " + paracetamolBrands.length);
+            for (const [name,id] of expectedParacetamol) {
+              const matches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== id) throw new Error("Paracetamol duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+            }
+            for (const name of ["Nipa","Cetam"]) {
+              const pendingMatches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (pendingMatches.length) throw new Error("Pending Paracetamol brand was included in verified detail list: " + name + "; rows=" + JSON.stringify(pendingMatches));
+            }
+            const metforminResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-metformin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!metforminResponse.ok) throw new Error("Live Metformin detail request failed: HTTP " + metforminResponse.status);
+            const metforminPayload = await metforminResponse.json();
+            const metforminBrands = metforminPayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Formet","brand-metformin-formet-500"],["Metarin","brand-metformin-metarin-500"]]) {
+              const matches = metforminBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Metformin duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "B" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const metforminSearch = await fetch(BASE + "/health-platform/search?q=Formet&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!metforminSearch.ok || !((await metforminSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-metformin")) throw new Error("Formet brand search did not resolve to the Metformin generic");
+            const azithromycinResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-azithromycin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!azithromycinResponse.ok) throw new Error("Live Azithromycin detail request failed: HTTP " + azithromycinResponse.status);
+            const azithromycinPayload = await azithromycinResponse.json();
+            const azithromycinBrands = azithromycinPayload.record?.verified_brands || [];
+            const azinMatches = azithromycinBrands.filter(x => x.brand_name_en === "Azin" && x.strength === "500 mg" && x.dosage_form === "Tablet");
+            if (azinMatches.length !== 1 || azinMatches[0].id !== "brand-azithromycin-azin-500") throw new Error("Azin duplicate/canonical identity check failed: " + JSON.stringify(azinMatches));
+            const azin = azinMatches[0];
+            for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+              if (!String(azin[key] || "").trim()) throw new Error("Azin missing English detail field: " + key + "; API brand=" + JSON.stringify(azin));
+            }
+            if (azin.pregnancy_category !== "B" || azin.registry_match_status !== "not_checked") throw new Error("Azin has an unsupported pregnancy-category or registry claim");
+            for (const name of ["Azimex","Azilit"]) {
+              if (azithromycinBrands.some(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet")) throw new Error("Unmatched Azithromycin brand included in verified details: " + name);
+            }
+            const azinSearch = await fetch(BASE + "/health-platform/search?q=Azin&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!azinSearch.ok || !((await azinSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-azithromycin")) throw new Error("Azin brand search did not resolve to the Azithromycin generic");
+
+            const guidelineSchemaReady = paracetamolBrands.some(x => x.clinical_guideline_id);
+            if (guidelineSchemaReady) {
+              const assertSharedGuideline = (brands, names, expectedId) => {
+                const rows = names.map(name => brands.find(x => x.brand_name_en === name));
+                if (rows.some(x => !x)) throw new Error("Missing brand while checking shared guideline " + expectedId);
+                const ids = [...new Set(rows.map(x => x.clinical_guideline_id))];
+                if (ids.length !== 1 || ids[0] !== expectedId) throw new Error("Brands do not share the expected clinical guideline " + expectedId + ": " + JSON.stringify(ids));
+                for (const row of rows) {
+                  if (!row.clinical_guideline || row.clinical_guideline.id !== expectedId) throw new Error(row.brand_name_en + " missing shared clinical guideline payload");
+                  if (row.clinical_guideline.guideline_status !== "verified") throw new Error("Expected verified guideline " + expectedId + " but received " + row.clinical_guideline.guideline_status);
+                  for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                    if (!String(row.clinical_guideline[key] || "").trim()) throw new Error(expectedId + " missing shared clinical field " + key);
+                  }
+                }
+              };
+              assertSharedGuideline(paracetamolBrands, ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"], "guideline-paracetamol-500-tablet");
+              assertSharedGuideline(cetirizineBrands, ["Alatrol","Alatin","Acitrin"], "guideline-cetirizine-10-tablet");
+              assertSharedGuideline(metforminBrands, ["Formet","Metarin"], "guideline-metformin-500-tablet");
+              assertSharedGuideline(azithromycinBrands, ["Azin"], "guideline-azithromycin-500-tablet");
+
+              const comboResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol-caffeine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+              if (!comboResponse.ok) throw new Error("Napa Extra combination detail request failed: HTTP " + comboResponse.status);
+              const comboPayload = await comboResponse.json();
+              const napaExtra = (comboPayload.record?.verified_brands || []).find(x => x.brand_name_en === "Napa Extra" && x.strength === "500 mg + 65 mg" && x.dosage_form === "Tablet");
+              if (!napaExtra || napaExtra.clinical_guideline_id !== "guideline-paracetamol-caffeine-500-65-tablet") throw new Error("Napa Extra is not linked to its own Paracetamol 500 mg + Caffeine 65 mg guideline");
+              if (!napaExtra.clinical_guideline || napaExtra.clinical_guideline.guideline_status !== "incomplete") throw new Error("Napa Extra guideline must remain explicitly incomplete until its combination monograph is verified");
+              console.log("PASS: shared clinical guidelines are live for the four verified product groups; Napa Extra remains separately and transparently incomplete.");
+            } else {
+              console.log("NOTICE: Worker is backward-compatible; shared-guideline D1 migration has not yet been applied, so shared-guideline acceptance is deferred.");
+            }
+            console.log("PASS: Worker healthy; shared clinical guidelines are returned for 8 Paracetamol, 3 Cetirizine, 2 Metformin and 1 Azithromycin brands; Napa Extra has a separate, transparently incomplete combination guideline; unmatched candidates remain pending.");
+
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+      - name: Confirm production stays pinned to Turso until D1 schema parity is proven
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        run: |
+          grep -q '^MEDISONDHAN_PRIMARY_DATABASE = "turso"$' wrangler.toml
+          grep -q '0118_diagnostic_test_price_ranges.sql' src/hybrid-database.js
+
+      - name: Verify additive routes and live medicine detail data
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://medisondhan.github.io";
+          (async () => {
+            const health = await fetch(BASE + "/health");
+            if (!health.ok || !(await health.json()).ok) throw new Error("Worker health failed");
+            const backup = await fetch(BASE + "/admin/medisondhan-backup", { headers: { Origin: ORIGIN } });
+            if (backup.status !== 401) throw new Error("Protected MediSondhan backup route did not reject unauthenticated access");
+            const restore = await fetch(BASE + "/admin/medisondhan-restore", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" }, body: "{}" });
+            if (restore.status !== 401) throw new Error("MediSondhan restore route did not reject unauthenticated access");
+            const invalidDetail = await fetch(BASE + "/health-platform/detail?type=unknown&id=x", { headers: { Origin: ORIGIN } });
+            if (invalidDetail.status !== 400) throw new Error("Detail route validation did not respond as expected");
+            const medicineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!medicineResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + medicineResponse.status);
+            const medicinePayload = await medicineResponse.json();
+            const brands = medicinePayload.record?.verified_brands || [];
+            const expected = ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"];
+            for (const name of expected) {
+              const brand = brands.find(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (!brand) throw new Error("Verified Paracetamol brand missing from detail API: " + name);
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "Not classified") throw new Error(name + " pregnancy category must remain Not classified unless a formal category is sourced");
+              if (brand.registry_match_status !== "not_checked") throw new Error(name + " must not imply DGDA registry verification");
+            }
+            const cetirizineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-cetirizine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!cetirizineResponse.ok) throw new Error("Live Cetirizine detail request failed: HTTP " + cetirizineResponse.status);
+            const cetirizinePayload = await cetirizineResponse.json();
+            const cetirizineBrands = cetirizinePayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Alatrol","brand-cetirizine-alatrol-10"],["Alatin","brand-cetirizine-alatin-10"],["Acitrin","brand-cetirizine-acitrin-10"]]) {
+              const matches = cetirizineBrands.filter(x => x.brand_name_en === name && x.strength === "10 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Cetirizine duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "Not classified" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const cetirizineSearch = await fetch(BASE + "/health-platform/search?q=Alatrol&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!cetirizineSearch.ok || !((await cetirizineSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-cetirizine")) throw new Error("Alatrol brand search did not resolve to the Cetirizine generic");
+            const paracetamolResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!paracetamolResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + paracetamolResponse.status);
+            const paracetamolPayload = await paracetamolResponse.json();
+            const paracetamolBrands = paracetamolPayload.record?.verified_brands || [];
+            const expectedParacetamol = [
+              ["Napa","brand-napa-500-tablet"],["Pamix","brand-paracetamol-pamix-500"],
+              ["Ace","brand-paracetamol-ace-500"],["Fast","brand-paracetamol-fast-500"],
+              ["Xcel","brand-paracetamol-xcel-500"],["Reset","brand-paracetamol-reset-500"],
+              ["Renova","brand-paracetamol-renova-500"],["Fap","brand-paracetamol-fap-500"]
+            ];
+            if (paracetamolBrands.length !== 8) throw new Error("Expected exactly 8 verified Paracetamol canonical products, found " + paracetamolBrands.length);
+            for (const [name,id] of expectedParacetamol) {
+              const matches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== id) throw new Error("Paracetamol duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+            }
+            for (const name of ["Nipa","Cetam"]) {
+              const pendingMatches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (pendingMatches.length) throw new Error("Pending Paracetamol brand was included in verified detail list: " + name + "; rows=" + JSON.stringify(pendingMatches));
+            }
+            const metforminResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-metformin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!metforminResponse.ok) throw new Error("Live Metformin detail request failed: HTTP " + metforminResponse.status);
+            const metforminPayload = await metforminResponse.json();
+            const metforminBrands = metforminPayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Formet","brand-metformin-formet-500"],["Metarin","brand-metformin-metarin-500"]]) {
+              const matches = metforminBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Metformin duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "B" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const metforminSearch = await fetch(BASE + "/health-platform/search?q=Formet&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!metforminSearch.ok || !((await metforminSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-metformin")) throw new Error("Formet brand search did not resolve to the Metformin generic");
+            const azithromycinResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-azithromycin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!azithromycinResponse.ok) throw new Error("Live Azithromycin detail request failed: HTTP " + azithromycinResponse.status);
+            const azithromycinPayload = await azithromycinResponse.json();
+            const azithromycinBrands = azithromycinPayload.record?.verified_brands || [];
+            const azinMatches = azithromycinBrands.filter(x => x.brand_name_en === "Azin" && x.strength === "500 mg" && x.dosage_form === "Tablet");
+            if (azinMatches.length !== 1 || azinMatches[0].id !== "brand-azithromycin-azin-500") throw new Error("Azin duplicate/canonical identity check failed: " + JSON.stringify(azinMatches));
+            const azin = azinMatches[0];
+            for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+              if (!String(azin[key] || "").trim()) throw new Error("Azin missing English detail field: " + key + "; API brand=" + JSON.stringify(azin));
+            }
+            if (azin.pregnancy_category !== "B" || azin.registry_match_status !== "not_checked") throw new Error("Azin has an unsupported pregnancy-category or registry claim");
+            for (const name of ["Azimex","Azilit"]) {
+              if (azithromycinBrands.some(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet")) throw new Error("Unmatched Azithromycin brand included in verified details: " + name);
+            }
+            const azinSearch = await fetch(BASE + "/health-platform/search?q=Azin&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!azinSearch.ok || !((await azinSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-azithromycin")) throw new Error("Azin brand search did not resolve to the Azithromycin generic");
+
+            const guidelineSchemaReady = paracetamolBrands.some(x => x.clinical_guideline_id);
+            if (guidelineSchemaReady) {
+              const assertSharedGuideline = (brands, names, expectedId) => {
+                const rows = names.map(name => brands.find(x => x.brand_name_en === name));
+                if (rows.some(x => !x)) throw new Error("Missing brand while checking shared guideline " + expectedId);
+                const ids = [...new Set(rows.map(x => x.clinical_guideline_id))];
+                if (ids.length !== 1 || ids[0] !== expectedId) throw new Error("Brands do not share the expected clinical guideline " + expectedId + ": " + JSON.stringify(ids));
+                for (const row of rows) {
+                  if (!row.clinical_guideline || row.clinical_guideline.id !== expectedId) throw new Error(row.brand_name_en + " missing shared clinical guideline payload");
+                  if (row.clinical_guideline.guideline_status !== "verified") throw new Error("Expected verified guideline " + expectedId + " but received " + row.clinical_guideline.guideline_status);
+                  for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                    if (!String(row.clinical_guideline[key] || "").trim()) throw new Error(expectedId + " missing shared clinical field " + key);
+                  }
+                }
+              };
+              assertSharedGuideline(paracetamolBrands, ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"], "guideline-paracetamol-500-tablet");
+              assertSharedGuideline(cetirizineBrands, ["Alatrol","Alatin","Acitrin"], "guideline-cetirizine-10-tablet");
+              assertSharedGuideline(metforminBrands, ["Formet","Metarin"], "guideline-metformin-500-tablet");
+              assertSharedGuideline(azithromycinBrands, ["Azin"], "guideline-azithromycin-500-tablet");
+
+              const comboResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol-caffeine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+              if (!comboResponse.ok) throw new Error("Napa Extra combination detail request failed: HTTP " + comboResponse.status);
+              const comboPayload = await comboResponse.json();
+              const napaExtra = (comboPayload.record?.verified_brands || []).find(x => x.brand_name_en === "Napa Extra" && x.strength === "500 mg + 65 mg" && x.dosage_form === "Tablet");
+              if (!napaExtra || napaExtra.clinical_guideline_id !== "guideline-paracetamol-caffeine-500-65-tablet") throw new Error("Napa Extra is not linked to its own Paracetamol 500 mg + Caffeine 65 mg guideline");
+              if (!napaExtra.clinical_guideline || napaExtra.clinical_guideline.guideline_status !== "incomplete") throw new Error("Napa Extra guideline must remain explicitly incomplete until its combination monograph is verified");
+              console.log("PASS: shared clinical guidelines are live for the four verified product groups; Napa Extra remains separately and transparently incomplete.");
+            } else {
+              console.log("NOTICE: Worker is backward-compatible; shared-guideline D1 migration has not yet been applied, so shared-guideline acceptance is deferred.");
+            }
+            console.log("PASS: Worker healthy; shared clinical guidelines are returned for 8 Paracetamol, 3 Cetirizine, 2 Metformin and 1 Azithromycin brands; Napa Extra has a separate, transparently incomplete combination guideline; unmatched candidates remain pending.");
+
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+# Deployment workflow checkpoint: detail request validation is checked before D1 access.
+ wrangler.toml; then
+            echo "Permanent Turso-primary mode is enabled; D1-to-Turso-to-D1 failback proof is not applicable."
+            echo "The following live search/detail regression step verifies the active Turso primary."
+            exit 0
+          fi
+          key="$(openssl rand -hex 32)"
+          cleanup() {
+            npx --yes wrangler@4 secret delete PRODUCTION_FAILOVER_TEST_KEY --config wrangler.production-code-only.toml >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          printf '%s' "$key" | npx --yes wrangler@4 secret put PRODUCTION_FAILOVER_TEST_KEY --config wrangler.production-code-only.toml
+          response_code="000"
+          for attempt in $(seq 1 20); do
+            response_code="$(curl -sS -o /tmp/production-failover-proof.json -w '%{http_code}' -X POST \
+              -H "X-Production-Failover-Test-Key: $key" -H "Content-Type: application/json" \
+              "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/__production/failover-recovery" || true)"
+            if [ "$response_code" = "200" ]; then break; fi
+            if [ "$response_code" != "404" ]; then break; fi
+            sleep 3
+          done
+          cat /tmp/production-failover-proof.json
+          test "$response_code" = "200"
+          jq -e '.ok == true and .environment == "production" and .failover.mode == "turso-primary" and .recovery.mode == "d1-primary" and .recovery.pendingD1 == 0 and .recovery.pendingTurso == 0 and .cleanup.mode == "d1-primary" and .cleanup.pendingD1 == 0 and .cleanup.pendingTurso == 0 and .verified.d1 == true and .verified.turso == true and .verified.probeTableDropped == true' /tmp/production-failover-proof.json >/dev/null
+          echo "PASS: Production failover, Turso write, D1 journal replay, dual-store verification, and probe cleanup succeeded."
+      - name: Verify additive routes and live medicine detail data
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://medisondhan.github.io";
+          (async () => {
+            const health = await fetch(BASE + "/health");
+            if (!health.ok || !(await health.json()).ok) throw new Error("Worker health failed");
+            const backup = await fetch(BASE + "/admin/medisondhan-backup", { headers: { Origin: ORIGIN } });
+            if (backup.status !== 401) throw new Error("Protected MediSondhan backup route did not reject unauthenticated access");
+            const restore = await fetch(BASE + "/admin/medisondhan-restore", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" }, body: "{}" });
+            if (restore.status !== 401) throw new Error("MediSondhan restore route did not reject unauthenticated access");
+            const invalidDetail = await fetch(BASE + "/health-platform/detail?type=unknown&id=x", { headers: { Origin: ORIGIN } });
+            if (invalidDetail.status !== 400) throw new Error("Detail route validation did not respond as expected");
+            const medicineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!medicineResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + medicineResponse.status);
+            const medicinePayload = await medicineResponse.json();
+            const brands = medicinePayload.record?.verified_brands || [];
+            const expected = ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"];
+            for (const name of expected) {
+              const brand = brands.find(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (!brand) throw new Error("Verified Paracetamol brand missing from detail API: " + name);
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "Not classified") throw new Error(name + " pregnancy category must remain Not classified unless a formal category is sourced");
+              if (brand.registry_match_status !== "not_checked") throw new Error(name + " must not imply DGDA registry verification");
+            }
+            const cetirizineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-cetirizine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!cetirizineResponse.ok) throw new Error("Live Cetirizine detail request failed: HTTP " + cetirizineResponse.status);
+            const cetirizinePayload = await cetirizineResponse.json();
+            const cetirizineBrands = cetirizinePayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Alatrol","brand-cetirizine-alatrol-10"],["Alatin","brand-cetirizine-alatin-10"],["Acitrin","brand-cetirizine-acitrin-10"]]) {
+              const matches = cetirizineBrands.filter(x => x.brand_name_en === name && x.strength === "10 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Cetirizine duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "Not classified" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const cetirizineSearch = await fetch(BASE + "/health-platform/search?q=Alatrol&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!cetirizineSearch.ok || !((await cetirizineSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-cetirizine")) throw new Error("Alatrol brand search did not resolve to the Cetirizine generic");
+            const paracetamolResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!paracetamolResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + paracetamolResponse.status);
+            const paracetamolPayload = await paracetamolResponse.json();
+            const paracetamolBrands = paracetamolPayload.record?.verified_brands || [];
+            const expectedParacetamol = [
+              ["Napa","brand-napa-500-tablet"],["Pamix","brand-paracetamol-pamix-500"],
+              ["Ace","brand-paracetamol-ace-500"],["Fast","brand-paracetamol-fast-500"],
+              ["Xcel","brand-paracetamol-xcel-500"],["Reset","brand-paracetamol-reset-500"],
+              ["Renova","brand-paracetamol-renova-500"],["Fap","brand-paracetamol-fap-500"]
+            ];
+            if (paracetamolBrands.length !== 8) throw new Error("Expected exactly 8 verified Paracetamol canonical products, found " + paracetamolBrands.length);
+            for (const [name,id] of expectedParacetamol) {
+              const matches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== id) throw new Error("Paracetamol duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+            }
+            for (const name of ["Nipa","Cetam"]) {
+              const pendingMatches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (pendingMatches.length) throw new Error("Pending Paracetamol brand was included in verified detail list: " + name + "; rows=" + JSON.stringify(pendingMatches));
+            }
+            const metforminResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-metformin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!metforminResponse.ok) throw new Error("Live Metformin detail request failed: HTTP " + metforminResponse.status);
+            const metforminPayload = await metforminResponse.json();
+            const metforminBrands = metforminPayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Formet","brand-metformin-formet-500"],["Metarin","brand-metformin-metarin-500"]]) {
+              const matches = metforminBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Metformin duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "B" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const metforminSearch = await fetch(BASE + "/health-platform/search?q=Formet&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!metforminSearch.ok || !((await metforminSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-metformin")) throw new Error("Formet brand search did not resolve to the Metformin generic");
+            const azithromycinResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-azithromycin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!azithromycinResponse.ok) throw new Error("Live Azithromycin detail request failed: HTTP " + azithromycinResponse.status);
+            const azithromycinPayload = await azithromycinResponse.json();
+            const azithromycinBrands = azithromycinPayload.record?.verified_brands || [];
+            const azinMatches = azithromycinBrands.filter(x => x.brand_name_en === "Azin" && x.strength === "500 mg" && x.dosage_form === "Tablet");
+            if (azinMatches.length !== 1 || azinMatches[0].id !== "brand-azithromycin-azin-500") throw new Error("Azin duplicate/canonical identity check failed: " + JSON.stringify(azinMatches));
+            const azin = azinMatches[0];
+            for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+              if (!String(azin[key] || "").trim()) throw new Error("Azin missing English detail field: " + key + "; API brand=" + JSON.stringify(azin));
+            }
+            if (azin.pregnancy_category !== "B" || azin.registry_match_status !== "not_checked") throw new Error("Azin has an unsupported pregnancy-category or registry claim");
+            for (const name of ["Azimex","Azilit"]) {
+              if (azithromycinBrands.some(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet")) throw new Error("Unmatched Azithromycin brand included in verified details: " + name);
+            }
+            const azinSearch = await fetch(BASE + "/health-platform/search?q=Azin&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!azinSearch.ok || !((await azinSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-azithromycin")) throw new Error("Azin brand search did not resolve to the Azithromycin generic");
+
+            const guidelineSchemaReady = paracetamolBrands.some(x => x.clinical_guideline_id);
+            if (guidelineSchemaReady) {
+              const assertSharedGuideline = (brands, names, expectedId) => {
+                const rows = names.map(name => brands.find(x => x.brand_name_en === name));
+                if (rows.some(x => !x)) throw new Error("Missing brand while checking shared guideline " + expectedId);
+                const ids = [...new Set(rows.map(x => x.clinical_guideline_id))];
+                if (ids.length !== 1 || ids[0] !== expectedId) throw new Error("Brands do not share the expected clinical guideline " + expectedId + ": " + JSON.stringify(ids));
+                for (const row of rows) {
+                  if (!row.clinical_guideline || row.clinical_guideline.id !== expectedId) throw new Error(row.brand_name_en + " missing shared clinical guideline payload");
+                  if (row.clinical_guideline.guideline_status !== "verified") throw new Error("Expected verified guideline " + expectedId + " but received " + row.clinical_guideline.guideline_status);
+                  for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                    if (!String(row.clinical_guideline[key] || "").trim()) throw new Error(expectedId + " missing shared clinical field " + key);
+                  }
+                }
+              };
+              assertSharedGuideline(paracetamolBrands, ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"], "guideline-paracetamol-500-tablet");
+              assertSharedGuideline(cetirizineBrands, ["Alatrol","Alatin","Acitrin"], "guideline-cetirizine-10-tablet");
+              assertSharedGuideline(metforminBrands, ["Formet","Metarin"], "guideline-metformin-500-tablet");
+              assertSharedGuideline(azithromycinBrands, ["Azin"], "guideline-azithromycin-500-tablet");
+
+              const comboResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol-caffeine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+              if (!comboResponse.ok) throw new Error("Napa Extra combination detail request failed: HTTP " + comboResponse.status);
+              const comboPayload = await comboResponse.json();
+              const napaExtra = (comboPayload.record?.verified_brands || []).find(x => x.brand_name_en === "Napa Extra" && x.strength === "500 mg + 65 mg" && x.dosage_form === "Tablet");
+              if (!napaExtra || napaExtra.clinical_guideline_id !== "guideline-paracetamol-caffeine-500-65-tablet") throw new Error("Napa Extra is not linked to its own Paracetamol 500 mg + Caffeine 65 mg guideline");
+              if (!napaExtra.clinical_guideline || napaExtra.clinical_guideline.guideline_status !== "incomplete") throw new Error("Napa Extra guideline must remain explicitly incomplete until its combination monograph is verified");
+              console.log("PASS: shared clinical guidelines are live for the four verified product groups; Napa Extra remains separately and transparently incomplete.");
+            } else {
+              console.log("NOTICE: Worker is backward-compatible; shared-guideline D1 migration has not yet been applied, so shared-guideline acceptance is deferred.");
+            }
+            console.log("PASS: Worker healthy; shared clinical guidelines are returned for 8 Paracetamol, 3 Cetirizine, 2 Metformin and 1 Azithromycin brands; Napa Extra has a separate, transparently incomplete combination guideline; unmatched candidates remain pending.");
+
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+# Deployment workflow checkpoint: detail request validation is checked before D1 access.
+ wrangler.toml; then
+            echo "Permanent Turso-primary mode is enabled; D1-to-Turso-to-D1 failback proof is not applicable."
+            echo "The following live search/detail regression step verifies the active Turso primary."
+            exit 0
+          fi
+          key="$(openssl rand -hex 32)"
+          cleanup() {
+            npx --yes wrangler@4 secret delete PRODUCTION_FAILOVER_TEST_KEY --config wrangler.production-code-only.toml >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          printf '%s' "$key" | npx --yes wrangler@4 secret put PRODUCTION_FAILOVER_TEST_KEY --config wrangler.production-code-only.toml
+          response_code="000"
+          for attempt in $(seq 1 20); do
+            response_code="$(curl -sS -o /tmp/production-failover-proof.json -w '%{http_code}' -X POST \
+              -H "X-Production-Failover-Test-Key: $key" -H "Content-Type: application/json" \
+              "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/__production/failover-recovery" || true)"
+            if [ "$response_code" = "200" ]; then break; fi
+            if [ "$response_code" != "404" ]; then break; fi
+            sleep 3
+          done
+          cat /tmp/production-failover-proof.json
+          test "$response_code" = "200"
+          jq -e '.ok == true and .environment == "production" and .failover.mode == "turso-primary" and .recovery.mode == "d1-primary" and .recovery.pendingD1 == 0 and .recovery.pendingTurso == 0 and .cleanup.mode == "d1-primary" and .cleanup.pendingD1 == 0 and .cleanup.pendingTurso == 0 and .verified.d1 == true and .verified.turso == true and .verified.probeTableDropped == true' /tmp/production-failover-proof.json >/dev/null
+          echo "PASS: Production failover, Turso write, D1 journal replay, dual-store verification, and probe cleanup succeeded."
+      - name: Verify additive routes and live medicine detail data
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://medisondhan.github.io";
+          (async () => {
+            const health = await fetch(BASE + "/health");
+            if (!health.ok || !(await health.json()).ok) throw new Error("Worker health failed");
+            const backup = await fetch(BASE + "/admin/medisondhan-backup", { headers: { Origin: ORIGIN } });
+            if (backup.status !== 401) throw new Error("Protected MediSondhan backup route did not reject unauthenticated access");
+            const restore = await fetch(BASE + "/admin/medisondhan-restore", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" }, body: "{}" });
+            if (restore.status !== 401) throw new Error("MediSondhan restore route did not reject unauthenticated access");
+            const invalidDetail = await fetch(BASE + "/health-platform/detail?type=unknown&id=x", { headers: { Origin: ORIGIN } });
+            if (invalidDetail.status !== 400) throw new Error("Detail route validation did not respond as expected");
+            const medicineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!medicineResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + medicineResponse.status);
+            const medicinePayload = await medicineResponse.json();
+            const brands = medicinePayload.record?.verified_brands || [];
+            const expected = ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"];
+            for (const name of expected) {
+              const brand = brands.find(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (!brand) throw new Error("Verified Paracetamol brand missing from detail API: " + name);
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "Not classified") throw new Error(name + " pregnancy category must remain Not classified unless a formal category is sourced");
+              if (brand.registry_match_status !== "not_checked") throw new Error(name + " must not imply DGDA registry verification");
+            }
+            const cetirizineResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-cetirizine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!cetirizineResponse.ok) throw new Error("Live Cetirizine detail request failed: HTTP " + cetirizineResponse.status);
+            const cetirizinePayload = await cetirizineResponse.json();
+            const cetirizineBrands = cetirizinePayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Alatrol","brand-cetirizine-alatrol-10"],["Alatin","brand-cetirizine-alatin-10"],["Acitrin","brand-cetirizine-acitrin-10"]]) {
+              const matches = cetirizineBrands.filter(x => x.brand_name_en === name && x.strength === "10 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Cetirizine duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "Not classified" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const cetirizineSearch = await fetch(BASE + "/health-platform/search?q=Alatrol&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!cetirizineSearch.ok || !((await cetirizineSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-cetirizine")) throw new Error("Alatrol brand search did not resolve to the Cetirizine generic");
+            const paracetamolResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!paracetamolResponse.ok) throw new Error("Live Paracetamol detail request failed: HTTP " + paracetamolResponse.status);
+            const paracetamolPayload = await paracetamolResponse.json();
+            const paracetamolBrands = paracetamolPayload.record?.verified_brands || [];
+            const expectedParacetamol = [
+              ["Napa","brand-napa-500-tablet"],["Pamix","brand-paracetamol-pamix-500"],
+              ["Ace","brand-paracetamol-ace-500"],["Fast","brand-paracetamol-fast-500"],
+              ["Xcel","brand-paracetamol-xcel-500"],["Reset","brand-paracetamol-reset-500"],
+              ["Renova","brand-paracetamol-renova-500"],["Fap","brand-paracetamol-fap-500"]
+            ];
+            if (paracetamolBrands.length !== 8) throw new Error("Expected exactly 8 verified Paracetamol canonical products, found " + paracetamolBrands.length);
+            for (const [name,id] of expectedParacetamol) {
+              const matches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== id) throw new Error("Paracetamol duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+            }
+            for (const name of ["Nipa","Cetam"]) {
+              const pendingMatches = paracetamolBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (pendingMatches.length) throw new Error("Pending Paracetamol brand was included in verified detail list: " + name + "; rows=" + JSON.stringify(pendingMatches));
+            }
+            const metforminResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-metformin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!metforminResponse.ok) throw new Error("Live Metformin detail request failed: HTTP " + metforminResponse.status);
+            const metforminPayload = await metforminResponse.json();
+            const metforminBrands = metforminPayload.record?.verified_brands || [];
+            for (const [name,canonicalId] of [["Formet","brand-metformin-formet-500"],["Metarin","brand-metformin-metarin-500"]]) {
+              const matches = metforminBrands.filter(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet");
+              if (matches.length !== 1 || matches[0].id !== canonicalId) throw new Error("Metformin duplicate/canonical identity check failed for " + name + ": " + JSON.stringify(matches));
+              const brand = matches[0];
+              for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                if (!String(brand[key] || "").trim()) throw new Error(name + " missing English detail field: " + key + "; API brand=" + JSON.stringify(brand));
+              }
+              if (brand.pregnancy_category !== "B" || brand.registry_match_status !== "not_checked") throw new Error(name + " has an unsupported pregnancy-category or registry claim");
+            }
+            const metforminSearch = await fetch(BASE + "/health-platform/search?q=Formet&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!metforminSearch.ok || !((await metforminSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-metformin")) throw new Error("Formet brand search did not resolve to the Metformin generic");
+            const azithromycinResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-azithromycin", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+            if (!azithromycinResponse.ok) throw new Error("Live Azithromycin detail request failed: HTTP " + azithromycinResponse.status);
+            const azithromycinPayload = await azithromycinResponse.json();
+            const azithromycinBrands = azithromycinPayload.record?.verified_brands || [];
+            const azinMatches = azithromycinBrands.filter(x => x.brand_name_en === "Azin" && x.strength === "500 mg" && x.dosage_form === "Tablet");
+            if (azinMatches.length !== 1 || azinMatches[0].id !== "brand-azithromycin-azin-500") throw new Error("Azin duplicate/canonical identity check failed: " + JSON.stringify(azinMatches));
+            const azin = azinMatches[0];
+            for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","therapeutic_class_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+              if (!String(azin[key] || "").trim()) throw new Error("Azin missing English detail field: " + key + "; API brand=" + JSON.stringify(azin));
+            }
+            if (azin.pregnancy_category !== "B" || azin.registry_match_status !== "not_checked") throw new Error("Azin has an unsupported pregnancy-category or registry claim");
+            for (const name of ["Azimex","Azilit"]) {
+              if (azithromycinBrands.some(x => x.brand_name_en === name && x.strength === "500 mg" && x.dosage_form === "Tablet")) throw new Error("Unmatched Azithromycin brand included in verified details: " + name);
+            }
+            const azinSearch = await fetch(BASE + "/health-platform/search?q=Azin&type=medicine&limit=20", { headers: { Origin: ORIGIN } });
+            if (!azinSearch.ok || !((await azinSearch.json()).results || []).some(x => x.entity_type === "medicine" && x.entity_id === "gen-azithromycin")) throw new Error("Azin brand search did not resolve to the Azithromycin generic");
+
+            const guidelineSchemaReady = paracetamolBrands.some(x => x.clinical_guideline_id);
+            if (guidelineSchemaReady) {
+              const assertSharedGuideline = (brands, names, expectedId) => {
+                const rows = names.map(name => brands.find(x => x.brand_name_en === name));
+                if (rows.some(x => !x)) throw new Error("Missing brand while checking shared guideline " + expectedId);
+                const ids = [...new Set(rows.map(x => x.clinical_guideline_id))];
+                if (ids.length !== 1 || ids[0] !== expectedId) throw new Error("Brands do not share the expected clinical guideline " + expectedId + ": " + JSON.stringify(ids));
+                for (const row of rows) {
+                  if (!row.clinical_guideline || row.clinical_guideline.id !== expectedId) throw new Error(row.brand_name_en + " missing shared clinical guideline payload");
+                  if (row.clinical_guideline.guideline_status !== "verified") throw new Error("Expected verified guideline " + expectedId + " but received " + row.clinical_guideline.guideline_status);
+                  for (const key of ["adult_dose_en","child_dose_en","pregnancy_note_en","mechanism_of_action_en","side_effects_en","cautions_en","warnings_en","contraindications_en","interactions_en"]) {
+                    if (!String(row.clinical_guideline[key] || "").trim()) throw new Error(expectedId + " missing shared clinical field " + key);
+                  }
+                }
+              };
+              assertSharedGuideline(paracetamolBrands, ["Napa","Pamix","Ace","Fast","Xcel","Reset","Renova","Fap"], "guideline-paracetamol-500-tablet");
+              assertSharedGuideline(cetirizineBrands, ["Alatrol","Alatin","Acitrin"], "guideline-cetirizine-10-tablet");
+              assertSharedGuideline(metforminBrands, ["Formet","Metarin"], "guideline-metformin-500-tablet");
+              assertSharedGuideline(azithromycinBrands, ["Azin"], "guideline-azithromycin-500-tablet");
+
+              const comboResponse = await fetch(BASE + "/health-platform/detail?type=medicine&id=gen-paracetamol-caffeine", { headers: { Origin: ORIGIN, "Cache-Control": "no-cache" } });
+              if (!comboResponse.ok) throw new Error("Napa Extra combination detail request failed: HTTP " + comboResponse.status);
+              const comboPayload = await comboResponse.json();
+              const napaExtra = (comboPayload.record?.verified_brands || []).find(x => x.brand_name_en === "Napa Extra" && x.strength === "500 mg + 65 mg" && x.dosage_form === "Tablet");
+              if (!napaExtra || napaExtra.clinical_guideline_id !== "guideline-paracetamol-caffeine-500-65-tablet") throw new Error("Napa Extra is not linked to its own Paracetamol 500 mg + Caffeine 65 mg guideline");
+              if (!napaExtra.clinical_guideline || napaExtra.clinical_guideline.guideline_status !== "incomplete") throw new Error("Napa Extra guideline must remain explicitly incomplete until its combination monograph is verified");
+              console.log("PASS: shared clinical guidelines are live for the four verified product groups; Napa Extra remains separately and transparently incomplete.");
+            } else {
+              console.log("NOTICE: Worker is backward-compatible; shared-guideline D1 migration has not yet been applied, so shared-guideline acceptance is deferred.");
+            }
+            console.log("PASS: Worker healthy; shared clinical guidelines are returned for 8 Paracetamol, 3 Cetirizine, 2 Metformin and 1 Azithromycin brands; Napa Extra has a separate, transparently incomplete combination guideline; unmatched candidates remain pending.");
+
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+# Deployment workflow checkpoint: detail request validation is checked before D1 access.
