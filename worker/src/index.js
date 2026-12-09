@@ -317,7 +317,7 @@ export default {
             cautions_en:value("warnings_and_precautions"),
             interactions_en:value("drug_interactions"),
             pregnancy_note_en:value("pregnancy_and_breastfeeding"),
-            storage_en:value("storage_shelf_life"),
+            storage_en:value("storage")||value("storage_shelf_life"),
             overdose_management_en:value("overdose_management")
           };
           for(const [key,detail] of Object.entries(details)){
