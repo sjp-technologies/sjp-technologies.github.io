@@ -103,3 +103,5 @@ print(json.dumps({
     "status": "pending_review",
     "sql_file": "cefuroxime-curex-import.sql"
 }, ensure_ascii=False))
+
+# Imported by the MediSondhan production migration workflow.
