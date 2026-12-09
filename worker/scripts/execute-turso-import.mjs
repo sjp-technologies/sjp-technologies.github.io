@@ -25,11 +25,34 @@ const sql = await readFile(filename, "utf8");
 if (!sql.trim() || sql.length > 4 * 1024 * 1024) throw new Error("Import SQL is empty or exceeds the safe size limit");
 if (!/INSERT INTO medicine_brands/i.test(sql) || !/ON CONFLICT/i.test(sql)) throw new Error("Import SQL must contain idempotent medicine_brands upserts");
 const executableSql = sql.replace(/--[^\r\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
-const statements = executableSql.split(";").map(statement => statement.trim()).filter(Boolean);
-if (!statements.length || statements.some(statement =>
-  !/^INSERT INTO medicine_brands\s*\(/i.test(statement) &&
-  !/^UPDATE medicines SET verification_status='verified',[\s\S]*?WHERE id='gen-[a-z0-9-]+'$/i.test(statement)
-)) throw new Error("Discovery SQL contains a statement outside the approved medicine_brands upsert / medicine verification allowlist");
+// Split only on semicolons outside SQL string literals; source text may contain semicolons.
+function splitSqlStatements(input) {
+  const out = []; let start = 0; let inString = false;
+  for (let i = 0; i < input.length; i++) {
+    if (input[i] === "'") {
+      if (inString && input[i + 1] === "'") { i++; continue; }
+      inString = !inString;
+    } else if (input[i] === ";" && !inString) {
+      const statement = input.slice(start, i).trim();
+      if (statement) out.push(statement);
+      start = i + 1;
+    }
+  }
+  const tail = input.slice(start).trim(); if (tail) out.push(tail);
+  if (inString) throw new Error("Discovery SQL contains an unterminated string literal");
+  return out;
+}
+const statements = splitSqlStatements(executableSql);
+const isBrandUpsert = statement =>
+  /^INSERT\s+INTO\s+medicine_brands\s*\(/i.test(statement) &&
+  /ON\s+CONFLICT\s*\(\s*id\s*\)\s*DO\s+UPDATE/i.test(statement);
+const isCefuroximeVerification = statement =>
+  /^UPDATE\s+medicines\s+SET\s+verification_status\s*=\s*'verified'\s*,/i.test(statement) &&
+  /WHERE\s+id\s*=\s*'gen-cefuroxime'\s*$/i.test(statement);
+const invalid = statements.find(statement => !isBrandUpsert(statement) && !isCefuroximeVerification(statement));
+if (!statements.length || invalid) {
+  throw new Error("Discovery SQL rejected by allowlist. Invalid statement prefix: " + JSON.stringify((invalid || "").slice(0, 240)));
+}
 if (statements.some(statement => /^INSERT INTO medicine_brands/i.test(statement) && !/ON CONFLICT\s*\(id\)\s*DO UPDATE/i.test(statement))) {
   throw new Error("Every brand discovery insert must be idempotent");
 }
