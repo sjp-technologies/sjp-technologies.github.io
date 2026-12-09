@@ -262,6 +262,22 @@ jobs:
           else
             bash scripts/run-import-with-turso-failover.sh esomeprazole-curex-import.sql "SELECT COUNT(*) AS verified_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
           fi
+      - name: Import Cefuroxime family product candidates
+        if: ${{ github.event_name != 'schedule' && (github.event_name != 'push' || contains(github.event.head_commit.modified, 'worker/scripts/import_cefuroxime_curex.py') || contains(github.event.head_commit.added, 'worker/scripts/import_cefuroxime_curex.py')) }}
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          python -m pip install --disable-pip-version-check beautifulsoup4
+          python scripts/import_cefuroxime_curex.py
+          if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
+            node scripts/execute-turso-import.mjs cefuroxime-curex-import.sql
+          else
+            bash scripts/run-import-with-turso-failover.sh cefuroxime-curex-import.sql "SELECT medicine_id, verification_status, COUNT(*) AS products FROM medicine_brands WHERE medicine_id='gen-cefuroxime' GROUP BY medicine_id, verification_status;"
+          fi
       - name: Report verified medicine brand coverage by generic
         if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
         working-directory: worker
