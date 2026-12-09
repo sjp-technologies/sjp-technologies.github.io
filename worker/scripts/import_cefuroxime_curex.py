@@ -76,7 +76,7 @@ for r in all_records.values():
         "verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,"
         "registry_match_status,registry_match_note_bn,product_details_json,last_verified_at,updated_at) VALUES ("
         + ",".join([
-            q(r["id"]), q(GENERIC_ID), q(r["name"]), q(r["name"]), q(r["maker"]),
+            q(r["id"]), q("gen-cefuroxime-clavulanic-acid" if r["family"] == "combo" else GENERIC_ID), q(r["name"]), q(r["name"]), q(r["maker"]),
             q(r["form"]), q(r["strength"]), q("pending_review"),
             q(json.dumps(refs, ensure_ascii=False)), q(json.dumps(r["ingredients"], ensure_ascii=False)),
             q("human"), q(r["detail"]), q("not_checked"),
@@ -92,6 +92,11 @@ sql.append(
     "UPDATE medicines SET verification_status='verified',"
     "last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),"
     "updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-cefuroxime';"
+)
+sql.append(
+    "UPDATE medicines SET verification_status='verified',"
+    "last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),"
+    "updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-cefuroxime-clavulanic-acid';"
 )
 with open("cefuroxime-curex-import.sql", "w", encoding="utf-8") as f:
     f.write("\n".join(sql) + "\n")
