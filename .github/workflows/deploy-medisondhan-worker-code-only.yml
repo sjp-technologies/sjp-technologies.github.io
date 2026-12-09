@@ -144,3 +144,46 @@ jobs:
             console.log("PASS: Production Worker is healthy and medicine detail endpoint responds.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
+
+      - name: Verify all 13 medicine information fields in Production
+        if: steps.changes.outputs.skip_deploy != 'true'
+        run: |
+          node <<'NODE'
+          const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const origin = "https://medisondhan.github.io";
+          const fields = [
+            ["Route of Administration", "route_en"],
+            ["Indications", "indications_en"],
+            ["Mechanism of Action", "mechanism_of_action_en"],
+            ["Therapeutic Class", "therapeutic_class_en"],
+            ["Adult Dosage", "adult_dose_en"],
+            ["Paediatric Dosage", "child_dose_en"],
+            ["Side Effects", "side_effects_en"],
+            ["Contraindications", "contraindications_en"],
+            ["Warnings and Precautions", "warnings_en"],
+            ["Drug Interactions", "interactions_en"],
+            ["Pregnancy and Breastfeeding", "pregnancy_note_en"],
+            ["Storage", "storage_en"],
+            ["Overdose Management", "overdose_management_en"]
+          ];
+          (async () => {
+            const response = await fetch(base + "/health-platform/detail?type=medicine&id=gen-paracetamol", {
+              headers: { Origin: origin, "Cache-Control": "no-cache" }
+            });
+            if (!response.ok) throw new Error("Medicine 13-field check returned HTTP " + response.status);
+            const payload = await response.json();
+            const brands = payload.record?.verified_brands;
+            if (!Array.isArray(brands) || brands.length === 0) throw new Error("No verified Paracetamol brands returned for 13-field check");
+            let completeBrands = 0;
+            const missing = [];
+            for (const [label, key] of fields) {
+              const count = brands.filter(brand => typeof brand[key] === "string" && brand[key].trim().length > 0).length;
+              console.log(label + ": " + count + "/" + brands.length + " verified brands populated");
+              if (count === 0) missing.push(label);
+            }
+            completeBrands = brands.filter(brand => fields.every(([, key]) => typeof brand[key] === "string" && brand[key].trim().length > 0)).length;
+            console.log("Brands with all 13 fields populated: " + completeBrands + "/" + brands.length);
+            if (missing.length) throw new Error("No live Production values found for: " + missing.join(", "));
+            console.log("PASS: All 13 medicine information fields are present in the live Production API response.");
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
