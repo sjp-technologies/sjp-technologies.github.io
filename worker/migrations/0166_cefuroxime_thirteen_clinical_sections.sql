@@ -40,6 +40,7 @@ SELECT
   'Available human pregnancy data are limited. Use during pregnancy only when the treating clinician determines that the expected benefit justifies potential risk. The exact combination product requires its own product information review.',
   'Cefuroxime is a second-generation cephalosporin antibacterial agent. It binds to penicillin-binding proteins and inhibits bacterial cell-wall synthesis, leading to bacterial cell death. In combination products, clavulanic acid inhibits certain beta-lactamases and may protect the partner antibiotic from enzymatic degradation.',
   'Used to treat susceptible bacterial infections when the organism is sensitive. It is not effective against viral infections such as the common cold or influenza. Clinical response depends on organism susceptibility, infection site and correct use.',
+  'Cefuroxime axetil products may be used for selected susceptible bacterial infections, including pharyngitis/tonsillitis, acute otitis media, acute bacterial sinusitis, selected respiratory infections, uncomplicated urinary tract infections and skin/skin-structure infections. Product-specific approved indications must be confirmed.',
   CASE WHEN medicine_id='gen-cefuroxime-clavulanic-acid'
     THEN 'Second-generation cephalosporin antibacterial combined with a beta-lactamase inhibitor.'
     ELSE 'Second-generation cephalosporin antibacterial.'
