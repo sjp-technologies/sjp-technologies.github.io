@@ -163,7 +163,6 @@ jobs:
           fi
       - name: Import Paracetamol discovery candidates (pending review)
         if: ${{ github.event_name != 'push' || contains(github.event.head_commit.modified, 'worker/scripts/import_paracetamol_curex.py') || contains(github.event.head_commit.added, 'worker/scripts/import_paracetamol_curex.py') }}
-        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -345,6 +344,7 @@ jobs:
             }
             console.log(JSON.stringify({totalVerifiedProducts:total,productsMissingAny13Section:incomplete,productsMissingPrice:priceMissing}));
             if(total===0 || incomplete>0) throw new Error("Public Cefuroxime-family 13-section completeness check failed.");
+            if(priceMissing>0) throw new Error("Public Cefuroxime-family price publication failed: "+priceMissing+" of "+total+" verified products still have no price_amount. Import step must not be skipped or ignored.");
           })().catch(e=>{console.error(e.stack||e);process.exit(1)});
           NODE
 
