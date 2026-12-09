@@ -9,7 +9,8 @@ const allowed = new Set([
   "cetirizine-curex-import.sql",
   "metformin-curex-import.sql",
   "omeprazole-curex-import.sql",
-  "esomeprazole-curex-import.sql"
+  "esomeprazole-curex-import.sql",
+  "cefuroxime-curex-import.sql"
 ]);
 const filename = basename(process.argv[2] || "");
 if (!allowed.has(filename)) throw new Error("Import SQL file is not in the approved discovery-import allowlist");
