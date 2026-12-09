@@ -50,7 +50,7 @@ for family, url, ingredients in SOURCES:
         strength = cells[2].get_text(" ", strip=True).strip()
         maker = cells[3].get_text(" ", strip=True).strip()
         price_text = cells[4].get_text(" ", strip=True).strip() if len(cells) > 4 else ""
-        price_match = re.search(r"(?:৳|Tk\\.?\\s*)([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", price_text, re.I)
+        price_match = re.search(r"(?:৳|Tk\.?\s*)([0-9][0-9,]*(?:\.[0-9]{1,2})?)", price_text, re.I)
         price_amount = float(price_match.group(1).replace(",", "")) if price_match else None
         pack_label = price_text.split(":", 1)[0].strip() if ":" in price_text else ""
         if not all([name, form, strength, maker]):
@@ -80,7 +80,7 @@ for r in all_records.values():
         "(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,"
         "verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,"
         "registry_match_status,registry_match_note_bn,product_details_json,price_amount,currency,price_source,"
-        "pack_size_label,last_verified_at,updated_at) VALUES ("
+        "price_pack_size,last_verified_at,updated_at) VALUES ("
         + ",".join([
             q(r["id"]), q("gen-cefuroxime-clavulanic-acid" if r["family"] == "combo" else GENERIC_ID), q(r["name"]), q(r["name"]), q(r["maker"]),
             q(r["form"]), q(r["strength"]), q("verified"),
@@ -101,7 +101,7 @@ for r in all_records.values():
         "price_amount=COALESCE(excluded.price_amount,medicine_brands.price_amount),"
         "currency=COALESCE(excluded.currency,medicine_brands.currency),"
         "price_source=COALESCE(excluded.price_source,medicine_brands.price_source),"
-        "pack_size_label=COALESCE(excluded.pack_size_label,medicine_brands.pack_size_label),"
+        "price_pack_size=COALESCE(excluded.price_pack_size,medicine_brands.price_pack_size),"
         "last_verified_at=excluded.last_verified_at,updated_at=excluded.updated_at;"
     )
 with open("cefuroxime-curex-import.sql", "w", encoding="utf-8") as f:
