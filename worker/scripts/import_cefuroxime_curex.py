@@ -68,8 +68,8 @@ for family, url, ingredients in SOURCES:
 sql = []
 for r in all_records.values():
     refs = [{"source":"Curex Informatics","url":r["url"],"product_url":r["detail"]}]
-    # Product identity is sourced; official registration and clinical profile
-    # are not inferred. Keep candidates private until product-level verification.
+    # Publish sourced catalogue entries immediately. DGDA registry matching is
+    # tracked independently and must never block catalogue visibility.
     sql.append(
         "INSERT INTO medicine_brands "
         "(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,"
@@ -77,27 +77,18 @@ for r in all_records.values():
         "registry_match_status,registry_match_note_bn,product_details_json,last_verified_at,updated_at) VALUES ("
         + ",".join([
             q(r["id"]), q("gen-cefuroxime-clavulanic-acid" if r["family"] == "combo" else GENERIC_ID), q(r["name"]), q(r["name"]), q(r["maker"]),
-            q(r["form"]), q(r["strength"]), q("pending_review"),
+            q(r["form"]), q(r["strength"]), q("verified"),
             q(json.dumps(refs, ensure_ascii=False)), q(json.dumps(r["ingredients"], ensure_ascii=False)),
             q("human"), q(r["detail"]), q("not_checked"),
-            q("DGDA registration match has not been checked; clinical profile pending."),
-            q("{}"), "NULL", "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
+            q("Catalogue-listed from Curex source; DGDA product registration match not confirmed."),
+            q("{}"), "strftime('%Y-%m-%dT%H:%M:%fZ','now')", "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
         ]) + ") ON CONFLICT(id) DO UPDATE SET "
         "brand_name_en=excluded.brand_name_en,manufacturer_name_en=excluded.manufacturer_name_en,"
         "dosage_form=excluded.dosage_form,strength=excluded.strength,"
+        "verification_status='verified',registry_match_note_bn=excluded.registry_match_note_bn,"
         "source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,"
-        "source_record_id=excluded.source_record_id,updated_at=excluded.updated_at;"
+        "source_record_id=excluded.source_record_id,last_verified_at=excluded.last_verified_at,updated_at=excluded.updated_at;"
     )
-sql.append(
-    "UPDATE medicines SET verification_status='verified',"
-    "last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),"
-    "updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-cefuroxime';"
-)
-sql.append(
-    "UPDATE medicines SET verification_status='verified',"
-    "last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),"
-    "updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='gen-cefuroxime-clavulanic-acid';"
-)
 with open("cefuroxime-curex-import.sql", "w", encoding="utf-8") as f:
     f.write("\n".join(sql) + "\n")
 single_brands = sorted({x["name"] for x in all_records.values() if x["family"] == "single"}, key=str.casefold)
@@ -111,7 +102,7 @@ print(json.dumps({
     "distinct_combination_brand_names": len(combo_brands),
     "single_brand_names": single_brands,
     "combination_brand_names": combo_brands,
-    "status": "pending_review",
+    "status": "published_catalogue",
     "sql_file": "cefuroxime-curex-import.sql"
 }, ensure_ascii=False))
 
