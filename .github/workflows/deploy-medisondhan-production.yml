@@ -263,7 +263,7 @@ jobs:
             bash scripts/run-import-with-turso-failover.sh esomeprazole-curex-import.sql "SELECT COUNT(*) AS verified_esomeprazole_brands FROM medicine_brands WHERE medicine_id='gen-esomeprazole' AND verification_status='verified';"
           fi
       - name: Import Cefuroxime family product candidates
-        if: ${{ github.event_name != 'schedule' && (github.event_name != 'push' || contains(github.event.head_commit.modified, 'worker/scripts/import_cefuroxime_curex.py') || contains(github.event.head_commit.added, 'worker/scripts/import_cefuroxime_curex.py')) }}
+        if: ${{ github.event_name != 'schedule' && (github.event_name != 'push' || contains(github.event.head_commit.modified, 'worker/scripts/import_cefuroxime_curex.py') || contains(github.event.head_commit.added, 'worker/scripts/import_cefuroxime_curex.py') || contains(github.event.head_commit.modified, '.github/workflows/deploy-medisondhan-production.yml')) }}
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
