@@ -1,3 +1,4 @@
+// Production deployment trigger: re-run validation after enabling workflow_dispatch.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createClient } from "@libsql/client";
