@@ -299,6 +299,32 @@ export default {
             return value==null||value===""||value==="তথ্য পাওয়া যায়নি"?null:value;
           }catch{return null}
         };
+        // The public detail page consumes the legacy *_en fields. The importer
+        // and migrations store the canonical 13-section profile in
+        // product_details_json, so hydrate every public field from that source.
+        const hydrateMedicineProductDetails=(brand)=>{
+          const value=key=>productDetailValue(brand.product_details_json,key);
+          const details={
+            route_en:value("route_of_administration"),
+            indications_en:value("indications"),
+            mechanism_of_action_en:value("mechanism_of_action"),
+            therapeutic_class_en:value("therapeutic_class"),
+            adult_dose_en:value("adult_dosage"),
+            child_dose_en:value("paediatric_dosage"),
+            side_effects_en:value("side_effects"),
+            contraindications_en:value("contraindications"),
+            warnings_en:value("warnings_and_precautions"),
+            cautions_en:value("warnings_and_precautions"),
+            interactions_en:value("drug_interactions"),
+            pregnancy_note_en:value("pregnancy_and_breastfeeding"),
+            storage_en:value("storage_shelf_life"),
+            overdose_management_en:value("overdose_management")
+          };
+          for(const [key,detail] of Object.entries(details)){
+            if((brand[key]==null||brand[key]==="")&&detail)brand[key]=detail;
+          }
+          return brand;
+        };
         const guidelineTable=await db.prepare(
           "SELECT name FROM sqlite_master WHERE type='table' AND name='medicine_clinical_guidelines' LIMIT 1"
         ).first();
@@ -307,7 +333,7 @@ export default {
           const legacyBrands=await db.prepare(
             "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,product_details_json,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn"
           ).bind(id).all();
-          record.verified_brands=(legacyBrands.results||[]).map(brand=>({...brand,route_en:brand.route_en||productDetailValue(brand.product_details_json,'route_of_administration'),storage_en:brand.storage_en||productDetailValue(brand.product_details_json,'storage_shelf_life'),overdose_management_en:brand.overdose_management_en||null}));
+          record.verified_brands=(legacyBrands.results||[]).map(brand=>hydrateMedicineProductDetails(brand));
         }else{
           const brandColumns=(await db.prepare("PRAGMA table_info(medicine_brands)").all()).results||[];
           const optionalBrandFields=["route_en","storage_en","overdose_management_en"].filter(name=>brandColumns.some(column=>column.name===name));
@@ -327,10 +353,7 @@ export default {
             if(guideline)guidelineMap[guidelineId]=guideline;
           }
           record.verified_brands=(brands.results||[]).map(brand=>({
-            ...brand,
-            route_en:brand.route_en||productDetailValue(brand.product_details_json,'route_of_administration'),
-            storage_en:brand.storage_en||productDetailValue(brand.product_details_json,'storage_shelf_life'),
-            overdose_management_en:brand.overdose_management_en||null,
+            ...hydrateMedicineProductDetails(brand),
             clinical_guideline:brand.clinical_guideline_id?guidelineMap[brand.clinical_guideline_id]||null:null
           }));
         }
