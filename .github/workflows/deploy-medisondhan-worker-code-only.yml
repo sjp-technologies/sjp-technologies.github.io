@@ -1,6 +1,7 @@
 name: Deploy MediSondhan Worker code only (no D1 migrations)
 
 on:
+  workflow_dispatch:
   push:
     branches: [production/medisondhan]
     paths:
