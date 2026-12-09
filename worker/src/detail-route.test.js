@@ -109,7 +109,7 @@ test("medicine detail includes only verified brand products", async () => {
       INSERT INTO medicines VALUES('para','প্যারাসিটামল','Paracetamol','tablet','500 mg','তথ্য','Info','সতর্কতা','Warnings','2026-12-01','verified');
       INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,last_verified_at,verification_status,clinical_guideline_id)
       VALUES('brand-1','para','নাপা','Napa','বেক্সিমকো','Beximco','500 mg','tablet','DAR-1','not_checked',1.5,'BDT','source','2026-12-01','verified','guideline-para-500');
-      UPDATE medicine_brands SET product_details_json='{"route_of_administration":{"value":"Oral"},"storage_shelf_life":{"value":"Store below 25 C"}}' WHERE id='brand-1';
+      UPDATE medicine_brands SET product_details_json='{"route_of_administration":{"value":"Oral"},"indications":{"value":"Indications text"},"mechanism_of_action":{"value":"Mechanism text"},"therapeutic_class":{"value":"Therapeutic class"},"adult_dosage":{"value":"Adult dosage"},"paediatric_dosage":{"value":"Paediatric dosage"},"side_effects":{"value":"Side effects"},"contraindications":{"value":"Contraindications"},"warnings_and_precautions":{"value":"Warnings"},"drug_interactions":{"value":"Interactions"},"pregnancy_and_breastfeeding":{"value":"Pregnancy and breastfeeding"},"storage_shelf_life":{"value":"Store below 25 C"},"overdose_management":{"value":"Overdose management"}}' WHERE id='brand-1';
       INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,last_verified_at,verification_status)
       VALUES('brand-pending','para','অন্য ব্র্যান্ড','Other Brand','কোম্পানি','Company','500 mg','tablet','DAR-2','not_checked',1.5,'BDT','source',NULL,'pending_review');
       INSERT INTO medicine_clinical_guidelines(
@@ -138,6 +138,20 @@ test("medicine detail includes only verified brand products", async () => {
     assert.equal(data.record.verified_brands[0].brand_name_en, "Napa");
     assert.equal(data.record.verified_brands[0].route_en, "Oral");
     assert.equal(data.record.verified_brands[0].storage_en, "Store below 25 C");
+    const brand=data.record.verified_brands[0];
+    for(const [field,value] of [
+      ["indications_en","Indications text"],
+      ["mechanism_of_action_en","Mechanism text"],
+      ["therapeutic_class_en","Therapeutic class"],
+      ["adult_dose_en","Adult dosage"],
+      ["child_dose_en","Paediatric dosage"],
+      ["side_effects_en","Side effects"],
+      ["contraindications_en","Contraindications"],
+      ["warnings_en","Warnings"],
+      ["interactions_en","Interactions"],
+      ["pregnancy_note_en","Pregnancy and breastfeeding"],
+      ["overdose_management_en","Overdose management"]
+    ]) assert.equal(brand[field],value,field+" should be hydrated from product_details_json");
     assert.equal(data.record.verified_brands[0].clinical_guideline.id, "guideline-para-500");
     assert.equal(data.record.verified_brands[0].clinical_guideline.adult_dose_en, "Shared adult dose");
     assert.equal(data.record.verified_brands[0].clinical_guideline.clinical_sections_json.includes("identification_composition"), true);
