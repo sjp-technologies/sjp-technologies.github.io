@@ -119,6 +119,10 @@ print(json.dumps({
     "combination_brand_names": combo_brands,
     "price_captured_products": sum(1 for x in all_records.values() if x["price_amount"] is not None),
     "price_missing_products": sum(1 for x in all_records.values() if x["price_amount"] is None),
+    "missing_price_products": [
+        {"generic_family": "Cefuroxime" if x["family"] == "single" else "Cefuroxime + Clavulanic Acid", "brand": x["name"], "strength": x["strength"], "dosage_form": x["form"], "manufacturer": x["maker"], "product_url": x["detail"]}
+        for x in all_records.values() if x["price_amount"] is None
+    ],
     "status": "published_catalogue",
     "sql_file": "cefuroxime-curex-import.sql"
 }, ensure_ascii=False))
