@@ -28,7 +28,7 @@ const executableSql = sql.replace(/--[^\r\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g
 const statements = executableSql.split(";").map(statement => statement.trim()).filter(Boolean);
 if (!statements.length || statements.some(statement =>
   !/^INSERT INTO medicine_brands\s*\(/i.test(statement) &&
-  !/^UPDATE medicines SET verification_status='verified'.*WHERE id='gen-[a-z0-9-]+'$/i.test(statement)
+  !/^UPDATE medicines SET verification_status='verified',[\\s\\S]*?WHERE id='gen-[a-z0-9-]+'$/i.test(statement)
 )) throw new Error("Discovery SQL contains a statement outside the approved medicine_brands upsert / medicine verification allowlist");
 if (statements.some(statement => /^INSERT INTO medicine_brands/i.test(statement) && !/ON CONFLICT\s*\(id\)\s*DO UPDATE/i.test(statement))) {
   throw new Error("Every brand discovery insert must be idempotent");
