@@ -305,6 +305,49 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --config wrangler.production.toml
 
+      - name: Verify Cefuroxime family public 13-section product details and prices
+        run: |
+          node <<'NODE'
+          const BASE = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN = "https://medisondhan.github.io";
+          const required = [
+            "route_en","indications_en","mechanism_of_action_en","therapeutic_class_en",
+            "adult_dose_en","child_dose_en","side_effects_en","contraindications_en",
+            "warnings_en","interactions_en","pregnancy_note_en","storage_en","overdose_management_en"
+          ];
+          async function get(id) {
+            const response = await fetch(BASE + "/health-platform/detail?type=medicine&id=" + encodeURIComponent(id), {
+              headers:{Origin:ORIGIN,"Cache-Control":"no-cache"}
+            });
+            const body=await response.text();
+            if(!response.ok) throw new Error("Detail API " + id + " HTTP " + response.status + ": " + body.slice(0,500));
+            return JSON.parse(body);
+          }
+          (async()=>{
+            const families=[
+              ["gen-cefuroxime","Cefuroxime"],
+              ["gen-cefuroxime-clavulanic-acid","Cefuroxime + Clavulanic Acid"]
+            ];
+            let total=0, incomplete=0, priceMissing=0;
+            for(const [id,label] of families){
+              const payload=await get(id);
+              if(payload.ok!==true || !Array.isArray(payload.record?.verified_brands))
+                throw new Error(label + ": public API did not return verified_brands: " + JSON.stringify(payload).slice(0,1000));
+              const brands=payload.record.verified_brands;
+              let familyIncomplete=0, familyPriceMissing=0;
+              for(const brand of brands){
+                total++;
+                const missing=required.filter(key=>typeof brand[key]!=="string" || !brand[key].trim());
+                if(missing.length){ familyIncomplete++; incomplete++; }
+                if(brand.price_amount==null || brand.price_amount==="") { familyPriceMissing++; priceMissing++; }
+              }
+              console.log(JSON.stringify({generic:label,verifiedProducts:brands.length,productsMissingAny13Section:familyIncomplete,productsMissingPrice:familyPriceMissing}));
+            }
+            console.log(JSON.stringify({totalVerifiedProducts:total,productsMissingAny13Section:incomplete,productsMissingPrice:priceMissing}));
+            if(total===0 || incomplete>0) throw new Error("Public Cefuroxime-family 13-section completeness check failed.");
+          })().catch(e=>{console.error(e.stack||e);process.exit(1)});
+          NODE
+
       - name: Smoke-test Turso database after D1 quota failover
         if: ${{ env.TURSO_FAILOVER == 'true' }}
         run: |
