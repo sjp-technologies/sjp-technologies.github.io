@@ -105,3 +105,4 @@ print(json.dumps({
 }, ensure_ascii=False))
 
 # Imported by the MediSondhan production migration workflow.
+# Production mirror allowlist now includes cefuroxime-curex-import.sql.
