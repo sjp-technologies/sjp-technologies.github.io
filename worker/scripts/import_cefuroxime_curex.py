@@ -108,3 +108,5 @@ print(json.dumps({
 # Production mirror allowlist now includes cefuroxime-curex-import.sql.
 
 # Trigger production mirror retry after multiline SQL allowlist fix.
+
+# Retry production mirror after correcting the multiline SQL allowlist matcher.
