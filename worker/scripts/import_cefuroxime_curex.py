@@ -88,7 +88,7 @@ for r in all_records.values():
             q("human"), q(r["detail"]), q("not_checked"),
             q("Catalogue-listed from Curex source; DGDA product registration match not confirmed."),
             q("{}"), str(r["price_amount"]) if r["price_amount"] is not None else "NULL",
-            q("BDT") if r["price_amount"] is not None else "NULL",
+            q("BDT"),
             q("Curex Informatics product listing; price not inferred") if r["price_amount"] is not None else "NULL",
             q(r["pack_label"]) if r["pack_label"] else "NULL",
             "strftime('%Y-%m-%dT%H:%M:%fZ','now')", "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
