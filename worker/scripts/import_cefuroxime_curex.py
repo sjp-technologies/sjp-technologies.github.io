@@ -95,11 +95,17 @@ sql.append(
 )
 with open("cefuroxime-curex-import.sql", "w", encoding="utf-8") as f:
     f.write("\n".join(sql) + "\n")
+single_brands = sorted({x["name"] for x in all_records.values() if x["family"] == "single"}, key=str.casefold)
+combo_brands = sorted({x["name"] for x in all_records.values() if x["family"] == "combo"}, key=str.casefold)
 print(json.dumps({
     "source_counts": source_counts,
     "unique_product_presentations": len(all_records),
     "single_ingredient_products": sum(1 for x in all_records.values() if x["family"] == "single"),
     "combination_products": sum(1 for x in all_records.values() if x["family"] == "combo"),
+    "distinct_single_brand_names": len(single_brands),
+    "distinct_combination_brand_names": len(combo_brands),
+    "single_brand_names": single_brands,
+    "combination_brand_names": combo_brands,
     "status": "pending_review",
     "sql_file": "cefuroxime-curex-import.sql"
 }, ensure_ascii=False))
