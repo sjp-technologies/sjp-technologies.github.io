@@ -108,7 +108,7 @@ for r in all_records.values():
         "dosage_form=excluded.dosage_form,strength=excluded.strength,"
         "verification_status='verified',registry_match_note_bn=excluded.registry_match_note_bn,"
         "source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,"
-        "source_record_id=excluded.source_record_id,product_details_json=excluded.product_details_json,"
+        "source_record_id=excluded.source_record_id,product_details_json=CASE WHEN excluded.product_details_json IS NOT NULL AND excluded.product_details_json NOT IN ('','{}') THEN excluded.product_details_json ELSE medicine_brands.product_details_json END,"
         "price_amount=COALESCE(excluded.price_amount,medicine_brands.price_amount),"
         "currency=COALESCE(excluded.currency,medicine_brands.currency),"
         "price_source=COALESCE(excluded.price_source,medicine_brands.price_source),"
