@@ -59,13 +59,24 @@ for family, url, ingredients in SOURCES:
         # Distinguish combination products from cefuroxime-only products.
         identity = "|".join([family, name.casefold(), form.casefold(), strength.casefold(), maker.casefold()])
         row_id = "cfx-" + sha256(identity.encode()).hexdigest()[:24]
+        # User-directed exclusion: this bulk pellet intermediate has no published
+        # price and is not a consumer-ready medicine presentation.
+        excluded_identity = (
+            family == "single"
+            and name.casefold() == "cefuroxime axeitl taste"
+            and form.casefold() == "pellets"
+            and strength.casefold() == "400 gm/kg"
+            and maker.casefold() == "novo healthcare and pharma ltd."
+        )
+        rows.append(row_id)  # count the source row for source-integrity validation
+        if excluded_identity:
+            continue
         all_records[row_id] = {
             "id": row_id, "name": name, "form": form, "strength": strength,
             "maker": maker, "family": family, "ingredients": ingredients,
             "price_text": price_text, "price_amount": price_amount,
             "pack_label": pack_label, "url": url, "detail": detail
         }
-        rows.append(row_id)
     if len(rows) != expected:
         raise SystemExit(f"{family}: expected {expected} rows, parsed {len(rows)}; no import performed.")
     source_counts[family] = {"expected": expected, "parsed": len(rows)}
