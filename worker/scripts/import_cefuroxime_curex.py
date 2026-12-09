@@ -49,6 +49,10 @@ for family, url, ingredients in SOURCES:
         form = cells[1].get_text(" ", strip=True).strip()
         strength = cells[2].get_text(" ", strip=True).strip()
         maker = cells[3].get_text(" ", strip=True).strip()
+        price_text = cells[4].get_text(" ", strip=True).strip() if len(cells) > 4 else ""
+        price_match = re.search(r"(?:৳|Tk\\.?\\s*)([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", price_text, re.I)
+        price_amount = float(price_match.group(1).replace(",", "")) if price_match else None
+        pack_label = price_text.split(":", 1)[0].strip() if ":" in price_text else ""
         if not all([name, form, strength, maker]):
             continue
         detail = urljoin(url, anchor.get("href", "")) if anchor and anchor.get("href") else url
@@ -58,7 +62,8 @@ for family, url, ingredients in SOURCES:
         all_records[row_id] = {
             "id": row_id, "name": name, "form": form, "strength": strength,
             "maker": maker, "family": family, "ingredients": ingredients,
-            "url": url, "detail": detail
+            "price_text": price_text, "price_amount": price_amount,
+            "pack_label": pack_label, "url": url, "detail": detail
         }
         rows.append(row_id)
     if len(rows) != expected:
@@ -74,20 +79,30 @@ for r in all_records.values():
         "INSERT INTO medicine_brands "
         "(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,"
         "verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,"
-        "registry_match_status,registry_match_note_bn,product_details_json,last_verified_at,updated_at) VALUES ("
+        "registry_match_status,registry_match_note_bn,product_details_json,price_amount,currency,price_source,"
+        "pack_size_label,last_verified_at,updated_at) VALUES ("
         + ",".join([
             q(r["id"]), q("gen-cefuroxime-clavulanic-acid" if r["family"] == "combo" else GENERIC_ID), q(r["name"]), q(r["name"]), q(r["maker"]),
             q(r["form"]), q(r["strength"]), q("verified"),
             q(json.dumps(refs, ensure_ascii=False)), q(json.dumps(r["ingredients"], ensure_ascii=False)),
             q("human"), q(r["detail"]), q("not_checked"),
             q("Catalogue-listed from Curex source; DGDA product registration match not confirmed."),
-            q("{}"), "strftime('%Y-%m-%dT%H:%M:%fZ','now')", "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
+            q("{}"), str(r["price_amount"]) if r["price_amount"] is not None else "NULL",
+            q("BDT") if r["price_amount"] is not None else "NULL",
+            q("Curex Informatics product listing; price not inferred") if r["price_amount"] is not None else "NULL",
+            q(r["pack_label"]) if r["pack_label"] else "NULL",
+            "strftime('%Y-%m-%dT%H:%M:%fZ','now')", "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
         ]) + ") ON CONFLICT(id) DO UPDATE SET "
         "brand_name_en=excluded.brand_name_en,manufacturer_name_en=excluded.manufacturer_name_en,"
         "dosage_form=excluded.dosage_form,strength=excluded.strength,"
         "verification_status='verified',registry_match_note_bn=excluded.registry_match_note_bn,"
         "source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,"
-        "source_record_id=excluded.source_record_id,last_verified_at=excluded.last_verified_at,updated_at=excluded.updated_at;"
+        "source_record_id=excluded.source_record_id,product_details_json=excluded.product_details_json,"
+        "price_amount=COALESCE(excluded.price_amount,medicine_brands.price_amount),"
+        "currency=COALESCE(excluded.currency,medicine_brands.currency),"
+        "price_source=COALESCE(excluded.price_source,medicine_brands.price_source),"
+        "pack_size_label=COALESCE(excluded.pack_size_label,medicine_brands.pack_size_label),"
+        "last_verified_at=excluded.last_verified_at,updated_at=excluded.updated_at;"
     )
 with open("cefuroxime-curex-import.sql", "w", encoding="utf-8") as f:
     f.write("\n".join(sql) + "\n")
@@ -102,6 +117,8 @@ print(json.dumps({
     "distinct_combination_brand_names": len(combo_brands),
     "single_brand_names": single_brands,
     "combination_brand_names": combo_brands,
+    "price_captured_products": sum(1 for x in all_records.values() if x["price_amount"] is not None),
+    "price_missing_products": sum(1 for x in all_records.values() if x["price_amount"] is None),
     "status": "published_catalogue",
     "sql_file": "cefuroxime-curex-import.sql"
 }, ensure_ascii=False))
