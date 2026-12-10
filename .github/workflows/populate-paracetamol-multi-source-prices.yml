@@ -83,7 +83,7 @@ jobs:
             const examples=[];
             let offset=0;
             while(true) {
-              const result=await db.execute({sql:"SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') LIMIT 100 OFFSET ?",args:[offset]});
+              const result=await db.execute({sql:"SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') LIMIT 100 OFFSET "+offset});
               if(!result.rows.length) break;
               offset+=result.rows.length;
               for(const p of result.rows) {
