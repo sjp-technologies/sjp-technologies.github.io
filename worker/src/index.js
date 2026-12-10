@@ -359,10 +359,46 @@ export default {
             ).bind(...guidelineIds).all();
             for(const guideline of guidelines.results||[]) guidelineMap[guideline.id]=guideline;
           }
-          record.verified_brands=(brands.results||[]).map(brand=>({
-            ...hydrateMedicineProductDetails(brand),
-            clinical_guideline:brand.clinical_guideline_id?guidelineMap[brand.clinical_guideline_id]||null:null
-          }));
+          const guidelineSectionText=(guideline,key)=>{
+            try{
+              const section=JSON.parse(guideline?.clinical_sections_json||"{}")?.[key];
+              if(!section||![ "complete","not_applicable" ].includes(section.status))return null;
+              const content=section.content;
+              if(typeof content==="string")return content||null;
+              if(content&&typeof content==="object")return content.en||content.bn||null;
+              return null;
+            }catch{return null}
+          };
+          const mergeGuidelineIntoBrand=(brand)=>{
+            const guideline=brand.clinical_guideline_id?guidelineMap[brand.clinical_guideline_id]||null:null;
+            const hydrated=hydrateMedicineProductDetails(brand);
+            if(!guideline)return hydrated;
+            const section=(key)=>guidelineSectionText(guideline,key);
+            const fields={
+              route_en:section("administration"),
+              indications_en:guideline.indications_en||guideline.approved_uses_en||section("indications"),
+              mechanism_of_action_en:guideline.mechanism_of_action_en,
+              therapeutic_class_en:guideline.therapeutic_class_en,
+              adult_dose_en:guideline.adult_dose_en||section("dosage"),
+              child_dose_en:guideline.child_dose_en||section("pediatric_use"),
+              side_effects_en:guideline.side_effects_en||section("side_effects"),
+              contraindications_en:guideline.contraindications_en||section("contraindications"),
+              warnings_en:guideline.warnings_en||guideline.cautions_en||section("precautions"),
+              cautions_en:guideline.cautions_en||guideline.warnings_en||section("precautions"),
+              interactions_en:guideline.interactions_en||section("drug_interactions"),
+              pregnancy_note_en:[guideline.pregnancy_note_en,section("pregnancy_guidelines"),section("lactation_guidelines")].filter(Boolean).join("\\n\\n"),
+              storage_en:section("storage"),
+              overdose_management_en:section("overdose_management")
+            };
+            for(const [key,value] of Object.entries(fields)){
+              if((hydrated[key]==null||hydrated[key]==="")&&value)hydrated[key]=value;
+            }
+            return hydrated;
+          };
+          record.verified_brands=(brands.results||[]).map(brand=>{
+            const guideline=brand.clinical_guideline_id?guidelineMap[brand.clinical_guideline_id]||null:null;
+            return {...mergeGuidelineIntoBrand(brand),clinical_guideline:guideline};
+          });
         }
       }
       return json({ok:true,record},200,request);
