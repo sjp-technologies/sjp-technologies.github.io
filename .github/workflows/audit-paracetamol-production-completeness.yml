@@ -1,0 +1,47 @@
+name: Audit Paracetamol production completeness
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/audit-paracetamol-production-completeness.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Turso client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+      - name: Read-only audit of all human Paracetamol brands
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          const db=createClient({url:"libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io",authToken:process.env.TURSO_AUTH_TOKEN});
+          const fields=["route_of_administration","indications","mechanism_of_action","therapeutic_class","adult_dosage","paediatric_dosage","side_effects","contraindications","warnings_and_precautions","drug_interactions","pregnancy_and_breastfeeding","storage","overdose_management"];
+          const checks=fields.map(k=>`(NULLIF(TRIM(json_extract(product_details_json,'$.${k}.value')),'') IS NOT NULL AND LOWER(TRIM(json_extract(product_details_json,'$.${k}.value'))) NOT IN ('তথ্য পাওয়া যায়নি','not available','n/a'))`);
+          const all13=checks.join(" AND ");
+          const result=await db.execute({sql:`SELECT COUNT(*) AS human_products,
+            SUM(CASE WHEN ${all13} THEN 1 ELSE 0 END) AS all13_complete,
+            SUM(CASE WHEN json_extract(product_details_json,'$.adult_dosage.value')=json_extract(product_details_json,'$.paediatric_dosage.value') AND json_extract(product_details_json,'$.adult_dosage.value') IS NOT NULL THEN 1 ELSE 0 END) AS identical_dosage_buttons,
+            SUM(CASE WHEN adult_dose_en=child_dose_en AND adult_dose_en IS NOT NULL AND adult_dose_en<>'' THEN 1 ELSE 0 END) AS identical_dosage_columns,
+            SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,
+            SUM(CASE WHEN price_source IS NOT NULL AND price_source<>'' AND price_checked_at IS NOT NULL AND price_checked_at<>'' THEN 1 ELSE 0 END) AS price_with_source_and_date,
+            SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price
+            FROM medicine_brands
+            WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')
+              AND lower(COALESCE(brand_name_en,'')) NOT LIKE '%vet%'
+              AND lower(COALESCE(dosage_form,'')) NOT IN ('bolus','water soluble powder','raw materials')`});
+          const byStatus=await db.execute({sql:`SELECT verification_status,COUNT(*) AS products FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') AND lower(COALESCE(brand_name_en,'')) NOT LIKE '%vet%' AND lower(COALESCE(dosage_form,'')) NOT IN ('bolus','water soluble powder','raw materials') GROUP BY verification_status ORDER BY verification_status`});
+          console.log(JSON.stringify({mode:"READ_ONLY_PRODUCTION_AUDIT",result:result.rows[0],byStatus:byStatus.rows,mandatoryClinicalButtons:13,priceIsButton14:true},null,2));
+          await db.close();
+          NODE
