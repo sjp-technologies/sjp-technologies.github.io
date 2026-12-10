@@ -1,5 +1,7 @@
 # Medicine brand expansion — verification ledger
 
+> **Mandatory standing rule:** Before every medicine data change, read [`medicine-data-entry-policy.md`](./medicine-data-entry-policy.md). The global doctor-first dosage rule, identical shared Adult/Paediatric dosage reference across all brands/forms of a generic, exact public safety warning, and all 13 mandatory sections apply to every generic and every brand. The production workflow prints and checks this policy on every run.
+
 Updated: 2026-12-05
 
 ## Publication policy
