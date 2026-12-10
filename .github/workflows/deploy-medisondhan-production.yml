@@ -663,3 +663,5 @@ jobs:
 # Trigger production migration 0182: remaining verified Paracetamol presentation prices.
 
 # Trigger production migration 0182: exact remaining verified Paracetamol prices.
+
+# Trigger production migration 0182: verified Paracetamol suspension price coverage.
