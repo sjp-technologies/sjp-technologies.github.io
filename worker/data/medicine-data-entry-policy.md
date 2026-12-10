@@ -21,11 +21,11 @@ Display this exact Bengali warning prominently on every generic/brand/form medic
 
 > রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত কোন ওষুধ সেবন করবেন না
 
-The warning supplements, and never replaces, the clinician-facing dosage reference or the 13 mandatory medicine information sections.
+The warning supplements, and never replaces, the clinician-facing dosage reference or the 14 mandatory medicine information buttons.
 
-## 3. Mandatory 13 medicine information sections
+## 3. Mandatory 14 medicine information buttons
 
-Every medicine brand detail must retain all 13 required sections:
+Every medicine brand detail must show all 14 required buttons, in this order:
 1. Route of Administration
 2. Indications
 3. Mechanism of Action
@@ -39,8 +39,11 @@ Every medicine brand detail must retain all 13 required sections:
 11. Pregnancy and Breastfeeding
 12. Storage
 13. Overdose Management
+14. Price
 
-The Adult Dosage and Paediatric Dosage sections must follow Section 1 above and carry the same shared generic-level dosage reference. Price remains a separate field/button and must include a sourced product-specific price, pack size, source, and checked date; never guess or reuse a price from a different strength/form/pack.
+The Price button is a mandatory member of the 14-button medicine profile, not an optional extra or a separate uncounted field. It must show the exact product's price (brand + strength + dosage form + pack size), currency, source, and last-checked date. If no reliable price is available, the button must still appear and clearly say “মূল্য পাওয়া যায়নি” / “Price information is currently unavailable”; never guess or reuse a price from a different strength/form/pack.
+
+The Adult Dosage and Paediatric Dosage buttons must follow Section 1 above and carry the same shared generic-level dosage reference.
 
 ## 4. Data integrity and publication
 
@@ -54,11 +57,11 @@ The Adult Dosage and Paediatric Dosage sections must follow Section 1 above and 
 
 Before completing any medicine-data update, confirm:
 - [ ] This policy has been read.
-- [ ] All 13 mandatory sections are present and meaningful.
+- [ ] All 14 mandatory buttons are present in every medicine brand detail: Route, Indications, Mechanism, Therapeutic Class, Adult Dosage, Paediatric Dosage, Side Effects, Contraindications, Warnings and Precautions, Drug Interactions, Pregnancy and Breastfeeding, Storage, Overdose Management, and Price.
 - [ ] Adult Dosage and Paediatric Dosage contain the same complete generic-level reference for every brand/form of that generic.
 - [ ] A doctor can reach all relevant form/route doses from any brand detail without searching another form.
 - [ ] The exact public Bengali safety warning is displayed.
-- [ ] Price is product/strength/form/pack-specific, sourced, and dated; no guessed or cross-form price.
+- [ ] The 14th Price button is always present; its value is product/strength/form/pack-specific, sourced, and dated, or explicitly marked unavailable; no guessed or cross-form price.
 - [ ] Pending records remain pending; no accidental publication or verification-status change.
 - [ ] Production data and public UI have been checked after deployment.
 
