@@ -1,0 +1,104 @@
+name: Populate remaining Paracetamol prices from multiple Bangladesh catalogues
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/populate-paracetamol-multi-source-prices.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  populate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save --no-package-lock @libsql/client@^0.15.15 cheerio@^1.0.0
+      - name: Match exact Paracetamol products against four catalogues and update only missing prices
+        env:
+          TURSO_AUTH_TOKEN: \${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          import { load } from "cheerio";
+          const db = createClient({url:"libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io",authToken:process.env.TURSO_AUTH_TOKEN});
+          const sources = [
+            {name:"MedEx",url:"https://medex.com.bd/generics/860/paracetamol/brand-names"},
+            {name:"Curex",url:"https://curex.bd/generics/10415/paracetamol/brand-names"},
+            {name:"Dose.bd",url:"https://dose.bd/generics/823/paracetamol/brands"},
+            {name:"DrugDirectoryBD",url:"https://drugdirectorybd.com/generics/paracetamol-1944/brand-list"}
+          ];
+          const norm = v => String(v||"").toLowerCase().replace(/\b(limited|ltd|plc|company|co)\b/g,"").replace(/[^a-z0-9]+/g,"").trim();
+          const mn = v => norm(v).replace(/(pabna|gazipur|dhaka|factory|unit)$/g,"");
+          const fn = v => {
+            const x=norm(v);
+            if(x.includes("suspension")) return "suspension";
+            if(x.includes("syrup")) return "syrup";
+            if(x.includes("drop")) return "drops";
+            if(x.includes("infusion")) return "infusion";
+            if(x.includes("suppository")) return "suppository";
+            if(x.includes("bolus")) return "bolus";
+            if(x.includes("powder")) return "powder";
+            if(x.includes("extended")||x.includes("xr")) return "er-tablet";
+            if(x.includes("tablet")) return "tablet";
+            return x;
+          };
+          const priceOf = s => {
+            const m=String(s).match(/(?:Unit Price:\s*|৳\s*)(?:৳\s*)?([0-9]+(?:\.[0-9]+)?)/i);
+            return m ? Number(m[1]) : null;
+          };
+          const checkedAt=new Date().toISOString().slice(0,10);
+          try {
+            if(!process.env.TURSO_AUTH_TOKEN) throw new Error("Missing Turso token");
+            const catalogue=[], sourceStats=[];
+            for(const source of sources) {
+              const res=await fetch(source.url,{headers:{"User-Agent":"Mozilla/5.0 MediSondhan price audit"}});
+              if(!res.ok) throw new Error(source.name+" HTTP "+res.status);
+              const $=load(await res.text()); let count=0;
+              $("tr").each((_,tr)=>{
+                const c=$(tr).find("td").map((__,td)=>$(td).text().replace(/\s+/g," ").trim()).get();
+                if(c.length<4) return;
+                let brand,form,strength,manufacturer,raw,price;
+                if(source.name==="Dose.bd") {
+                  if(c.length<4) return;
+                  const m=c[0].match(/^(.*?)\s+(\d+(?:\.\d+)?\s*(?:mg\/5\s*ml|mg\/ml|mg|g\/5\s*ml))$/i);
+                  if(!m) return;
+                  brand=m[1].trim(); strength=m[2].replace(/\s+/g,""); form=c[1]; manufacturer=c[2]; raw=c[3]; price=priceOf(raw);
+                } else {
+                  if(c.length<5) return;
+                  brand=c[0]; form=c[1]; strength=c[2]; manufacturer=c[3]; raw=c[4]; price=priceOf(raw);
+                }
+                if(!brand||!form||!strength||!manufacturer||price===null||!Number.isFinite(price)) return;
+                catalogue.push({source:source.name,url:source.url,brand,form,strength,manufacturer,price,raw}); count++;
+              });
+              sourceStats.push({source:source.name,rows:count});
+            }
+            const result=await db.execute("SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')");
+            let updated=0,unmatched=0,conflicts=0,alreadyPriced=0,ambiguous=0;
+            const examples=[];
+            for(const p of result.rows) {
+              if(p.price_amount!==null&&p.price_amount!==undefined&&String(p.price_amount)!==""){alreadyPriced++;continue;}
+              const matches=catalogue.filter(m=>norm(m.brand)===norm(p.brand_name_en)&&mn(m.manufacturer)===mn(p.manufacturer_name_en)&&norm(m.strength)===norm(p.strength)&&fn(m.form)===fn(p.dosage_form));
+              if(!matches.length){unmatched++;continue;}
+              const prices=[...new Set(matches.map(m=>m.price))];
+              if(prices.length>1) {
+                const medex=matches.filter(m=>m.source==="MedEx");
+                if(medex.length&&new Set(medex.map(m=>m.price)).size===1) matches.splice(0,matches.length,...medex);
+                else {conflicts++;continue;}
+              }
+              const m=matches.find(x=>x.source==="MedEx")||matches[0];
+              const write=await db.execute({
+                sql:"UPDATE medicine_brands SET price_amount=?,currency='BDT',price_source=?,price_checked_at=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') AND (price_amount IS NULL OR price_amount='')",
+                args:[m.price,"Exact brand/manufacturer/strength/form match: "+m.source+" "+m.url,checkedAt,p.id]
+              });
+              if(Number(write.rowsAffected||0)>0){updated++;if(examples.length<80)examples.push({brand:p.brand_name_en,manufacturer:p.manufacturer_name_en,strength:p.strength,form:p.dosage_form,price:m.price,source:m.source});}
+            }
+            const summary=await db.execute("SELECT COUNT(*) AS total,SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')");
+            await db.execute({sql:"INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)",args:["system-curation","populate_paracetamol_prices_multi_source_exact_match","medicine","gen-paracetamol",JSON.stringify({sources,sourceStats,checkedAt,updated,unmatched,conflicts,ambiguous,alreadyPriced,summary:summary.rows[0]})]});
+            console.log(JSON.stringify({mode:"EXACT_IDENTITY_MATCH_ONLY_NO_ESTIMATES",sources:sourceStats,catalogueRows:catalogue.length,updated,unmatched,conflicts,ambiguous,alreadyPriced,productionSummary:summary.rows[0],updatedExamples:examples},null,2));
+          } finally {await db.close();}
+          NODE
