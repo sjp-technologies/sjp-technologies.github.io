@@ -84,7 +84,7 @@ jobs:
             const $ = load(await medexResponse.text());
             const medexRows = [];
             $("tr").each((_, tr) => {
-              const cells = $(tr).find("td").map((__, td) => $(td).text(" ").replace(/\\s+/g," ").trim()).get();
+              const cells = $(tr).find("td").map((__, td) => $(td).text().replace(/\\s+/g," ").trim()).get();
               if (cells.length < 5 || !cells[0] || !cells[2] || !cells[3]) return;
               const priceText = cells[4];
               const unitMatch = priceText.match(/Unit Price:\\s*৳\\s*([0-9.]+)/i);
