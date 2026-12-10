@@ -97,7 +97,7 @@ jobs:
                 sql: `UPDATE medicine_brands
                   SET price_amount=?, currency='BDT', price_pack_size=?, price_pack_amount=?,
                       price_source=?, price_checked_at=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
-                  WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status='verified'
+                  WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')
                     AND (price_amount IS NULL OR price_amount='')`,
                 args: [m.unitPrice,m.packSize,m.packAmount,
                   "MedEx Bangladesh Paracetamol brand catalogue; exact brand/manufacturer/strength/form match; " + sourceUrl,
@@ -111,10 +111,10 @@ jobs:
               }
             }
             const summary = await db.execute({
-              sql: `SELECT COUNT(*) AS total,
+              sql: `SELECT verification_status, COUNT(*) AS total,
                 SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,
                 SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price
-                FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')`
+                FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') GROUP BY verification_status ORDER BY verification_status`
             });
             await db.execute({
               sql: "INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)",
