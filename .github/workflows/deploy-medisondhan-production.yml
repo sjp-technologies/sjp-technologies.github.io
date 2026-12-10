@@ -48,8 +48,8 @@ jobs:
           grep -q 'Adult Dosage.*Paediatric Dosage' data/medicine-data-entry-policy.md
           grep -q 'রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত কোন ওষুধ সেবন করবেন না' data/medicine-data-entry-policy.md
           grep -q '14 mandatory medicine information buttons' data/medicine-data-entry-policy.md
-grep -q '14. Price' data/medicine-data-entry-policy.md
-grep -q 'The 14th Price button is always present' data/medicine-data-entry-policy.md
+          grep -q '14. Price' data/medicine-data-entry-policy.md
+          grep -q 'The 14th Price button is always present' data/medicine-data-entry-policy.md
 
       - name: Setup Node
         uses: actions/setup-node@v4
