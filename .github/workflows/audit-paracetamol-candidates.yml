@@ -62,6 +62,17 @@ jobs:
               sql: "SELECT verification_status,COUNT(*) AS n,COUNT(DISTINCT lower(brand_name_en)) AS distinct_brands FROM medicine_brands WHERE medicine_id='med-paracetamol-generic' GROUP BY verification_status ORDER BY verification_status",
               args: []
             });
+            const verifiedPrices = await db.execute({
+              sql: "SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified' ORDER BY lower(brand_name_en),strength,dosage_form",
+              args: []
+            });
+            const priceSummary = {
+              verifiedProductRows: verifiedPrices.rows.length,
+              rowsWithPrice: verifiedPrices.rows.filter(x => x.price_amount !== null && x.price_amount !== undefined && String(x.price_amount) !== "").length,
+              rowsWithoutPrice: verifiedPrices.rows.filter(x => x.price_amount === null || x.price_amount === undefined || String(x.price_amount) === "").length,
+              rowsMissingSource: verifiedPrices.rows.filter(x => !x.price_source).length,
+              rowsMissingPack: verifiedPrices.rows.filter(x => !x.price_pack_size).length
+            };
             const publicApi = await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search?q=paracetamol&type=medicine&limit=30", {
               headers: {Origin:"https://medisondhan.github.io","Cache-Control":"no-cache"}
             });
@@ -74,6 +85,8 @@ jobs:
               brandCountsByGenericAndStatus:counts.rows,
               canonicalPendingCandidateRows:candidates.rows.length,
               canonicalVerifiedBrands:verifiedCanonical.rows,
+              verifiedParacetamolPriceAudit:priceSummary,
+              verifiedParacetamolProductsWithPrices:verifiedPrices.rows,
               legacyGenericBrandStatuses:legacyHold.rows,
               paracetamolPendingCandidates:candidates.rows.map(row=>({
                 id:row.id,brand_bn:row.brand_name_bn,brand_en:row.brand_name_en,
