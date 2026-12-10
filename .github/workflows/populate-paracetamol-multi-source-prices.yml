@@ -57,7 +57,7 @@ jobs:
             const catalogue=[], sourceStats=[];
             for(const source of sources) {
               const res=await fetch(source.url,{headers:{"User-Agent":"Mozilla/5.0 MediSondhan price audit"}});
-              if(!res.ok) throw new Error(source.name+" HTTP "+res.status);
+              if(!res.ok) { sourceStats.push({source:source.name,error:"HTTP "+res.status}); continue; }
               const $=load(await res.text()); let count=0;
               $("tr").each((_,tr)=>{
                 const c=$(tr).find("td").map((__,td)=>$(td).text().replace(/\s+/g," ").trim()).get();
@@ -73,7 +73,9 @@ jobs:
                   brand=c[0]; form=c[1]; strength=c[2]; manufacturer=c[3]; raw=c[4]; price=priceOf(raw);
                 }
                 if(!brand||!form||!strength||!manufacturer||price===null||!Number.isFinite(price)) return;
-                catalogue.push({source:source.name,url:source.url,brand,form,strength,manufacturer,price,raw}); count++;
+                const pack=raw.match(/\(([^)]*):\s*৳\s*([0-9.]+)\)/i);
+                const bottle=raw.match(/(\d+)\s*ml bottle[^৳]*:?\s*৳\s*([0-9.]+)/i);
+                catalogue.push({source:source.name,url:source.url,brand,form,strength,manufacturer,price,raw,packSize:pack?pack[1]:(bottle?bottle[1]+" ml bottle":null),packAmount:pack?Number(pack[2]):(bottle?Number(bottle[2]):null)}); count++;
               });
               sourceStats.push({source:source.name,rows:count});
             }
@@ -92,8 +94,8 @@ jobs:
               }
               const m=matches.find(x=>x.source==="MedEx")||matches[0];
               const write=await db.execute({
-                sql:"UPDATE medicine_brands SET price_amount=?,currency='BDT',price_source=?,price_checked_at=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') AND (price_amount IS NULL OR price_amount='')",
-                args:[m.price,"Exact brand/manufacturer/strength/form match: "+m.source+" "+m.url,checkedAt,p.id]
+                sql:"UPDATE medicine_brands SET price_amount=?,currency='BDT',price_pack_size=?,price_pack_amount=?,price_source=?,price_checked_at=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') AND (price_amount IS NULL OR price_amount='')",
+                args:[m.price,m.packSize??null,m.packAmount??null,"Exact brand/manufacturer/strength/form match: "+m.source+" "+m.url,checkedAt,p.id]
               });
               if(Number(write.rowsAffected||0)>0){updated++;if(examples.length<80)examples.push({brand:p.brand_name_en,manufacturer:p.manufacturer_name_en,strength:p.strength,form:p.dosage_form,price:m.price,source:m.source});}
             }
