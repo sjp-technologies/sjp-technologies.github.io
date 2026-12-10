@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: paracetamol-shared-dosage-reference
+  group: paracetamol-shared-dosage-batch-fast
   cancel-in-progress: false
 
 jobs:
