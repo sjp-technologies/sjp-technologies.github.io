@@ -1,0 +1,82 @@
+name: Apply user-confirmed Paracetamol 500mg tablet prices
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/apply-paracetamol-500mg-confirmed-prices.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Turso client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+      - name: Validate and update confirmed unit prices
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          const db = createClient({
+            url: "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io",
+            authToken: process.env.TURSO_AUTH_TOKEN
+          });
+          const products = [
+            ["brand-paracetamol-ace-500", "Ace", "Square Pharmaceuticals PLC"],
+            ["brand-paracetamol-fast-500", "Fast", "The ACME Laboratories Ltd."],
+            ["brand-paracetamol-xcel-500", "Xcel", "ACI Limited"],
+            ["brand-paracetamol-renova-500", "Renova", "Opsonin Pharma Ltd."],
+            ["brand-paracetamol-reset-500", "Reset", "Incepta Pharmaceuticals Ltd."]
+          ];
+          const source = "User-confirmed current unit price: BDT 1.20; confirmation date 2026-12-10. Pack price retained from existing catalogue record and requires independent pack-level verification.";
+          try {
+            const before = [];
+            for (const [id, name, manufacturer] of products) {
+              const q = await db.execute({
+                sql: "SELECT id,medicine_id,brand_name_en,manufacturer_name_en,strength,dosage_form,verification_status,price_amount,price_pack_size,price_pack_amount FROM medicine_brands WHERE id=?",
+                args: [id]
+              });
+              if (q.rows.length !== 1) throw new Error(`Expected exactly one row for ${name}; found ${q.rows.length}`);
+              const row = q.rows[0];
+              if (row.medicine_id !== "gen-paracetamol" ||
+                  row.brand_name_en !== name ||
+                  row.manufacturer_name_en !== manufacturer ||
+                  !/^500\\s*mg$/i.test(String(row.strength).trim()) ||
+                  !/^tablet$/i.test(String(row.dosage_form).trim()) ||
+                  row.verification_status !== "verified") {
+                throw new Error("Identity/verification guard failed for " + name + ": " + JSON.stringify(row));
+              }
+              if (Number(row.price_amount) !== 1.2) throw new Error("Existing unit price is not 1.20 for " + name);
+              before.push(row);
+            }
+            for (const [id] of products) {
+              await db.execute({
+                sql: "UPDATE medicine_brands SET price_source=?, price_checked_at='2026-12-10' WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status='verified' AND price_amount=1.2",
+                args: [source, id]
+              });
+            }
+            const after = await db.execute({
+              sql: "SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at FROM medicine_brands WHERE id IN (?,?,?,?,?) ORDER BY brand_name_en",
+              args: products.map(x => x[0])
+            });
+            if (after.rows.length !== 5 || after.rows.some(r => Number(r.price_amount)!==1.2 || r.price_checked_at!=="2026-12-10" || !String(r.price_source).includes("User-confirmed"))) {
+              throw new Error("Post-update verification failed: " + JSON.stringify(after.rows));
+            }
+            console.log(JSON.stringify({mode:"PRODUCTION_UPDATE",updatedRows:after.rows.length,rows:after.rows},null,2));
+          } finally { await db.close(); }
+          NODE
