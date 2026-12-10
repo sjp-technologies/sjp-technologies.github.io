@@ -1,0 +1,46 @@
+name: Verify live Paracetamol 14-button profile
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/verify-paracetamol-live-14-buttons.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify live API records and public 14-button UI
+        run: |
+          node <<'NODE'
+          const api = new URL("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/detail");
+          api.searchParams.set("type","medicine");
+          api.searchParams.set("id","gen-paracetamol");
+          const response = await fetch(api,{headers:{Origin:"https://medisondhan.github.io","Cache-Control":"no-cache"}});
+          if(!response.ok) throw new Error("Live detail API HTTP "+response.status);
+          const data = await response.json();
+          if(!data?.ok) throw new Error("Live detail API did not return ok=true");
+          const brands = data?.record?.verified_brands || [];
+          const human = brands.filter(b =>
+            !/vet/i.test(String(b.brand_name_en||"")) &&
+            !/bolus|water soluble powder|raw materials/i.test(String(b.dosage_form||""))
+          );
+          const fields = ["route_en","indications_en","mechanism_of_action_en","therapeutic_class_en","adult_dose_en","child_dose_en","side_effects_en","contraindications_en","warnings_en","interactions_en","pregnancy_note_en","storage_en","overdose_management_en"];
+          const meaningful = v => v!==null && v!==undefined && String(v).trim()!=="" && String(v).trim()!=="তথ্য পাওয়া যায়নি";
+          const all13 = human.filter(b=>fields.every(k=>meaningful(b[k]))).length;
+          const sameDose = human.filter(b=>meaningful(b.adult_dose_en)&&b.adult_dose_en===b.child_dose_en).length;
+          const priced = human.filter(b=>b.price_amount!==null&&b.price_amount!==undefined&&String(b.price_amount)!=="").length;
+          const sourcedPrice = human.filter(b=>b.price_amount!==null&&b.price_amount!==undefined&&String(b.price_amount)!==""&&meaningful(b.price_source)&&meaningful(b.price_checked_at)).length;
+          const page = await fetch("https://medisondhan.github.io/record.html",{cache:"no-store"});
+          const html = await page.text();
+          const priceButton = html.includes("<summary>Price (মূল্য)</summary>");
+          const warning = html.includes("রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত কোন ওষুধ সেবন করবেন না");
+          const clinicalButtonCount = (html.match(/\["[^"]+","(?:Route of Administration|Indications|Mechanism of Action|Therapeutic Class|Adult Dosage|Paediatric Dosage|Side Effects|Contraindications|Warnings and Precautions|Drug Interactions|Pregnancy and Breastfeeding|Storage|Overdose Management)"\]/g)||[]).length;
+          const result = {httpStatus:response.status,verifiedBrandRows:brands.length,humanBrandRows:human.length,all13ClinicalButtonsHaveData:all13,adultPaediatricDosageIdentical:sameDose,priceRows:priced,priceRowsWithSourceAndDate:sourcedPrice,missingPriceRows:human.length-priced,clinicalButtonCount,priceButton,exactBengaliWarning:warning};
+          console.log(JSON.stringify(result,null,2));
+          if(all13!==human.length||sameDose!==human.length||clinicalButtonCount!==13||!priceButton||!warning) process.exit(1);
+          NODE
