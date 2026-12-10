@@ -1,4 +1,4 @@
-name: Populate verified Paracetamol prices from MedEx
+name: Populate verified and pending Paracetamol prices from MedEx
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
           node-version: "22"
       - name: Install production database and HTML parser clients
         run: npm install --no-save --no-package-lock @libsql/client@^0.15.15 cheerio@^1.0.0
-      - name: Match MedEx catalogue and fill only verified missing prices
+      - name: Match MedEx catalogue and fill exact verified/pending missing prices without changing review status
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: |
@@ -72,7 +72,7 @@ jobs:
             });
 
             const products = await db.execute({
-              sql: "SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified'"
+              sql: "SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')"
             });
             let matchedProducts = 0, updatedRows = 0, ambiguous = 0, unmatched = 0, alreadyPriced = 0;
             const updated = [];
@@ -114,14 +114,14 @@ jobs:
               sql: `SELECT COUNT(*) AS total,
                 SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,
                 SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price
-                FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified'`
+                FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')`
             });
             await db.execute({
               sql: "INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)",
               args: ["system-curation","populate_verified_paracetamol_prices_from_medex","medicine","gen-paracetamol",
                 JSON.stringify({source:sourceUrl,checkedAt,catalogueRows:catalogue.length,matchedProducts,updatedRows,ambiguous,unmatched,alreadyPriced,summary:summary.rows[0]})]
             });
-            console.log(JSON.stringify({mode:"PRODUCTION_WRITE_VERIFIED_MISSING_PRICES_ONLY",
+            console.log(JSON.stringify({mode:"PRODUCTION_WRITE_EXACT_MATCH_VERIFIED_AND_PENDING_MISSING_PRICES_ONLY",
               source:sourceUrl,checkedAt,catalogueRows:catalogue.length,
               matchedProducts,updatedRows,ambiguous,unmatched,alreadyPriced,
               productionSummary:summary.rows[0],updated},null,2));
