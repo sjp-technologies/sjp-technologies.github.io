@@ -1,4 +1,5 @@
 name: Audit Paracetamol brand candidates (read-only)
+# Triggered for a fresh read-only production price and candidate roster audit.
 
 on:
   push:
