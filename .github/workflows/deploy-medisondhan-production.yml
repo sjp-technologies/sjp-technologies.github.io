@@ -161,6 +161,13 @@ jobs:
             echo "D1 migration failed for a non-quota reason; refusing database failover."
             exit "$status"
           fi
+      - name: Diagnose live Paracetamol brand profile and price coverage
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT strength, dosage_form, clinical_guideline_id, COUNT(*) AS verified_brands, SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_unit_price, SUM(CASE WHEN adult_dose_en IS NOT NULL AND adult_dose_en<>'' THEN 1 ELSE 0 END) AS with_adult_dose, SUM(CASE WHEN child_dose_en IS NOT NULL AND child_dose_en<>'' THEN 1 ELSE 0 END) AS with_child_dose, SUM(CASE WHEN json_extract(product_details_json,'$.adult_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.adult_dosage.value')<>'' THEN 1 ELSE 0 END) AS json_adult_dose, SUM(CASE WHEN json_extract(product_details_json,'$.paediatric_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.paediatric_dosage.value')<>'' THEN 1 ELSE 0 END) AS json_child_dose FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified' GROUP BY strength,dosage_form,clinical_guideline_id ORDER BY strength,dosage_form,clinical_guideline_id;"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS verified_paracetamol_500_tablets, SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price, SUM(CASE WHEN adult_dose_en IS NOT NULL AND adult_dose_en<>'' OR json_extract(product_details_json,'$.adult_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.adult_dosage.value')<>'' THEN 1 ELSE 0 END) AS with_adult_dose, SUM(CASE WHEN child_dose_en IS NOT NULL AND child_dose_en<>'' OR json_extract(product_details_json,'$.paediatric_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.paediatric_dosage.value')<>'' THEN 1 ELSE 0 END) AS with_child_dose FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified' AND strength='500 mg' AND lower(dosage_form)='tablet';"
       - name: Import Paracetamol discovery candidates (pending review)
         if: ${{ github.event_name != 'push' || contains(github.event.head_commit.modified, 'worker/scripts/import_paracetamol_curex.py') || contains(github.event.head_commit.added, 'worker/scripts/import_paracetamol_curex.py') }}
         env:
