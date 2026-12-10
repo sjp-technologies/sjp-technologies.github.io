@@ -40,6 +40,14 @@ jobs:
         with:
           ref: production/medisondhan
 
+      - name: Read and enforce mandatory medicine data entry policy
+        run: |
+          test -f data/medicine-data-entry-policy.md
+          cat data/medicine-data-entry-policy.md
+          grep -q 'Adult Dosage.*Paediatric Dosage' data/medicine-data-entry-policy.md
+          grep -q 'রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত কোন ওষুধ সেবন করবেন না' data/medicine-data-entry-policy.md
+          grep -q '13 medicine information sections' data/medicine-data-entry-policy.md
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
