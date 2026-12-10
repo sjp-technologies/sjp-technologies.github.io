@@ -657,3 +657,5 @@ jobs:
           NODE
 
 # Trigger production migration deployment for the reviewed Paracetamol price migration.
+
+# Trigger production deployment for Paracetamol price-match normalization repair.
