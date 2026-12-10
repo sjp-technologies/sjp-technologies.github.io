@@ -94,7 +94,7 @@ jobs:
                 brand:cells[0], form:cells[1], strength:cells[2], manufacturer:cells[3],
                 unitPrice:unitMatch ? Number(unitMatch[1]) : (bottleMatch ? Number(bottleMatch[2]) : null),
                 packText:packMatch?.[1] || (bottleMatch ? bottleMatch[1]+" ml bottle" : null),
-                packAmount:packMatch ? Number(packMatch[2]) : (bottleMatch ? Number(bottleMatch[2]) : null),
+                packAmount:packMatch ? Number(packMatch[2]) : (bottleMatch ? Number(bottleMatch[1]) : null),
                 rawPrice:priceText
               });
             });
@@ -107,7 +107,7 @@ jobs:
               if (x.includes("infusion")) return "infusion";
               if (x.includes("suppository")) return "suppository";
               if (x.includes("extended") || x==="xrtablet") return "er-tablet";
-              if (x==="tablet") return "tablet";
+              if (x.includes("tablet")) return "tablet";
               return x;
             };
             const exactPriceMatches = [];
