@@ -102,3 +102,4 @@ jobs:
             console.log(JSON.stringify({mode:"EXACT_IDENTITY_MATCH_ONLY_NO_ESTIMATES",sources:sourceStats,catalogueRows:catalogue.length,updated,unmatched,conflicts,ambiguous,alreadyPriced,productionSummary:summary.rows[0],updatedExamples:examples},null,2));
           } finally {await db.close();}
           NODE
+
