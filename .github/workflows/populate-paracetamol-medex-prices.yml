@@ -34,7 +34,7 @@ jobs:
           const sourceUrl = "https://medex.com.bd/generics/860/paracetamol/brand-names";
           const checkedAt = new Date().toISOString().slice(0,10);
           const norm = v => String(v || "").toLowerCase()
-            .replace(/\\b(limited|ltd|plc|company|co)\\b/g, "")
+            .replace(/\b(limited|ltd|plc|company|co)\b/g, "")
             .replace(/[^a-z0-9]+/g, "").trim();
           const manufacturerNorm = v => norm(v).replace(/(pabna|gazipur|dhaka|factory|unit)$/g, "");
           const formNorm = v => {
@@ -57,12 +57,12 @@ jobs:
             const $ = load(await response.text());
             const catalogue = [];
             $("tr").each((_, tr) => {
-              const c = $(tr).find("td").map((__, td) => $(td).text().replace(/\\s+/g," ").trim()).get();
+              const c = $(tr).find("td").map((__, td) => $(td).text().replace(/\s+/g," ").trim()).get();
               if (c.length < 5 || !c[0] || !c[2] || !c[3]) return;
               const raw = c[4];
-              const unit = raw.match(/Unit Price:\\s*৳\\s*([0-9.]+)/i);
-              const bottle = raw.match(/(\\d+)\\s*ml bottle[^৳]*:?[\\s]*৳\\s*([0-9.]+)/i);
-              const pack = raw.match(/\\(([^)]*):\\s*৳\\s*([0-9.]+)\\)/i);
+              const unit = raw.match(/Unit Price:\s*৳\s*([0-9.]+)/i);
+              const bottle = raw.match(/(\d+)\s*ml bottle[^৳]*:?[\s]*৳\s*([0-9.]+)/i);
+              const pack = raw.match(/\(([^)]*):\s*৳\s*([0-9.]+)\)/i);
               const unitPrice = unit ? Number(unit[1]) : (bottle ? Number(bottle[2]) : null);
               if (unitPrice === null || !Number.isFinite(unitPrice)) return;
               const packSize = pack ? pack[1].trim() : (bottle ? bottle[1] + " ml bottle" : null);
