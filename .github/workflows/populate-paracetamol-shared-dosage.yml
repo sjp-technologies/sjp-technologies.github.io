@@ -69,7 +69,8 @@ jobs:
             sql: "SELECT id,brand_name_en,dosage_form,verification_status,product_details_json FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') AND lower(COALESCE(brand_name_en,'')) NOT LIKE '%vet%' AND lower(COALESCE(dosage_form,'')) NOT IN ('bolus','water soluble powder','raw materials')"
           });
 
-          let updated = 0, verified = 0, pending = 0;
+          const statements = [];
+          let verified = 0, pending = 0;
           for (const p of products.rows) {
             let details = {};
             try { details = JSON.parse(p.product_details_json || "{}"); } catch { details = {}; }
@@ -93,19 +94,30 @@ jobs:
             set("storage","Store in a dry place, protected from light and heat, and out of reach of children. Follow the exact product label for temperature and after-opening shelf life.",false);
             set("overdose_management","Suspected overdose is an emergency even if the patient initially feels well. Arrange urgent hospital/toxicology assessment; obtain timed paracetamol concentration and liver tests as indicated. N-acetylcysteine is the antidote and is most effective when started early; treatment decisions must follow current toxicology protocol.",false);
 
-            const result = await db.execute({
-              sql: "UPDATE medicine_brands SET adult_dose_en=?,child_dose_en=?,product_details_json=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')",
-              args: [dosageReference,dosageReference,JSON.stringify(details),p.id]
+            statements.push({
+              sql:"UPDATE medicine_brands SET adult_dose_en=?,child_dose_en=?,product_details_json=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')",
+              args:[dosageReference,dosageReference,JSON.stringify(details),p.id]
             });
-            updated += Number(result.rowsAffected || 0);
-            if (p.verification_status === "verified") verified += Number(result.rowsAffected || 0);
-            if (p.verification_status === "pending_review") pending += Number(result.rowsAffected || 0);
+            if (p.verification_status === "verified") verified++;
+            if (p.verification_status === "pending_review") pending++;
           }
-
+          const results = statements.length ? await db.batch(statements,"write") : [];
+          const updated = results.reduce((sum,r)=>sum+Number(r.rowsAffected||0),0);
+          const auditCheck = await db.execute({
+            sql:`SELECT COUNT(*) AS human_products,
+              SUM(CASE WHEN adult_dose_en=child_dose_en AND adult_dose_en IS NOT NULL AND adult_dose_en<>'' THEN 1 ELSE 0 END) AS identical_dose_columns,
+              SUM(CASE WHEN json_extract(product_details_json,'$.adult_dosage.value')=json_extract(product_details_json,'$.paediatric_dosage.value') AND json_extract(product_details_json,'$.adult_dosage.value') IS NOT NULL THEN 1 ELSE 0 END) AS identical_dose_buttons,
+              SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,
+              SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price
+              FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')
+              AND lower(COALESCE(brand_name_en,'')) NOT LIKE '%vet%'
+              AND lower(COALESCE(dosage_form,'')) NOT IN ('bolus','water soluble powder','raw materials')`
+          });
           const audit = {
             source:sourceUrl,checkedAt,updated,verified,pending,
             adultAndPaediatricFieldsIdentical:true,
             humanPresentationsOnly:true,
+            auditCheck:auditCheck.rows[0],
             reviewStatus:"clinical review required; not clinically approved",
             veterinaryAndRawMaterialRowsExcluded:true
           };
