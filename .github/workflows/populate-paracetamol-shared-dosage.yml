@@ -1,0 +1,118 @@
+name: Populate shared Paracetamol dosage reference
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/populate-paracetamol-shared-dosage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paracetamol-shared-dosage-reference
+  cancel-in-progress: false
+
+jobs:
+  populate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Turso client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+      - name: Apply one identical generic-level dosage reference to every human Paracetamol brand/form
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+
+          const db = createClient({
+            url: "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io",
+            authToken: process.env.TURSO_AUTH_TOKEN
+          });
+          const sourceUrl = "https://medex.com.bd/generics/860/paracetamol";
+          const checkedAt = new Date().toISOString().slice(0,10);
+          const dosageReference = [
+            "SHARED PARACETAMOL DOSAGE REFERENCE — CLINICIAN-ONLY; CLINICAL REVIEW REQUIRED.",
+            "Source: MedEx Bangladesh Paracetamol generic monograph (" + sourceUrl + "), accessed " + checkedAt + ". This is a secondary generic reference, not a substitute for the exact Bangladesh-approved product leaflet or local prescribing protocol. Do not treat this text as clinically approved.",
+            "",
+            "GENERAL CHECKS: Confirm the exact ingredient, strength, concentration, release type, route, age, body weight, total paracetamol exposure from every medicine/route, and patient-specific hepatic/renal risk. Do not combine paracetamol-containing products. Lower daily limits or longer intervals may be required with low body weight, frailty, malnutrition, dehydration, hepatic/renal impairment, chronic alcohol use, or clinician-assessed risk. The 4 g/day adult ceiling below is not a target and is not suitable for every patient.",
+            "",
+            "CONVENTIONAL 500 mg TABLET (source-listed): Adults: 1–2 tablets every 4–6 hours as required; maximum 4 g (8 x 500 mg tablets) in 24 hours. Children 6–12 years: source lists 1/2–1 tablet 3–4 times daily and advises not exceeding 2.6 g/day for long-term treatment. A 500 mg tablet is not suitable for every child; use an age-/weight-appropriate formulation and verify the exact product leaflet and local paediatric protocol. Do not infer this schedule for 1000 mg or other-strength tablets.",
+            "",
+            "EXTENDED-RELEASE TABLET (source-listed): Adults and children over 12 years: 2 tablets every 6–8 hours; maximum 6 tablets in any 24 hours. Swallow whole; do not crush or chew. Confirm the exact extended-release strength and brand leaflet before use.",
+            "",
+            "SYRUP / ORAL SUSPENSION (source table is for the listed 120 mg/5 mL concentration; do not apply these volumes to another concentration): The source lists under 3 months: 10 mg/kg per dose 3–4 times daily (5 mg/kg if jaundiced); 3 months to under 1 year: 1/2–1 teaspoon (2.5–5 mL) 3–4 times daily; 1–5 years: 1–2 teaspoons (5–10 mL) 3–4 times daily; 6–12 years: 2–4 teaspoons (10–20 mL) 3–4 times daily; adults: 4–8 teaspoons (20–40 mL) 3–4 times daily. These are source-listed age/volume bands, not a replacement for weight-based paediatric assessment; infant and neonatal dosing requires the exact product label and clinician protocol.",
+            "",
+            "SUPPOSITORY (source-listed): Children 3–12 months: 60–120 mg, four times daily; 1–5 years: 125–250 mg, four times daily; 6–12 years: 250–500 mg, four times daily; adults and children over 12 years: 500–1000 mg, four times daily. Confirm exact strength, age/weight suitability, interval, product leaflet, and total exposure across all routes.",
+            "",
+            "PAEDIATRIC DROPS (listed strength commonly 80 mg/mL): The MedEx monograph's age bands are internally inconsistent (including an apparent '7 to 2 years' range). No numeric drops dose is reproduced here. Verify the exact manufacturer's leaflet and a current paediatric reference before prescribing; do not extrapolate from syrup volumes.",
+            "",
+            "IV INFUSION (source-listed concentration 10 mg/mL): Adults/adolescents weighing 50 kg or more: 1000 mg every 6 hours OR 650 mg every 4 hours; maximum single dose 1000 mg, minimum interval 4 hours, maximum 4000 mg/day. Adults/adolescents under 50 kg and children over 2–12 years: 15 mg/kg every 6 hours OR 12.5 mg/kg every 4 hours; maximum single dose 15 mg/kg, minimum interval 4 hours, maximum 75 mg/kg/day. The source does not provide an under-2-year IV regimen; use the relevant specialist protocol and exact IV product information.",
+            "",
+            "OTHER PRESENTATIONS / STRENGTHS: Do not extrapolate these schedules to 1000 mg tablets, 120/160 mg tablets, orodispersible tablets, rapid/Actizorb products, unusual concentrations, or modified-release products not explicitly covered above. Use the exact product insert and local protocol. Veterinary bolus/powder presentations are not covered by this human reference and must be handled under a veterinary-specific monograph.",
+            "",
+            "MANDATORY REVIEW NOTE: This shared reference is supplied to make all route/form information visible to clinicians from any brand detail. It remains a secondary-source draft requiring review by a qualified pharmacist/physician against current Bangladesh product inserts and local protocols. Unclear or conflicting source instructions must not be used as a prescription."
+          ].join("\n");
+
+          const guideline = await db.execute({
+            sql: "SELECT id FROM medicine_clinical_guidelines WHERE id='guideline-paracetamol-500-tablet' AND medicine_id='gen-paracetamol' LIMIT 1"
+          });
+          if (!guideline.rows.length) throw new Error("Canonical Paracetamol clinical guideline not found; refusing bulk update.");
+
+          const products = await db.execute({
+            sql: "SELECT id,brand_name_en,dosage_form,verification_status,product_details_json FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') AND lower(COALESCE(brand_name_en,'')) NOT LIKE '%vet%' AND lower(COALESCE(dosage_form,'')) NOT IN ('bolus','water soluble powder','raw materials')"
+          });
+
+          let updated = 0, verified = 0, pending = 0;
+          for (const p of products.rows) {
+            let details = {};
+            try { details = JSON.parse(p.product_details_json || "{}"); } catch { details = {}; }
+            const set = (key, value, force=false) => {
+              const old = details?.[key]?.value;
+              if (force || old == null || String(old).trim()==="" || String(old).trim()==="তথ্য পাওয়া যায়নি") {
+                details[key] = {value, source:sourceUrl, checked_at:checkedAt, review_status:"clinical review required"};
+              }
+            };
+            set("route_of_administration","Route depends on presentation: oral (tablet, syrup/suspension, drops), rectal (suppository), or intravenous (infusion). Use only the route stated on the exact product label.",false);
+            set("indications","Symptomatic relief of fever and mild-to-moderate pain, according to the exact product label.",false);
+            set("mechanism_of_action","Analgesic and antipyretic action; the exact mechanism is not fully established. Predominantly central prostaglandin/COX pathway effects are described in the generic monograph.",false);
+            set("therapeutic_class","Non-opioid analgesic and antipyretic; ATC N02BE01.",false);
+            set("adult_dosage",dosageReference,true);
+            set("paediatric_dosage",dosageReference,true);
+            set("side_effects","Adverse effects at therapeutic doses are generally uncommon. Reported reactions include hypersensitivity, rash, anaphylaxis/angioedema, blood dyscrasias, pancreatitis, and hepatic injury, particularly with overdose or susceptible patients. Confirm the exact product leaflet.",false);
+            set("contraindications","Known hypersensitivity to paracetamol or product excipients. Severe active hepatic disease/impairment requires product-specific clinician assessment; check the exact leaflet.",false);
+            set("warnings_and_precautions","Overdose can cause delayed severe hepatic injury. Check all medicines for paracetamol and avoid duplicate products. Use caution and seek clinician review in hepatic/renal impairment, low body weight, malnutrition, dehydration, chronic alcohol use, frailty, or prolonged regular use. The dosage reference itself is marked for clinical review.",false);
+            set("drug_interactions","Potential interactions include warfarin/coumarins with repeated regular use, enzyme-inducing medicines, alcohol, flucloxacillin, cholestyramine, metoclopramide/domperidone, and chloramphenicol. Review the exact medication list and current interaction reference.",false);
+            set("pregnancy_and_breastfeeding","Human pregnancy data are broadly reassuring for recommended therapeutic use; use only when clinically indicated at the lowest effective dose for the shortest duration under clinician advice. Paracetamol enters breast milk in small amounts; available data do not generally contraindicate breastfeeding. Confirm current guidance.",false);
+            set("storage","Store in a dry place, protected from light and heat, and out of reach of children. Follow the exact product label for temperature and after-opening shelf life.",false);
+            set("overdose_management","Suspected overdose is an emergency even if the patient initially feels well. Arrange urgent hospital/toxicology assessment; obtain timed paracetamol concentration and liver tests as indicated. N-acetylcysteine is the antidote and is most effective when started early; treatment decisions must follow current toxicology protocol.",false);
+
+            const result = await db.execute({
+              sql: "UPDATE medicine_brands SET adult_dose_en=?,child_dose_en=?,product_details_json=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')",
+              args: [dosageReference,dosageReference,JSON.stringify(details),p.id]
+            });
+            updated += Number(result.rowsAffected || 0);
+            if (p.verification_status === "verified") verified += Number(result.rowsAffected || 0);
+            if (p.verification_status === "pending_review") pending += Number(result.rowsAffected || 0);
+          }
+
+          const audit = {
+            source:sourceUrl,checkedAt,updated,verified,pending,
+            adultAndPaediatricFieldsIdentical:true,
+            humanPresentationsOnly:true,
+            reviewStatus:"clinical review required; not clinically approved",
+            veterinaryAndRawMaterialRowsExcluded:true
+          };
+          await db.execute({
+            sql:"INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)",
+            args:["system-curation","populate_shared_paracetamol_dosage_reference","medicine","gen-paracetamol",JSON.stringify(audit)]
+          });
+          console.log(JSON.stringify({mode:"PRODUCTION_WRITE_SHARED_DOSAGE_REFERENCE",...audit},null,2));
+          await db.close();
+          NODE
