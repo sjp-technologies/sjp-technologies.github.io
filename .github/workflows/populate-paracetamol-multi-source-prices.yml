@@ -79,10 +79,14 @@ jobs:
               });
               sourceStats.push({source:source.name,rows:count});
             }
-            const result=await db.execute({sql:"SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')"});
             let updated=0,unmatched=0,conflicts=0,alreadyPriced=0,ambiguous=0;
             const examples=[];
-            for(const p of result.rows) {
+            let offset=0;
+            while(true) {
+              const result=await db.execute({sql:"SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') LIMIT 100 OFFSET ?",args:[offset]});
+              if(!result.rows.length) break;
+              offset+=result.rows.length;
+              for(const p of result.rows) {
               if(p.price_amount!==null&&p.price_amount!==undefined&&String(p.price_amount)!==""){alreadyPriced++;continue;}
               const matches=catalogue.filter(m=>norm(m.brand)===norm(p.brand_name_en)&&mn(m.manufacturer)===mn(p.manufacturer_name_en)&&norm(m.strength)===norm(p.strength)&&fn(m.form)===fn(p.dosage_form));
               if(!matches.length){unmatched++;continue;}
@@ -104,6 +108,8 @@ jobs:
                 throw error;
               }
               if(Number(write.rowsAffected||0)>0){updated++;if(examples.length<80)examples.push({brand:p.brand_name_en,manufacturer:p.manufacturer_name_en,strength:p.strength,form:p.dosage_form,price:m.price,source:m.source});}
+
+              }
             }
             const summary=await db.execute({sql:"SELECT COUNT(*) AS total,SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')"});
             await db.execute({sql:"INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)",args:["system-curation","populate_paracetamol_prices_multi_source_exact_match","medicine","gen-paracetamol",JSON.stringify({sources,sourceStats,checkedAt,updated,unmatched,conflicts,ambiguous,alreadyPriced,summary:summary.rows[0]})]});
