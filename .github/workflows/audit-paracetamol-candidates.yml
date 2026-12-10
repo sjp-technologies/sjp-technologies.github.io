@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install read-only Turso client
-        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15 cheerio@^1.0.0
       - name: List Paracetamol brand candidates without changing data
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
@@ -74,6 +74,67 @@ jobs:
               rowsMissingSource: verifiedPrices.rows.filter(x => !x.price_source).length,
               rowsMissingPack: verifiedPrices.rows.filter(x => !x.price_pack_size).length
             };
+            // Read-only exact product match against the current MedEx catalogue.
+            // No prices are written by this audit.
+            const { load } = await import("cheerio");
+            const medexResponse = await fetch("https://medex.com.bd/generics/860/paracetamol/brand-names", {
+              headers: {"User-Agent":"MediSondhan-ReadOnly-Audit/1.0"}
+            });
+            if (!medexResponse.ok) throw new Error("MedEx catalogue fetch failed: HTTP " + medexResponse.status);
+            const $ = load(await medexResponse.text());
+            const medexRows = [];
+            $("tr").each((_, tr) => {
+              const cells = $(tr).find("td").map((__, td) => $(td).text(" ").replace(/\\s+/g," ").trim()).get();
+              if (cells.length < 5 || !cells[0] || !cells[2] || !cells[3]) return;
+              const priceText = cells[4];
+              const unitMatch = priceText.match(/Unit Price:\\s*৳\\s*([0-9.]+)/i);
+              const bottleMatch = priceText.match(/(\\d+)\\s*ml bottle:\\s*৳\\s*([0-9.]+)/i);
+              const packMatch = priceText.match(/\\(([^)]*pack[^)]*)\\s*:\\s*৳\\s*([0-9.]+)\\)/i);
+              medexRows.push({
+                brand:cells[0], form:cells[1], strength:cells[2], manufacturer:cells[3],
+                unitPrice:unitMatch ? Number(unitMatch[1]) : (bottleMatch ? Number(bottleMatch[2]) : null),
+                packText:packMatch?.[1] || (bottleMatch ? bottleMatch[1]+" ml bottle" : null),
+                packAmount:packMatch ? Number(packMatch[2]) : (bottleMatch ? Number(bottleMatch[2]) : null),
+                rawPrice:priceText
+              });
+            });
+            const norm = v => String(v||"").toLowerCase().replace(/\\b(limited|ltd|plc|company|co)\\b/g,"").replace(/[^a-z0-9]+/g,"").trim();
+            const formNorm = v => {
+              const x=norm(v);
+              if (x.includes("suspension")) return "suspension";
+              if (x.includes("syrup")) return "syrup";
+              if (x.includes("drop")) return "drops";
+              if (x.includes("infusion")) return "infusion";
+              if (x.includes("suppository")) return "suppository";
+              if (x.includes("extended") || x==="xrtablet") return "er-tablet";
+              if (x==="tablet") return "tablet";
+              return x;
+            };
+            const exactPriceMatches = [];
+            const unmatchedByMedEx = [];
+            for (const product of verifiedPrices.rows) {
+              const found = medexRows.filter(m =>
+                norm(m.brand)===norm(product.brand_name_en) &&
+                norm(m.manufacturer)===norm(product.manufacturer_name_en) &&
+                norm(m.strength)===norm(product.strength) &&
+                formNorm(m.form)===formNorm(product.dosage_form)
+              );
+              if (found.length===1 && found[0].unitPrice!==null) {
+                exactPriceMatches.push({
+                  id:product.id,brand:product.brand_name_en,manufacturer:product.manufacturer_name_en,
+                  strength:product.strength,form:product.dosage_form,
+                  unitPrice:found[0].unitPrice,packText:found[0].packText,
+                  packAmount:found[0].packAmount,source:"https://medex.com.bd/generics/860/paracetamol/brand-names",
+                  sourceCheckedAt:new Date().toISOString().slice(0,10)
+                });
+              } else if (product.price_amount==null) {
+                unmatchedByMedEx.push({
+                  id:product.id,brand:product.brand_name_en,manufacturer:product.manufacturer_name_en,
+                  strength:product.strength,form:product.dosage_form,
+                  candidateMatches:found.length
+                });
+              }
+            }
             const publicApi = await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/search?q=paracetamol&type=medicine&limit=30", {
               headers: {Origin:"https://medisondhan.github.io","Cache-Control":"no-cache"}
             });
@@ -87,6 +148,13 @@ jobs:
               canonicalPendingCandidateRows:candidates.rows.length,
               canonicalVerifiedBrands:verifiedCanonical.rows,
               verifiedParacetamolPriceAudit:priceSummary,
+              medexCatalogueAudit:{
+                fetchedRows:medexRows.length,
+                exactUnambiguousPriceMatches:exactPriceMatches.length,
+                exactPriceMatches,
+                unmatchedMissingPriceCount:unmatchedByMedEx.length,
+                unmatchedMissingPrice:unmatchedByMedEx
+              },
               verifiedParacetamolProductsWithPrices:verifiedPrices.rows,
               legacyGenericBrandStatuses:legacyHold.rows,
               paracetamolPendingCandidates:candidates.rows.map(row=>({
