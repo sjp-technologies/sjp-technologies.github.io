@@ -99,6 +99,7 @@ jobs:
               });
             });
             const norm = v => String(v||"").toLowerCase().replace(/\\b(limited|ltd|plc|company|co)\\b/g,"").replace(/[^a-z0-9]+/g,"").trim();
+            const manufacturerNorm = v => norm(v).replace(/(pabna|gazipur|dhaka|factory|unit)$/g,"");
             const formNorm = v => {
               const x=norm(v);
               if (x.includes("suspension")) return "suspension";
@@ -115,7 +116,7 @@ jobs:
             for (const product of verifiedPrices.rows) {
               const found = medexRows.filter(m =>
                 norm(m.brand)===norm(product.brand_name_en) &&
-                norm(m.manufacturer)===norm(product.manufacturer_name_en) &&
+                (manufacturerNorm(m.manufacturer)===manufacturerNorm(product.manufacturer_name_en) || manufacturerNorm(m.manufacturer).startsWith(manufacturerNorm(product.manufacturer_name_en)) || manufacturerNorm(product.manufacturer_name_en).startsWith(manufacturerNorm(m.manufacturer))) &&
                 norm(m.strength)===norm(product.strength) &&
                 formNorm(m.form)===formNorm(product.dosage_form)
               );
