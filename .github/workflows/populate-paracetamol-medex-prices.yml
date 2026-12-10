@@ -1,0 +1,129 @@
+name: Populate verified Paracetamol prices from MedEx
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/populate-paracetamol-medex-prices.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  populate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install production database and HTML parser clients
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15 cheerio@^1.0.0
+      - name: Match MedEx catalogue and fill only verified missing prices
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          import { load } from "cheerio";
+
+          const db = createClient({
+            url: "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io",
+            authToken: process.env.TURSO_AUTH_TOKEN
+          });
+          const sourceUrl = "https://medex.com.bd/generics/860/paracetamol/brand-names";
+          const checkedAt = new Date().toISOString().slice(0,10);
+          const norm = v => String(v || "").toLowerCase()
+            .replace(/\\b(limited|ltd|plc|company|co)\\b/g, "")
+            .replace(/[^a-z0-9]+/g, "").trim();
+          const manufacturerNorm = v => norm(v).replace(/(pabna|gazipur|dhaka|factory|unit)$/g, "");
+          const formNorm = v => {
+            const x = norm(v);
+            if (x.includes("suspension")) return "suspension";
+            if (x.includes("syrup")) return "syrup";
+            if (x.includes("drop")) return "drops";
+            if (x.includes("infusion")) return "infusion";
+            if (x.includes("suppository")) return "suppository";
+            if (x.includes("bolus")) return "bolus";
+            if (x.includes("powder")) return "powder";
+            if (x.includes("extended") || x === "xrtablet" || x === "ertablet") return "er-tablet";
+            if (x.includes("tablet")) return "tablet";
+            return x;
+          };
+          try {
+            if (!process.env.TURSO_AUTH_TOKEN) throw new Error("TURSO_AUTH_TOKEN missing");
+            const response = await fetch(sourceUrl, {headers: {"User-Agent":"MediSondhan-Price-Curation/1.0"}});
+            if (!response.ok) throw new Error("MedEx HTTP " + response.status);
+            const $ = load(await response.text());
+            const catalogue = [];
+            $("tr").each((_, tr) => {
+              const c = $(tr).find("td").map((__, td) => $(td).text().replace(/\\s+/g," ").trim()).get();
+              if (c.length < 5 || !c[0] || !c[2] || !c[3]) return;
+              const raw = c[4];
+              const unit = raw.match(/Unit Price:\\s*৳\\s*([0-9.]+)/i);
+              const bottle = raw.match(/(\\d+)\\s*ml bottle[^৳]*:?[\\s]*৳\\s*([0-9.]+)/i);
+              const pack = raw.match(/\\(([^)]*):\\s*৳\\s*([0-9.]+)\\)/i);
+              const unitPrice = unit ? Number(unit[1]) : (bottle ? Number(bottle[2]) : null);
+              if (unitPrice === null || !Number.isFinite(unitPrice)) return;
+              const packSize = pack ? pack[1].trim() : (bottle ? bottle[1] + " ml bottle" : null);
+              const packAmount = pack ? Number(pack[2]) : (bottle ? Number(bottle[2]) : null);
+              catalogue.push({brand:c[0],form:c[1],strength:c[2],manufacturer:c[3],
+                unitPrice,packSize,packAmount,raw});
+            });
+
+            const products = await db.execute({
+              sql: "SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified'"
+            });
+            let matchedProducts = 0, updatedRows = 0, ambiguous = 0, unmatched = 0, alreadyPriced = 0;
+            const updated = [];
+            for (const p of products.rows) {
+              if (p.price_amount !== null && p.price_amount !== undefined && String(p.price_amount) !== "") {
+                alreadyPriced++;
+                continue;
+              }
+              const matches = catalogue.filter(m =>
+                norm(m.brand) === norm(p.brand_name_en) &&
+                manufacturerNorm(m.manufacturer) === manufacturerNorm(p.manufacturer_name_en) &&
+                norm(m.strength) === norm(p.strength) &&
+                formNorm(m.form) === formNorm(p.dosage_form)
+              );
+              if (matches.length !== 1) {
+                if (matches.length > 1) ambiguous++;
+                else unmatched++;
+                continue;
+              }
+              const m = matches[0];
+              const result = await db.execute({
+                sql: `UPDATE medicine_brands
+                  SET price_amount=?, currency='BDT', price_pack_size=?, price_pack_amount=?,
+                      price_source=?, price_checked_at=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+                  WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status='verified'
+                    AND (price_amount IS NULL OR price_amount='')`,
+                args: [m.unitPrice,m.packSize,m.packAmount,
+                  "MedEx Bangladesh Paracetamol brand catalogue; exact brand/manufacturer/strength/form match; " + sourceUrl,
+                  checkedAt,p.id]
+              });
+              if (Number(result.rowsAffected || 0) > 0) {
+                matchedProducts++;
+                updatedRows += Number(result.rowsAffected);
+                updated.push({brand:p.brand_name_en,manufacturer:p.manufacturer_name_en,
+                  strength:p.strength,form:p.dosage_form,price:m.unitPrice,pack:m.packSize,packAmount:m.packAmount});
+              }
+            }
+            const summary = await db.execute({
+              sql: `SELECT COUNT(*) AS total,
+                SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,
+                SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price
+                FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified'`
+            });
+            await db.execute({
+              sql: "INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)",
+              args: ["system-curation","populate_verified_paracetamol_prices_from_medex","medicine","gen-paracetamol",
+                JSON.stringify({source:sourceUrl,checkedAt,catalogueRows:catalogue.length,matchedProducts,updatedRows,ambiguous,unmatched,alreadyPriced,summary:summary.rows[0]})]
+            });
+            console.log(JSON.stringify({mode:"PRODUCTION_WRITE_VERIFIED_MISSING_PRICES_ONLY",
+              source:sourceUrl,checkedAt,catalogueRows:catalogue.length,
+              matchedProducts,updatedRows,ambiguous,unmatched,alreadyPriced,
+              productionSummary:summary.rows[0],updated},null,2));
+          } finally { await db.close(); }
+          NODE
