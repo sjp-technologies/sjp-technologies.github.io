@@ -93,10 +93,16 @@ jobs:
                 else {conflicts++;continue;}
               }
               const m=matches.find(x=>x.source==="MedEx")||matches[0];
-              const write=await db.execute({
-                sql:"UPDATE medicine_brands SET price_amount=?,currency='BDT',price_pack_size=?,price_pack_amount=?,price_source=?,price_checked_at=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') AND (price_amount IS NULL OR price_amount='')",
-                args:[m.price,m.packSize??null,m.packAmount??null,"Exact brand/manufacturer/strength/form match: "+m.source+" "+m.url,checkedAt,p.id]
-              });
+              let write;
+              try {
+                write=await db.execute({
+                  sql:"UPDATE medicine_brands SET price_amount=?,currency='BDT',price_pack_size=?,price_pack_amount=?,price_source=?,price_checked_at=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review') AND (price_amount IS NULL OR price_amount='')",
+                  args:[m.price,m.packSize??null,m.packAmount??null,"Exact brand/manufacturer/strength/form match: "+m.source+" "+m.url,checkedAt,p.id]
+                });
+              } catch(error) {
+                console.error("PRICE_WRITE_ERROR",JSON.stringify({brand:p.brand_name_en,manufacturer:p.manufacturer_name_en,strength:p.strength,form:p.dosage_form,error:String(error),matchedSource:m.source,matchedPrice:m.price}));
+                throw error;
+              }
               if(Number(write.rowsAffected||0)>0){updated++;if(examples.length<80)examples.push({brand:p.brand_name_en,manufacturer:p.manufacturer_name_en,strength:p.strength,form:p.dosage_form,price:m.price,source:m.source});}
             }
             const summary=await db.execute("SELECT COUNT(*) AS total,SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')");
