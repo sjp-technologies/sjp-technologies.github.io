@@ -661,3 +661,5 @@ jobs:
 # Trigger production deployment for Paracetamol price-match normalization repair.
 
 # Trigger production migration 0182: remaining verified Paracetamol presentation prices.
+
+# Trigger production migration 0182: exact remaining verified Paracetamol prices.
