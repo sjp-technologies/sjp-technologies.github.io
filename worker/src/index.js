@@ -292,6 +292,8 @@ export default {
       ).bind(id).first();
       if(!record)return json({ok:false,error:"Record not found or not verified"},404,request);
       if(type==="medicine"){
+        const selectedBrandId=String(url.searchParams.get("brand_id")||"").trim();
+        if(selectedBrandId.length>120)return json({error:"Invalid brand ID"},400,request);
         const productDetailValue=(raw,key)=>{
           try{
             const parsed=JSON.parse(raw||"{}");
@@ -331,16 +333,16 @@ export default {
         if(!guidelineTable){
           // Backward-compatible response while the additive D1 migration is awaiting application.
           const legacyBrands=await db.prepare(
-            "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,product_details_json,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn"
-          ).bind(id).all();
+            "SELECT id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,product_details_json,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' AND (?='' OR id=?) ORDER BY brand_name_bn"
+          ).bind(id,selectedBrandId,selectedBrandId).all();
           record.verified_brands=(legacyBrands.results||[]).map(brand=>hydrateMedicineProductDetails(brand));
         }else{
           const brandColumns=(await db.prepare("PRAGMA table_info(medicine_brands)").all()).results||[];
           const optionalBrandFields=["route_en","storage_en","overdose_management_en"].filter(name=>brandColumns.some(column=>column.name===name));
           const baseBrandFields="id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,product_details_json,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at,clinical_guideline_id";
           const brands=await db.prepare(
-            "SELECT "+[baseBrandFields,...optionalBrandFields].join(",")+" FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' ORDER BY brand_name_bn"
-          ).bind(id).all();
+            "SELECT "+[baseBrandFields,...optionalBrandFields].join(",")+" FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' AND (?='' OR id=?) ORDER BY brand_name_bn"
+          ).bind(id,selectedBrandId,selectedBrandId).all();
           const guidelineMap={};
           const guidelineColumns=(await db.prepare("PRAGMA table_info(medicine_clinical_guidelines)").all()).results||[];
           const hasStructuredProfile=["clinical_sections_json","pregnancy_guidelines_json","lactation_guidelines_json","section_review_json","evidence_quality","reviewer_id","reviewed_at","completion_checked_at"].every(name=>guidelineColumns.some(column=>column.name===name));
