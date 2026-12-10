@@ -79,7 +79,7 @@ jobs:
               });
               sourceStats.push({source:source.name,rows:count});
             }
-            const result=await db.execute("SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')");
+            const result=await db.execute({sql:"SELECT id,brand_name_en,manufacturer_name_en,strength,dosage_form,price_amount FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')"});
             let updated=0,unmatched=0,conflicts=0,alreadyPriced=0,ambiguous=0;
             const examples=[];
             for(const p of result.rows) {
@@ -105,7 +105,7 @@ jobs:
               }
               if(Number(write.rowsAffected||0)>0){updated++;if(examples.length<80)examples.push({brand:p.brand_name_en,manufacturer:p.manufacturer_name_en,strength:p.strength,form:p.dosage_form,price:m.price,source:m.source});}
             }
-            const summary=await db.execute("SELECT COUNT(*) AS total,SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')");
+            const summary=await db.execute({sql:"SELECT COUNT(*) AS total,SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')"});
             await db.execute({sql:"INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)",args:["system-curation","populate_paracetamol_prices_multi_source_exact_match","medicine","gen-paracetamol",JSON.stringify({sources,sourceStats,checkedAt,updated,unmatched,conflicts,ambiguous,alreadyPriced,summary:summary.rows[0]})]});
             console.log(JSON.stringify({mode:"EXACT_IDENTITY_MATCH_ONLY_NO_ESTIMATES",sources:sourceStats,catalogueRows:catalogue.length,updated,unmatched,conflicts,ambiguous,alreadyPriced,productionSummary:summary.rows[0],updatedExamples:examples},null,2));
           } finally {await db.close();}
