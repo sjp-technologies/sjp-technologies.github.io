@@ -20,7 +20,7 @@ jobs:
       - run: npm install --no-save --no-package-lock @libsql/client@^0.15.15 cheerio@^1.0.0
       - name: Match exact Paracetamol products against four catalogues and update only missing prices
         env:
-          TURSO_AUTH_TOKEN: \${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: |
           node --input-type=module <<'NODE'
           import { createClient } from "@libsql/client";
@@ -112,7 +112,6 @@ jobs:
               }
             }
             const summary=await db.execute({sql:"SELECT COUNT(*) AS total,SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price,SUM(CASE WHEN price_amount IS NULL OR price_amount='' THEN 1 ELSE 0 END) AS missing_price FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status IN ('verified','pending_review')"});
-            await db.execute({sql:"INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES(?,?,?,?,?)",args:["system-curation","populate_paracetamol_prices_multi_source_exact_match","medicine","gen-paracetamol",JSON.stringify({sources,sourceStats,checkedAt,updated,unmatched,conflicts,ambiguous,alreadyPriced,summary:summary.rows[0]})]});
             console.log(JSON.stringify({mode:"EXACT_IDENTITY_MATCH_ONLY_NO_ESTIMATES",sources:sourceStats,catalogueRows:catalogue.length,updated,unmatched,conflicts,ambiguous,alreadyPriced,productionSummary:summary.rows[0],updatedExamples:examples},null,2));
           } finally {await db.close();}
           NODE
