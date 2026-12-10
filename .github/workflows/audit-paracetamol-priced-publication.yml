@@ -1,0 +1,54 @@
+name: Audit priced Paracetamol publication readiness
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/audit-paracetamol-priced-publication.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+      - name: Audit priced Paracetamol products and mandatory 14-button data
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          const db=createClient({url:"libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io",authToken:process.env.TURSO_AUTH_TOKEN});
+          const keys=["route_of_administration","indications","mechanism_of_action","therapeutic_class","adult_dosage","paediatric_dosage","side_effects","contraindications","warnings_and_precautions","drug_interactions","pregnancy_and_breastfeeding","storage","overdose_management"];
+          const present=k=>`(NULLIF(TRIM(CAST(json_extract(product_details_json,'$.${k}.value') AS TEXT)),'') IS NOT NULL AND LOWER(TRIM(CAST(json_extract(product_details_json,'$.${k}.value') AS TEXT))) NOT IN ('তথ্য পাওয়া যায়নি','not available','n/a'))`;
+          const all13=keys.map(present).join(" AND ");
+          try {
+            const base=`FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND price_amount IS NOT NULL AND TRIM(CAST(price_amount AS TEXT))<>''`;
+            const totals=await db.execute({sql:`SELECT COUNT(*) AS priced_total,
+              SUM(CASE WHEN verification_status='verified' THEN 1 ELSE 0 END) AS priced_verified,
+              SUM(CASE WHEN verification_status='pending_review' THEN 1 ELSE 0 END) AS priced_pending,
+              SUM(CASE WHEN verification_status NOT IN ('verified','pending_review') THEN 1 ELSE 0 END) AS priced_other,
+              SUM(CASE WHEN ${all13} THEN 1 ELSE 0 END) AS priced_with_all_13_sections,
+              SUM(CASE WHEN NOT (${all13}) THEN 1 ELSE 0 END) AS priced_missing_one_or_more_sections,
+              SUM(CASE WHEN ${present('adult_dosage')} THEN 1 ELSE 0 END) AS priced_with_adult_dosage,
+              SUM(CASE WHEN ${present('paediatric_dosage')} THEN 1 ELSE 0 END) AS priced_with_paediatric_dosage,
+              SUM(CASE WHEN price_source IS NOT NULL AND TRIM(price_source)<>'' AND price_checked_at IS NOT NULL AND TRIM(price_checked_at)<>'' THEN 1 ELSE 0 END) AS priced_with_source_and_date
+              ${base}`});
+            const statuses=await db.execute({sql:`SELECT verification_status,COUNT(*) AS products ${base} GROUP BY verification_status ORDER BY verification_status`});
+            const forms=await db.execute({sql:`SELECT strength,dosage_form,COUNT(*) AS priced_products,
+              SUM(CASE WHEN verification_status='verified' THEN 1 ELSE 0 END) AS verified,
+              SUM(CASE WHEN verification_status='pending_review' THEN 1 ELSE 0 END) AS pending_review,
+              SUM(CASE WHEN ${present('adult_dosage')} AND ${present('paediatric_dosage')} THEN 1 ELSE 0 END) AS with_both_dosages
+              ${base} GROUP BY strength,dosage_form ORDER BY strength,dosage_form`});
+            const consistency=await db.execute({sql:`SELECT COUNT(*) AS priced_verified,
+              COUNT(DISTINCT COALESCE(NULLIF(json_extract(product_details_json,'$.adult_dosage.value'),''),adult_dose_en)) AS distinct_adult_profiles,
+              COUNT(DISTINCT COALESCE(NULLIF(json_extract(product_details_json,'$.paediatric_dosage.value'),''),child_dose_en)) AS distinct_paediatric_profiles
+              FROM medicine_brands WHERE medicine_id='gen-paracetamol' AND verification_status='verified' AND price_amount IS NOT NULL AND TRIM(CAST(price_amount AS TEXT))<>''`});
+            console.log(JSON.stringify({mode:"READ_ONLY",totals:totals.rows[0],statuses:statuses.rows,byStrengthAndForm:forms.rows,dosageConsistency:consistency.rows[0],mandatoryButtons:14},null,2));
+          } finally { await db.close(); }
+          NODE
