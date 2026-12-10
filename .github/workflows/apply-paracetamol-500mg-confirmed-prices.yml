@@ -56,7 +56,7 @@ jobs:
               if (row.medicine_id !== "gen-paracetamol" ||
                   row.brand_name_en !== name ||
                   row.manufacturer_name_en !== manufacturer ||
-                  !/^500\\s*mg$/i.test(String(row.strength).trim()) ||
+                  !/^500[ ]*mg$/i.test(String(row.strength).trim()) ||
                   !/^tablet$/i.test(String(row.dosage_form).trim()) ||
                   row.verification_status !== "verified") {
                 throw new Error("Identity/verification guard failed for " + name + ": " + JSON.stringify(row));
