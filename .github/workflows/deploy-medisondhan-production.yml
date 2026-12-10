@@ -655,3 +655,5 @@ jobs:
             console.log("PASS: verified-only emergency 999 search");
           })().catch(e=>{console.error(e.stack||e);process.exit(1)});
           NODE
+
+# Trigger production migration deployment for the reviewed Paracetamol price migration.
