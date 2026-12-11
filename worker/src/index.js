@@ -293,6 +293,38 @@ export default {
   }
   // Public single-record detail endpoint used by record.html. Return only
   // explicitly whitelisted public fields and verified records/brand products.
+  // Read-only sitemap source: only verified, publicly addressable records are exposed.
+  if(url.pathname==="/health-platform/sitemap-records"&&request.method==="GET"){
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
+    try{
+      const catalogue=[
+        ["doctor","doctors"],
+        ["facility","facilities"],
+        ["diagnostic_test","diagnostic_tests"],
+        ["medicine","medicines"]
+      ];
+      const rows=await Promise.all(catalogue.map(async([type,table])=>{
+        const result=await db.prepare("SELECT id FROM "+table+" WHERE verification_status='verified' ORDER BY id LIMIT 50001").all();
+        return {type,records:result.results||[]};
+      }));
+      const total=rows.reduce((sum,row)=>sum+row.records.length,0);
+      if(total>50000 || rows.some(row=>row.records.length>50000)){
+        return json({error:"Sitemap exceeds the 50,000 URL limit; sitemap index splitting is required",total},503,request);
+      }
+      const urls=rows.flatMap(({type,records})=>records.map(record=>{
+        const url=new URL("/record.html", "https://medisondhan.github.io");
+        url.searchParams.set("type",type);
+        url.searchParams.set("id",String(record.id));
+        return url.href;
+      }));
+      return new Response(JSON.stringify({ok:true,total,counts:Object.fromEntries(rows.map(row=>[row.type,row.records.length])),urls}),{
+        status:200,
+        headers:{...corsHeaders(request),"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=900"}
+      });
+    }catch(error){
+      return json({error:"Sitemap source query failed",detail:String(error?.message||error)},500,request);
+    }
+  }
   if(url.pathname==="/health-platform/detail"&&request.method==="GET"){
     const type=String(url.searchParams.get("type")||"");
     const id=String(url.searchParams.get("id")||"").trim();
