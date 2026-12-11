@@ -472,6 +472,31 @@ export default {
           });
         }
       }
+      // Canonical Paracetamol dosage profile: keep the user's supplied
+      // route-specific wording together in the two public dosage fields.
+      // This is a read-only API projection; no database rows are modified.
+      if(type==="medicine" && String(record.generic_name_en||"").trim().toLowerCase()==="paracetamol"){
+        const adultDosage = `CONVENTIONAL 500 mg TABLET:
+ Adults: 1–2 tablets every 4–6 hours as required; maximum 4 g (8 x 500 mg tablets) in 24 hours. Children 6–12 years: source lists 1/2–1 tablet 3–4 times daily and advises not exceeding 2.6 g/day for long-term treatment. A 500 mg tablet is not suitable for every child; use an age-/weight-appropriate formulation.
+EXTENDED-RELEASE TABLET:
+Adults and children over 12 years: 2 tablets every 6–8 hours; maximum 6 tablets in any 24 hours.
+OTHER PRESENTATIONS / STRENGTHS:
+Do not extrapolate these schedules to 1000 mg tablets, 120/160 mg tablets, orodispersible tablets, rapid/Actizorb products, unusual concentrations, or modified-release products not explicitly covered above. Use the exact product insert and local protocol.
+IV INFUSION:
+Adults/adolescents weighing 50 kg or more: 1000 mg every 6 hours OR 650 mg every 4 hours; maximum single dose 1000 mg, minimum interval 4 hours, maximum 4000 mg/day. Adults/adolescents under 50 kg and children over 2–12 years: 15 mg/kg every 6 hours OR 12.5 mg/kg every 4 hours; maximum single dose 15 mg/kg, minimum interval 4 hours, maximum 75 mg/kg/day. The source does not provide an under-2-year IV regimen; use the relevant specialist protocol and exact IV product information.
+MANDATORY REVIEW NOTE:
+This shared reference is supplied to make all route/form information visible to clinicians from any brand detail. It remains a secondary-source draft requiring review by a qualified pharmacist/physician against current Bangladesh product inserts and local protocols. Unclear or conflicting source instructions must not be used as a prescription.`;
+        const paediatricDosage = `SYRUP / ORAL SUSPENSION:
+under 3 months: 10 mg/kg per dose 3–4 times daily (5 mg/kg if jaundiced); 3 months to under 1 year: 1/2–1 teaspoon (2.5–5 mL) 3–4 times daily; 1–5 years: 1–2 teaspoons (5–10 mL) 3–4 times daily; 6–12 years: 2–4 teaspoons (10–20 mL) 3–4 times daily.
+SUPPOSITORY:
+Children 3–12 months: 60–120 mg, four times daily; 1–5 years: 125–250 mg, four times daily; 6–12 years: 250–500 mg, four times daily.
+PAEDIATRIC DROPS (listed strength commonly 80 mg/mL):
+No numeric drops dose is reproduced here. Verify the exact manufacturer's leaflet and a current paediatric reference before prescribing; do not extrapolate from syrup volumes.`;
+        for(const brand of record.verified_brands||[]){
+          brand.adult_dose_en=adultDosage;
+          brand.child_dose_en=paediatricDosage;
+        }
+      }
       return json(stripPublicSourceAttribution({ok:true,record}),200,request);
     }catch(error){
       console.error("MediSondhan detail SQL failed",String(error?.message||error).slice(0,250));
