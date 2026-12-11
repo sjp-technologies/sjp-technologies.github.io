@@ -1062,3 +1062,5 @@ export class VisitorStore {
 // Diagnostic redeploy trigger: medicine API failures are being isolated via the production workflow.
 
 // Diagnostic trigger: capture exact search-route database error from production.
+
+// Re-run production diagnostics with detailed search error output enabled.
