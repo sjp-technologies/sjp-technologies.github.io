@@ -1060,3 +1060,5 @@ export class VisitorStore {
 // Deployment trigger: expose expanded medicine detail fields in production.
 
 // Diagnostic redeploy trigger: medicine API failures are being isolated via the production workflow.
+
+// Diagnostic trigger: capture exact search-route database error from production.
