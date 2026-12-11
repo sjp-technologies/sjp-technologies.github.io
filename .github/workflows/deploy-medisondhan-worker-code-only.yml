@@ -188,7 +188,15 @@ jobs:
             if (!brandResponse.ok || b.streamError) throw new Error("Single-brand detail request failed");
             const brandPayload = JSON.parse(b.text);
             if (!Array.isArray(brandPayload.record?.verified_brands) || brandPayload.record.verified_brands.length !== 1) throw new Error("Single-brand detail did not return exactly one brand");
-            console.log("PASS: Health, medicine search and single-brand detail are readable.");
+            const fullUrl = base + "/health-platform/detail?type=medicine&id=" + encodeURIComponent(genericId);
+            const fullResponse = await fetch(fullUrl, { headers });
+            const full = await readResponse("FULL_GENERIC_DETAIL", fullResponse, 20000000);
+            if (!fullResponse.ok || full.streamError) throw new Error("Full generic detail request failed");
+            const fullPayload = JSON.parse(full.text);
+            const fullBrands = fullPayload.record?.verified_brands;
+            if (!Array.isArray(fullBrands) || fullBrands.length < 1) throw new Error("Full generic detail returned no verified brands");
+            console.log("FULL_GENERIC_DETAIL verified_brands=" + fullBrands.length + " response_bytes=" + full.bytes);
+            console.log("PASS: Health, medicine search, single-brand and full generic detail are readable.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
