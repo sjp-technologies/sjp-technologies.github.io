@@ -174,7 +174,7 @@ jobs:
             console.log("HEALTH_BODY " + h.text.slice(0, 500));
             const search = await fetch(base + "/health-platform/search?type=medicine&q=Paracetamol&limit=1&debug=1", { headers });
             const s = await readResponse("MEDICINE_SEARCH", search);
-            console.log("MEDICINE_SEARCH_BODY " + s.text.slice(0, 1200));
+            console.log("MEDICINE_SEARCH_BODY " + s.text.slice(0, 5000));
           if (!search.ok || !s.text) throw new Error("Medicine search did not return a readable response");
             const searchData = JSON.parse(s.text);
             const brand = searchData.results?.[0]?.alternatives?.[0];
