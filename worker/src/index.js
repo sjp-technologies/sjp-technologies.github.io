@@ -399,7 +399,7 @@ export default {
           };
           record.verified_brands=(brands.results||[]).map(brand=>{
             const guideline=brand.clinical_guideline_id?guidelineMap[brand.clinical_guideline_id]||null:null;
-            return {...mergeGuidelineIntoBrand(brand),clinical_guideline:guideline};
+            return mergeGuidelineIntoBrand(brand);
           });
         }
       }
