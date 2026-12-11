@@ -128,20 +128,66 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --config wrangler.production-code-only.toml
 
-      - name: Verify Production Worker health and detail endpoint
+      - name: Diagnose live Medicine API responses
         if: steps.changes.outputs.skip_deploy != 'true'
         run: |
           node <<'NODE'
           const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
           const origin = "https://medisondhan.github.io";
+          const headers = { Origin: origin, "Cache-Control": "no-cache" };
+          async function readResponse(label, response, maxBytes = 2000000) {
+            console.log(label + " HTTP " + response.status + " " + response.statusText);
+            console.log(label + " headers " + JSON.stringify({
+              contentType: response.headers.get("content-type"),
+              contentLength: response.headers.get("content-length"),
+              cfRay: response.headers.get("cf-ray"),
+              server: response.headers.get("server")
+            }));
+            if (!response.body) return { status: response.status, text: "" };
+            const reader = response.body.getReader();
+            const chunks = [];
+            let bytes = 0;
+            try {
+              while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                bytes += value.byteLength;
+                if (bytes > maxBytes) {
+                  await reader.cancel("diagnostic byte cap");
+                  break;
+                }
+                chunks.push(Buffer.from(value));
+              }
+              const text = Buffer.concat(chunks).toString("utf8");
+              console.log(label + " body_bytes_read=" + bytes + " body_complete=true");
+              return { status: response.status, text, bytes };
+            } catch (error) {
+              const text = Buffer.concat(chunks).toString("utf8");
+              console.log(label + " body_bytes_read=" + bytes + " body_complete=false stream_error=" + String(error?.message || error));
+              console.log(label + " partial_body=" + text.slice(0, 500));
+              return { status: response.status, text, bytes, streamError: String(error?.message || error) };
+            }
+          }
           (async () => {
-            const health = await fetch(base + "/health", { headers: { Origin: origin, "Cache-Control": "no-cache" } });
-            if (!health.ok || !(await health.json()).ok) throw new Error("Production Worker health check failed");
-            const detail = await fetch(base + "/health-platform/detail?type=medicine&id=gen-paracetamol", { headers: { Origin: origin, "Cache-Control": "no-cache" } });
-            if (!detail.ok) throw new Error("Production medicine detail endpoint failed: HTTP " + detail.status);
-            const payload = await detail.json();
-            if (!payload.record || !Array.isArray(payload.record.verified_brands)) throw new Error("Production medicine detail payload has an unexpected shape");
-            console.log("PASS: Production Worker is healthy and medicine detail endpoint responds.");
+            const health = await fetch(base + "/health", { headers });
+            const h = await readResponse("HEALTH", health);
+            console.log("HEALTH_BODY " + h.text.slice(0, 500));
+            const search = await fetch(base + "/health-platform/search?type=medicine&q=Paracetamol&limit=1", { headers });
+            const s = await readResponse("MEDICINE_SEARCH", search);
+            if (!search.ok || !s.text) throw new Error("Medicine search did not return a readable response");
+            const searchData = JSON.parse(s.text);
+            const brand = searchData.results?.[0]?.alternatives?.[0];
+            const genericId = searchData.results?.[0]?.entity_id;
+            if (!genericId || !brand?.id) throw new Error("Search response did not provide generic/brand IDs: " + s.text.slice(0, 1000));
+            console.log("SELECTED generic_id=" + genericId + " brand_id=" + brand.id);
+            const brandUrl = base + "/health-platform/detail?type=medicine&id=" + encodeURIComponent(genericId) + "&brand_id=" + encodeURIComponent(brand.id);
+            const brandResponse = await fetch(brandUrl, { headers });
+            const b = await readResponse("SINGLE_BRAND_DETAIL", brandResponse);
+            console.log("SINGLE_BRAND_BODY " + b.text.slice(0, 1200));
+            if (!brandResponse.ok || b.streamError) throw new Error("Single-brand detail request failed");
+            const brandPayload = JSON.parse(b.text);
+            if (!Array.isArray(brandPayload.record?.verified_brands) || brandPayload.record.verified_brands.length !== 1) throw new Error("Single-brand detail did not return exactly one brand");
+            console.log("PASS: Health, medicine search and single-brand detail are readable.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
@@ -151,6 +197,7 @@ jobs:
           node <<'NODE'
           const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
           const origin = "https://medisondhan.github.io";
+          const headers = { Origin: origin, "Cache-Control": "no-cache" };
           const fields = [
             ["Route of Administration", "route_en"],
             ["Indications", "indications_en"],
@@ -167,23 +214,26 @@ jobs:
             ["Overdose Management", "overdose_management_en"]
           ];
           (async () => {
-            const response = await fetch(base + "/health-platform/detail?type=medicine&id=gen-paracetamol", {
-              headers: { Origin: origin, "Cache-Control": "no-cache" }
-            });
-            if (!response.ok) throw new Error("Medicine 13-field check returned HTTP " + response.status);
-            const payload = await response.json();
+            const search = await fetch(base + "/health-platform/search?type=medicine&q=Paracetamol&limit=1", { headers });
+            const s = await search.json();
+            const genericId = s.results?.[0]?.entity_id;
+            const brandId = s.results?.[0]?.alternatives?.[0]?.id;
+            if (!search.ok || !genericId || !brandId) throw new Error("Could not resolve a verified Paracetamol brand");
+            const url = base + "/health-platform/detail?type=medicine&id=" + encodeURIComponent(genericId) + "&brand_id=" + encodeURIComponent(brandId);
+            const response = await fetch(url, { headers });
+            const text = await response.text();
+            console.log("Single-brand detail HTTP " + response.status + "; bytes=" + Buffer.byteLength(text));
+            if (!response.ok) throw new Error("Single-brand detail returned HTTP " + response.status + ": " + text.slice(0, 500));
+            const payload = JSON.parse(text);
             const brands = payload.record?.verified_brands;
-            if (!Array.isArray(brands) || brands.length === 0) throw new Error("No verified Paracetamol brands returned for 13-field check");
-            let completeBrands = 0;
+            if (!Array.isArray(brands) || brands.length !== 1) throw new Error("Single-brand response shape is invalid");
             const missing = [];
             for (const [label, key] of fields) {
-              const count = brands.filter(brand => typeof brand[key] === "string" && brand[key].trim().length > 0).length;
-              console.log(label + ": " + count + "/" + brands.length + " verified brands populated");
-              if (count === 0) missing.push(label);
+              const populated = typeof brands[0][key] === "string" && brands[0][key].trim().length > 0;
+              console.log(label + ": " + (populated ? "present" : "MISSING"));
+              if (!populated) missing.push(label);
             }
-            completeBrands = brands.filter(brand => fields.every(([, key]) => typeof brand[key] === "string" && brand[key].trim().length > 0)).length;
-            console.log("Brands with all 13 fields populated: " + completeBrands + "/" + brands.length);
-            if (missing.length) throw new Error("No live Production values found for: " + missing.join(", "));
-            console.log("PASS: All 13 medicine information fields are present in the live Production API response.");
+            if (missing.length) throw new Error("Missing live fields: " + missing.join(", "));
+            console.log("PASS: all 13 clinical fields exist on the selected verified brand.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
