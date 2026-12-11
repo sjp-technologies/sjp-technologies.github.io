@@ -27,10 +27,10 @@ function stripPublicSourceAttribution(value) {
   }
   if (typeof value === "string") {
     return value
-      .replace(/(?:^|\\n)\\s*(?:sources?|references?|citations?)\\s*[:：-].*(?=\\n|$)/gim, "")
-      .replace(/\\s*\\((?:sources?|references?|citations?)\\s*[:：-][^)]*\\)/gi, "")
-      .replace(/\\s+(?:sources?|references?|citations?)\\s*[:：-].*$/i, "")
-      .replace(/\\n{3,}/g, "\\n\\n")
+      .replace(/(?:^|\n)\s*(?:sources?|references?|citations?)\s*[:：-].*(?=\n|$)/gim, "")
+      .replace(/\s*\((?:sources?|references?|citations?)\s*[:：-][^)]*\)/gi, "")
+      .replace(/\s+(?:sources?|references?|citations?)\s*[:：-].*$/i, "")
+      .replace(/\n{3,}/g, "\n\n")
       .trim();
   }
   return value;
