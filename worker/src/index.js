@@ -15,6 +15,26 @@ const corsHeaders = (request) => ({
   "Content-Type": "application/json; charset=utf-8"
 });
 function json(data,status=200,request=null) { const headers=request?corsHeaders(request):{"Access-Control-Allow-Origin":"*","Content-Type":"application/json; charset=utf-8"}; return new Response(JSON.stringify(data),{status,headers}); }
+function stripPublicSourceAttribution(value) {
+  if (Array.isArray(value)) return value.map(stripPublicSourceAttribution);
+  if (value && typeof value === "object") {
+    const clean = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (/(source|citation|reference_url|reference_name)/i.test(key)) continue;
+      clean[key] = stripPublicSourceAttribution(item);
+    }
+    return clean;
+  }
+  if (typeof value === "string") {
+    return value
+      .replace(/(?:^|\\n)\\s*(?:sources?|references?|citations?)\\s*[:：-].*(?=\\n|$)/gim, "")
+      .replace(/\\s*\\((?:sources?|references?|citations?)\\s*[:：-][^)]*\\)/gi, "")
+      .replace(/\\s+(?:sources?|references?|citations?)\\s*[:：-].*$/i, "")
+      .replace(/\\n{3,}/g, "\\n\\n")
+      .trim();
+  }
+  return value;
+}
 function b64url(bytes) { let s=""; for(const b of bytes)s+=String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
 
 function unb64url(s) { s=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0)); }
@@ -420,7 +440,7 @@ export default {
           });
         }
       }
-      return json({ok:true,record},200,request);
+      return json(stripPublicSourceAttribution({ok:true,record}),200,request);
     }catch(error){
       console.error("MediSondhan detail SQL failed",String(error?.message||error).slice(0,250));
       return json({error:"Detail service temporarily unavailable"},502,request);
@@ -475,7 +495,7 @@ export default {
       if(!hasPriceMax) sql=sql.replace("CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT price_max_amount FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_price_max_amount", "NULL AS test_price_max_amount");
       const result=await db.prepare(sql).bind(...args,limit).all();
       const results=(result.results||[]).map(row=>{const parse=(value,fallback=[])=>{try{const v=JSON.parse(value||"null");return v??fallback}catch{return fallback}};const alternatives=parse(row.alternatives_json).slice(0,12);const chambers=parse(row.chambers_json);const specialties=parse(row.specialties_json);const facilityPhones=parse(row.facility_phones_json);const facilityServices=parse(row.facility_services_json);const facilityHours=parse(row.facility_hours_json,null);const {alternatives_json,chambers_json,specialties_json,facility_phones_json,facility_services_json,facility_hours_json,...item}=row;const summary={name_bn:item.display_bn,name_en:item.display_en,category:item.specialty_or_category||null,designation:item.designation_bn||item.designation_en||null,degrees:item.degrees_bn||item.degrees_en||null,generic:item.generic_name_bn||item.generic_name_en||null,strength:alternatives[0]?.strength||null,dosage_form:alternatives[0]?.dosage_form||null,manufacturer:alternatives[0]?.manufacturer_name_bn||alternatives[0]?.manufacturer_name_en||null,location:[item.area,item.district].filter(Boolean).join(" · ")||null};const details={};if(item.entity_type==="doctor"){details.designation=item.designation_bn||item.designation_en||null;details.degrees=item.degrees_bn||item.degrees_en||null;details.specialties=specialties;details.workplaces={bn:item.workplace_names_bn,en:item.workplace_names_en};details.chambers=chambers;details.appointment_phone_public=item.appointment_phone_public||null;}else if(item.entity_type==="medicine"){details.generic={bn:item.generic_name_bn,en:item.generic_name_en};details.information_bn=item.medicine_information_bn||null;details.warnings_bn=item.medicine_warnings_bn||null;details.brands=alternatives;}else if(item.entity_type==="facility"){details.address={bn:item.address_bn,en:item.address_en};details.phones=facilityPhones;details.website=item.facility_website||null;details.services=facilityServices;details.opening_hours=facilityHours;details.coordinates=item.latitude!=null&&item.longitude!=null?{latitude:item.latitude,longitude:item.longitude}:null;}else if(item.entity_type==="diagnostic_test"){details.description={bn:item.test_description_bn,en:item.test_description_en};details.preparation={bn:item.test_preparation_bn,en:item.test_preparation_en};details.clinical_purpose_bn=item.clinical_purpose_bn||null;details.sample_type_bn=item.sample_type_bn||null;details.result_context_bn=item.result_context_bn||null;details.reference_range_bn=item.reference_range_bn||null;details.price=item.test_price_min_amount==null&&item.test_price_max_amount==null&&item.test_price_amount==null?null:{amount:item.test_price_amount??null,min:item.test_price_min_amount??null,max:item.test_price_max_amount??null,currency:item.test_currency||"BDT",source:item.test_price_source||null,checked_at:item.test_price_checked_at||null};details.report_time_bn=item.report_time_bn||null;}return {...item,summary,details,alternatives,chambers,specialties,facilityPhones,facilityServices};});
-      return json({ok:true,query:raw,count:results.length,results},200,request);
+      return json(stripPublicSourceAttribution({ok:true,query:raw,count:results.length,results}),200,request);
     }catch(e){console.error("MediSondhan search SQL failed",String(e?.message||e).slice(0,300));return json({error:"Search service temporarily unavailable"},502,request)}
   }
   if(url.pathname==="/admin/medicine-registry/import"&&request.method==="POST"){
