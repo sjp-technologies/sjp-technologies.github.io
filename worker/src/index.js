@@ -1058,3 +1058,5 @@ export class VisitorStore {
 // Code-only deployment checkpoint after detail-route validation ordering fix.
 
 // Deployment trigger: expose expanded medicine detail fields in production.
+
+// Diagnostic redeploy trigger: medicine API failures are being isolated via the production workflow.
