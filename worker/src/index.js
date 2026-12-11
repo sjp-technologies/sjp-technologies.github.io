@@ -1064,3 +1064,5 @@ export class VisitorStore {
 // Diagnostic trigger: capture exact search-route database error from production.
 
 // Re-run production diagnostics with detailed search error output enabled.
+
+// Production verification checkpoint: test complete generic medicine detail payloads.
