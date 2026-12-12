@@ -66,6 +66,7 @@ async function validMediAdminToken(request,db,env) {
   const token=auth.startsWith("Bearer ")?auth.slice(7):"";
   if(!token||token.length>300)return false;
   if(env.MEDISONDHAN_ADMIN_PASSWORD&&await validToken(request,env.MEDISONDHAN_ADMIN_PASSWORD))return true;
+  if(env.ADMIN_PASSWORD&&await validToken(request,env.ADMIN_PASSWORD))return true;
   try{
     await db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)").run();
     const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
