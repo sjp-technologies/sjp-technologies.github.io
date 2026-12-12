@@ -213,6 +213,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
       const sub=await db.prepare("SELECT * FROM doctor_submissions WHERE id=?").bind(id).first();
       if(!sub)return response({ok:false,error:"Doctor submission পাওয়া যায়নি।"},404,request,corsHeaders);
       if(sub.status==="approved")return response({ok:false,error:"এই আবেদন ইতিমধ্যে প্রকাশিত হয়েছে।"},409,request,corsHeaders);
+      if(!["pending_review","reviewing","needs_changes"].includes(sub.status))return response({ok:false,error:"Rejected বা অনুপযুক্ত অবস্থার আবেদন প্রকাশ করা যাবে না।"},409,request,corsHeaders);
       if(sub.professional_verification_status!=="verified")return response({ok:false,error:"সরকারি পেশাগত নিবন্ধন Verified না হওয়া পর্যন্ত প্রকাশ করা যাবে না।"},409,request,corsHeaders);
       const payload=safeJson(sub.payload_json), workplaces=JSON.parse(sub.workplaces_json||"[]");
       const fullName=cleanString(payload.full_name,160), qualification=cleanString(payload.qualification,240);
@@ -245,6 +246,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
       const sub=await db.prepare("SELECT * FROM medicine_submissions WHERE id=?").bind(id).first();
       if(!sub)return response({ok:false,error:"Medicine submission পাওয়া যায়নি।"},404,request,corsHeaders);
       if(sub.status==="approved")return response({ok:false,error:"এই আবেদন ইতিমধ্যে প্রকাশিত হয়েছে।"},409,request,corsHeaders);
+      if(!["pending_review","reviewing","needs_changes"].includes(sub.status))return response({ok:false,error:"Rejected বা অনুপযুক্ত অবস্থার আবেদন প্রকাশ করা যাবে না।"},409,request,corsHeaders);
       const p=safeJson(sub.payload_json);
       const generic=cleanString(p.generic_name,200), brand=cleanString(p.brand_name,160), manufacturer=cleanString(p.manufacturer,200);
       const composition=cleanString(p.composition,500), strength=cleanString(p.strength,100), form=cleanString(p.dosage_form,100);
