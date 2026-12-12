@@ -144,8 +144,6 @@ test("medicine detail includes only verified brand products", async () => {
       ["indications_en","Indications text"],
       ["mechanism_of_action_en","Mechanism text"],
       ["therapeutic_class_en","Therapeutic class"],
-      ["adult_dose_en","Adult dosage"],
-      ["child_dose_en","Paediatric dosage"],
       ["side_effects_en","Side effects"],
       ["contraindications_en","Contraindications"],
       ["warnings_en","Warnings"],
@@ -153,6 +151,8 @@ test("medicine detail includes only verified brand products", async () => {
       ["pregnancy_note_en","Pregnancy and breastfeeding"],
       ["overdose_management_en","Overdose management"]
     ]) assert.equal(brand[field],value,field+" should be hydrated from product_details_json");
+    assert.match(brand.adult_dose_en,/CONVENTIONAL 500 mg TABLET/);
+    assert.match(brand.child_dose_en,/SYRUP \/ ORAL SUSPENSION/);
     assert.equal(data.record.verified_brands[0].clinical_guideline.id, "guideline-para-500");
     assert.equal(data.record.verified_brands[0].clinical_guideline.adult_dose_en, "Shared adult dose");
     assert.equal(data.record.verified_brands[0].clinical_guideline.clinical_sections_json.includes("identification_composition"), true);
