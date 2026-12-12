@@ -64,7 +64,7 @@ jobs:
           doctor_columns = {r[1] for r in db.execute("PRAGMA table_info(doctors)")}
           assert {"registration_authority", "registration_number_normalized", "profile_source_submission_id"} <= doctor_columns
           medicine_columns = {r[1] for r in db.execute("PRAGMA table_info(medicine_brands)")}
-          assert "product_details_json" in medicine_columns
+          assert {"product_details_json", "price_min_amount", "price_max_amount"} <= medicine_columns
           columns = {r[1] for r in db.execute("PRAGMA table_info(public_users)")}
           assert {"email_normalized", "password_hash", "terms_accepted_at", "email_verified_at"} <= columns
           db.execute(
