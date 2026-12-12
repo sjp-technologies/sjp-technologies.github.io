@@ -1,6 +1,6 @@
 # MediSondhan Doctor & Medicine Registration — Foundation Plan
 
-Status: **Design/foundation only; not deployed and not applied to any database.**
+Status: **Feature branch implementation in progress; not deployed and not applied to any database.**
 Feature branch: `feature/doctor-medicine-registration-foundation`
 Baseline: `8990f0477cea5fb6fc93f4858ae572fb7a9c1f05` (Production branch snapshot)
 
@@ -22,7 +22,9 @@ Official references:
 
 ## Authentication design
 
-- Passwordless email sign-in link; no SMS OTP and no password collection in the first release.
+- First release: email + password account registration/login; email OTP is not mandatory initially.
+- Store passwords only as PBKDF2-SHA-256 hashes (210,000 iterations, per-user random salt); never store or log plaintext passwords.
+- Future phase after the user owns and authenticates a sending domain: enable mandatory email OTP or one-time login link. The OTP tables and provider-neutral adapter boundary are reserved now; real delivery is not active.
 - Store only SHA-256 hashes of one-time tokens and session tokens; never store or log raw tokens.
 - One-time token: 15-minute expiry, single use, purpose-bound, limited attempts.
 - Session: opaque random token, hashed at rest, revocable, expiry and last-seen tracking.
@@ -34,7 +36,7 @@ Official references:
 
 - Separate private submission queue; never write public submissions directly into the live `doctors` table.
 - Submitter selects doctor themself or representative acting on the doctor's behalf.
-- Verified email account and all mandatory fields required; server repeats every validation.
+- Active account session and all mandatory fields required; email verification is intentionally not mandatory in the first release. Server repeats every validation.
 - Private payload storage and duplicate detection before review.
 - Included categories: MBBS, BDS, Unani, Ayurvedic, and Homeopathic.
 - Applicable professional registration number is mandatory for every included category:
@@ -43,7 +45,7 @@ Official references:
   - Homeopathic: Bangladesh Homoeopathic Medical Education Council (BHMEC) registration under the 2023 Act.
 - A typed number or format match alone is never proof. System may validate format and check official sources where technically available; AI may flag inconsistencies only; an authorized Admin makes the final verification decision.
 - Designation and at least one workplace are mandatory.
-- Date of birth, personal address, profile photo, certificate images, additional identity documents, and experience remain optional in the first release.
+- Institution, designation and at least one workplace are mandatory. Date of birth, personal address, profile photo, certificate images, additional identity documents, and experience remain optional in the first release.
 - DGHS facility licence is a workplace/facility attribute, not a substitute for an individual practitioner's professional registration.
 - Generate MediSondhan internal Doctor ID only when an approved record is created; keep it private.
 - No public profile or verified badge before formal credential verification and reviewer approval.
@@ -70,7 +72,7 @@ Official references:
 
 ## API outline (not implemented yet)
 
-Account: POST `/health-platform/auth/request-link`, POST `/health-platform/auth/consume-link`, POST `/health-platform/auth/logout`, GET `/health-platform/auth/session`.
+Account: POST `/health-platform/auth/register`, POST `/health-platform/auth/login`, POST `/health-platform/auth/logout`, GET `/health-platform/auth/session`. Future OTP: provider-neutral verification request/consume endpoints, disabled until a sending domain/provider is configured.
 Contributions: POST `/health-platform/doctor-submissions`, GET `/health-platform/my-doctor-submissions`, POST `/health-platform/medicine-submissions`, GET `/health-platform/my-medicine-submissions`.
 Admin: GET/POST `/admin/doctor-submissions`; GET/POST `/admin/medicine-submissions`.
 
@@ -95,3 +97,14 @@ Admin: GET/POST `/admin/doctor-submissions`; GET/POST `/admin/medicine-submissio
 ## Safety boundary
 
 This branch contains the proposed SQL foundation and planning documents only. No database migration was executed, no email provider account was created, no secrets were changed, no production files were modified, and no deployment was triggered.
+
+
+## Implementation progress (13 Dec 2026)
+
+- Added `worker/src/public-registration.js` on the feature branch with email/password registration, PBKDF2 password hashing, rate-limited login/register, hashed 14-day bearer sessions, logout/session lookup, doctor and medicine private submission endpoints, user submission history, and Admin-only queue/review status endpoints.
+- Wired the handler into the Worker request router and allowed the central owner Admin token to access the private queues.
+- Updated migration 0184 to store password hashes. It remains unapplied.
+- Added `contribute.html` to the public frontend feature branch with account, doctor and medicine forms, and links from the doctor/medicine landing pages.
+- Added private doctor/medicine submission queues to the owner Admin feature branch.
+- Not yet complete: full automated integration/security tests, Admin credential-evidence verification and final approval/curation-to-public-record workflow, complete privacy-policy update, staging migration and end-to-end tests, Android navigation, production merge/deploy.
+- Do not enable public submission links on the live site until the backend migration and frontend are deployed together and the full staging test passes.
