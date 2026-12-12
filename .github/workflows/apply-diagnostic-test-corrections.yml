@@ -46,7 +46,7 @@ jobs:
           import { readFile } from "node:fs/promises";
 
           const expectedHost = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
-          const url = process.env.TURSO_DATABASE_URL || "libsql://" + expectedHost;
+          const url = "libsql://" + expectedHost;
           const token = process.env.TURSO_AUTH_TOKEN;
           if (!token) throw new Error("Missing TURSO_AUTH_TOKEN");
           const parsed = new URL(url);
