@@ -15,3 +15,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_doctors_unique_professional_registration
 CREATE UNIQUE INDEX IF NOT EXISTS idx_doctors_unique_source_submission
   ON doctors(profile_source_submission_id)
   WHERE profile_source_submission_id IS NOT NULL;
+
+-- Explicit range pricing is read by the public medicine detail API when these columns exist.
+ALTER TABLE medicine_brands ADD COLUMN price_min_amount REAL;
+ALTER TABLE medicine_brands ADD COLUMN price_max_amount REAL;
