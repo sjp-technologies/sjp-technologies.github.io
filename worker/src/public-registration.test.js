@@ -75,7 +75,7 @@ test("email/password account registration and login issue a bearer session",asyn
   assert.ok(data.token);
   const session=await call(db,"/health-platform/auth/session","GET",{},data.token);
   assert.equal(session.status,200);
-  assert.equal((await session.json()).user.email,"Doctor@Example.com");
+  assert.equal((await session.json()).user.email,"doctor@example.com");
   await call(db,"/health-platform/auth/logout","POST",{},data.token);
   const after=await call(db,"/health-platform/auth/session","GET",{},data.token);
   assert.equal(after.status,401);
