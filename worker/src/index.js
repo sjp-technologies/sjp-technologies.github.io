@@ -1,5 +1,6 @@
 import { createHybridDatabase } from "./hybrid-database.js";
 import { createClient } from "@libsql/client/web";
+import { handlePublicRegistrationRequest } from "./public-registration.js";
 export { MediSondhanWriteJournal } from "./write-journal.js";
 const SITE_ORIGINS = new Set(["https://sjp-technologies.github.io", "https://medisondhan.github.io"]);
 const enc = new TextEncoder();
@@ -235,6 +236,8 @@ export default {
     }));
   }
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
+  const publicRegistrationResponse=await handlePublicRegistrationRequest({request,env,db,corsHeaders,isAdmin:validMediAdminToken});
+  if(publicRegistrationResponse)return publicRegistrationResponse;
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
   if(url.pathname==="/health-platform/diagnostics"&&request.method==="GET"){
     if(!db)return json({ok:false,error:"D1 binding missing"},503,request);
