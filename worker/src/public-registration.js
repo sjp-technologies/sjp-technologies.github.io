@@ -47,10 +47,10 @@ async function getSession(request, db) {
   const token=auth.startsWith("Bearer ")?auth.slice(7):"";
   if(!token || token.length>200)return null;
   const hash=await sha256(token);
-  const row=await db.prepare("SELECT s.user_id,s.expires_at,u.email,u.account_status FROM public_user_sessions s JOIN public_users u ON u.id=s.user_id WHERE s.session_token_hash=? AND s.revoked_at IS NULL").bind(hash).first();
+  const row=await db.prepare("SELECT s.user_id,s.expires_at,u.email,u.account_status,u.email_verified_at FROM public_user_sessions s JOIN public_users u ON u.id=s.user_id WHERE s.session_token_hash=? AND s.revoked_at IS NULL").bind(hash).first();
   if(!row || row.account_status!=="active" || Date.parse(row.expires_at)<=Date.now())return null;
   await db.prepare("UPDATE public_user_sessions SET last_seen_at=? WHERE session_token_hash=?").bind(new Date().toISOString(),hash).run();
-  return {id:row.user_id,email:row.email,sessionHash:hash};
+  return {id:row.user_id,email:row.email,emailVerified:!!row.email_verified_at,sessionHash:hash};
 }
 function safeJson(value) { try { const v=JSON.parse(value||"{}"); return v&&typeof v==="object"&&!Array.isArray(v)?v:{}; } catch { return {}; } }
 
@@ -96,19 +96,19 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     if(!EMAIL_RE.test(email)||password.length>128)return response({ok:false,error:"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।"},401,request,corsHeaders);
     if(!await enforceRateLimit(db,"login_ip",ipOf(request),15)||!await enforceRateLimit(db,"login_email",email,8))
       return response({ok:false,error:"অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।"},429,request,corsHeaders);
-    const user=await db.prepare("SELECT id,email,password_hash,account_status FROM public_users WHERE email_normalized=?").bind(email).first();
+    const user=await db.prepare("SELECT id,email,password_hash,account_status,email_verified_at FROM public_users WHERE email_normalized=?").bind(email).first();
     if(!user || user.account_status!=="active" || !await passwordMatches(password,user.password_hash))
       return response({ok:false,error:"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।"},401,request,corsHeaders);
-    const raw=b64url(crypto.getRandomValues(new Uint8Array(32))), tokenHash=await sha256(raw), expires=new Date(Date.now()+14*86400000).toISOString();
+    if(env.PUBLIC_EMAIL_VERIFICATION_REQUIRED==="true" && !user.email_verified_at)return response({ok:false,error:"লগইনের আগে ইমেইল ভেরিফিকেশন সম্পন্ন করুন।"},403,request,corsHeaders);\n    const raw=b64url(crypto.getRandomValues(new Uint8Array(32))), tokenHash=await sha256(raw), expires=new Date(Date.now()+14*86400000).toISOString();
     await db.prepare("INSERT INTO public_user_sessions(session_token_hash,user_id,expires_at,created_at,last_seen_at) VALUES(?,?,?,?,?)")
       .bind(tokenHash,user.id,expires,now,now).run();
     await db.prepare("UPDATE public_users SET last_login_at=? WHERE id=?").bind(now,user.id).run();
-    return response({ok:true,token:raw,expiresAt:expires,user:{id:user.id,email:user.email,emailVerified:false}},200,request,corsHeaders);
+    return response({ok:true,token:raw,expiresAt:expires,user:{id:user.id,email:user.email,emailVerified:!!user.email_verified_at}},200,request,corsHeaders);
   }
 
   if(path==="/health-platform/auth/session" && method==="GET") {
     const session=await getSession(request,db);
-    return session?response({ok:true,user:{id:session.id,email:session.email,emailVerified:false}},200,request,corsHeaders)
+    return session?response({ok:true,user:{id:session.id,email:session.email,emailVerified:session.emailVerified}},200,request,corsHeaders)
       :response({ok:false,error:"লগইন সেশন পাওয়া যায়নি। আবার লগইন করুন।"},401,request,corsHeaders);
   }
 
@@ -119,7 +119,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
   }
 
   if(path==="/health-platform/doctor-submissions" && method==="POST") {
-    const session=await getSession(request,db);if(!session)return response({ok:false,error:"প্রথমে লগইন করুন।"},401,request,corsHeaders);
+    const session=await getSession(request,db);if(!session)return response({ok:false,error:"প্রথমে লগইন করুন।"},401,request,corsHeaders);\n    if(env.PUBLIC_EMAIL_VERIFICATION_REQUIRED==="true"&&!session.emailVerified)return response({ok:false,error:"তথ্য জমা দেওয়ার আগে ইমেইল ভেরিফিকেশন সম্পন্ন করুন।"},403,request,corsHeaders);
     let body;try{body=await request.json()}catch{return response({ok:false,error:"Invalid request"},400,request,corsHeaders);}
     const category=cleanString(body.professional_category,20).toLowerCase();
     const authority=({mbbs:"bmdc",bds:"bmdc",unani:"bbuasm",ayurvedic:"bbuasm",homeopathic:"bhmec"})[category];
