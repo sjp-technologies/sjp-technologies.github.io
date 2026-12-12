@@ -1,4 +1,5 @@
 name: Read-only audit of remaining 66 diagnostic tests
+# This workflow only reads the Production diagnostic catalogue and search index.
 
 on:
   push:
