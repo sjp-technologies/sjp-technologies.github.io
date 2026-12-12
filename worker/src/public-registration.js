@@ -62,7 +62,8 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     "/health-platform/my-doctor-submissions","/health-platform/my-medicine-submissions",
     "/admin/doctor-submissions","/admin/doctor-submission-review",
     "/admin/medicine-submissions","/admin/medicine-submission-review",
-    "/admin/doctor-verification-checks","/admin/doctor-submission-verification"
+    "/admin/doctor-verification-checks","/admin/doctor-submission-verification",
+    "/admin/doctor-submission-approve","/admin/medicine-submission-approve"
   ]);
   if(!routes.has(path))return null;
   if(!db || !env.MEDISONDHAN_JOURNAL)return response({ok:false,error:"Registration service temporarily unavailable"},503,request,corsHeaders);
@@ -204,6 +205,70 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
       await db.prepare("UPDATE doctor_submissions SET professional_verification_status=?,updated_at=? WHERE id=?")
         .bind(nextStatus,now,id).run();
       return response({ok:true,id,checkId,professional_verification_status:nextStatus,submission_status:"pending_review"},200,request,corsHeaders);
+    }
+    if(path==="/admin/doctor-submission-approve" && method==="POST") {
+      let body;try{body=await request.json()}catch{return response({ok:false,error:"Invalid request"},400,request,corsHeaders);}
+      const id=cleanString(body.id,80), note=cleanString(body.note,1000);
+      if(!id||note.length<10)return response({ok:false,error:"Submission ID এবং কমপক্ষে ১০ অক্ষরের অনুমোদন নোট দিন।"},400,request,corsHeaders);
+      const sub=await db.prepare("SELECT * FROM doctor_submissions WHERE id=?").bind(id).first();
+      if(!sub)return response({ok:false,error:"Doctor submission পাওয়া যায়নি।"},404,request,corsHeaders);
+      if(sub.status==="approved")return response({ok:false,error:"এই আবেদন ইতিমধ্যে প্রকাশিত হয়েছে।"},409,request,corsHeaders);
+      if(sub.professional_verification_status!=="verified")return response({ok:false,error:"সরকারি পেশাগত নিবন্ধন Verified না হওয়া পর্যন্ত প্রকাশ করা যাবে না।"},409,request,corsHeaders);
+      const payload=safeJson(sub.payload_json), workplaces=JSON.parse(sub.workplaces_json||"[]");
+      const fullName=cleanString(payload.full_name,160), qualification=cleanString(payload.qualification,240);
+      const specialty=cleanString(payload.specialty,160), designation=cleanString(sub.designation,160);
+      const institution=cleanString(payload.institution,240), phone=cleanString(payload.contact_phone,40);
+      if(!fullName||!qualification||!specialty||!designation||!institution||!phone||!workplaces.length)
+        return response({ok:false,error:"প্রকাশের জন্য প্রয়োজনীয় চিকিৎসক প্রোফাইলের তথ্য অসম্পূর্ণ।"},409,request,corsHeaders);
+      const existing=await db.prepare("SELECT id FROM doctors WHERE registration_authority=? AND registration_number_normalized=? LIMIT 1").bind(sub.registration_authority,sub.registration_number_normalized).first();
+      if(existing)return response({ok:false,error:"এই সরকারি নিবন্ধন নম্বরের চিকিৎসক প্রোফাইল আগে থেকেই আছে।"},409,request,corsHeaders);
+      const doctorId="MSD-"+uuid().replace(/-/g,"").slice(0,16).toUpperCase();
+      const specialties=JSON.stringify([specialty]);
+      const chambers=JSON.stringify(workplaces.map(name=>({name,designation,institution})));
+      const statements=[
+        db.prepare("INSERT INTO doctors(id,name_bn,name_en,degrees_bn,degrees_en,specialties_json,workplace_ids_json,chamber_locations_json,appointment_phone_public,verification_status,source_refs_json,last_verified_at,created_at,updated_at,created_by,updated_by,data_version,professional_category,registration_authority,registration_number_normalized,designation,institution,contact_phone,qualification,specialty,profile_source_submission_id) VALUES(?,?,?,?,?,?,?,?,?,'verified','[]',?,?,?,?,?,1,?,?,?,?,?,?,?,?)")
+          .bind(doctorId,fullName,fullName,null,qualification,specialties,"[]",chambers,phone,now,now,"admin","admin",sub.professional_category,sub.registration_authority,sub.registration_number_normalized,designation,institution,phone,qualification,specialty,id),
+        db.prepare("INSERT INTO search_index(entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,aliases_banglish_json,normalized_tokens,specialty_or_category,searchable_text,updated_at) VALUES('doctor',?,?,?,'[]',?,?,?, ?,?,?)")
+          .bind(doctorId,fullName,fullName,JSON.stringify([fullName]),JSON.stringify([fullName.toLowerCase()]),[fullName,qualification,specialty,designation,institution,sub.registration_number_normalized].join(" "),specialty,[fullName,qualification,specialty,designation,institution].join(" "),now),
+        db.prepare("UPDATE doctor_submissions SET status='approved',reviewer_uid='admin',review_note=?,reviewed_at=?,updated_at=? WHERE id=? AND status IN ('pending_review','reviewing','needs_changes') AND professional_verification_status='verified'")
+          .bind(note,now,now,id),
+        db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES('admin','approve_and_publish_doctor','doctor',?,?)")
+          .bind(doctorId,JSON.stringify({submission_id:id,registration_authority:sub.registration_authority,registration_number:sub.registration_number_normalized,doctor_id:doctorId}))
+      ];
+      try{await db.batch(statements);}catch(error){console.error("Doctor publication failed",String(error?.message||error).slice(0,250));return response({ok:false,error:"Doctor profile প্রকাশ করা যায়নি; কোনো সফল প্রকাশনা নিশ্চিত হয়নি।"},409,request,corsHeaders);}
+      return response({ok:true,id,doctor_id:doctorId,status:"approved",published:true},200,request,corsHeaders);
+    }
+    if(path==="/admin/medicine-submission-approve" && method==="POST") {
+      let body;try{body=await request.json()}catch{return response({ok:false,error:"Invalid request"},400,request,corsHeaders);}
+      const id=cleanString(body.id,80), note=cleanString(body.note,1000);
+      if(!id||note.length<10)return response({ok:false,error:"Submission ID এবং কমপক্ষে ১০ অক্ষরের অনুমোদন নোট দিন।"},400,request,corsHeaders);
+      const sub=await db.prepare("SELECT * FROM medicine_submissions WHERE id=?").bind(id).first();
+      if(!sub)return response({ok:false,error:"Medicine submission পাওয়া যায়নি।"},404,request,corsHeaders);
+      if(sub.status==="approved")return response({ok:false,error:"এই আবেদন ইতিমধ্যে প্রকাশিত হয়েছে।"},409,request,corsHeaders);
+      const p=safeJson(sub.payload_json);
+      const generic=cleanString(p.generic_name,200), brand=cleanString(p.brand_name,160), manufacturer=cleanString(p.manufacturer,200);
+      const composition=cleanString(p.composition,500), strength=cleanString(p.strength,100), form=cleanString(p.dosage_form,100);
+      const route=cleanString(p.route,100), pack=cleanString(p.pack_size,120), priceUnit=cleanString(p.price_unit,40);
+      const min=Number(p.price_min_amount), max=p.price_max_amount==null||p.price_max_amount===""?null:Number(p.price_max_amount);
+      if(!generic||!brand||!manufacturer||!composition||!strength||!form||!route||!pack||!priceUnit||!Number.isFinite(min)||min<=0||(max!==null&&(!Number.isFinite(max)||max<min)))
+        return response({ok:false,error:"Brand, manufacturer, composition, strength, dosage form, route, pack size এবং বৈধ price তথ্য সম্পূর্ণ করুন।"},409,request,corsHeaders);
+      const medicine=await db.prepare("SELECT id,generic_name_en,verification_status FROM medicines WHERE lower(trim(generic_name_en))=lower(trim(?)) ORDER BY CASE WHEN verification_status='verified' THEN 0 ELSE 1 END LIMIT 1").bind(generic).first();
+      if(!medicine||medicine.verification_status!=="verified")
+        return response({ok:false,error:"এই Generic-এর Verified clinical profile নেই। আগে MediSondhan-এর clinical profile প্রস্তুত ও যাচাই করতে হবে; আবেদন প্রকাশ করা হয়নি।"},409,request,corsHeaders);
+      const brandId="MSB-"+uuid().replace(/-/g,"").slice(0,16).toUpperCase();
+      const details={composition,strength,dosage_form:form,route,pack_size:pack,price_min_amount:min,price_max_amount:max,price_unit:priceUnit,price_currency:"BDT",dgda_registration_number:cleanString(p.dgda_registration_number,100)||null,clinical_profile_source:"generic",submission_id:id};
+      const existing=await db.prepare("SELECT id FROM medicine_brands WHERE medicine_id=? AND lower(trim(brand_name_en))=lower(trim(?)) AND lower(trim(COALESCE(strength,'')))=lower(trim(?)) AND lower(trim(COALESCE(dosage_form,'')))=lower(trim(?)) LIMIT 1").bind(medicine.id,brand,strength,form).first();
+      if(existing)return response({ok:false,error:"একই Generic/Brand/Strength/Form আগে থেকেই রয়েছে। Duplicate প্রকাশ করা হয়নি।"},409,request,corsHeaders);
+      const statements=[
+        db.prepare("INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,dosage_form,strength,registration_number,verification_status,source_refs_json,last_verified_at,created_at,updated_at,product_details_json) VALUES(?,?,?, ?,NULL,?,?,?,?,'verified','[]',?,?,?,?)")
+          .bind(brandId,medicine.id,brand,brand,manufacturer,form,strength,cleanString(p.dgda_registration_number,100)||null,now,now,now,JSON.stringify(details)),
+        db.prepare("UPDATE medicine_submissions SET status='approved',reviewer_uid='admin',review_note=?,reviewed_at=?,updated_at=? WHERE id=? AND status IN ('pending_review','reviewing','needs_changes')")
+          .bind(note,now,now,id),
+        db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES('admin','approve_and_publish_medicine_brand','medicine_brand',?,?)")
+          .bind(brandId,JSON.stringify({submission_id:id,medicine_id:medicine.id,brand_name:brand,price_min_amount:min,price_max_amount:max}))
+      ];
+      try{await db.batch(statements);}catch(error){console.error("Medicine publication failed",String(error?.message||error).slice(0,250));return response({ok:false,error:"Medicine brand প্রকাশ করা যায়নি; কোনো সফল প্রকাশনা নিশ্চিত হয়নি।"},409,request,corsHeaders);}
+      return response({ok:true,id,medicine_id:medicine.id,brand_id:brandId,status:"approved",published:true},200,request,corsHeaders);
     }
     if(path==="/admin/doctor-submissions" && method==="GET") {
       const status=cleanString(url.searchParams.get("status")||"pending_review",30);
