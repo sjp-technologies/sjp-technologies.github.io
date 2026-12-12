@@ -38,8 +38,7 @@ jobs:
 
       - name: Verify and apply exactly 100 diagnostic updates to Production primary
         env:
-          TURSO_AUTH_TOKEN: \${{ secrets.TURSO_AUTH_TOKEN }}
-          TURSO_DATABASE_URL: \${{ vars.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: |
           node --input-type=module <<'NODE'
           import { createClient } from "@libsql/client";
