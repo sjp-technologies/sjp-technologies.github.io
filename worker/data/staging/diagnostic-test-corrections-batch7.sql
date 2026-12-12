@@ -19,7 +19,7 @@ preparation_en='Fasting is usually unnecessary. Report fever, muscle pain, red e
 sample_type_bn='শিরার রক্ত থেকে সংগৃহীত serum',
 clinical_purpose_bn='Leptospirosis সন্দেহে serological evidence শনাক্তে ব্যবহৃত হয়; রোগের পর্যায় ও স্থানীয় পরীক্ষাপদ্ধতি অনুযায়ী PCR বা MAT-এর প্রয়োজন হতে পারে।',
 result_context_bn='IgM cross-reaction ও false-positive হতে পারে; খুব তাড়াতাড়ি পরীক্ষায় negative ফলও সম্ভব। Clinical findings, exposure history এবং প্রয়োজনমতো paired sera বা confirmatory assay-এর সঙ্গে ব্যাখ্যা করতে হয়।'
-WHERE id='test-batch2-leptospira';
+WHERE id='test-batch2-lepto';
 
 UPDATE diagnostic_tests SET
 description_bn='H. pylori antibody পরীক্ষা রক্তে Helicobacter pylori-এর বিরুদ্ধে তৈরি antibody শনাক্ত করে। এটি পূর্বে বা বর্তমানে সংস্পর্শের ইঙ্গিত দিতে পারে, কিন্তু সক্রিয় সংক্রমণ নির্ভরযোগ্যভাবে আলাদা করতে পারে না।',
@@ -29,7 +29,7 @@ preparation_en='Fasting is usually unnecessary. Report any previous H. pylori tr
 sample_type_bn='শিরার রক্ত থেকে সংগৃহীত serum বা plasma—assay অনুযায়ী',
 clinical_purpose_bn='H. pylori exposure-এর serological evidence মূল্যায়নে সীমিত ক্ষেত্রে ব্যবহৃত হয়; সক্রিয় সংক্রমণ নির্ণয় বা চিকিৎসা সফলতা যাচাইয়ের জন্য একে একক পরীক্ষা হিসেবে ব্যবহার করা উচিত নয়।',
 result_context_bn='Positive antibody ফল পূর্বের সংক্রমণ থেকেও হতে পারে এবং চিকিৎসার পর negative হতে সময় লাগে। উপসর্গ, ঝুঁকি ও active-infection test-এর সঙ্গে ফল বিবেচনা করা হয়।'
-WHERE id='test-batch2-hpyloriantibody';
+WHERE id='test-batch2-hpyloab';
 
 UPDATE diagnostic_tests SET
 description_bn='CMV IgM পরীক্ষা রক্তে cytomegalovirus-এর বিরুদ্ধে তৈরি IgM antibody শনাক্ত করে। এটি সাম্প্রতিক বা পুনঃসক্রিয় সংক্রমণের ইঙ্গিত দিতে পারে, তবে একা সংক্রমণের সময় নিশ্চিত করে না।',
@@ -49,7 +49,7 @@ preparation_en='Fasting is usually unnecessary. Report fever, sore throat, swoll
 sample_type_bn='শিরার রক্ত থেকে সংগৃহীত serum',
 clinical_purpose_bn='Infectious mononucleosis এবং সাম্প্রতিক EBV সংক্রমণের serological মূল্যায়নে ব্যবহৃত হয়।',
 result_context_bn='VCA IgM সাধারণত সাম্প্রতিক সংক্রমণের পক্ষে যায়, তবে false-positive বা দীর্ঘস্থায়ী positivity হতে পারে। VCA IgG ও EBNA pattern এবং উপসর্গের সঙ্গে ফল ব্যাখ্যা করতে হয়।'
-WHERE id='test-batch2-ebvvcaigm';
+WHERE id='test-batch2-ebvigm';
 
 UPDATE diagnostic_tests SET
 description_bn='Rubella IgG পরীক্ষা রক্তে rubella virus-এর বিরুদ্ধে IgG antibody-এর উপস্থিতি বা মাত্রা নির্ণয় করে। এটি সাধারণত পূর্বের সংক্রমণ বা টিকাদানের পর তৈরি immunity মূল্যায়নে ব্যবহৃত হয়।',
@@ -69,7 +69,7 @@ preparation_en='Fasting is usually unnecessary. Report pregnancy, immunosuppress
 sample_type_bn='শিরার রক্ত থেকে সংগৃহীত serum',
 clinical_purpose_bn='গর্ভাবস্থা বা immunocompromised অবস্থায় toxoplasmosis-এর সম্ভাব্য সাম্প্রতিক সংক্রমণের serological মূল্যায়নে ব্যবহৃত হয়।',
 result_context_bn='IgM false-positive বা দীর্ঘস্থায়ী হতে পারে। Toxoplasma IgG, avidity testing, repeat sample এবং প্রয়োজনমতো PCR বা বিশেষজ্ঞ মূল্যায়নের সঙ্গে ফল ব্যাখ্যা জরুরি; একা IgM দিয়ে গর্ভস্থ শিশুর সংক্রমণ নির্ধারণ করা যায় না।'
-WHERE id='test-batch2-toxoplasmaigm';
+WHERE id='test-batch2-toxoigm';
 
 UPDATE diagnostic_tests SET
 description_bn='Anti-HBc পরীক্ষা hepatitis B core antigen-এর বিরুদ্ধে তৈরি antibody শনাক্ত করে। Total anti-HBc সাধারণত অতীত বা বর্তমান প্রাকৃতিক HBV সংক্রমণের প্রমাণ; টিকা নেওয়ার ফলে এটি তৈরি হয় না।',
