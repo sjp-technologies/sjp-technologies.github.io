@@ -34,7 +34,7 @@ jobs:
           node-version: "22"
 
       - name: Install Turso client
-        run: npm install --no-save --no-audit --no-fund @libsql/client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
 
       - name: Verify and apply exactly 100 diagnostic updates to Production primary
         env:
