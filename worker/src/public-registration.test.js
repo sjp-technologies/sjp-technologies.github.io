@@ -83,7 +83,7 @@ test("email/password account registration and login issue a bearer session",asyn
 
 test("doctor submission requires mandatory professional and workplace details and stays pending",async()=>{
   const db=new FakeDB();
-  await call(db,"/health-platform/auth/register","POST",{email:"doctor@example.com",password:"StrongPass123"});
+  await call(db,"/health-platform/auth/register","POST",{email:"doctor@example.com",password:"StrongPass123",terms_accepted:true});
   const login=await call(db,"/health-platform/auth/login","POST",{email:"doctor@example.com",password:"StrongPass123"});
   const token=(await login.json()).token;
   const invalid=await call(db,"/health-platform/doctor-submissions","POST",{full_name:"Dr Test",professional_category:"mbbs",qualification:"MBBS",specialty:"Medicine",contact_phone:"01700000000",designation:"Consultant",registration_number:"A-123",workplaces:["Hospital"],consent:true},token);
@@ -96,7 +96,7 @@ test("doctor submission requires mandatory professional and workplace details an
 test("medicine submission requires product fields and a valid minimum price",async()=>{
   const db=new FakeDB();
   await call(db,"/health-platform/auth/register","POST",{email:"user@example.com",password:"StrongPass123",terms_accepted:true});
-  const login=await call(db,"/health-platform/auth/login","POST",{email:"user@example.com",password:"StrongPass123"});
+  const login=await call(db,"/health-platform/auth/login","POST",{email:"user@example.com",password:"StrongPass123",terms_accepted:true});
   const token=(await login.json()).token;
   const invalid=await call(db,"/health-platform/medicine-submissions","POST",{generic_name:"Paracetamol",brand_name:"Test",manufacturer:"Maker",composition:"Paracetamol",strength:"500 mg",dosage_form:"Tablet",route:"Oral",pack_size:"10 tablets",price_min_amount:0,price_unit:"per pack",consent:true},token);
   assert.equal(invalid.status,400);
