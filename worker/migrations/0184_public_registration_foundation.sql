@@ -37,7 +37,6 @@ CREATE TABLE IF NOT EXISTS doctor_submissions (
  submitter_role TEXT NOT NULL CHECK(submitter_role IN ('doctor','representative')),
  professional_category TEXT NOT NULL CHECK(professional_category IN ('mbbs','bds','unani','ayurvedic','homeopathic')),
  registration_authority TEXT NOT NULL CHECK(registration_authority IN ('bmdc','bbuasm','bhmec')),
- CHECK((professional_category IN ('mbbs','bds') AND registration_authority='bmdc') OR (professional_category IN ('unani','ayurvedic') AND registration_authority='bbuasm') OR (professional_category='homeopathic' AND registration_authority='bhmec')),
  registration_number_normalized TEXT NOT NULL,
  designation TEXT NOT NULL CHECK(length(trim(designation))>0),
  workplaces_json TEXT NOT NULL CHECK(json_valid(workplaces_json) AND json_type(workplaces_json)='array' AND json_array_length(workplaces_json)>0),
@@ -47,6 +46,7 @@ CREATE TABLE IF NOT EXISTS doctor_submissions (
  status TEXT NOT NULL DEFAULT 'pending_review'
  CHECK(status IN ('pending_review','reviewing','needs_changes','approved','rejected')),
  CHECK(status <> 'approved' OR professional_verification_status='verified'),
+ CHECK((professional_category IN ('mbbs','bds') AND registration_authority='bmdc') OR (professional_category IN ('unani','ayurvedic') AND registration_authority='bbuasm') OR (professional_category='homeopathic' AND registration_authority='bhmec')),
  duplicate_candidate_ids_json TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(duplicate_candidate_ids_json)),
  reviewer_uid TEXT, review_note TEXT, reviewed_at TEXT,
  created_at TEXT NOT NULL DEFAULT(strftime('%Y-%m-%dT%H:%M:%fZ','now')),
