@@ -37,7 +37,8 @@ class FakeDB {
           const session=db.sessions.get(args[0]);if(!session||session.revoked_at)return null;
           const user=db.users.get(session.user_id);return user?{...session,email:user.email,account_status:user.account_status}:null;
         }
-        if(sql.includes("FROM doctor_submissions WHERE registration_authority"))return [...db.doctors.values()].find(x=>x.registration_authority===args[0]&&x.registration_number_normalized===args[1]&&x.status!=="rejected")||null;\n        if(sql.includes("SELECT id,professional_category,registration_authority FROM doctor_submissions")){const row=db.doctors.get(args[0]);return row?{id:row.id,professional_category:row.professional_category,registration_authority:row.registration_authority}:null;}
+        if(sql.includes("FROM doctor_submissions WHERE registration_authority"))return [...db.doctors.values()].find(x=>x.registration_authority===args[0]&&x.registration_number_normalized===args[1]&&x.status!=="rejected")||null;
+        if(sql.includes("SELECT id,professional_category,registration_authority FROM doctor_submissions")){const row=db.doctors.get(args[0]);return row?{id:row.id,professional_category:row.professional_category,registration_authority:row.registration_authority}:null;}
         return null;
       },
       async all(){
