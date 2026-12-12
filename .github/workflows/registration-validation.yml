@@ -1,6 +1,12 @@
 name: MediSondhan public registration validation
 
 on:
+  push:
+    branches: [feature/doctor-medicine-registration-foundation]
+    paths:
+      - "worker/src/**"
+      - "worker/migrations/0184_public_registration_foundation.sql"
+      - ".github/workflows/registration-validation.yml"
   pull_request:
     branches: [production/medisondhan]
     paths:
