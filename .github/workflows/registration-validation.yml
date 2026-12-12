@@ -57,9 +57,9 @@ jobs:
           }
           assert expected <= tables, f"Missing tables: {expected - tables}"
           columns = {r[1] for r in db.execute("PRAGMA table_info(public_users)")}
-          assert {"email_normalized", "password_hash", "email_verified_at"} <= columns
+          assert {"email_normalized", "password_hash", "terms_accepted_at", "email_verified_at"} <= columns
           db.execute(
-              "INSERT INTO public_users(id,email,email_normalized,password_hash) VALUES('u1','a@example.com','a@example.com','hash')"
+              "INSERT INTO public_users(id,email,email_normalized,password_hash,terms_accepted_at) VALUES('u1','a@example.com','a@example.com','hash','2026-12-13T00:00:00Z')"
           )
           db.execute(
               "INSERT INTO doctor_submissions(id,submitted_by_user_id,submitter_role,professional_category,registration_authority,registration_number_normalized,designation,workplaces_json,payload_json) VALUES('d1','u1','doctor','mbbs','bmdc','BM123','Consultant','[\"Hospital\"]','{}')"
