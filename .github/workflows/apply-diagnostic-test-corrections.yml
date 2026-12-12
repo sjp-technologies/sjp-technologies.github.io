@@ -38,8 +38,8 @@ jobs:
 
       - name: Verify and apply exactly 100 diagnostic updates to Production primary
         env:
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
-          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: \${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: \${{ vars.TURSO_DATABASE_URL }}
         run: |
           node --input-type=module <<'NODE'
           import { createClient } from "@libsql/client";
@@ -55,13 +55,13 @@ jobs:
           }
 
           const sql = await readFile("migrations/0183_correct_one_hundred_diagnostic_test_profiles.sql", "utf8");
-          const ids = [...sql.matchAll(/WHERE\\s+id\\s*=\\s*'([^']+)'/gi)].map(m => m[1]);
+          const ids = [...sql.matchAll(/WHERE\s+id\s*=\s*'([^']+)'/gi)].map(m => m[1]);
           if (ids.length !== 100 || new Set(ids).size !== 100) {
             throw new Error("Refusing: expected exactly 100 unique diagnostic test IDs");
           }
-          const executable = sql.replace(/^\\s*--.*$/gm, "").trim();
-          const updates = [...executable.matchAll(/\\bUPDATE\\s+diagnostic_tests\\s+SET\\b/gi)];
-          if (updates.length !== 100 || /\\b(?:INSERT|DELETE|DROP|ALTER|CREATE)\\b/i.test(executable)) {
+          const executable = sql.replace(/^\s*--.*$/gm, "").trim();
+          const updates = [...executable.matchAll(/\bUPDATE\s+diagnostic_tests\s+SET\b/gi)];
+          if (updates.length !== 100 || /\b(?:INSERT|DELETE|DROP|ALTER|CREATE)\b/i.test(executable)) {
             throw new Error("Refusing: migration is not exactly 100 UPDATE statements against diagnostic_tests");
           }
 
@@ -85,7 +85,7 @@ jobs:
             }
             console.log(JSON.stringify({ phase:"preflight_passed", databaseHost:parsed.hostname, targetTable:"diagnostic_tests", targetRecords:100, before }));
 
-            await db.executeMultiple("BEGIN IMMEDIATE;\\n" + executable + "\\nCOMMIT;");
+            await db.executeMultiple("BEGIN IMMEDIATE;\n" + executable + "\nCOMMIT;");
             const after = {
               diagnostic_tests: await count("diagnostic_tests"),
               doctors: await count("doctors"),
