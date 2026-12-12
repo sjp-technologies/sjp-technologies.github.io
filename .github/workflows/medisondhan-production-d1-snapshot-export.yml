@@ -111,3 +111,5 @@ jobs:
             worker/medisondhan-snapshot-metadata.json
           if-no-files-found: error
           retention-days: 14
+
+# Trigger a fresh read-only Production D1 snapshot for diagnostic-data migration safety.
