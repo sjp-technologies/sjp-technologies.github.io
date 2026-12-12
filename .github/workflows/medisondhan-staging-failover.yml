@@ -2,7 +2,7 @@ name: MediSondhan isolated staging failover and recovery
 
 on:
   push:
-    branches: [feature/medisondhan-hybrid-db-failover]
+    branches: [feature/doctor-medicine-registration-foundation]
     paths:
       - "worker/src/**"
       - "worker/scripts/import-sqlite-snapshot-to-turso.mjs"
@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/medisondhan-hybrid-db-failover
+          ref: feature/doctor-medicine-registration-foundation
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -137,103 +137,56 @@ jobs:
           test -n "$id" && test "$id" != "84035c0c-87bf-4f6f-802c-200d3b388c7f"
           echo "id=$id" >> "$GITHUB_OUTPUT"
           echo "Dedicated staging D1 database identified."
-      - name: Download immutable Production snapshot artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh run download 47575637861 --repo sjp-technologies/sjp-technologies.github.io \
-            --name medisondhan-production-d1-snapshot-47575637861 --dir /tmp/medisondhan-snapshot
-          snapshot=$(find /tmp/medisondhan-snapshot -type f \( -name '*.sqlite' -o -name '*.db' \) | head -n1)
-          test -n "$snapshot" || { echo "::error::Production snapshot SQLite file was not found"; exit 1; }
-          echo "$snapshot" > /tmp/medisondhan-snapshot-path
-          sudo apt-get update -qq && sudo apt-get install -y sqlite3 >/dev/null
-          sqlite3 "$snapshot" 'PRAGMA integrity_check;' | grep -qx ok
-          python3 - "$snapshot" <<'PY'
-          import sqlite3, sys
-          db=sqlite3.connect(sys.argv[1])
-          q=lambda s:'"'+s.replace('"','""')+'"' 
-          lit=lambda v: 'NULL' if v is None else ('X\''+v.hex()+'\'' if isinstance(v,(bytes,bytearray)) else (str(v) if isinstance(v,(int,float)) else "'"+str(v).replace("'","''")+"'"))
-          objects=db.execute("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND type IN ('table','index','view','trigger') AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type,name").fetchall()
-          tables=[(n,sql) for typ,n,sql in objects if typ=='table']
-          names={n for n,_ in tables}
-          deps={n:set() for n,_ in tables}
-          for n,_ in tables:
-            for row in db.execute('PRAGMA foreign_key_list('+q(n)+')'):
-              if row[2] in names and row[2]!=n: deps[n].add(row[2])
-          order=[]
-          while deps:
-            ready=sorted(n for n,parents in deps.items() if not parents)
-            if not ready: raise SystemExit('Foreign-key dependency cycle in source snapshot: '+repr(deps))
-            for n in ready:
-              order.append(n); deps.pop(n)
-            for parents in deps.values(): parents.difference_update(ready)
-          ddl={n:sql for n,sql in tables}
-          out=[]
-          for n in order: out.append(ddl[n].rstrip(';')+';')
-          for n in order:
-            info=db.execute('PRAGMA table_xinfo('+q(n)+')').fetchall()
-            cols=[r[1] for r in info if int(r[6] or 0)==0]
-            if not cols: continue
-            colsql=','.join(q(x) for x in cols)
-            cur=db.execute('SELECT '+colsql+' FROM '+q(n))
-            for row in cur:
-              out.append('INSERT INTO '+q(n)+' ('+colsql+') VALUES ('+','.join(lit(v) for v in row)+');')
-          for typ in ('index','view','trigger'):
-            out.extend(sql.rstrip(';')+';' for objtype,name,sql in objects if objtype==typ)
-          with open('/tmp/medisondhan-production-snapshot.sql','w',encoding='utf-8') as f: f.write(chr(10).join(out)+chr(10))
-          print('Generated ordered D1 seed:',len(tables),'tables,',sum(1 for x in out if x.startswith('INSERT INTO ')),'rows.')
-          db.close()
-          PY
-          test -s /tmp/medisondhan-production-snapshot.sql
-          echo "Read-only source snapshot integrity passed."
-      - name: Seed only empty staging D1 and Turso databases
+      - name: Apply registration schema to existing isolated staging D1 and Turso
+        id: migrations
         env:
           TURSO_DATABASE_URL: ${{ steps.turso.outputs.url }}
           TURSO_AUTH_TOKEN: ${{ steps.turso.outputs.token }}
           D1_ID: ${{ steps.d1.outputs.id }}
+        shell: bash
         run: |
           set -euo pipefail
           npm install --no-audit --no-fund
           sed "s/00000000-0000-0000-0000-000000000000/$D1_ID/" wrangler.staging.toml > wrangler.staging.generated.toml
+          # Never seed from Production. Only apply the two additive registration migrations.
           npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml --json \
-            --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'libsql_%'" > /tmp/staging-d1-count.json
-          table_count=$(jq -r '[.. | objects | .n? // empty] | first // empty' /tmp/staging-d1-count.json)
-          if [ "$table_count" = "0" ]; then
+            --command "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('doctors','medicine_brands')" > /tmp/staging-core-tables.json
+          jq -e '[.. | objects | .name? // empty] | index("doctors") != null and index("medicine_brands") != null' /tmp/staging-core-tables.json >/dev/null
+          npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml --json \
+            --command "SELECT name FROM sqlite_master WHERE type='table' AND name='public_users'" > /tmp/staging-reg-tables.json
+          if ! jq -e '[.. | objects | .name? // empty] | index("public_users") != null' /tmp/staging-reg-tables.json >/dev/null; then
             npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml \
-              --file /tmp/medisondhan-production-snapshot.sql
-          elif [ "$table_count" = "13" ] || [ "$table_count" = "14" ]; then
-            echo "Staging D1 already contains the expected snapshot schema; preserving it."
-          else
-            echo "::error::Staging D1 has unexpected table count ($table_count); refusing to overwrite it."
-            exit 1
+              --file migrations/0184_public_registration_foundation.sql
           fi
-          SOURCE_SQLITE_PATH="$(cat /tmp/medisondhan-snapshot-path)" \
-            TURSO_DATABASE_URL="$TURSO_DATABASE_URL" TURSO_AUTH_TOKEN="$TURSO_AUTH_TOKEN" \
-            node --input-type=module <<'NODE'
+          npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml --json \
+            --command "SELECT name FROM pragma_table_info('doctors') WHERE name='registration_authority'" > /tmp/staging-doctor-cols.json
+          if ! jq -e '[.. | objects | .name? // empty] | index("registration_authority") != null' /tmp/staging-doctor-cols.json >/dev/null; then
+            npx wrangler@4 d1 execute medisondhan-staging --remote --config wrangler.staging.generated.toml \
+              --file migrations/0185_doctor_medicine_publication.sql
+          fi
+          TURSO_DATABASE_URL="$TURSO_DATABASE_URL" TURSO_AUTH_TOKEN="$TURSO_AUTH_TOKEN" node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
           import { createClient } from "@libsql/client";
-          import { importSqliteSnapshot, tableChecksum } from "./scripts/import-sqlite-snapshot-to-turso.mjs";
-          const source=createClient({url:"file:"+process.env.SOURCE_SQLITE_PATH,intMode:"bigint"});
-          const target=createClient({url:process.env.TURSO_DATABASE_URL,authToken:process.env.TURSO_AUTH_TOKEN,intMode:"bigint"});
+          const db=createClient({url:process.env.TURSO_DATABASE_URL,authToken:process.env.TURSO_AUTH_TOKEN});
           try {
-            const sourceTables=(await source.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name")).rows.map(r=>String(r[0]));
-            const targetTables=(await target.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'libsql_%' ORDER BY name")).rows.map(r=>String(r[0]));
-            if(targetTables.length===0){
-              const report=await importSqliteSnapshot(source,target);
-              console.log("Staging Turso import verified:",report.tables,"tables,",report.totalRows,"rows.");
-            }else{
-              if(sourceTables.length!==targetTables.length || sourceTables.some((name,i)=>name!==targetTables[i])) throw new Error("Existing staging Turso schema differs from snapshot; refusing overwrite.");
-              for(const name of sourceTables){
-                const cols=(await source.execute("PRAGMA table_xinfo('"+name.replace(/'/g,"''")+"')")).rows.filter(r=>Number(r[6]||0)===0).map(r=>String(r[1]));
-                const quoted='"'+name.replace(/"/g,'""')+'"';
-                const src=Number((await source.execute("SELECT COUNT(*) FROM "+quoted)).rows[0][0]);
-                const dst=Number((await target.execute("SELECT COUNT(*) FROM "+quoted)).rows[0][0]);
-                if(src!==dst || await tableChecksum(source,name,cols)!==await tableChecksum(target,name,cols)) throw new Error("Existing staging Turso checksum mismatch for "+name);
-              }
-              console.log("Existing staging Turso snapshot verified; no overwrite performed.");
-            }
-          } finally { source.close(); target.close(); }
+            const host=new URL(process.env.TURSO_DATABASE_URL).hostname;
+            if(!host.startsWith("medisondhan-staging-")) throw new Error("Refusing to run migrations against a non-staging Turso host");
+            const tables=await db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('doctors','medicine_brands')");
+            const names=new Set(tables.rows.map(r=>String(r.name)));
+            if(!names.has("doctors")||!names.has("medicine_brands")) throw new Error("Staging Turso is missing core schema; refusing unsafe partial migration");
+            const hasUsers=await db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='public_users'");
+            if(!hasUsers.rows.length) await db.executeMultiple(await readFile("migrations/0184_public_registration_foundation.sql","utf8"));
+            const doctorCols=await db.execute("PRAGMA table_info(doctors)");
+            if(!doctorCols.rows.some(r=>String(r.name)==="registration_authority"))
+              await db.executeMultiple(await readFile("migrations/0185_doctor_medicine_publication.sql","utf8"));
+            const check=await db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='public_users'");
+            const cols=await db.execute("PRAGMA table_info(medicine_brands)");
+            if(!check.rows.length||!cols.rows.some(r=>String(r.name)==="price_min_amount")||!cols.rows.some(r=>String(r.name)==="price_max_amount"))
+              throw new Error("Registration schema verification failed on staging Turso");
+            console.log("PASS: additive 0184/0185 migrations verified on isolated staging Turso.");
+          } finally { db.close(); }
           NODE
+          echo "PASS: additive 0184/0185 migrations applied/verified on staging D1 and Turso. No Production snapshot copied."
       - name: Deploy isolated staging Worker and secrets
         env:
           D1_ID: ${{ steps.d1.outputs.id }}
