@@ -21,6 +21,7 @@ Official references:
 **Recommendation:** prepare a provider-neutral email adapter and use Brevo Free as first candidate only after the project has a domain it owns and can authenticate. Resend is the fallback. The existing `*.github.io` hostname is not a domain we control for DNS authentication. Do not sign up, buy a domain, add DNS records, or store provider secrets without explicit approval. No provider is connected yet.
 
 ## Authentication design
+
 - Passwordless email sign-in link; no SMS OTP and no password collection in the first release.
 - Store only SHA-256 hashes of one-time tokens and session tokens; never store or log raw tokens.
 - One-time token: 15-minute expiry, single use, purpose-bound, limited attempts.
@@ -29,18 +30,27 @@ Official references:
 - Provider API key exists only as a Worker secret; never in HTML, JavaScript bundles, or APK.
 - Provider failure must not mark an email verified or accept a submission.
 
-## Doctor submission
+## Doctor submission — approved scope
+
 - Separate private submission queue; never write public submissions directly into the live `doctors` table.
 - Submitter selects doctor themself or representative acting on the doctor's behalf.
 - Verified email account and all mandatory fields required; server repeats every validation.
 - Private payload storage and duplicate detection before review.
-- MBBS/BDS requires BMDC registration number and formal credential verification before approval/publication. A typed number alone is not proof.
-- DGHS facility licence is a workplace/facility attribute, not a substitute for BMDC.
-- Other professional categories (Unani/Ayurvedic/Homeopathic etc.) remain a scope decision; do not silently treat them as BMDC doctors.
+- Included categories: MBBS, BDS, Unani, Ayurvedic, and Homeopathic.
+- Applicable professional registration number is mandatory for every included category:
+  - MBBS/BDS: BM&DC registration.
+  - Unani/Ayurvedic: Bangladesh Board of Unani and Ayurvedic Systems of Medicine registration.
+  - Homeopathic: Bangladesh Homoeopathic Medical Education Council (BHMEC) registration under the 2023 Act.
+- A typed number or format match alone is never proof. System may validate format and check official sources where technically available; AI may flag inconsistencies only; an authorized Admin makes the final verification decision.
+- Designation and at least one workplace are mandatory.
+- Date of birth, personal address, profile photo, certificate images, additional identity documents, and experience remain optional in the first release.
+- DGHS facility licence is a workplace/facility attribute, not a substitute for an individual practitioner's professional registration.
 - Generate MediSondhan internal Doctor ID only when an approved record is created; keep it private.
-- No public profile or verified badge before reviewer approval and required credential checks.
+- No public profile or verified badge before formal credential verification and reviewer approval.
+- Verification and publication approval are separate decisions.
 
 ## Medicine submission
+
 - Separate private queue; never write directly into `medicines` or `medicine_brands`.
 - Collect generic, brand, manufacturer, composition, strength, dosage form, pack size, price range and DGDA registration details when available.
 - DGDA matching is an internal review aid, not an automatic publication blocker by itself.
@@ -50,18 +60,22 @@ Official references:
 - Preserve 13 clinical sections plus Price; use `price_min_amount` / `price_max_amount`.
 
 ## Review and audit
+
 - Dedicated doctor and medicine queues; do not repurpose the existing facility/doctor verification queue.
 - Statuses: pending_review, reviewing, needs_changes, approved, rejected.
+- Doctor professional verification states must distinguish not_checked, system_match_candidate, manual_review, verified, failed, and evidence_requested.
 - Every reviewer action records actor, timestamp, note, and before/after state in the audit trail.
 - Approval checks mandatory data, duplicate resolution, and professional/product verification.
 - Unreviewed records never enter public search.
 
 ## API outline (not implemented yet)
+
 Account: POST `/health-platform/auth/request-link`, POST `/health-platform/auth/consume-link`, POST `/health-platform/auth/logout`, GET `/health-platform/auth/session`.
 Contributions: POST `/health-platform/doctor-submissions`, GET `/health-platform/my-doctor-submissions`, POST `/health-platform/medicine-submissions`, GET `/health-platform/my-medicine-submissions`.
 Admin: GET/POST `/admin/doctor-submissions`; GET/POST `/admin/medicine-submissions`.
 
 ## Shared website and Android
+
 - Same Worker API and central database for both clients.
 - Website gets sign-in/registration pages and navigation links.
 - Android app gets explicit Doctor Registration and Medicine Registration entries and uses shared API/session logic.
@@ -69,8 +83,9 @@ Admin: GET/POST `/admin/doctor-submissions`; GET/POST `/admin/medicine-submissio
 - Server-side schema/API updates need no APK update; native navigation/UI changes may need a new APK.
 
 ## Implementation gates
-1. Confirm an owned sending domain and choose Brevo or Resend; connect no provider until approved.
-2. Confirm exact mandatory form fields and included professional categories.
+
+1. Owned sending domain and email provider required before production email delivery; development can use a non-delivering mock adapter.
+2. Mandatory doctor fields and included practitioner categories approved by user.
 3. Apply migration only to isolated Dev; test schema, validation, rate limits, duplicates and access control.
 4. Implement Worker auth/email adapter and submission endpoints.
 5. Build website forms and Admin queues.
@@ -78,4 +93,5 @@ Admin: GET/POST `/admin/doctor-submissions`; GET/POST `/admin/medicine-submissio
 7. Test staging end-to-end; only then plan production release.
 
 ## Safety boundary
-This branch contains only a proposed SQL foundation and this plan. No database migration was executed, no email provider account was created, no secrets were changed, no production files were modified, and no deployment was triggered.
+
+This branch contains the proposed SQL foundation and planning documents only. No database migration was executed, no email provider account was created, no secrets were changed, no production files were modified, and no deployment was triggered.
