@@ -99,7 +99,8 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     const user=await db.prepare("SELECT id,email,password_hash,account_status,email_verified_at FROM public_users WHERE email_normalized=?").bind(email).first();
     if(!user || user.account_status!=="active" || !await passwordMatches(password,user.password_hash))
       return response({ok:false,error:"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।"},401,request,corsHeaders);
-    if(env.PUBLIC_EMAIL_VERIFICATION_REQUIRED==="true" && !user.email_verified_at)return response({ok:false,error:"লগইনের আগে ইমেইল ভেরিফিকেশন সম্পন্ন করুন।"},403,request,corsHeaders);\n    const raw=b64url(crypto.getRandomValues(new Uint8Array(32))), tokenHash=await sha256(raw), expires=new Date(Date.now()+14*86400000).toISOString();
+    if(env.PUBLIC_EMAIL_VERIFICATION_REQUIRED==="true" && !user.email_verified_at)return response({ok:false,error:"লগইনের আগে ইমেইল ভেরিফিকেশন সম্পন্ন করুন।"},403,request,corsHeaders);
+    const raw=b64url(crypto.getRandomValues(new Uint8Array(32))), tokenHash=await sha256(raw), expires=new Date(Date.now()+14*86400000).toISOString();
     await db.prepare("INSERT INTO public_user_sessions(session_token_hash,user_id,expires_at,created_at,last_seen_at) VALUES(?,?,?,?,?)")
       .bind(tokenHash,user.id,expires,now,now).run();
     await db.prepare("UPDATE public_users SET last_login_at=? WHERE id=?").bind(now,user.id).run();
@@ -169,7 +170,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     if(path==="/admin/doctor-submissions" && method==="GET") {
       const status=cleanString(url.searchParams.get("status")||"pending_review",30);
       const rows=await db.prepare("SELECT * FROM doctor_submissions WHERE status=? ORDER BY created_at ASC LIMIT 100").bind(status).all();
-      return response({ok:true,results:(rows.results||[]).map(r=>({...r,payload:safeJson(r.payload_json),workplaces:safeJson(JSON.stringify({v:[]})).v||JSON.parse(r.workplaces_json||"[]")}))},200,request,corsHeaders);
+      return response({ok:true,results:(rows.results||[]).map(r=>({...r,payload:safeJson(r.payload_json),workplaces:JSON.parse(r.workplaces_json||"[]")}))},200,request,corsHeaders);
     }
     if(path==="/admin/medicine-submissions" && method==="GET") {
       const status=cleanString(url.searchParams.get("status")||"pending_review",30);
