@@ -32,9 +32,9 @@ class FakeDB {
         } else if(sql.includes("INSERT INTO medicine_brands(")){
           db.publishedBrands.set(args[0],{id:args[0],medicine_id:args[1],brand_name_en:args[3],verification_status:"verified",product_details_json:args[12],price_min_amount:args[13],price_max_amount:args[14],price_pack_size:args[15]});
         } else if(sql.includes("UPDATE doctor_submissions SET status=")){
-          const row=db.doctors.get(args[4]);if(row){row.status=args[0];row.review_note=args[1];}
+          const approved=sql.includes("status='approved'");const row=db.doctors.get(args[approved?3:4]);if(row){row.status=approved?"approved":args[0];row.review_note=approved?args[0]:args[1];}
         } else if(sql.includes("UPDATE medicine_submissions SET status=")){
-          const row=db.medicines.get(args[4]);if(row){row.status=args[0];row.review_note=args[1];}
+          const approved=sql.includes("status='approved'");const row=db.medicines.get(args[approved?3:4]);if(row){row.status=approved?"approved":args[0];row.review_note=approved?args[0]:args[1];}
         }
         return {success:true};
       },
