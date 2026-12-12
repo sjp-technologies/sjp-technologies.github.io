@@ -6,12 +6,14 @@ on:
     paths:
       - "worker/src/**"
       - "worker/migrations/0184_public_registration_foundation.sql"
+      - "worker/migrations/0185_doctor_medicine_publication.sql"
       - ".github/workflows/registration-validation.yml"
   pull_request:
     branches: [production/medisondhan]
     paths:
       - "worker/src/public-registration.js"
       - "worker/src/public-registration.test.js"
+      - "admin.html"
       - "worker/src/index.js"
       - "worker/migrations/0184_public_registration_foundation.sql"
       - ".github/workflows/registration-validation.yml"
@@ -47,8 +49,11 @@ jobs:
 
           db = sqlite3.connect(":memory:")
           db.execute("PRAGMA foreign_keys = ON")
-          sql = Path("migrations/0184_public_registration_foundation.sql").read_text(encoding="utf-8")
-          db.executescript(sql)
+          db.executescript(Path("migrations/0001_initial.sql").read_text(encoding="utf-8"))
+          db.executescript(Path("migrations/0003_medicine_alternative_brands.sql").read_text(encoding="utf-8"))
+          db.executescript(Path("migrations/0125_medicine_brand_18_field_profile.sql").read_text(encoding="utf-8"))
+          db.executescript(Path("migrations/0184_public_registration_foundation.sql").read_text(encoding="utf-8"))
+          db.executescript(Path("migrations/0185_doctor_medicine_publication.sql").read_text(encoding="utf-8"))
           tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
           expected = {
               "public_users", "public_email_login_tokens", "public_user_sessions",
@@ -56,6 +61,10 @@ jobs:
               "doctor_verification_checks", "medicine_submissions"
           }
           assert expected <= tables, f"Missing tables: {expected - tables}"
+          doctor_columns = {r[1] for r in db.execute("PRAGMA table_info(doctors)")}
+          assert {"registration_authority", "registration_number_normalized", "profile_source_submission_id"} <= doctor_columns
+          medicine_columns = {r[1] for r in db.execute("PRAGMA table_info(medicine_brands)")}
+          assert "product_details_json" in medicine_columns
           columns = {r[1] for r in db.execute("PRAGMA table_info(public_users)")}
           assert {"email_normalized", "password_hash", "terms_accepted_at", "email_verified_at"} <= columns
           db.execute(
