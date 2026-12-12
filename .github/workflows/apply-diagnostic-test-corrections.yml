@@ -1,0 +1,107 @@
+name: Apply 100 diagnostic test corrections only
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/migrations/0183_correct_one_hundred_diagnostic_test_profiles.sql"
+      - ".github/workflows/apply-diagnostic-test-corrections.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-diagnostic-100-only
+  cancel-in-progress: false
+
+jobs:
+  apply-diagnostic-only:
+    if: github.ref == 'refs/heads/production/medisondhan'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Turso client
+        run: npm install --no-save --no-audit --no-fund @libsql/client
+
+      - name: Verify and apply exactly 100 diagnostic updates to Production primary
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          import { readFile } from "node:fs/promises";
+
+          const expectedHost = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+          const url = process.env.TURSO_DATABASE_URL || "libsql://" + expectedHost;
+          const token = process.env.TURSO_AUTH_TOKEN;
+          if (!token) throw new Error("Missing TURSO_AUTH_TOKEN");
+          const parsed = new URL(url);
+          if (parsed.protocol !== "libsql:" || parsed.hostname !== expectedHost || parsed.port || parsed.username || parsed.password || parsed.pathname || parsed.search || parsed.hash) {
+            throw new Error("Refusing: database endpoint is not the pinned Production primary");
+          }
+
+          const sql = await readFile("migrations/0183_correct_one_hundred_diagnostic_test_profiles.sql", "utf8");
+          const ids = [...sql.matchAll(/WHERE\\s+id\\s*=\\s*'([^']+)'/gi)].map(m => m[1]);
+          if (ids.length !== 100 || new Set(ids).size !== 100) {
+            throw new Error("Refusing: expected exactly 100 unique diagnostic test IDs");
+          }
+          const executable = sql.replace(/^\\s*--.*$/gm, "").trim();
+          const updates = [...executable.matchAll(/\\bUPDATE\\s+diagnostic_tests\\s+SET\\b/gi)];
+          if (updates.length !== 100 || /\\b(?:INSERT|DELETE|DROP|ALTER|CREATE)\\b/i.test(executable)) {
+            throw new Error("Refusing: migration is not exactly 100 UPDATE statements against diagnostic_tests");
+          }
+
+          const db = createClient({ url, authToken: token });
+          const count = async table => Number((await db.execute("SELECT COUNT(*) AS n FROM " + table)).rows[0].n);
+          try {
+            const tables = new Set((await db.execute("SELECT name FROM sqlite_master WHERE type='table'")).rows.map(r => String(r.name)));
+            if (!tables.has("diagnostic_tests") || !tables.has("doctors") || !tables.has("medicine_brands") || !tables.has("medicines")) {
+              throw new Error("Required production tables are missing; no write performed");
+            }
+            const before = {
+              diagnostic_tests: await count("diagnostic_tests"),
+              doctors: await count("doctors"),
+              medicine_brands: await count("medicine_brands"),
+              medicines: await count("medicines")
+            };
+            const placeholders = ids.map(() => "?").join(",");
+            const found = await db.execute({ sql: "SELECT id FROM diagnostic_tests WHERE id IN (" + placeholders + ")", args: ids });
+            if (found.rows.length !== 100) {
+              throw new Error("Refusing: target set mismatch; expected 100 existing tests, found " + found.rows.length);
+            }
+            console.log(JSON.stringify({ phase:"preflight_passed", databaseHost:parsed.hostname, targetTable:"diagnostic_tests", targetRecords:100, before }));
+
+            await db.executeMultiple("BEGIN IMMEDIATE;\\n" + executable + "\\nCOMMIT;");
+            const after = {
+              diagnostic_tests: await count("diagnostic_tests"),
+              doctors: await count("doctors"),
+              medicine_brands: await count("medicine_brands"),
+              medicines: await count("medicines")
+            };
+            const verify = await db.execute({ sql: "SELECT id FROM diagnostic_tests WHERE id IN (" + placeholders + ")", args: ids });
+            if (verify.rows.length !== 100 ||
+                after.diagnostic_tests !== before.diagnostic_tests ||
+                after.doctors !== before.doctors ||
+                after.medicine_brands !== before.medicine_brands ||
+                after.medicines !== before.medicines) {
+              throw new Error("Post-apply integrity check failed; inspect Production before further action");
+            }
+            console.log(JSON.stringify({ phase:"success", updatedDiagnosticTestRecords:100, rowCountsUnchanged:true, protectedTables:["doctors","medicines","medicine_brands"], after }));
+          } finally {
+            await db.close();
+          }
+          NODE
