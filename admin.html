@@ -229,6 +229,19 @@ async function loadFeedbackQueue(){
      try{await fetch(API+"/admin/medisondhan-feedback-review",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+sessionStorage.getItem(key)},body:JSON.stringify({id:item.id,status:next,note:note.value})}).then(async r=>{const x=await r.json();if(!r.ok)throw Error(x.error||"Update failed");return x});await loadFeedbackQueue()}catch(e){status.textContent="আপডেট ব্যর্থ: "+e.message;btn.disabled=false}
     });actions.append(btn);
    }
+   if(type==="doctor"){
+    const verifyBox=document.createElement("div");verifyBox.style.cssText="border:1px solid #38506e;border-radius:12px;padding:12px;margin-top:12px";
+    const verifyTitle=document.createElement("strong");verifyTitle.textContent="সরকারি পেশাগত নিবন্ধন যাচাই";verifyBox.append(verifyTitle);
+    const method=document.createElement("select");for(const [v,t] of [["official_public_register","সরকারি Public Register"],["official_written_response","সরকারি লিখিত উত্তর"],["official_document_review","সরকারি নথি পর্যালোচনা"],["manual_contact","কর্তৃপক্ষের সঙ্গে সরাসরি যোগাযোগ"]]){const o=document.createElement("option");o.value=v;o.textContent=t;method.append(o)}
+    const result=document.createElement("select");for(const [v,t] of [["confirmed","পরিচয় ও নিবন্ধন নিশ্চিত"],["match_candidate","সম্ভাব্য মিল"],["no_match","মিল পাওয়া যায়নি"],["ambiguous","তথ্য অস্পষ্ট"],["unavailable","যাচাই-সুবিধা অনুপলব্ধ"],["failed","যাচাই ব্যর্থ"]]){const o=document.createElement("option");o.value=v;o.textContent=t;result.append(o)}
+    const decision=document.createElement("select");for(const [v,t] of [["manual_review","আরও ম্যানুয়াল যাচাই প্রয়োজন"],["verified","Verified — পরিচয় নিশ্চিত"],["failed","Failed — মিল নেই/ব্যর্থ"]]){const o=document.createElement("option");o.value=v;o.textContent=t;decision.append(o)}
+    const reference=document.createElement("input");reference.placeholder="সরকারি রেজিস্ট্রি URL / চিঠি / নথির রেফারেন্স";reference.maxLength=500;
+    const discrepancy=document.createElement("textarea");discrepancy.rows=2;discrepancy.maxLength=1000;discrepancy.placeholder="যাচাইয়ের নোট / অমিলের বিবরণ";
+    const verifyButton=document.createElement("button");verifyButton.type="button";verifyButton.textContent="যাচাইয়ের ফল ও প্রমাণ সংরক্ষণ";
+    const verifyStatus=document.createElement("span");verifyStatus.className="status";verifyStatus.setAttribute("role","status");
+    verifyButton.onclick=async()=>{if(!discrepancy.value.trim()){verifyStatus.textContent="যাচাইয়ের নোট লিখুন।";return}if(decision.value==="verified"&&result.value!=="confirmed"){verifyStatus.textContent="Verified করতে হলে ফলাফল 'নিশ্চিত' হতে হবে।";return}if(!confirm("এই পেশাগত যাচাইয়ের সিদ্ধান্ত ও প্রমাণ সংরক্ষণ করবেন?"))return;verifyButton.disabled=true;try{const d=await contributionRequest("/admin/doctor-submission-verification",{method:"POST",body:JSON.stringify({id:row.id,method:method.value,result:result.value,admin_decision:decision.value,source_reference:reference.value,discrepancy_note:discrepancy.value})});verifyStatus.textContent="সংরক্ষিত ✓ "+d.professional_verification_status+" · আবেদন এখনো প্রকাশিত নয়";}catch(e){verifyStatus.textContent="ব্যর্থ: "+e.message;verifyButton.disabled=false}};
+    verifyBox.append(method,result,decision,reference,discrepancy,verifyButton,verifyStatus);card.append(verifyBox);
+   }
    card.append(actions);root.append(card);
   }
   status.textContent="লোড সম্পন্ন · "+Number(d.total||0).toLocaleString("bn-BD")+"টি রিপোর্ট · Production database";
