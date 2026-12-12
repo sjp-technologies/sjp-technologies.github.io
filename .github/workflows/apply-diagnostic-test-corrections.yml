@@ -68,10 +68,6 @@ jobs:
           const db = createClient({ url, authToken: token });
           const count = async table => Number((await db.execute("SELECT COUNT(*) AS n FROM " + table)).rows[0].n);
           try {
-            const tables = new Set((await db.execute("SELECT name FROM sqlite_master WHERE type='table'")).rows.map(r => String(r.name)));
-            if (!tables.has("diagnostic_tests") || !tables.has("doctors") || !tables.has("medicine_brands") || !tables.has("medicines")) {
-              throw new Error("Required production tables are missing; no write performed");
-            }
             const before = {
               diagnostic_tests: await count("diagnostic_tests"),
               doctors: await count("doctors"),
