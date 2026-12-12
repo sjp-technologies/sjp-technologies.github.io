@@ -153,11 +153,8 @@ test("medicine detail includes only verified brand products", async () => {
     ]) assert.equal(brand[field],value,field+" should be hydrated from product_details_json");
     assert.match(brand.adult_dose_en,/CONVENTIONAL 500 mg TABLET/);
     assert.match(brand.child_dose_en,/SYRUP \/ ORAL SUSPENSION/);
-    assert.equal(data.record.verified_brands[0].clinical_guideline.id, "guideline-para-500");
-    assert.equal(data.record.verified_brands[0].clinical_guideline.adult_dose_en, "Shared adult dose");
-    assert.equal(data.record.verified_brands[0].clinical_guideline.clinical_sections_json.includes("identification_composition"), true);
-    assert.equal(data.record.verified_brands[0].clinical_guideline.pregnancy_guidelines_json.includes("trimester_1"), true);
-    assert.equal(data.record.verified_brands[0].clinical_guideline.evidence_quality, "moderate");
+    assert.equal("clinical_guideline" in brand, false, "internal guideline payload must not be serialized in public brand details");
+    assert.equal("clinical_guideline_id" in brand, false, "internal guideline ID must not be serialized");
   } finally { client.close(); }
 });
 
