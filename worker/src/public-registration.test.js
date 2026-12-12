@@ -150,7 +150,7 @@ test("doctor publication is blocked until confirmed professional verification an
  await call(db,"/health-platform/auth/register","POST",{email:"publishdoctor@example.com",password:"StrongPass123",terms_accepted:true});
  const login=await call(db,"/health-platform/auth/login","POST",{email:"publishdoctor@example.com",password:"StrongPass123"});
  const token=(await login.json()).token;
- const submitted=await call(db,"/health-platform/doctor-submissions","POST",{full_name:"Dr Publish",professional_category:"mbbs",qualification:"MBBS",specialty:"Medicine",contact_phone:"01700000000",institution:"Medical College",designation:"Consultant",registration_number:"BM-PUB-1",workplaces:["City Hospital"]},token);
+ const submitted=await call(db,"/health-platform/doctor-submissions","POST",{full_name:"Dr Publish",professional_category:"mbbs",qualification:"MBBS",specialty:"Medicine",contact_phone:"01700000000",institution:"Medical College",designation:"Consultant",registration_number:"BM-PUB-1",workplaces:["City Hospital"],consent:true},token);
  const id=(await submitted.json()).id, admin=async()=>true;
  const blocked=await call(db,"/admin/doctor-submission-approve","POST",{id,note:"Approved after complete review."},"",admin);
  assert.equal(blocked.status,409);
@@ -168,7 +168,7 @@ test("medicine publication requires a verified generic and stores brand price ra
  await call(db,"/health-platform/auth/register","POST",{email:"publishmedicine@example.com",password:"StrongPass123",terms_accepted:true});
  const login=await call(db,"/health-platform/auth/login","POST",{email:"publishmedicine@example.com",password:"StrongPass123"});
  const token=(await login.json()).token;
- const submitted=await call(db,"/health-platform/medicine-submissions","POST",{generic_name:"Paracetamol",brand_name:"Sample",manufacturer:"Maker Ltd",composition:"Paracetamol 500 mg",strength:"500 mg",dosage_form:"Tablet",route:"Oral",pack_size:"10 tablets",price_min_amount:20,price_max_amount:22,price_unit:"per pack"} ,token);
+ const submitted=await call(db,"/health-platform/medicine-submissions","POST",{generic_name:"Paracetamol",brand_name:"Sample",manufacturer:"Maker Ltd",composition:"Paracetamol 500 mg",strength:"500 mg",dosage_form:"Tablet",route:"Oral",pack_size:"10 tablets",price_min_amount:20,price_max_amount:22,price_unit:"per pack",consent:true},token);
  const id=(await submitted.json()).id, admin=async()=>true;
  const published=await call(db,"/admin/medicine-submission-approve","POST",{id,note:"Existing verified generic profile matched; brand details reviewed."},"",admin);
  assert.equal(published.status,200);
@@ -184,7 +184,7 @@ test("medicine publication blocks new generic without a verified clinical profil
  await call(db,"/health-platform/auth/register","POST",{email:"newgeneric@example.com",password:"StrongPass123",terms_accepted:true});
  const login=await call(db,"/health-platform/auth/login","POST",{email:"newgeneric@example.com",password:"StrongPass123"});
  const token=(await login.json()).token;
- const submitted=await call(db,"/health-platform/medicine-submissions","POST",{generic_name:"New Generic",brand_name:"Sample",manufacturer:"Maker Ltd",composition:"New Generic",strength:"10 mg",dosage_form:"Tablet",route:"Oral",pack_size:"10 tablets",price_min_amount:20,price_unit:"per pack"},token);
+ const submitted=await call(db,"/health-platform/medicine-submissions","POST",{generic_name:"New Generic",brand_name:"Sample",manufacturer:"Maker Ltd",composition:"New Generic",strength:"10 mg",dosage_form:"Tablet",route:"Oral",pack_size:"10 tablets",price_min_amount:20,price_unit:"per pack",consent:true},token);
  const id=(await submitted.json()).id, admin=async()=>true;
  const result=await call(db,"/admin/medicine-submission-approve","POST",{id,note:"Reviewed but generic clinical profile is not yet curated."},"",admin);
  assert.equal(result.status,409);
