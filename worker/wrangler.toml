@@ -25,3 +25,8 @@ new_sqlite_classes = ["MediSondhanWriteJournal"]
 
 [triggers]
 crons = ["*/5 * * * *"]
+
+[previews.vars]
+GA4_PROPERTY_ID = ""
+MEDISONDHAN_PRIMARY_DATABASE = ""
+TURSO_DATABASE_URL = ""
