@@ -45,12 +45,12 @@ CREATE TABLE IF NOT EXISTS doctor_submissions (
  CHECK(professional_verification_status IN ('not_checked','system_match_candidate','manual_review','evidence_requested','verified','failed')),
  status TEXT NOT NULL DEFAULT 'pending_review'
  CHECK(status IN ('pending_review','reviewing','needs_changes','approved','rejected')),
- CHECK(status <> 'approved' OR professional_verification_status='verified'),
- CHECK((professional_category IN ('mbbs','bds') AND registration_authority='bmdc') OR (professional_category IN ('unani','ayurvedic') AND registration_authority='bbuasm') OR (professional_category='homeopathic' AND registration_authority='bhmec')),
  duplicate_candidate_ids_json TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(duplicate_candidate_ids_json)),
  reviewer_uid TEXT, review_note TEXT, reviewed_at TEXT,
  created_at TEXT NOT NULL DEFAULT(strftime('%Y-%m-%dT%H:%M:%fZ','now')),
- updated_at TEXT NOT NULL DEFAULT(strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+ updated_at TEXT NOT NULL DEFAULT(strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+ CHECK(status <> 'approved' OR professional_verification_status='verified'),
+ CHECK((professional_category IN ('mbbs','bds') AND registration_authority='bmdc') OR (professional_category IN ('unani','ayurvedic') AND registration_authority='bbuasm') OR (professional_category='homeopathic' AND registration_authority='bhmec'))
 );
 CREATE INDEX IF NOT EXISTS idx_doctor_submissions_status_created ON doctor_submissions(status,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_doctor_submissions_submitter_created ON doctor_submissions(submitted_by_user_id,created_at DESC);
