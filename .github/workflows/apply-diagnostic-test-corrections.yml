@@ -66,7 +66,11 @@ jobs:
           }
 
           const db = createClient({ url, authToken: token });
-          const count = async table => Number((await db.execute("SELECT COUNT(*) AS n FROM " + table)).rows[0].n);
+          const count = async table => {
+              console.log("Checking row count:", table);
+              const result = await db.execute({ sql: 'SELECT COUNT(*) AS n FROM "' + table.replace(/"/g, '""') + '"', args: [] });
+              return Number(result.rows[0].n);
+            };
           try {
             const before = {
               diagnostic_tests: await count("diagnostic_tests"),
