@@ -188,6 +188,8 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
         return response({ok:false,error:"Invalid verification details"},400,request,corsHeaders);
       if(decision==="verified"&&result!=="confirmed")
         return response({ok:false,error:"Verified সিদ্ধান্তের জন্য নিশ্চিত professional identity match আবশ্যক।"},400,request,corsHeaders);
+      if(decision==="verified"&&(!sourceReference||!discrepancy))
+        return response({ok:false,error:"Verified সিদ্ধান্তের জন্য প্রমাণের রেফারেন্স ও যাচাই নোট আবশ্যক।"},400,request,corsHeaders);
       if(decision==="failed"&&!["no_match","failed"].includes(result))
         return response({ok:false,error:"Failed সিদ্ধান্তের জন্য no_match বা failed ফলাফল আবশ্যক।"},400,request,corsHeaders);
       const submission=await db.prepare("SELECT id,professional_category,registration_authority FROM doctor_submissions WHERE id=?").bind(id).first();
