@@ -79,7 +79,7 @@ preparation_en='Usually no special preparation is required. Report diabetes, blo
 sample_type_bn='তাজা spot urine, পরিষ্কার পাত্রে সংগৃহীত',
 clinical_purpose_bn='ডায়াবেটিসে ketoacidosis-এর সম্ভাবনা মূল্যায়নে সহায়ক, এবং দীর্ঘ উপবাস, বমি বা carbohydrate ঘাটতিতে ketone উৎপাদন শনাক্তে ব্যবহৃত হয়।',
 result_context_bn='Urine ketone রক্তের ketone-এর তুলনায় বিলম্বে পরিবর্তিত হতে পারে এবং dehydration-এ ঘনত্ব প্রভাবিত হয়। Diabetic ketoacidosis সন্দেহে blood beta-hydroxybutyrate ও acid-base পরীক্ষা অধিক গুরুত্বপূর্ণ; urine result একা যথেষ্ট নয়।'
-WHERE id='test-batch2-urineketones';
+WHERE id='test-batch2-urineketone';
 
 UPDATE diagnostic_tests SET
 description_bn='Urine bilirubin পরীক্ষা প্রস্রাবে conjugated bilirubin আছে কি না শনাক্ত করে। স্বাভাবিক অবস্থায় bilirubin প্রস্রাবে থাকে না; লিভার বা পিত্তনালির সমস্যায় এটি দেখা যেতে পারে।',
@@ -89,7 +89,7 @@ preparation_en='Fasting is usually unnecessary. Provide a fresh clean-catch mids
 sample_type_bn='তাজা পরিষ্কার মধ্যধারার spot urine',
 clinical_purpose_bn='জন্ডিস, লিভারের রোগ বা পিত্তনালির বাধার প্রাথমিক মূল্যায়নে urinalysis-এর অংশ হিসেবে ব্যবহৃত হয়।',
 result_context_bn='Positive urine bilirubin conjugated hyperbilirubinemia-এর ইঙ্গিত দিতে পারে, তবে serum bilirubin, liver enzymes ও clinical assessment প্রয়োজন। কিছু ওষুধ ও নমুনা-সংক্রান্ত কারণে ফল প্রভাবিত হতে পারে।'
-WHERE id='test-batch2-urinebilirubin';
+WHERE id='test-batch2-urinebili';
 
 UPDATE diagnostic_tests SET
 description_bn='Urine urobilinogen পরীক্ষা প্রস্রাবে urobilinogen-এর পরিমাণ বা উপস্থিতি মূল্যায়ন করে। অন্ত্রে bilirubin থেকে urobilinogen তৈরি হয়; এর কিছু অংশ রক্তে শোষিত হয়ে প্রস্রাবে বের হয়।',
@@ -109,5 +109,5 @@ preparation_en='A freshly voided clean-catch specimen is commonly preferred over
 sample_type_bn='সদ্য সংগৃহীত প্রস্রাব; পরীক্ষাগারের নির্দেশ অনুযায়ী এক বা একাধিক নমুনা',
 clinical_purpose_bn='বিশেষত urothelial carcinoma সন্দেহে, পরিচিত bladder cancer-এর পর্যবেক্ষণে এবং দৃশ্যমান বা অদৃশ্য hematuria-এর মূল্যায়নে অন্যান্য পরীক্ষার সঙ্গে ব্যবহৃত হয়।',
 result_context_bn='Negative cytology ক্যানসার সম্পূর্ণ বাদ দেয় না, বিশেষত low-grade tumor-এ কোষ শনাক্ত নাও হতে পারে। ফল cystoscopy, imaging ও clinical findings-এর সঙ্গে ব্যাখ্যা করতে হয়।'
-WHERE id='test-batch2-urinecytology';
+WHERE id='test-batch2-cytologyurine';
 COMMIT;
