@@ -84,6 +84,15 @@ async function verificationAccessEnabled(db) {
   return row?.setting_value!=="false";
 }
 let ga4TokenCache = { token: "", expiresAt: 0 };
+let feedbackSchemaReady = false;
+async function ensureFeedbackSchema(db) {
+  if (feedbackSchemaReady) return;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_feedback (id TEXT PRIMARY KEY, category TEXT NOT NULL, entity_type TEXT, entity_id TEXT, entity_name TEXT, page_url TEXT, message TEXT NOT NULL, display_name TEXT, contact_email TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, reviewed_at TEXT, review_note TEXT)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_medisondhan_feedback_status_created ON medisondhan_feedback(status, created_at DESC)")
+  ]);
+  feedbackSchemaReady = true;
+}
 function pemBytes(pem) {
   const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   return Uint8Array.from(atob(clean), ch => ch.charCodeAt(0));
@@ -278,6 +287,42 @@ export default {
     const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,headers});
   }
+
+  if(url.pathname==="/health-platform/feedback"&&request.method==="POST"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL || !env.VISITOR_STORE)return json({error:"Feedback service is temporarily unavailable"},503,request);
+    let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+    if(String(body.website||"").trim())return json({ok:true,message:"ধন্যবাদ। আপনার মতামত গ্রহণ করা হয়েছে।"},200,request);
+    const categories=["experience","suggestion","correction","technical_issue"];
+    const category=String(body.category||"");
+    const message=String(body.message||"").trim();
+    const displayName=String(body.displayName||"").trim().slice(0,80);
+    const email=String(body.email||"").trim().slice(0,254);
+    const entityType=String(body.entityType||"").trim();
+    const entityId=String(body.entityId||"").trim().slice(0,120);
+    const entityName=String(body.entityName||"").trim().slice(0,160);
+    const pageUrl=String(body.pageUrl||"").trim().slice(0,500);
+    if(!categories.includes(category))return json({error:"মতামতের ধরন নির্বাচন করুন"},400,request);
+    if(message.length<10||message.length>3000)return json({error:"বিস্তারিত ১০ থেকে ৩০০০ অক্ষরের মধ্যে লিখুন"},400,request);
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"সঠিক ইমেইল ঠিকানা লিখুন"},400,request);
+    if(entityType&&!["doctor","facility","diagnostic_test","medicine"].includes(entityType))return json({error:"সংশ্লিষ্ট তথ্যের ধরন সঠিক নয়"},400,request);
+    if(pageUrl&&!pageUrl.startsWith("https://medisondhan.github.io/"))return json({error:"পৃষ্ঠার লিংক MediSondhan-এর হতে হবে"},400,request);
+    try{
+      const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+      const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode("medisondhan-feedback:"+ip)));
+      const clientKey=[...digest].map(b=>b.toString(16).padStart(2,"0")).join("");
+      const limiterId=env.VISITOR_STORE.idFromName("medisondhan-visitor-store");
+      const limited=await env.VISITOR_STORE.get(limiterId).fetch(new Request(new URL("/feedback-rate-limit",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey})}));
+      if(limited.status===429)return json({error:"অল্প সময়ে একাধিক মতামত পাঠানো হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"},429,request);
+      if(!limited.ok)return json({error:"মতামত পাঠানো যাচ্ছে না। পরে আবার চেষ্টা করুন।"},503,request);
+      await ensureFeedbackSchema(db);
+      const id=crypto.randomUUID(),createdAt=new Date().toISOString();
+      await db.prepare("INSERT INTO medisondhan_feedback(id,category,entity_type,entity_id,entity_name,page_url,message,display_name,contact_email,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,'pending',?)")
+        .bind(id,category,entityType||null,entityId||null,entityName||null,pageUrl||null,message,displayName||null,email||null,createdAt).run();
+      return json({ok:true,id,message:"ধন্যবাদ। আপনার মতামত MediSondhan টিমের কাছে পাঠানো হয়েছে। পর্যালোচনার পর প্রয়োজনীয় ব্যবস্থা নেওয়া হবে।"},201,request);
+    }catch(error){console.error("MediSondhan feedback submission failed",String(error?.message||error).slice(0,300));return json({error:"মতামত সংরক্ষণ করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।"},502,request)}
+  }
+
   if(url.pathname==="/health-platform/heartbeat"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
     const id=env.VISITOR_STORE.idFromName("medisondhan-visitor-store");
@@ -721,6 +766,44 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       return json({ok:true,id,entityType:table,verification_status:decision,sourceCount:refs.length,reviewedAt:now},200,request);
     }catch(e){return json({error:"Record review failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
+
+  if(url.pathname==="/admin/medisondhan-feedback"&&request.method==="GET"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!db||!env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database unavailable"},503,request);
+    try{
+      await ensureFeedbackSchema(db);
+      const status=String(url.searchParams.get("status")||"pending");
+      if(!["pending","reviewing","resolved","rejected","all"].includes(status))return json({error:"Invalid feedback status"},400,request);
+      const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit")||50)));
+      const offset=Math.max(0,Number(url.searchParams.get("offset")||0));
+      const where=status==="all"?"":" WHERE status=?";
+      const args=status==="all"?[]:[status];
+      const [rows,count]=await Promise.all([
+        db.prepare("SELECT id,category,entity_type,entity_id,entity_name,page_url,message,display_name,contact_email,status,created_at,reviewed_at,review_note FROM medisondhan_feedback"+where+" ORDER BY created_at DESC LIMIT ? OFFSET ?").bind(...args,limit,offset).all(),
+        db.prepare("SELECT COUNT(*) AS total FROM medisondhan_feedback"+where).bind(...args).first()
+      ]);
+      return json({ok:true,status,total:Number(count?.total||0),results:rows.results||[]},200,request);
+    }catch(error){return json({error:"Feedback queue load failed",detail:String(error?.message||error).slice(0,300)},502,request)}
+  }
+  if(url.pathname==="/admin/medisondhan-feedback-review"&&request.method==="POST"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    if(!db||!env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database unavailable"},503,request);
+    let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+    const id=String(body.id||"").trim(),status=String(body.status||""),note=String(body.note||"").trim().slice(0,500);
+    if(!id||id.length>80||!["reviewing","resolved","rejected"].includes(status))return json({error:"Invalid feedback review decision"},400,request);
+    try{
+      await ensureFeedbackSchema(db);
+      const before=await db.prepare("SELECT status,review_note FROM medisondhan_feedback WHERE id=?").bind(id).first();
+      if(!before)return json({error:"Feedback not found"},404,request);
+      const now=new Date().toISOString();
+      await db.batch([
+        db.prepare("UPDATE medisondhan_feedback SET status=?,reviewed_at=?,review_note=? WHERE id=?").bind(status,now,note||null,id),
+        db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","MEDISONDHAN_FEEDBACK_REVIEWED","medisondhan_feedback",id,JSON.stringify(before),JSON.stringify({status,review_note:note||null,reviewed_at:now}))
+      ]);
+      return json({ok:true,id,status,reviewedAt:now},200,request);
+    }catch(error){return json({error:"Feedback review update failed",detail:String(error?.message||error).slice(0,300)},502,request)}
+  }
+
   if(url.pathname==="/admin/login"&&request.method==="POST"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403);
     const clientIp=request.headers.get("CF-Connecting-IP")||"unknown";
@@ -905,6 +988,7 @@ export class VisitorStore {
       )
     `);
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS admin_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, config_key TEXT NOT NULL, changed_at INTEGER NOT NULL, summary TEXT NOT NULL, actor TEXT NOT NULL DEFAULT 'owner', before_value TEXT, after_value TEXT)");
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS feedback_rate_limits (client_key TEXT PRIMARY KEY, window_started_at INTEGER NOT NULL, submissions INTEGER NOT NULL DEFAULT 0)");
     for (const migration of ["ALTER TABLE admin_audit ADD COLUMN actor TEXT NOT NULL DEFAULT 'owner'", "ALTER TABLE admin_audit ADD COLUMN before_value TEXT", "ALTER TABLE admin_audit ADD COLUMN after_value TEXT"]) { try { this.ctx.storage.sql.exec(migration); } catch {} }
     this.ctx.storage.sql.exec(`
       CREATE TABLE IF NOT EXISTS visitors (
@@ -964,6 +1048,20 @@ export class VisitorStore {
       this.ctx.storage.sql.exec("INSERT INTO admin_login_attempts(client_key,failures,window_started_at,blocked_until) VALUES(?,?,?,?) ON CONFLICT(client_key) DO UPDATE SET failures=excluded.failures,window_started_at=excluded.window_started_at,blocked_until=excluded.blocked_until",clientKey,failures,started,blocked);
       return json({ok:true,allowed:blocked===0,failures,retryAfterSeconds:blocked?900:0},blocked?429:200);
     }
+
+    if(url.pathname==="/feedback-rate-limit"&&request.method==="POST"){
+      let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400)}
+      const clientKey=String(body.clientKey||"");
+      if(!/^[a-f0-9]{64}$/.test(clientKey))return json({error:"Invalid feedback rate-limit key"},400);
+      this.ctx.storage.sql.exec("DELETE FROM feedback_rate_limits WHERE window_started_at<?",now-86400000);
+      const row=this.ctx.storage.sql.exec("SELECT window_started_at,submissions FROM feedback_rate_limits WHERE client_key=?",clientKey).toArray()[0];
+      if(row&&now-Number(row.window_started_at)<3600000&&Number(row.submissions)>=5)return json({ok:false,error:"Rate limit exceeded"},429);
+      const started=row&&now-Number(row.window_started_at)<3600000?Number(row.window_started_at):now;
+      const count=row&&started===Number(row.window_started_at)?Number(row.submissions)+1:1;
+      this.ctx.storage.sql.exec("INSERT INTO feedback_rate_limits(client_key,window_started_at,submissions) VALUES(?,?,?) ON CONFLICT(client_key) DO UPDATE SET window_started_at=excluded.window_started_at,submissions=excluded.submissions",clientKey,started,count);
+      return json({ok:true,submissions:count});
+    }
+
     if (url.pathname === "/download-click" && request.method === "POST") {
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400)}
       const appId=String(body.appId||"").trim().toLowerCase();
