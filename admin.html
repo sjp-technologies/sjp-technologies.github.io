@@ -292,7 +292,7 @@ async function loadContributionQueue(){
    const payload=row.payload||{};const title=document.createElement("h3");title.textContent=type==="doctor"?(payload.full_name||"নাম নেই"):(payload.brand_name||"Brand name missing")+" · "+(payload.generic_name||"");
    card.append(title);
    const lines=type==="doctor"?[
-    ["শ্রেণি",payload.professional_category],["যোগ্যতা",payload.qualification],["বিশেষজ্ঞতা",payload.specialty],["প্রতিষ্ঠান",payload.institution],["পদবি",row.designation],["রেজিস্ট্রেশন কর্তৃপক্ষ",row.registration_authority],["রেজিস্ট্রেশন নম্বর",row.registration_number_normalized],["ফোন",payload.contact_phone],["কর্মস্থল",(row.workplaces||[]).join(" · ")],["জমাদানকারী",row.submitter_role]
+    ["শ্রেণি",payload.professional_category],["যোগ্যতা",payload.qualification],["বিশেষজ্ঞতা",payload.specialty],["প্রতিষ্ঠান",payload.institution],["পদবি",row.designation],["রেজিস্ট্রেশন কর্তৃপক্ষ",row.registration_authority],["রেজিস্ট্রেশন নম্বর",row.registration_number_normalized],["নিবন্ধন যাচাই অবস্থা",row.professional_verification_status],["ফোন",payload.contact_phone],["কর্মস্থল",(row.workplaces||[]).join(" · ")],["জমাদানকারী",row.submitter_role]
    ]:[
     ["Generic",payload.generic_name],["Brand",payload.brand_name],["Manufacturer",payload.manufacturer],["Composition",payload.composition],["Strength",payload.strength],["Dosage Form",payload.dosage_form],["Route",payload.route],["Pack Size",payload.pack_size],["Price Min",payload.price_min_amount],["Price Max",payload.price_max_amount],["Price Unit",payload.price_unit],["DGDA Registration",payload.dgda_registration_number]
    ];
