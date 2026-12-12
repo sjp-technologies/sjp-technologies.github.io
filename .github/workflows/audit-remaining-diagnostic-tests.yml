@@ -1,0 +1,75 @@
+name: Read-only audit of remaining 66 diagnostic tests
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/audit-remaining-diagnostic-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-diagnostic-readonly-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Turso client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+      - name: Read-only audit of remaining diagnostic records
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          import { readFile } from "node:fs/promises";
+          const host = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+          const token = process.env.TURSO_AUTH_TOKEN;
+          if (!token) throw new Error("Missing Turso auth token");
+          const sql = await readFile("migrations/0183_correct_one_hundred_diagnostic_test_profiles.sql", "utf8");
+          const ids = [...sql.matchAll(/WHERE id='([^']+)'/g)].map(x => x[1]);
+          if (ids.length !== 100 || new Set(ids).size !== 100) throw new Error("Expected exactly 100 corrected IDs");
+          const db = createClient({url:"libsql://"+host,authToken:token,intMode:"number"});
+          try {
+            const total = await db.execute("SELECT COUNT(*) AS n FROM diagnostic_tests");
+            const placeholders = ids.map(()=>"?").join(",");
+            const result = await db.execute({
+              sql:"SELECT id,name_bn,name_en,description_bn,description_en,preparation_bn,preparation_en,sample_type_bn,clinical_purpose_bn,result_context_bn,verification_status,source_refs_json FROM diagnostic_tests WHERE id NOT IN ("+placeholders+") ORDER BY id",
+              args:ids
+            });
+            const rows=result.rows;
+            const indexedResult = await db.execute({
+              sql:"SELECT entity_id FROM search_index WHERE entity_type='diagnostic_test' AND entity_id IN ("+rows.map(()=>"?").join(",")+")",
+              args:rows.map(r=>r.id)
+            });
+            const indexed=new Set(indexedResult.rows.map(r=>r.entity_id));
+            const missing=field=>rows.filter(r=>!String(r[field]??"").trim()).map(r=>r.id);
+            const genericDescription=rows.filter(r=>/measures the level or count associated with|evaluates the relevant biological marker/i.test(String(r.description_en||""))||/মাত্রা\/সংখ্যা পরিমাপ করা হয়/.test(String(r.description_bn||""))).map(r=>r.id);
+            const genericPreparation=rows.filter(r=>/check with the laboratory or clinician whether preparation is needed/i.test(String(r.preparation_en||""))||/প্রস্তুতি প্রয়োজন কি না ল্যাব\/চিকিৎসকের কাছে নিশ্চিত করুন/.test(String(r.preparation_bn||""))).map(r=>r.id);
+            const weakPurpose=rows.filter(r=>/সংশ্লিষ্ট জৈবিক সূচক|অঙ্গের কার্যক্রম, সংক্রমণ, রোগপ্রতিরোধ বা বিপাকীয় অবস্থার মূল্যায়নে ব্যবহৃত হয়/.test(String(r.clinical_purpose_bn||""))).map(r=>r.id);
+            const report={
+              readOnly:true,databaseHost:host,totalDiagnosticTests:Number(total.rows[0].n),
+              correctedBatchExcluded:ids.length,remainingRowsFound:rows.length,
+              searchIndexPresent:indexed.size,missingSearchIndex:rows.filter(r=>!indexed.has(r.id)).map(r=>r.id),
+              blankFields:{description_bn:missing("description_bn"),description_en:missing("description_en"),preparation_bn:missing("preparation_bn"),preparation_en:missing("preparation_en"),sample_type_bn:missing("sample_type_bn"),clinical_purpose_bn:missing("clinical_purpose_bn"),result_context_bn:missing("result_context_bn")},
+              genericDescription,genericPreparation,weakClinicalPurpose,
+              records:rows.map(r=>({id:r.id,name_en:r.name_en,description_en:r.description_en,preparation_en:r.preparation_en,sample_type_bn:r.sample_type_bn,clinical_purpose_bn:r.clinical_purpose_bn,result_context_bn:r.result_context_bn,verification_status:r.verification_status,hasInternalRefs:!!r.source_refs_json}))
+            };
+            console.log("READ_ONLY_DIAGNOSTIC_AUDIT_JSON_BEGIN");
+            console.log(JSON.stringify(report));
+            console.log("READ_ONLY_DIAGNOSTIC_AUDIT_JSON_END");
+          } finally { await db.close(); }
+          NODE
