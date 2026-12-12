@@ -119,7 +119,8 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
   }
 
   if(path==="/health-platform/doctor-submissions" && method==="POST") {
-    const session=await getSession(request,db);if(!session)return response({ok:false,error:"প্রথমে লগইন করুন।"},401,request,corsHeaders);\n    if(env.PUBLIC_EMAIL_VERIFICATION_REQUIRED==="true"&&!session.emailVerified)return response({ok:false,error:"তথ্য জমা দেওয়ার আগে ইমেইল ভেরিফিকেশন সম্পন্ন করুন।"},403,request,corsHeaders);
+    const session=await getSession(request,db);if(!session)return response({ok:false,error:"প্রথমে লগইন করুন।"},401,request,corsHeaders);
+    if(env.PUBLIC_EMAIL_VERIFICATION_REQUIRED==="true"&&!session.emailVerified)return response({ok:false,error:"তথ্য জমা দেওয়ার আগে ইমেইল ভেরিফিকেশন সম্পন্ন করুন।"},403,request,corsHeaders);
     let body;try{body=await request.json()}catch{return response({ok:false,error:"Invalid request"},400,request,corsHeaders);}
     const category=cleanString(body.professional_category,20).toLowerCase();
     const authority=({mbbs:"bmdc",bds:"bmdc",unani:"bbuasm",ayurvedic:"bbuasm",homeopathic:"bhmec"})[category];
@@ -142,6 +143,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
 
   if(path==="/health-platform/medicine-submissions" && method==="POST") {
     const session=await getSession(request,db);if(!session)return response({ok:false,error:"প্রথমে লগইন করুন।"},401,request,corsHeaders);
+    if(env.PUBLIC_EMAIL_VERIFICATION_REQUIRED==="true"&&!session.emailVerified)return response({ok:false,error:"তথ্য জমা দেওয়ার আগে ইমেইল ভেরিফিকেশন সম্পন্ন করুন।"},403,request,corsHeaders);
     let body;try{body=await request.json()}catch{return response({ok:false,error:"Invalid request"},400,request,corsHeaders);}
     const fields={generic_name:cleanString(body.generic_name,160),brand_name:cleanString(body.brand_name,160),manufacturer:cleanString(body.manufacturer,180),composition:cleanString(body.composition,500),strength:cleanString(body.strength,120),dosage_form:cleanString(body.dosage_form,100),route:cleanString(body.route,100),pack_size:cleanString(body.pack_size,120),price_unit:cleanString(body.price_unit,80),dgda_registration_number:cleanString(body.dgda_registration_number,100)};
     const min=Number(body.price_min_amount), max=body.price_max_amount===""||body.price_max_amount==null?null:Number(body.price_max_amount);
