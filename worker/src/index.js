@@ -503,6 +503,21 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       return json({error:"Detail service temporarily unavailable"},502,request);
     }
   }
+  // Public, paginated catalogue for the diagnostic-test directory.
+  // Reads only verified records and exposes an explicit public-field allowlist.
+  if(url.pathname==="/health-platform/diagnostic-tests"&&request.method==="GET"){
+    if(!db)return json({ok:false,error:"D1 binding missing"},503,request);
+    const limit=Math.min(200,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"100",10)||100));
+    const offset=Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0);
+    try{
+      const count=await db.prepare("SELECT COUNT(*) AS total FROM diagnostic_tests WHERE verification_status='verified'").first();
+      const rows=await db.prepare("SELECT id,name_bn,name_en,category_id,description_bn,description_en,preparation_bn,preparation_en,price_amount,price_min_amount,price_max_amount,currency,sample_type_bn,clinical_purpose_bn,result_context_bn,reference_range_bn,report_time_bn,last_verified_at FROM diagnostic_tests WHERE verification_status='verified' ORDER BY COALESCE(name_en,name_bn),id LIMIT ? OFFSET ?").bind(limit,offset).all();
+      return json({ok:true,total:Number(count?.total||0),limit,offset,count:(rows.results||[]).length,results:rows.results||[]},200,request);
+    }catch(error){
+      console.error("Diagnostic-test directory SQL failed",String(error?.message||error).slice(0,250));
+      return json({ok:false,error:"Diagnostic-test directory temporarily unavailable"},502,request);
+    }
+  }
   // Public category search, including the verified emergency_service catalogue.
   // Deployment checkpoint: keep this route available on the production Worker.
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
