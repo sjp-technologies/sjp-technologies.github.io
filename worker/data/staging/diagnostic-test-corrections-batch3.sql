@@ -100,7 +100,7 @@ preparation_en='Separate fasting is usually unnecessary. Report breathing proble
 sample_type_bn='শিরার রক্ত থেকে সংগৃহীত সিরাম বা heparin প্লাজমা',
 clinical_purpose_bn='Metabolic acidosis বা alkalosis এবং কিডনি, ফুসফুস বা বিপাকীয় সমস্যার কারণে acid-base ভারসাম্যের পরিবর্তন মূল্যায়নে ব্যবহৃত হয়।',
 result_context_bn='Bicarbonate কম বা বেশি হওয়ার কারণ একাধিক হতে পারে। sodium, chloride, anion gap, kidney function এবং প্রয়োজনে blood gas-এর সঙ্গে ফল ব্যাখ্যা করা হয়।'
-WHERE id='test-batch2-bicarbonate';
+WHERE id='test-batch2-co2';
 
 UPDATE diagnostic_tests SET
 description_bn='সিরাম ওসমোলালিটি পরীক্ষা রক্তের তরল অংশে দ্রবীভূত কণার মোট ঘনত্ব মাপে। এটি শরীরের পানি ও দ্রব পদার্থের ভারসাম্য সম্পর্কে ধারণা দেয়।',
