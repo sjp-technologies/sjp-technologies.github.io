@@ -9,7 +9,7 @@ preparation_en='Fasting is usually unnecessary. Report allergy symptoms, asthma,
 sample_type_bn='শিরার রক্ত থেকে সংগৃহীত serum',
 clinical_purpose_bn='নির্বাচিত ক্ষেত্রে allergic disease বা parasitic infection-এর মূল্যায়নে সহায়ক হিসেবে ব্যবহৃত হয়; নির্দিষ্ট allergy শনাক্তে allergen-specific IgE বা skin testing প্রয়োজন হতে পারে।',
 result_context_bn='Total IgE allergy ছাড়াও parasitic infection, কিছু immune disorder এবং অন্যান্য অবস্থায় বাড়তে পারে; স্বাভাবিক মাত্রাতেও allergy থাকতে পারে। ফল উপসর্গ ও নির্দিষ্ট allergen testing-এর সঙ্গে ব্যাখ্যা করা হয়।'
-WHERE id='test-batch2-totalige';
+WHERE id='test-batch2-ige';
 
 UPDATE diagnostic_tests SET
 description_bn='Serum IgG পরীক্ষা রক্তে immunoglobulin G-এর মাত্রা মাপে। IgG হলো প্রধান circulating antibody, যা দীর্ঘমেয়াদি রোগপ্রতিরোধে গুরুত্বপূর্ণ।',
@@ -59,7 +59,7 @@ preparation_en='Fasting is usually unnecessary. Report recent blood transfusion,
 sample_type_bn='শিরার রক্ত থেকে সংগৃহীত তাজা EDTA বা পরীক্ষাগার-নির্দিষ্ট anticoagulated whole blood',
 clinical_purpose_bn='Hereditary spherocytosis সন্দেহে red-cell membrane fragility মূল্যায়নে সহায়ক হিসেবে ব্যবহৃত হয়; EMA binding test বা অন্যান্য membrane study বিকল্প/অতিরিক্ত পরীক্ষা হতে পারে।',
 result_context_bn='Increased fragility hereditary spherocytosis ছাড়াও অন্য অবস্থায় দেখা যায়; iron deficiency বা thalassaemia-তে fragility কমতে পারে। CBC, blood film, reticulocyte count ও confirmatory testing-এর সঙ্গে ফল ব্যাখ্যা জরুরি।'
-WHERE id='test-batch2-osmoticfragility';
+WHERE id='test-batch2-osmfrag';
 
 UPDATE diagnostic_tests SET
 description_bn='Bleeding time ও clotting time হলো পুরোনো screening পদ্ধতি, যা যথাক্রমে প্রাথমিক platelet-related haemostasis এবং clot formation-এর সময় সম্পর্কে সীমিত ধারণা দেয়।',
@@ -69,7 +69,7 @@ preparation_en='Report aspirin, NSAIDs, anticoagulants, antiplatelet agents, and
 sample_type_bn='Bleeding time-এর জন্য ত্বকে নিয়ন্ত্রিত ক্ষুদ্র puncture; clotting time-এর জন্য পরীক্ষাপদ্ধতি অনুযায়ী capillary বা venous whole blood',
 clinical_purpose_bn='রক্তপাতজনিত সমস্যার প্রাথমিক অনুসন্ধানে ঐতিহাসিকভাবে ব্যবহৃত হলেও বর্তমানে routine screening-এর জন্য এই পরীক্ষাগুলোর সীমাবদ্ধতা রয়েছে।',
 result_context_bn='Bleeding time ও clotting time-এর ফল পদ্ধতি ও operator-নির্ভর এবং অনেক bleeding disorder বাদ দিতে পারে না। অস্বাভাবিক বা স্বাভাবিক ফলের ভিত্তিতে একা সিদ্ধান্ত নয়; আধুনিক coagulation test ও clinical history প্রয়োজন।'
-WHERE id='test-batch2-bleedingclotting';
+WHERE id='test-batch2-btct';
 
 UPDATE diagnostic_tests SET
 description_bn='Factor VII assay রক্তে coagulation factor VII-এর কার্যক্ষমতা বা পরিমাণ মাপে। Factor VII extrinsic coagulation pathway-এর গুরুত্বপূর্ণ উপাদান।',
