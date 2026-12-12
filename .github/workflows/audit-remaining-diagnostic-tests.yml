@@ -66,7 +66,7 @@ jobs:
               correctedBatchExcluded:ids.length,remainingRowsFound:rows.length,
               searchIndexPresent:indexed.size,missingSearchIndex:rows.filter(r=>!indexed.has(r.id)).map(r=>r.id),
               blankFields:{description_bn:missing("description_bn"),description_en:missing("description_en"),preparation_bn:missing("preparation_bn"),preparation_en:missing("preparation_en"),sample_type_bn:missing("sample_type_bn"),clinical_purpose_bn:missing("clinical_purpose_bn"),result_context_bn:missing("result_context_bn")},
-              genericDescription,genericPreparation,weakClinicalPurpose,
+              genericDescription,genericPreparation,weakClinicalPurpose:weakPurpose,
               records:rows.map(r=>({id:r.id,name_en:r.name_en,description_en:r.description_en,preparation_en:r.preparation_en,sample_type_bn:r.sample_type_bn,clinical_purpose_bn:r.clinical_purpose_bn,result_context_bn:r.result_context_bn,verification_status:r.verification_status,hasInternalRefs:!!r.source_refs_json}))
             };
             console.log("READ_ONLY_DIAGNOSTIC_AUDIT_JSON_BEGIN");
