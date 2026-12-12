@@ -19,7 +19,7 @@ preparation_en='Usually no fasting is required. A formed or semi-formed stool sp
 sample_type_bn='পরিষ্কার পাত্রে সংগৃহীত মল; formed বা semi-formed নমুনা অগ্রাধিকারযোগ্য',
 clinical_purpose_bn='Exocrine pancreatic insufficiency মূল্যায়নে, বিশেষত chronic pancreatitis, cystic fibrosis বা pancreatic surgery-পরবর্তী উপসর্গে ব্যবহৃত হয়।',
 result_context_bn='কম elastase pancreatic insufficiency-এর পক্ষে যেতে পারে, তবে watery stool-এ ফল মিথ্যা কম হয়। ফল উপসর্গ, পুষ্টিগত অবস্থা ও অন্যান্য pancreatic assessment-এর সঙ্গে ব্যাখ্যা করা হয়।'
-WHERE id='test-batch2-pancreaticelastase';
+WHERE id='test-batch2-elastase';
 
 UPDATE diagnostic_tests SET
 description_bn='Wound বা pus culture and sensitivity পরীক্ষায় ক্ষত বা পুঁজের নমুনা থেকে জীবাণু বৃদ্ধি করা হয় এবং শনাক্ত জীবাণুর বিরুদ্ধে কোন antibiotic কার্যকর হতে পারে তা পরীক্ষা করা হয়।',
@@ -39,7 +39,7 @@ preparation_en='Collect before antibiotics when feasible. Avoid antiseptic gargl
 sample_type_bn='Posterior pharynx ও tonsillar area থেকে সংগৃহীত throat swab',
 clinical_purpose_bn='গলার ব্যাকটেরিয়াজনিত সংক্রমণ, বিশেষত group A streptococcal pharyngitis শনাক্তে ব্যবহৃত হয়; viral sore throat-এ bacterial culture প্রয়োজন হয় না।',
 result_context_bn='Positive culture উপসর্গহীন carriage-ও নির্দেশ করতে পারে। Rapid antigen test বা molecular test-এর সঙ্গে ফল clinical presentation ও স্থানীয় নির্দেশিকা অনুযায়ী ব্যাখ্যা করা হয়।'
-WHERE id='test-batch2-throatculture';
+WHERE id='test-batch2-throatswab';
 
 UPDATE diagnostic_tests SET
 description_bn='Vaginal swab microscopy-তে যোনিপথের স্রাব মাইক্রোস্কোপে পরীক্ষা করে yeast, clue cell, trichomonads, white blood cell এবং vaginal flora-এর বৈশিষ্ট্য দেখা হয়।',
@@ -49,7 +49,7 @@ preparation_en='Tell the clinician about vaginal creams, pessaries, or douching.
 sample_type_bn='Vaginal wall বা posterior fornix থেকে সংগৃহীত vaginal discharge/swab',
 clinical_purpose_bn='Vaginal discharge বা vaginitis-এর কারণ হিসেবে bacterial vaginosis, vulvovaginal candidiasis ও trichomoniasis মূল্যায়নে ব্যবহৃত হয়।',
 result_context_bn='Microscopy-এর sensitivity সীমিত; negative ফল সংক্রমণ পুরোপুরি বাদ দেয় না। প্রয়োজন অনুযায়ী pH, whiff test, culture বা nucleic acid amplification test করা হয়।'
-WHERE id='test-batch2-vaginalmicroscopy';
+WHERE id='test-batch2-vaginalswab';
 
 UPDATE diagnostic_tests SET
 description_bn='Endocervical swab culture-এ জরায়ুমুখের cervical canal থেকে নমুনা নিয়ে নির্দিষ্ট ব্যাকটেরিয়া বা অন্যান্য জীবাণু শনাক্তের চেষ্টা করা হয়।',
@@ -59,7 +59,7 @@ preparation_en='Report recent antibiotics, vaginal medicines, STI exposure risk,
 sample_type_bn='Speculum examination-এর সময় endocervical canal থেকে সংগৃহীত swab',
 clinical_purpose_bn='Cervicitis বা নির্বাচিত cervical infection-এর জীবাণু শনাক্তে ব্যবহৃত হয়; gonorrhoea ও chlamydia শনাক্তে সাধারণত নির্দিষ্ট NAAT পছন্দ করা হয়।',
 result_context_bn='Culture-এ জীবাণু না পাওয়া সংক্রমণ পুরোপুরি বাদ দেয় না, বিশেষত antibiotic ব্যবহারের পর। নমুনার মান, পরীক্ষার লক্ষ্য জীবাণু ও NAAT ফলের সঙ্গে clinical assessment জরুরি।'
-WHERE id='test-batch2-endocervical';
+WHERE id='test-batch2-cervicalswab';
 
 UPDATE diagnostic_tests SET
 description_bn='Fungal culture পরীক্ষায় ত্বক, নখ, চুল বা শরীরের তরল/টিস্যুর নমুনা থেকে ছত্রাক বৃদ্ধি করে শনাক্ত করা হয়। ফল পেতে কয়েক দিন থেকে কয়েক সপ্তাহ লাগতে পারে।',
@@ -109,7 +109,7 @@ preparation_en='No special preparation is usually required. Report fever onset, 
 sample_type_bn='আঙুলের ডগা থেকে capillary whole blood অথবা শিরার EDTA whole blood—kit অনুযায়ী',
 clinical_purpose_bn='জ্বর বা malaria-ঝুঁকিপূর্ণ এলাকায় ভ্রমণের পর malaria দ্রুত শনাক্তে ব্যবহৃত হয়; species-specific antigen থাকলে প্রজাতি সম্পর্কে ধারণা দিতে পারে।',
 result_context_bn='Rapid test negative হলেও parasitaemia কম থাকলে malaria বাদ যায় না। Positive antigen চিকিৎসার পর কিছুদিন থাকতে পারে; প্রয়োজন অনুযায়ী thick/thin blood film ও পুনরায় পরীক্ষা করা হয়।'
-WHERE id='test-batch2-malaria';
+WHERE id='test-batch2-malariaantigen';
 
 UPDATE diagnostic_tests SET
 description_bn='Dengue RT-PCR পরীক্ষায় রক্তে dengue virus-এর RNA শনাক্ত করা হয়। সংক্রমণের প্রাথমিক viremic পর্যায়ে এটি ভাইরাস শনাক্ত করতে পারে এবং serotype নির্ধারণেও সহায়তা করতে পারে।',
@@ -119,5 +119,5 @@ preparation_en='Fasting is usually unnecessary. Report the day fever began and a
 sample_type_bn='শিরার রক্ত থেকে serum বা plasma—নির্দিষ্ট assay অনুযায়ী',
 clinical_purpose_bn='জ্বরের প্রথম কয়েক দিনে acute dengue infection molecularভাবে শনাক্ত এবং assay সমর্থন করলে dengue serotype নির্ধারণে ব্যবহৃত হয়।',
 result_context_bn='রোগের পরবর্তী পর্যায়ে viral RNA কমে গেলে RT-PCR negative হতে পারে। Negative ফল dengue পুরোপুরি বাদ দেয় না; illness day, NS1/antibody result ও clinical assessment-এর সঙ্গে ব্যাখ্যা করা হয়।'
-WHERE id='test-batch2-denguertpcr';
+WHERE id='test-batch2-denguepcr';
 COMMIT;
