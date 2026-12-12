@@ -256,12 +256,12 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
       if(!medicine||medicine.verification_status!=="verified")
         return response({ok:false,error:"এই Generic-এর Verified clinical profile নেই। আগে MediSondhan-এর clinical profile প্রস্তুত ও যাচাই করতে হবে; আবেদন প্রকাশ করা হয়নি।"},409,request,corsHeaders);
       const brandId="MSB-"+uuid().replace(/-/g,"").slice(0,16).toUpperCase();
-      const details={composition,strength,dosage_form:form,route,pack_size:pack,price_min_amount:min,price_max_amount:max,price_unit:priceUnit,price_currency:"BDT",dgda_registration_number:cleanString(p.dgda_registration_number,100)||null,clinical_profile_source:"generic",submission_id:id};
+      const details={composition:{value:composition},strength:{value:strength},dosage_form:{value:form},route_of_administration:{value:route},pack_size:{value:pack},price_unit:{value:priceUnit},dgda_registration_number:{value:cleanString(p.dgda_registration_number,100)||null},clinical_profile_source:{value:"generic"},submission_id:{value:id}};
       const existing=await db.prepare("SELECT id FROM medicine_brands WHERE medicine_id=? AND lower(trim(brand_name_en))=lower(trim(?)) AND lower(trim(COALESCE(strength,'')))=lower(trim(?)) AND lower(trim(COALESCE(dosage_form,'')))=lower(trim(?)) LIMIT 1").bind(medicine.id,brand,strength,form).first();
       if(existing)return response({ok:false,error:"একই Generic/Brand/Strength/Form আগে থেকেই রয়েছে। Duplicate প্রকাশ করা হয়নি।"},409,request,corsHeaders);
       const statements=[
-        db.prepare("INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,dosage_form,strength,registration_number,verification_status,source_refs_json,last_verified_at,created_at,updated_at,product_details_json) VALUES(?,?,?, ?,NULL,?,?,?,?,'verified','[]',?,?,?,?)")
-          .bind(brandId,medicine.id,brand,brand,manufacturer,form,strength,cleanString(p.dgda_registration_number,100)||null,now,now,now,JSON.stringify(details)),
+        db.prepare("INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,dosage_form,strength,registration_number,verification_status,source_refs_json,last_verified_at,created_at,updated_at,product_details_json,price_min_amount,price_max_amount,price_pack_size,price_checked_at,currency) VALUES(?,?,?, ?,NULL,?,?,?,?,'verified','[]',?,?,?,?,?,?,?,?,?)")
+          .bind(brandId,medicine.id,brand,brand,manufacturer,form,strength,cleanString(p.dgda_registration_number,100)||null,now,now,now,JSON.stringify(details),min,max,pack,now,"BDT"),
         db.prepare("UPDATE medicine_submissions SET status='approved',reviewer_uid='admin',review_note=?,reviewed_at=?,updated_at=? WHERE id=? AND status IN ('pending_review','reviewing','needs_changes')")
           .bind(note,now,now,id),
         db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) VALUES('admin','approve_and_publish_medicine_brand','medicine_brand',?,?)")
