@@ -61,7 +61,8 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     "/health-platform/doctor-submissions","/health-platform/medicine-submissions",
     "/health-platform/my-doctor-submissions","/health-platform/my-medicine-submissions",
     "/admin/doctor-submissions","/admin/doctor-submission-review",
-    "/admin/medicine-submissions","/admin/medicine-submission-review"
+    "/admin/medicine-submissions","/admin/medicine-submission-review",
+    "/admin/doctor-verification-checks","/admin/doctor-submission-verification"
   ]);
   if(!routes.has(path))return null;
   if(!db || !env.MEDISONDHAN_JOURNAL)return response({ok:false,error:"Registration service temporarily unavailable"},503,request,corsHeaders);
@@ -167,6 +168,41 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
 
   if(path.startsWith("/admin/")) {
     if(!await isAdmin(request,db,env))return response({ok:false,error:"Unauthorized"},401,request,corsHeaders);
+    if(path==="/admin/doctor-verification-checks" && method==="GET") {
+      const id=cleanString(url.searchParams.get("id"),80);
+      if(!id)return response({ok:false,error:"Doctor submission ID required"},400,request,corsHeaders);
+      const rows=await db.prepare("SELECT id,doctor_submission_id,authority_code,method,result,source_reference,checked_by,checked_at,discrepancy_note,admin_decision,admin_decided_by,admin_decided_at FROM doctor_verification_checks WHERE doctor_submission_id=? ORDER BY checked_at DESC LIMIT 50").bind(id).all();
+      return response({ok:true,results:rows.results||[]},200,request,corsHeaders);
+    }
+    if(path==="/admin/doctor-submission-verification" && method==="POST") {
+      let body;try{body=await request.json()}catch{return response({ok:false,error:"Invalid request"},400,request,corsHeaders);}
+      const id=cleanString(body.id,80);
+      const methodName=cleanString(body.method,40);
+      const result=cleanString(body.result,30);
+      const sourceReference=cleanString(body.source_reference,500);
+      const discrepancy=cleanString(body.discrepancy_note,1000);
+      const decision=cleanString(body.admin_decision,30);
+      const allowedMethods=["official_public_register","official_written_response","official_document_review","manual_contact"];
+      const allowedResults=["match_candidate","no_match","ambiguous","unavailable","confirmed","failed"];
+      if(!id||!allowedMethods.includes(methodName)||!allowedResults.includes(result)||!["verified","failed","manual_review"].includes(decision))
+        return response({ok:false,error:"Invalid verification details"},400,request,corsHeaders);
+      if(decision==="verified"&&result!=="confirmed")
+        return response({ok:false,error:"Verified সিদ্ধান্তের জন্য নিশ্চিত professional identity match আবশ্যক।"},400,request,corsHeaders);
+      if(decision==="failed"&&!["no_match","failed"].includes(result))
+        return response({ok:false,error:"Failed সিদ্ধান্তের জন্য no_match বা failed ফলাফল আবশ্যক।"},400,request,corsHeaders);
+      const submission=await db.prepare("SELECT id,professional_category,registration_authority FROM doctor_submissions WHERE id=?").bind(id).first();
+      if(!submission)return response({ok:false,error:"Doctor submission not found"},404,request,corsHeaders);
+      const expected=({mbbs:"bmdc",bds:"bmdc",unani:"bbuasm",ayurvedic:"bbuasm",homeopathic:"bhmec"})[submission.professional_category];
+      if(!expected||expected!==submission.registration_authority)
+        return response({ok:false,error:"Professional authority/category mismatch; verification blocked."},409,request,corsHeaders);
+      const checkId=uuid();
+      await db.prepare("INSERT INTO doctor_verification_checks(id,doctor_submission_id,authority_code,method,result,source_reference,checked_by,checked_at,discrepancy_note,admin_decision,admin_decided_by,admin_decided_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(checkId,id,expected,methodName,result,sourceReference,"admin",now,discrepancy,decision,"admin",now).run();
+      const nextStatus=decision==="verified"?"verified":decision==="failed"?"failed":"manual_review";
+      await db.prepare("UPDATE doctor_submissions SET professional_verification_status=?,updated_at=? WHERE id=?")
+        .bind(nextStatus,now,id).run();
+      return response({ok:true,id,checkId,professional_verification_status:nextStatus,submission_status:"pending_review"},200,request,corsHeaders);
+    }
     if(path==="/admin/doctor-submissions" && method==="GET") {
       const status=cleanString(url.searchParams.get("status")||"pending_review",30);
       const rows=await db.prepare("SELECT * FROM doctor_submissions WHERE status=? ORDER BY created_at ASC LIMIT 100").bind(status).all();
