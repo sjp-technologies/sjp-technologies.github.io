@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { handlePublicRegistrationRequest } from "./public-registration.js";
 
 class FakeDB {
-  users=new Map(); sessions=new Map(); limits=new Map(); doctors=new Map(); medicines=new Map();
+  users=new Map(); sessions=new Map(); limits=new Map(); doctors=new Map(); medicines=new Map(); checks=new Map();
   prepare(sql) {
     let args=[];
     const db=this;
@@ -37,7 +37,7 @@ class FakeDB {
           const session=db.sessions.get(args[0]);if(!session||session.revoked_at)return null;
           const user=db.users.get(session.user_id);return user?{...session,email:user.email,account_status:user.account_status}:null;
         }
-        if(sql.includes("FROM doctor_submissions WHERE registration_authority"))return [...db.doctors.values()].find(x=>x.registration_authority===args[0]&&x.registration_number_normalized===args[1]&&x.status!=="rejected")||null;
+        if(sql.includes("FROM doctor_submissions WHERE registration_authority"))return [...db.doctors.values()].find(x=>x.registration_authority===args[0]&&x.registration_number_normalized===args[1]&&x.status!=="rejected")||null;\n        if(sql.includes("SELECT id,professional_category,registration_authority FROM doctor_submissions")){const row=db.doctors.get(args[0]);return row?{id:row.id,professional_category:row.professional_category,registration_authority:row.registration_authority}:null;}
         return null;
       },
       async all(){
@@ -109,4 +109,23 @@ test("admin submission queues reject unauthenticated requests",async()=>{
   const db=new FakeDB();
   const result=await call(db,"/admin/doctor-submissions","GET");
   assert.equal(result.status,401);
+});
+
+test("doctor credential verification requires confirmed identity and records evidence without approving publication",async()=>{
+  const db=new FakeDB();
+  await call(db,"/health-platform/auth/register","POST",{email:"verify@example.com",password:"StrongPass123",terms_accepted:true});
+  const login=await call(db,"/health-platform/auth/login","POST",{email:"verify@example.com",password:"StrongPass123"});
+  const token=(await login.json()).token;
+  const submitted=await call(db,"/health-platform/doctor-submissions","POST",{full_name:"Dr Verify",professional_category:"mbbs",qualification:"MBBS",specialty:"Medicine",contact_phone:"01700000000",institution:"Medical College",designation:"Consultant",registration_number:"BM-123",workplaces:["Hospital"],consent:true},token);
+  const id=(await submitted.json()).id;
+  const admin=async()=>true;
+  const rejectedAttempt=await call(db,"/admin/doctor-submission-verification","POST",{id,method:"official_public_register",result:"match_candidate",admin_decision:"verified"}, "",admin);
+  assert.equal(rejectedAttempt.status,400);
+  const verified=await call(db,"/admin/doctor-submission-verification","POST",{id,method:"official_public_register",result:"confirmed",source_reference:"BM&DC official register record",admin_decision:"verified"}, "",admin);
+  assert.equal(verified.status,200);
+  const result=await verified.json();
+  assert.equal(result.professional_verification_status,"verified");
+  assert.equal(result.submission_status,"pending_review");
+  assert.equal(db.doctors.get(id).status,"pending_review");
+  assert.equal(db.checks.size,1);
 });
