@@ -242,6 +242,26 @@ async function loadFeedbackQueue(){
     verifyButton.onclick=async()=>{if(!discrepancy.value.trim()){verifyStatus.textContent="যাচাইয়ের নোট লিখুন।";return}if(decision.value==="verified"&&result.value!=="confirmed"){verifyStatus.textContent="Verified করতে হলে ফলাফল 'নিশ্চিত' হতে হবে।";return}if(!confirm("এই পেশাগত যাচাইয়ের সিদ্ধান্ত ও প্রমাণ সংরক্ষণ করবেন?"))return;verifyButton.disabled=true;try{const d=await contributionRequest("/admin/doctor-submission-verification",{method:"POST",body:JSON.stringify({id:row.id,method:method.value,result:result.value,admin_decision:decision.value,source_reference:reference.value,discrepancy_note:discrepancy.value})});verifyStatus.textContent="সংরক্ষিত ✓ "+d.professional_verification_status+" · আবেদন এখনো প্রকাশিত নয়";}catch(e){verifyStatus.textContent="ব্যর্থ: "+e.message;verifyButton.disabled=false}};
     verifyBox.append(method,result,decision,reference,discrepancy,verifyButton,verifyStatus);card.append(verifyBox);
    }
+   const publish=document.createElement("button");publish.type="button";publish.textContent=type==="doctor"?"চূড়ান্ত অনুমোদন ও Doctor Profile প্রকাশ":"চূড়ান্ত অনুমোদন ও Medicine Brand প্রকাশ";
+   publish.className="";publish.style.cssText="background:#087f5b;color:white";
+   const verifiedDoctor=type!=="doctor"||row.professional_verification_status==="verified";
+   publish.disabled=!verifiedDoctor||!["pending_review","reviewing","needs_changes"].includes(row.status);
+   if(type==="doctor"&&!verifiedDoctor){const gate=document.createElement("p");gate.className="status";gate.textContent="সরকারি পেশাগত নিবন্ধন Verified না হওয়া পর্যন্ত প্রকাশ বন্ধ। বর্তমান অবস্থা: "+(row.professional_verification_status||"not_checked");card.append(gate)}
+   publish.title=type==="doctor"&&!verifiedDoctor?"প্রথমে সরকারি নিবন্ধন যাচাই সম্পন্ন করুন।":"Final approval";
+   publish.onclick=async()=>{
+    const reviewNote=note.value.trim();
+    if(reviewNote.length<10){status.textContent="চূড়ান্ত অনুমোদনের জন্য কমপক্ষে ১০ অক্ষরের নোট লিখুন।";return}
+    const msg=type==="doctor"?"সরকারি নিবন্ধন নিশ্চিত হয়েছে এবং Doctor profile প্রকাশ করবেন?":"Verified Generic clinical profile মিলিয়ে Medicine Brand ও price প্রকাশ করবেন?";
+    if(!confirm(msg))return;
+    publish.disabled=true;
+    try{
+     const endpoint=type==="doctor"?"/admin/doctor-submission-approve":"/admin/medicine-submission-approve";
+     const result=await contributionRequest(endpoint,{method:"POST",body:JSON.stringify({id:row.id,note:reviewNote})});
+     status.textContent="প্রকাশ সম্পন্ন ✓ "+(result.doctor_id||result.brand_id||result.id);
+     await loadContributionQueue();
+    }catch(e){status.textContent="প্রকাশ ব্যর্থ: "+e.message;publish.disabled=false}
+   };
+   actions.append(publish);
    card.append(actions);root.append(card);
   }
   status.textContent="লোড সম্পন্ন · "+Number(d.total||0).toLocaleString("bn-BD")+"টি রিপোর্ট · Production database";
