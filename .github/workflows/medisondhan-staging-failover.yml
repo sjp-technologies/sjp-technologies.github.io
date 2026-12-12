@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   staging-failover-recovery:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     environment: medisondhan-turso-development
     defaults:
@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/doctor-medicine-registration-foundation
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
