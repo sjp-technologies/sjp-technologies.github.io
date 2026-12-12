@@ -34,7 +34,7 @@ class FakeDB {
         if(sql.includes("SELECT id FROM public_users WHERE email_normalized"))return [...db.users.values()].find(x=>x.email_normalized===args[0])||null;
         if(sql.includes("SELECT id,email,password_hash,account_status"))return [...db.users.values()].find(x=>x.email_normalized===args[0])||null;
         if(sql.includes("JOIN public_users u ON u.id=s.user_id")){
-          const session=db.sessions.get(args[0]);if(!session)return null;
+          const session=db.sessions.get(args[0]);if(!session||session.revoked_at)return null;
           const user=db.users.get(session.user_id);return user?{...session,email:user.email,account_status:user.account_status}:null;
         }
         if(sql.includes("FROM doctor_submissions WHERE registration_authority"))return [...db.doctors.values()].find(x=>x.registration_authority===args[0]&&x.registration_number_normalized===args[1]&&x.status!=="rejected")||null;
