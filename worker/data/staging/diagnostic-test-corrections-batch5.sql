@@ -69,7 +69,7 @@ preparation_en='Collect fresh stool in the laboratory-provided clean container. 
 sample_type_bn='পরিষ্কার পাত্রে সংগৃহীত তাজা মল',
 clinical_purpose_bn='বিশেষত শিশুদের lactose বা অন্যান্য carbohydrate malabsorption সন্দেহে প্রাথমিক সহায়ক পরীক্ষা হিসেবে ব্যবহৃত হয়।',
 result_context_bn='Positive ফল carbohydrate malabsorption নিশ্চিত করে না; বয়স, খাদ্য, stool pH, উপসর্গ এবং প্রয়োজনে নির্দিষ্ট breath বা enzyme test-এর সঙ্গে মূল্যায়ন করতে হয়।'
-WHERE id='test-batch2-reducing';
+WHERE id='test-batch2-stoolreducing';
 
 UPDATE diagnostic_tests SET
 description_bn='Fecal calprotectin পরীক্ষা মলে calprotectin নামের প্রদাহ-সম্পর্কিত প্রোটিনের মাত্রা মাপে। অন্ত্রের neutrophil-জনিত প্রদাহ হলে এর মাত্রা বাড়তে পারে।',
@@ -109,7 +109,7 @@ preparation_en='A fasting period is usually required. Proton-pump inhibitors may
 sample_type_bn='নির্ধারিত urea দ্রবণ গ্রহণের আগে ও পরে সংগৃহীত নিঃশ্বাসের নমুনা',
 clinical_purpose_bn='সক্রিয় H. pylori সংক্রমণ শনাক্ত এবং চিকিৎসার পর eradication নিশ্চিত করতে ব্যবহৃত হয়।',
 result_context_bn='PPI, antibiotic ও bismuth false-negative ফল দিতে পারে। চিকিৎসা শেষ হওয়ার অন্তত ৪ সপ্তাহ পর এবং PPI থেকে উপযুক্ত বিরতির পর test-of-cure করা হয়; ফল উপসর্গ ও চিকিৎসার ইতিহাসের সঙ্গে ব্যাখ্যা করা হয়।'
-WHERE id='test-batch2-ureabreath';
+WHERE id='test-batch2-breathurea';
 
 UPDATE diagnostic_tests SET
 description_bn='Fecal immunochemical test (FIT) মলে মানুষের haemoglobin শনাক্ত করে। এটি অন্ত্রের নিচের অংশ থেকে অল্প পরিমাণ রক্তপাত খুঁজে পেতে ব্যবহৃত হয়।',
