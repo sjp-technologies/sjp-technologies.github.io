@@ -124,16 +124,16 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     const category=cleanString(body.professional_category,20).toLowerCase();
     const authority=({mbbs:"bmdc",bds:"bmdc",unani:"bbuasm",ayurvedic:"bbuasm",homeopathic:"bhmec"})[category];
     const name=cleanString(body.full_name,160), degree=cleanString(body.qualification,240), specialty=cleanString(body.specialty,160);
-    const phone=cleanString(body.contact_phone,40), designation=cleanString(body.designation,160);
+    const phone=cleanString(body.contact_phone,40), designation=cleanString(body.designation,160), institution=cleanString(body.institution,240);
     const registration=cleanString(body.registration_number,100).replace(/\s+/g,"").toUpperCase();
     const workplaces=Array.isArray(body.workplaces)?body.workplaces.map(x=>cleanString(x,240)).filter(Boolean).slice(0,10):[];
-    if(!authority||!name||!degree||!specialty||!phone||!designation||!registration||!workplaces.length)
+    if(!authority||!name||!degree||!specialty||!phone||!designation||!institution||!registration||!workplaces.length)
       return response({ok:false,error:"নাম, চিকিৎসক শ্রেণি, যোগ্যতা, বিশেষজ্ঞতা, ফোন, পদবি, সরকারি রেজিস্ট্রেশন নম্বর ও অন্তত একটি কর্মস্থল আবশ্যক।"},400,request,corsHeaders);
     if(!/^[+0-9()\- ]{7,25}$/.test(phone))return response({ok:false,error:"সঠিক যোগাযোগ নম্বর দিন।"},400,request,corsHeaders);
     const duplicate=await db.prepare("SELECT id FROM doctor_submissions WHERE registration_authority=? AND registration_number_normalized=? AND status<>'rejected' LIMIT 1").bind(authority,registration).first();
     if(duplicate)return response({ok:false,error:"এই পেশাগত রেজিস্ট্রেশন নম্বর দিয়ে একটি আবেদন আগে জমা হয়েছে।"},409,request,corsHeaders);
     const id=uuid(), role=body.submitter_role==="representative"?"representative":"doctor";
-    const payload={full_name:name,professional_category:category,qualification:degree,specialty,contact_phone:phone,institution:cleanString(body.institution,240),designation,registration_authority:authority,registration_number:registration,workplaces,submitter_role:role,consent:body.consent===true};
+    const payload={full_name:name,professional_category:category,qualification:degree,specialty,contact_phone:phone,institution,designation,registration_authority:authority,registration_number:registration,workplaces,submitter_role:role,consent:body.consent===true};
     if(!payload.consent)return response({ok:false,error:"তথ্য জমা দেওয়ার আগে সম্মতি প্রদান করুন।"},400,request,corsHeaders);
     await db.prepare("INSERT INTO doctor_submissions(id,submitted_by_user_id,submitter_role,professional_category,registration_authority,registration_number_normalized,designation,workplaces_json,payload_json,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,'pending_review',?,?)")
       .bind(id,session.id,role,category,authority,registration,designation,JSON.stringify(workplaces),JSON.stringify(payload),now,now).run();
