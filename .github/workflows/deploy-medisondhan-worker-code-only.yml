@@ -64,6 +64,7 @@ jobs:
         working-directory: worker
         run: |
           node --check src/index.js
+          node --check src/public-registration.js
           node --check src/hybrid-database.js
           node --check src/write-journal.js
           grep -q 'url.pathname==="/health-platform/detail"' src/index.js
