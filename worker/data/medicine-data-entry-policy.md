@@ -47,7 +47,7 @@ Every medicine brand detail must show all 14 buttons, in this order:
 13. Overdose Management
 14. Price
 
-Price is mandatory. Show the exact product price (brand + strength + form + pack size), currency, and last-checked date. If a reliable price is unavailable, still show the button and state “মূল্য পাওয়া যায়নি” / “Price information is currently unavailable”. Never guess or reuse a price from a different product.
+The 14th Price button is always present on every medicine brand detail. Price is mandatory. Show the exact product price (brand + strength + form + pack size), currency, and last-checked date. If a reliable price is unavailable, still show the button and state “মূল্য পাওয়া যায়নি” / “Price information is currently unavailable”. Never guess or reuse a price from a different product.
 
 ## 5. Data integrity
 
