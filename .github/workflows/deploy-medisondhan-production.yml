@@ -77,8 +77,8 @@ jobs:
           test -f migrations/0002_seed_verified_emergency_services.sql
           test -f migrations/0036_bangladesh_geography_hierarchy.sql
           test -f migrations/0049_remove_unneeded_chattogram_ward_folders.sql
-          if grep -q 'MEDISONDHAN_DB' wrangler.toml; then
-            echo "Production config already contains a MediSondhan D1 binding; refusing ambiguous duplicate config."
+          if ! grep -q 'binding = "MEDISONDHAN_DB"' wrangler.toml; then
+            echo "Production config is missing its existing MediSondhan D1 binding."
             exit 1
           fi
 
@@ -135,18 +135,31 @@ jobs:
           test -f migrations-production/0001_initial.sql
           test -f migrations-production/0002_seed_verified_emergency_services.sql
           test ! -f migrations-production/0002_development_seed_records.sql
-          cat wrangler.toml > wrangler.production.toml
-          cat >> wrangler.production.toml <<EOF
-
-          [[d1_databases]]
-          binding = "MEDISONDHAN_DB"
-          database_name = "medisondhan-prod"
-          database_id = "$D1_DATABASE_ID"
-          migrations_dir = "migrations-production"
-          EOF
+          # Reuse the production D1 binding already declared in wrangler.toml.
+          # Only point that existing binding at the isolated migration directory;
+          # never append a duplicate [[d1_databases]] block.
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const p = 'wrangler.production.toml';
+          let s = fs.readFileSync('wrangler.toml', 'utf8');
+          const id = process.env.D1_DATABASE_ID;
+          const blocks = [...s.matchAll(/\[\[d1_databases\]\]([\s\S]*?)(?=\n\[\[|\n\[|$)/g)];
+          const target = blocks.find(m => /binding\s*=\s*"MEDISONDHAN_DB"/.test(m[1]));
+          if (!target) throw new Error('Existing MEDISONDHAN_DB binding not found.');
+          const block = target[0];
+          const updated = block
+            .replace(/database_name\s*=\s*"[^"]*"/, 'database_name = "medisondhan-prod"')
+            .replace(/database_id\s*=\s*"[^"]*"/, 'database_id = "' + id + '"');
+          const withDir = /migrations_dir\s*=/.test(updated)
+            ? updated.replace(/migrations_dir\s*=\s*"[^"]*"/, 'migrations_dir = "migrations-production"')
+            : updated + '\nmigrations_dir = "migrations-production"';
+          s = s.replace(block, withDir);
+          fs.writeFileSync(p, s);
+          NODE
           grep -q 'name = "sjp-website-api"' wrangler.production.toml
           grep -q 'database_name = "medisondhan-prod"' wrangler.production.toml
           grep -q 'migrations_dir = "migrations-production"' wrangler.production.toml
+          test "$(grep -c 'binding = "MEDISONDHAN_DB"' wrangler.production.toml)" -eq 1
 
       - name: Apply production D1 migrations with Turso quota failover
         env:
