@@ -196,12 +196,13 @@ jobs:
           set -euo pipefail
           config="wrangler.staging.generated.toml"
           test -f "$config"
+          # Deploy the script/config first, then attach secrets to the active staging Worker version.
+          npx wrangler@4 deploy --config "$config"
           printf '%s' "$TURSO_AUTH_TOKEN" | npx wrangler@4 secret put TURSO_AUTH_TOKEN --config "$config"
           staging_key=$(openssl rand -hex 32)
           echo "::add-mask::$staging_key"
           printf '%s' "$staging_key" | npx wrangler@4 secret put STAGING_TEST_KEY --config "$config"
           echo "$staging_key" > /tmp/staging-test-key
-          npx wrangler@4 deploy --config "$config"
           echo "key_file=/tmp/staging-test-key" >> "$GITHUB_OUTPUT"
       - name: Prove live D1 to Turso failover and D1 recovery
         env:
