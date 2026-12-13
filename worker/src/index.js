@@ -945,6 +945,19 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
     return new Response(response.body,{status:response.status,headers});
   }
+  if(url.pathname==="/admin/app-analytics"&&request.method==="GET"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
+    const id=env.VISITOR_STORE.idFromName("global-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/app-analytics",request.url),{method:"GET"}));
+    const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,headers});
+  }
+  if(url.pathname==="/app-telemetry"&&request.method==="POST"){
+    const id=env.VISITOR_STORE.idFromName("global-visitor-store");
+    const response=await env.VISITOR_STORE.get(id).fetch(new Request(new URL("/app-telemetry",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:await request.text()}));
+    const headers=new Headers(response.headers);for(const [key,value] of Object.entries(corsHeaders(request)))headers.set(key,value);
+    return new Response(response.body,{status:response.status,headers});
+  }
   if(url.pathname==="/admin/stats"&&request.method==="GET"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!env.ADMIN_PASSWORD||!(await validToken(request,env.ADMIN_PASSWORD)))return json({error:"Unauthorized"},401,request);
     const id=env.VISITOR_STORE.idFromName("global-visitor-store");
@@ -1048,7 +1061,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
   if(url.pathname==="/download-click"&&!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Forbidden origin"},403,request);
-  if(!["/visit","/heartbeat","/stats","/download-click","/download-report"].includes(url.pathname))return json({error:"Not found"},404,request);
+  if(!["/visit","/heartbeat","/stats","/download-click","/download-report","/app-telemetry","/app-analytics"].includes(url.pathname))return json({error:"Not found"},404,request);
   const id=env.VISITOR_STORE.idFromName("global-visitor-store");
   return env.VISITOR_STORE.get(id).fetch(request);
  }
@@ -1091,6 +1104,9 @@ export class VisitorStore {
         download_day TEXT NOT NULL
       )
     `);
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS app_installs (install_id TEXT PRIMARY KEY, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, app_version TEXT NOT NULL DEFAULT 'unknown', platform TEXT NOT NULL DEFAULT 'android')");
+    this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS idx_app_installs_last_seen ON app_installs(last_seen)");
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS app_activity_days (install_id TEXT NOT NULL, activity_day TEXT NOT NULL, PRIMARY KEY (install_id, activity_day))");
     this.ctx.storage.sql.exec(`
       CREATE TABLE IF NOT EXISTS site_config (
         config_key TEXT PRIMARY KEY,
@@ -1140,6 +1156,30 @@ export class VisitorStore {
       return json({ok:true,submissions:count});
     }
 
+    if(url.pathname==="/app-telemetry"&&request.method==="POST"){
+      let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400)}
+      const installId=String(body.installId||"").toLowerCase(),event=String(body.event||"");
+      const version=String(body.appVersion||"unknown").slice(0,30);
+      if(!/^[a-f0-9-]{36}$/.test(installId)||!["first_launch","heartbeat"].includes(event))return json({error:"Invalid telemetry payload"},400);
+      const existing=this.ctx.storage.sql.exec("SELECT install_id FROM app_installs WHERE install_id=?",installId).toArray().length>0;
+      this.ctx.storage.sql.exec("INSERT INTO app_installs(install_id,first_seen,last_seen,app_version,platform) VALUES(?,?,?,?,?) ON CONFLICT(install_id) DO UPDATE SET last_seen=excluded.last_seen,app_version=excluded.app_version",installId,now,now,version,"android");
+      this.ctx.storage.sql.exec("INSERT OR IGNORE INTO app_activity_days(install_id,activity_day) VALUES(?,?)",installId,today);
+      return json({ok:true,registered:!existing});
+    }
+    if(url.pathname==="/app-analytics"&&request.method==="GET"){
+      const dayAgo=now-86400000,weekAgo=now-7*86400000,monthAgo=now-30*86400000;
+      const total=Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM app_installs").one().n||0);
+      const dau=Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM app_installs WHERE last_seen>=?",dayAgo).one().n||0);
+      const wau=Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM app_installs WHERE last_seen>=?",weekAgo).one().n||0);
+      const mau=Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM app_installs WHERE last_seen>=?",monthAgo).one().n||0);
+      const online=Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM app_installs WHERE last_seen>=?",now-5*60000).one().n||0);
+      const todayStart=new Date(today+"T00:00:00+06:00").getTime();
+      const newToday=Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM app_installs WHERE first_seen>=?",todayStart).one().n||0);
+      const newWeek=Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM app_installs WHERE first_seen>=?",weekAgo).one().n||0);
+      const newMonth=Number(this.ctx.storage.sql.exec("SELECT COUNT(*) AS n FROM app_installs WHERE first_seen>=?",monthAgo).one().n||0);
+      const daily=this.ctx.storage.sql.exec("SELECT activity_day AS day,COUNT(DISTINCT install_id) AS active FROM app_activity_days WHERE activity_day>=? GROUP BY activity_day ORDER BY activity_day",new Date(now-13*86400000).toISOString().slice(0,10)).toArray().map(x=>({day:x.day,active:Number(x.active||0)}));
+      return json({ok:true,metric:"first_launch_activations_and_active_installations",totalInstalls:total,newToday,new7Days:newWeek,new30Days:newMonth,dau,wau,mau,currentlyActive:online,onlineWindowMinutes:5,daily,timezone:"Asia/Dhaka",note:"Counts app installations that have opened the updated app at least once; not Google Play download totals or verified human accounts."});
+    }
     if (url.pathname === "/download-click" && request.method === "POST") {
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400)}
       const appId=String(body.appId||"").trim().toLowerCase();
