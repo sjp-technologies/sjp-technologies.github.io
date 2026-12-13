@@ -137,6 +137,7 @@ jobs:
           }
           trap cleanup EXIT
           printf '%s' "$KEY" | npx --yes wrangler@4 secret put REGISTRATION_DB_DIAGNOSTIC_KEY --config wrangler.production-code-only.toml
+          npx --yes wrangler@4 deploy --config wrangler.production-code-only.toml
           REGISTRATION_DB_DIAGNOSTIC_KEY="$KEY" node <<'NODE'
           const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
           (async () => {
