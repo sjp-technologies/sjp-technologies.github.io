@@ -131,8 +131,8 @@ export default {
    }
   })());
  },
- async fetch(request,env) {
-  const db = env.MEDISONDHAN_DB && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request) : null;
+ async fetch(request,env,ctx) {
+  const db = env.MEDISONDHAN_DB && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request, { waitUntil: promise => ctx.waitUntil(promise) }) : null;
   const url=new URL(request.url);
   if(url.pathname==="/__production/failover-recovery" && request.method==="POST"){
     if(!env.PRODUCTION_FAILOVER_TEST_KEY || request.headers.get("X-Production-Failover-Test-Key")!==env.PRODUCTION_FAILOVER_TEST_KEY || !env.MEDISONDHAN_DB || !env.MEDISONDHAN_JOURNAL || !env.TURSO_DATABASE_URL || !env.TURSO_AUTH_TOKEN){
