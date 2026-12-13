@@ -201,13 +201,22 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
         throw new Error("Turso journal event remains pending; no database committed this write");
       }
       primaryResults = drained.results || [];
-      // Recovery is write-tested, not ping-tested: D1 is restored only after
-      // the ordered journal backlog (including this event) commits to D1.
-      try {
-        await drainUntil("d1", eventId);
-        const refreshed = await getState();
-        if (env.MEDISONDHAN_PRIMARY_DATABASE !== "turso" && refreshed.pendingD1 === 0) await setMode("d1-primary", "D1 write replay succeeded; journal backlog reconciled");
-      } catch {}
+      // Turso is the configured production primary. Do not make the user's
+      // successful write wait for the secondary D1 replica; the durable journal
+      // retains the event and scheduled reconciliation replays it.
+      const mirror = (async () => {
+        try {
+          await drainUntil("d1", eventId);
+          const refreshed = await getState();
+          if (env.MEDISONDHAN_PRIMARY_DATABASE !== "turso" && refreshed.pendingD1 === 0) {
+            await setMode("d1-primary", "D1 write replay succeeded; journal backlog reconciled");
+          }
+        } catch (error) {
+          console.error("Background D1 replica replay deferred", String(error?.message || error).slice(0, 300));
+        }
+      })();
+      if (typeof dependencies.waitUntil === "function") dependencies.waitUntil(mirror);
+      else await mirror;
     } else {
       // D1 has committed the user's mutation. Turso mirroring is best-effort;
       // the durable journal retains any failure for scheduled retry.
