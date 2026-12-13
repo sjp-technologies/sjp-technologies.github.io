@@ -133,7 +133,8 @@ jobs:
           set -euo pipefail
           KEY="$(openssl rand -hex 32)"
           cleanup() {
-            npx --yes wrangler@4 secret delete REGISTRATION_DB_DIAGNOSTIC_KEY --config wrangler.production-code-only.toml --force >/dev/null 2>&1 || true
+            npx --yes wrangler@4 secret delete REGISTRATION_DB_DIAGNOSTIC_KEY --config wrangler.production-code-only.toml --force
+            echo "Temporary registration diagnostic secret deleted."
           }
           trap cleanup EXIT
           printf '%s' "$KEY" | npx --yes wrangler@4 secret put REGISTRATION_DB_DIAGNOSTIC_KEY --config wrangler.production-code-only.toml
