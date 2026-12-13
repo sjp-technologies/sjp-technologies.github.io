@@ -76,19 +76,20 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     const email=normalizeEmail(body.email), password=String(body.password||"");
     if(!EMAIL_RE.test(email)||email.length>254||password.length<10||password.length>128||body.terms_accepted!==true)
       return response({ok:false,error:"সঠিক ইমেইল এবং অন্তত ১০ অক্ষরের পাসওয়ার্ড দিন।"},400,request,corsHeaders);
-    if(!await enforceRateLimit(db,"register_ip",ipOf(request),8)||!await enforceRateLimit(db,"register_email",email,4))
-      return response({ok:false,error:"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"},429,request,corsHeaders);
-    const existing=await db.prepare("SELECT id FROM public_users WHERE email_normalized=?").bind(email).first();
-    if(existing)return response({ok:false,error:"এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন অথবা পাসওয়ার্ড রিসেট সহায়তা নিন।"},409,request,corsHeaders);
-    const id=uuid(), hash=await passwordHash(password);
     try {
+      if(!await enforceRateLimit(db,"register_ip",ipOf(request),8)||!await enforceRateLimit(db,"register_email",email,4))
+        return response({ok:false,error:"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"},429,request,corsHeaders);
+      const existing=await db.prepare("SELECT id FROM public_users WHERE email_normalized=?").bind(email).first();
+      if(existing)return response({ok:false,error:"এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন অথবা পাসওয়ার্ড রিসেট সহায়তা নিন।"},409,request,corsHeaders);
+      const id=uuid(), hash=await passwordHash(password);
       await db.prepare("INSERT INTO public_users(id,email,email_normalized,password_hash,terms_accepted_at,account_status,email_verified_at,created_at) VALUES(?,?,?,?,?, 'active', NULL, ?)")
         .bind(id,email,email,hash,now,now).run();
       return response({ok:true,message:"অ্যাকাউন্ট তৈরি হয়েছে। এখন লগইন করুন।",user:{id,email}},201,request,corsHeaders);
     } catch(error) {
-      if(String(error?.message||error).toLowerCase().includes("unique"))return response({ok:false,error:"এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।"},409,request,corsHeaders);
-      console.error("Public account registration failed",String(error?.message||error).slice(0,250));
-      return response({ok:false,error:"অ্যাকাউন্ট তৈরি করা যায়নি। পরে আবার চেষ্টা করুন।"},502,request,corsHeaders);
+      const detail=String(error?.message||error).slice(0,300);
+      if(detail.toLowerCase().includes("unique"))return response({ok:false,error:"এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।"},409,request,corsHeaders);
+      console.error("Public account registration database operation failed",detail);
+      return response({ok:false,error:"রেজিস্ট্রেশন সার্ভারে সাময়িক সমস্যা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।"},503,request,corsHeaders);
     }
   }
 
