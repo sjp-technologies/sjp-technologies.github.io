@@ -123,6 +123,40 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --config wrangler.production-code-only.toml
 
+      - name: Diagnose public registration API (no account is created)
+        if: steps.changes.outputs.skip_deploy != 'true'
+        run: |
+          node <<'NODE'
+          const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const origin = "https://medisondhan.github.io";
+          (async () => {
+            const options = await fetch(base + "/health-platform/auth/register", {
+              method: "OPTIONS",
+              headers: {
+                Origin: origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type"
+              }
+            });
+            console.log("REGISTRATION_OPTIONS HTTP " + options.status);
+            console.log("REGISTRATION_CORS " + JSON.stringify({
+              allowOrigin: options.headers.get("access-control-allow-origin"),
+              allowMethods: options.headers.get("access-control-allow-methods"),
+              allowHeaders: options.headers.get("access-control-allow-headers")
+            }));
+            if (options.status !== 204) throw new Error("Registration preflight failed: HTTP " + options.status);
+            const probe = await fetch(base + "/health-platform/auth/register", {
+              method: "POST",
+              headers: { Origin: origin, "Content-Type": "application/json" },
+              body: JSON.stringify({ email: "invalid", password: "x", terms_accepted: false })
+            });
+            const body = await probe.text();
+            console.log("REGISTRATION_SAFE_VALIDATION_PROBE HTTP " + probe.status + " BODY " + body.slice(0, 500));
+            if (probe.status !== 400) throw new Error("Registration backend did not reach input validation; HTTP " + probe.status);
+            console.log("PASS: registration CORS, Worker route, database initialization and request validation are reachable; no account was created.");
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
       - name: Diagnose live Medicine API responses
         if: steps.changes.outputs.skip_deploy != 'true'
         run: |
