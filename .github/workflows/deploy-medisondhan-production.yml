@@ -390,6 +390,43 @@ jobs:
           })().catch(e=>{console.error(e.stack||e);process.exit(1)});
           NODE
 
+      - name: Verify Faropenem 13 brands, 26 products, 14 public sections, and search
+        run: |
+          node <<'NODE'
+          const BASE="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const ORIGIN="https://medisondhan.github.io";
+          async function get(path){
+            const response=await fetch(BASE+path,{headers:{Origin:ORIGIN,"Cache-Control":"no-cache"}});
+            const body=await response.text();
+            if(!response.ok)throw new Error(path+" HTTP "+response.status+": "+body.slice(0,500));
+            return JSON.parse(body);
+          }
+          (async()=>{
+            const detail=await get("/health-platform/detail?type=medicine&id=gen-faropenem");
+            const brands=detail.record?.verified_brands||[];
+            if(detail.ok!==true||brands.length!==26)throw new Error("Expected 26 verified Faropenem products; got "+brands.length);
+            const required=["route_en","indications_en","mechanism_of_action_en","therapeutic_class_en","adult_dose_en","child_dose_en","side_effects_en","contraindications_en","warnings_en","interactions_en","pregnancy_note_en","storage_en","overdose_management_en"];
+            const missing=[];
+            for(const b of brands){
+              const absent=required.filter(k=>typeof b[k]!=="string"||!b[k].trim());
+              if(absent.length)missing.push({id:b.id,missing:absent});
+              if(!(Number(b.price_amount)>0)||b.currency!=="BDT"||!b.price_pack_size)missing.push({id:b.id,missing:["price"]});
+            }
+            if(missing.length)throw new Error("Faropenem detail/price fields incomplete: "+JSON.stringify(missing));
+            const names=[...new Set(brands.map(b=>b.brand_name_en))];
+            if(names.length!==13)throw new Error("Expected 13 distinct Faropenem brands; got "+names.length);
+            const adult=new Set(brands.map(b=>b.adult_dose_en));
+            const child=new Set(brands.map(b=>b.child_dose_en));
+            if(adult.size!==1||child.size!==1)throw new Error("Faropenem shared adult/paediatric dosage differs between products");
+            for(const q of ["Faropenem","ফ্যারোপেনেম","Farobac"]){
+              const search=await get("/health-platform/search?q="+encodeURIComponent(q)+"&type=medicine&limit=30");
+              if(search.ok!==true||!(search.results||[]).some(x=>x.entity_id==="gen-faropenem"))
+                throw new Error("Faropenem search failed for "+q+": "+JSON.stringify(search).slice(0,1000));
+            }
+            console.log(JSON.stringify({generic:"Faropenem",distinctBrands:names.length,verifiedProducts:brands.length,productsWithAll13ClinicalSections:brands.length,productsWithPrice:brands.length,sharedAdultDosageProfiles:adult.size,sharedPaediatricDosageProfiles:child.size,searchQueriesPassed:3}));
+          })().catch(e=>{console.error(e.stack||e);process.exit(1)});
+          NODE
+
       - name: Smoke-test Turso database after D1 quota failover
         if: ${{ env.TURSO_FAILOVER == 'true' }}
         run: |
