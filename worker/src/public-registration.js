@@ -39,6 +39,24 @@ async function enforceRateLimit(db, scope, key, max, windowSeconds=900) {
   const row=await db.prepare("SELECT request_count FROM public_auth_rate_limits WHERE scope=? AND key_hash=? AND window_started_at=?").bind(scope,keyHash,start).first();
   return Number(row?.request_count||0)<=max;
 }
+
+// Registration checks both rate-limit buckets in one journaled write batch.
+// This avoids two separate durable-journal/database write cycles per signup.
+async function enforceRegistrationRateLimits(db, ip, email) {
+  const now=Date.now(), startedAt=new Date(Math.floor(now/900000)*900000).toISOString();
+  const updatedAt=new Date(now).toISOString();
+  const [ipHash,emailHash]=await Promise.all([sha256(ip),sha256(email)]);
+  const upsert="INSERT INTO public_auth_rate_limits(scope,key_hash,window_started_at,request_count,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(scope,key_hash,window_started_at) DO UPDATE SET request_count=request_count+1,updated_at=excluded.updated_at";
+  await db.batch([
+    db.prepare(upsert).bind("register_ip",ipHash,startedAt,1,updatedAt),
+    db.prepare(upsert).bind("register_email",emailHash,startedAt,1,updatedAt)
+  ]);
+  const [ipRow,emailRow]=await Promise.all([
+    db.prepare("SELECT request_count FROM public_auth_rate_limits WHERE scope=? AND key_hash=? AND window_started_at=?").bind("register_ip",ipHash,startedAt).first(),
+    db.prepare("SELECT request_count FROM public_auth_rate_limits WHERE scope=? AND key_hash=? AND window_started_at=?").bind("register_email",emailHash,startedAt).first()
+  ]);
+  return Number(ipRow?.request_count||0)<=8 && Number(emailRow?.request_count||0)<=4;
+}
 function originAllowed(request) {
   const origin=request.headers.get("Origin");
   return !!origin && ORIGIN_ALLOWLIST.has(origin);
@@ -79,7 +97,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     if(!EMAIL_RE.test(email)||email.length>254||password.length<10||password.length>128||body.terms_accepted!==true)
       return response({ok:false,error:"সঠিক ইমেইল এবং অন্তত ১০ অক্ষরের পাসওয়ার্ড দিন।"},400,request,corsHeaders);
     try {
-      if(!await enforceRateLimit(db,"register_ip",ipOf(request),8)||!await enforceRateLimit(db,"register_email",email,4))
+      if(!await enforceRegistrationRateLimits(db,ipOf(request),email))
         return response({ok:false,error:"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"},429,request,corsHeaders);
       const existing=await db.prepare("SELECT id FROM public_users WHERE email_normalized=?").bind(email).first();
       if(existing)return response({ok:false,error:"এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন অথবা পাসওয়ার্ড রিসেট সহায়তা নিন।"},409,request,corsHeaders);
