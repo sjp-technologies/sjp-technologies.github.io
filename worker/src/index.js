@@ -237,7 +237,7 @@ export default {
       headers:request.headers
     }));
   }
-  if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders(request)});
   const publicRegistrationResponse=await handlePublicRegistrationRequest({request,env,db,corsHeaders,isAdmin:validMediAdminToken});
   if(publicRegistrationResponse)return publicRegistrationResponse;
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
