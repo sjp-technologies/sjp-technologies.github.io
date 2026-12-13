@@ -268,8 +268,8 @@ export default {
       const probePassword="MediSondhan-diagnostic-only-9X!";
       const salt=crypto.getRandomValues(new Uint8Array(16));
       const passwordKey=await crypto.subtle.importKey("raw",enc.encode(probePassword),"PBKDF2",false,["deriveBits"]);
-      const derived=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},passwordKey,256));
-      const passwordHash="pbkdf2-sha256$210000$"+b64url(salt)+"$"+b64url(derived);
+      const derived=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:100000,hash:"SHA-256"},passwordKey,256));
+      const passwordHash="pbkdf2-sha256$100000$"+b64url(salt)+"$"+b64url(derived);
       result.stage="account_insert_delete_transaction";
       await db.batch([
         db.prepare("INSERT INTO public_users(id,email,email_normalized,password_hash,terms_accepted_at,account_status,email_verified_at,created_at) VALUES(?,?,?,?,?, 'active', NULL, ?)")
