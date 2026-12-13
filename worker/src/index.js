@@ -276,7 +276,30 @@ export default {
           .bind(probeId,probeEmail,probeEmail,passwordHash,now,now),
         db.prepare("DELETE FROM public_users WHERE id=? AND email_normalized=?").bind(probeId,probeEmail)
       ]);
-      result={ok:true,checks:{rate_limit_write:true,rate_limit_read:true,duplicate_email_lookup:true,account_insert_delete_transaction:true},accountPersisted:false};
+      result.stage="actual_registration_handler";
+      const testIp="198.51.100.42";
+      const testEmailHash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(probeEmail)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+      const testIpHash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(testIp)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+      const registrationRequest=new Request("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/auth/register",{
+        method:"POST",
+        headers:{Origin:"https://medisondhan.github.io","Content-Type":"application/json","CF-Connecting-IP":testIp},
+        body:JSON.stringify({email:probeEmail,password:probePassword,terms_accepted:true})
+      });
+      const registrationResponse=await handlePublicRegistrationRequest({request:registrationRequest,env,db,corsHeaders,isAdmin:validMediAdminToken});
+      const registrationPayload=await registrationResponse.json();
+      if(registrationResponse.status!==201 || !registrationPayload.user?.id)
+        throw new Error("Actual registration handler returned HTTP "+registrationResponse.status+": "+String(registrationPayload.error||"missing user id"));
+      const createdUserId=registrationPayload.user.id;
+      result={ok:true,checks:{rate_limit_write:true,rate_limit_read:true,duplicate_email_lookup:true,password_hash:true,account_insert_delete_transaction:true,actual_registration_handler:true},actualRegistrationHttpStatus:201,accountPersisted:false};
+      try{
+        await db.batch([
+          db.prepare("DELETE FROM public_users WHERE id=? AND email_normalized=?").bind(createdUserId,probeEmail),
+          db.prepare("DELETE FROM public_auth_rate_limits WHERE scope='register_ip' AND key_hash=? AND window_started_at=?").bind(testIpHash,windowStart),
+          db.prepare("DELETE FROM public_auth_rate_limits WHERE scope='register_email' AND key_hash=? AND window_started_at=?").bind(testEmailHash,windowStart)
+        ]);
+      }catch(error){
+        cleanupError="Synthetic account/rate-limit cleanup failed: "+String(error?.message||error).slice(0,250);
+      }
     }catch(error){
       result={ok:false,stage:result.stage,error:String(error?.message||error).slice(0,500),accountPersisted:false};
     }finally{
