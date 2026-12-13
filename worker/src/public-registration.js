@@ -14,13 +14,13 @@ function uuid() { return crypto.randomUUID(); }
 async function passwordHash(password) {
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
-  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},key,256));
-  return "pbkdf2-sha256$210000$"+b64url(salt)+"$"+b64url(bits);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:PBKDF2_ITERATIONS,hash:"SHA-256"},key,256));
+  return "pbkdf2-sha256$"+PBKDF2_ITERATIONS+"$"+b64url(salt)+"$"+b64url(bits);
 }
 async function passwordMatches(password, stored) {
   try {
     const [algo, rounds, saltText, expectedText]=String(stored||"").split("$");
-    if(algo!=="pbkdf2-sha256" || Number(rounds)!==210000 || !saltText || !expectedText) return false;
+    if(algo!=="pbkdf2-sha256" || Number(rounds)!==PBKDF2_ITERATIONS || !saltText || !expectedText) return false;
     const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
     const actual=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64url(saltText),iterations:210000,hash:"SHA-256"},key,256));
     const expected=fromB64url(expectedText);
