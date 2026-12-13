@@ -33,6 +33,8 @@ Display this exact Bengali warning prominently on every medicine detail view:
 
 ## 4. Mandatory 14 medicine information buttons
 
+This policy defines the 14 mandatory medicine information buttons for every published brand detail.
+
 Every medicine brand detail must show all 14 buttons, in this order:
 1. Route of Administration
 2. Indications
