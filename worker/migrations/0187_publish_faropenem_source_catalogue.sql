@@ -3,7 +3,7 @@
 -- This does not claim DGDA registry matching or clinical sign-off.
 UPDATE medicine_brands
 SET verification_status='verified',
-    registry_match_status='source_catalogue',
+    registry_match_status='not_checked',
     registry_match_note_bn='MedEx Bangladesh brand catalogue থেকে সংগৃহীত; আলাদা দ্বিতীয় রিভিউ প্রয়োজন নেই। এটি DGDA registry match বা clinical sign-off দাবি করে না।',
     last_verified_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),
     updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
