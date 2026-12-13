@@ -132,6 +132,12 @@ jobs:
               cp "$file" "$target"
             fi
           done
+          # Always include the Faropenem publication migrations in both D1 and Turso mirrors.
+          # Explicit copies prevent these small source-catalogue migrations from being omitted
+          # by the generated production migration bundle.
+          cp migrations/0187_publish_faropenem_source_catalogue.sql migrations-production/
+          cp migrations/0188_enforce_faropenem_source_catalogue_publication.sql migrations-production/
+          cp migrations/0189_publish_faropenem_search_index.sql migrations-production/
           test -f migrations-production/0001_initial.sql
           test -f migrations-production/0002_seed_verified_emergency_services.sql
           test ! -f migrations-production/0002_development_seed_records.sql
