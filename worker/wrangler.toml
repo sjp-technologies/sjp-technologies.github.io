@@ -37,3 +37,10 @@ MEDISONDHAN_PRIMARY_DATABASE = ""
 TURSO_DATABASE_URL = ""
 
 # Keep the production D1 binding declared to prevent dashboard config drift.
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
