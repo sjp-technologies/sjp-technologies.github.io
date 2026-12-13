@@ -30,3 +30,5 @@ crons = ["*/5 * * * *"]
 GA4_PROPERTY_ID = ""
 MEDISONDHAN_PRIMARY_DATABASE = ""
 TURSO_DATABASE_URL = ""
+
+# Trigger production deployment from the production/medisondhan branch.
