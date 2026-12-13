@@ -238,6 +238,50 @@ export default {
     }));
   }
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders(request)});
+  if(url.pathname==="/__production/registration-db-probe" && request.method==="POST"){
+    const diagnosticKey=env.REGISTRATION_DB_DIAGNOSTIC_KEY;
+    if(!diagnosticKey || request.headers.get("X-Registration-DB-Diagnostic-Key")!==diagnosticKey)
+      return json({ok:false,error:"Not found"},404,request);
+    if(!db || !env.MEDISONDHAN_JOURNAL)return json({ok:false,error:"Production database unavailable"},503,request);
+    const probeId=crypto.randomUUID();
+    const probeEmail="registration-probe-"+probeId+"@example.invalid";
+    const now=new Date().toISOString();
+    const windowStart=new Date(Math.floor(Date.now()/900000)*900000).toISOString();
+    const keyDigest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode("registration-probe:"+probeId)));
+    const keyHash=[...keyDigest].map(b=>b.toString(16).padStart(2,"0")).join("");
+    let rateLimitInserted=false;
+    let result={ok:false,stage:"initializing"};
+    let cleanupError=null;
+    try{
+      result.stage="rate_limit_write";
+      await db.prepare("INSERT INTO public_auth_rate_limits(scope,key_hash,window_started_at,request_count,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(scope,key_hash,window_started_at) DO UPDATE SET request_count=request_count+1,updated_at=excluded.updated_at")
+        .bind("registration_probe",keyHash,windowStart,1,now).run();
+      rateLimitInserted=true;
+      result.stage="rate_limit_read";
+      const rateRow=await db.prepare("SELECT request_count FROM public_auth_rate_limits WHERE scope=? AND key_hash=? AND window_started_at=?")
+        .bind("registration_probe",keyHash,windowStart).first();
+      if(Number(rateRow?.request_count)!==1)throw new Error("Rate-limit read-back did not return request_count=1");
+      result.stage="duplicate_email_lookup";
+      const existing=await db.prepare("SELECT id FROM public_users WHERE email_normalized=?").bind(probeEmail).first();
+      if(existing)throw new Error("Unexpected collision for generated diagnostic email");
+      result.stage="account_insert_delete_transaction";
+      await db.batch([
+        db.prepare("INSERT INTO public_users(id,email,email_normalized,password_hash,terms_accepted_at,account_status,email_verified_at,created_at) VALUES(?,?,?,?,?, 'active', NULL, ?)")
+          .bind(probeId,probeEmail,probeEmail,"diagnostic-only-hash",now,now),
+        db.prepare("DELETE FROM public_users WHERE id=? AND email_normalized=?").bind(probeId,probeEmail)
+      ]);
+      result={ok:true,checks:{rate_limit_write:true,rate_limit_read:true,duplicate_email_lookup:true,account_insert_delete_transaction:true},accountPersisted:false};
+    }catch(error){
+      result={ok:false,stage:result.stage,error:String(error?.message||error).slice(0,500),accountPersisted:false};
+    }finally{
+      if(rateLimitInserted){
+        try{await db.prepare("DELETE FROM public_auth_rate_limits WHERE scope=? AND key_hash=? AND window_started_at=?").bind("registration_probe",keyHash,windowStart).run();}
+        catch(error){cleanupError=String(error?.message||error).slice(0,300);}
+      }
+    }
+    if(cleanupError){result.ok=false;result.cleanupError=cleanupError;}
+    return json(result,result.ok?200:502,request);
+  }
   const publicRegistrationResponse=await handlePublicRegistrationRequest({request,env,db,corsHeaders,isAdmin:validMediAdminToken});
   if(publicRegistrationResponse)return publicRegistrationResponse;
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
