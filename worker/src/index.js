@@ -185,7 +185,8 @@ export default {
   }
   if(url.pathname==="/__staging/failover-recovery" && request.method==="POST"){
     if(env.MEDISONDHAN_ENV!=="staging" || !env.STAGING_TEST_KEY || request.headers.get("X-Staging-Test-Key")!==env.STAGING_TEST_KEY){
-      return json({ok:false,error:"Not found"},404,request);
+      const reason=env.MEDISONDHAN_ENV!=="staging"?"wrong_environment":!env.STAGING_TEST_KEY?"missing_staging_secret":!request.headers.get("X-Staging-Test-Key")?"missing_test_header":"test_key_mismatch";
+      return json({ok:false,error:"Not found",reason},404,request);
     }
     try{
       const probeTable="_medisondhan_failover_probe";
