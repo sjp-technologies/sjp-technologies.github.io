@@ -1,31 +1,37 @@
 # MediSondhan — Global Medicine Data Entry Policy
 
-**Mandatory for every generic, every brand, every strength, and every dosage form.** This is a standing product/data rule, not a one-time Paracetamol exception.
+**Mandatory for every generic, brand, strength, and dosage form.**
 
-## 1. Doctor-first dosage visibility
+## 1. Trusted-source ingestion and direct publication
 
-Doctors and registered healthcare professionals are primary users of MediSondhan medicine details. Dosage information is a clinician-facing reference. A doctor opening any brand/form of a generic must be able to see the complete generic-level dosage reference immediately, without having to search for a separate tablet, syrup, suspension, drops, or suppository product.
+- MedEx Bangladesh and other established medicine catalogues, official manufacturer product information, and recognized drug references are accepted data sources for catalogue ingestion.
+- When a product's brand, generic, strength, dosage form, manufacturer, and available price are taken from an accepted established source, import and publish the catalogue record directly. Do not hold it in `pending_review` for a redundant second administrative review.
+- Record source provenance internally. Do not expose source attribution or source links on public medicine pages.
+- Do not claim a DGDA registry match unless one was actually established. Source-catalogue publication and DGDA registry matching are separate facts.
+- A source-backed catalogue record may be published without a second review. This does not mean every clinical statement has been independently clinically approved.
+- Never invent missing product facts, prices, or clinical doses. If a value is unavailable, show it as unavailable rather than blocking the whole catalogue record.
+- This policy removes the routine second-review publication gate for source-backed medicine catalogue data. It does not remove the obligation to correct a demonstrable source error or a safety issue when discovered.
+
+## 2. Doctor-first dosage visibility
 
 For every brand record belonging to the same generic:
-- `adult_dosage` and `paediatric_dosage` must contain the **same complete, identical shared dosage-reference content**.
-- That shared content must include clearly separated adult and paediatric guidance, and all relevant routes/forms/concentrations and weight-/age-based distinctions where applicable. It must not be limited to the currently opened brand's form.
-- Keep the dosage content consistent across every brand, strength, and form of that generic. A doctor opening a tablet, syrup, suspension, or drops brand sees the same complete generic-level reference.
+- `adult_dosage` and `paediatric_dosage` must contain the same complete shared generic-level dosage-reference content.
+- The shared content must clearly separate adult and paediatric guidance and cover relevant routes/forms/concentrations and age-/weight-based distinctions where applicable.
+- Keep dosage content consistent across every brand, strength, and form of that generic. A doctor opening any product sees the generic-level reference.
 - Never copy dosage content across different generics. Combination products require their own combination-specific reference.
-- Dosage must be supported by authoritative clinical/product sources and must preserve relevant maximum-dose limits, contraindications, renal/hepatic adjustments, age/weight restrictions, route-specific cautions, and other clinically material qualifications. Do not invent, simplify away, or infer missing doses.
-- If evidence is insufficient, mark the dosage reference for clinical review; do not fabricate a value to satisfy completeness.
-- These two fields are clinician-facing reference data, not instructions for self-medication by the public.
+- Dosage must be supported by authoritative clinical/product references. Preserve maximum-dose limits, contraindications, renal/hepatic adjustments, age/weight restrictions, route-specific cautions, and other clinically material qualifications.
+- Do not invent, simplify away, or infer missing doses. Where a reliable dose is not established, state that it is not established in the reference material; do not fabricate one.
+- These fields are clinician-facing reference data, not instructions for self-medication by the public.
 
-## 2. Public safety warning — mandatory on every medicine
+## 3. Public safety warning
 
-Display this exact Bengali warning prominently on every generic/brand/form medicine detail view:
+Display this exact Bengali warning prominently on every medicine detail view:
 
 > রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত কোন ওষুধ সেবন করবেন না
 
-The warning supplements, and never replaces, the clinician-facing dosage reference or the 14 mandatory medicine information buttons.
+## 4. Mandatory 14 medicine information buttons
 
-## 3. Mandatory 14 medicine information buttons
-
-Every medicine brand detail must show all 14 required buttons, in this order:
+Every medicine brand detail must show all 14 buttons, in this order:
 1. Route of Administration
 2. Indications
 3. Mechanism of Action
@@ -41,29 +47,15 @@ Every medicine brand detail must show all 14 required buttons, in this order:
 13. Overdose Management
 14. Price
 
-The Price button is a mandatory member of the 14-button medicine profile, not an optional extra or a separate uncounted field. It must show the exact product's price (brand + strength + dosage form + pack size), currency, source, and last-checked date. If no reliable price is available, the button must still appear and clearly say “মূল্য পাওয়া যায়নি” / “Price information is currently unavailable”; never guess or reuse a price from a different strength/form/pack.
+Price is mandatory. Show the exact product price (brand + strength + form + pack size), currency, and last-checked date. If a reliable price is unavailable, still show the button and state “মূল্য পাওয়া যায়নি” / “Price information is currently unavailable”. Never guess or reuse a price from a different product.
 
-The Adult Dosage and Paediatric Dosage buttons must follow Section 1 above and carry the same shared generic-level dosage reference.
+## 5. Data integrity
 
-## 4. Data integrity and publication
-
-- Preserve exact generic identity, active ingredient(s), strength, dosage form, manufacturer, and product identity checks.
-- Pending/unverified candidates may have sourced price/reference data collected, but must remain pending and unpublished until identity verification is complete.
-- Never change verification status merely because dosage fields or prices have been filled.
-- Do not label structural field presence as clinical approval. Clinical content requires appropriate professional review/sign-off before being described as clinically approved.
-- Every import, migration, batch update, and UI change must be checked against this policy before it is accepted.
-
-## 5. Required update checklist
-
-Before completing any medicine-data update, confirm:
-- [ ] This policy has been read.
-- [ ] All 14 mandatory buttons are present in every medicine brand detail: Route, Indications, Mechanism, Therapeutic Class, Adult Dosage, Paediatric Dosage, Side Effects, Contraindications, Warnings and Precautions, Drug Interactions, Pregnancy and Breastfeeding, Storage, Overdose Management, and Price.
-- [ ] Adult Dosage and Paediatric Dosage contain the same complete generic-level reference for every brand/form of that generic.
-- [ ] A doctor can reach all relevant form/route doses from any brand detail without searching another form.
-- [ ] The exact public Bengali safety warning is displayed.
-- [ ] The 14th Price button is always present; its value is product/strength/form/pack-specific, sourced, and dated, or explicitly marked unavailable; no guessed or cross-form price.
-- [ ] Pending records remain pending; no accidental publication or verification-status change.
-- [ ] Production data and public UI have been checked after deployment.
+- Preserve generic identity, active ingredient(s), strength, dosage form, manufacturer, and product identity as represented by accepted source catalogues.
+- Source-backed records are published directly; do not assign `pending_review` solely to require a second review.
+- Do not label structural field presence as clinical approval.
+- Correct records promptly when a credible source correction or safety issue is identified.
+- Keep provenance internally; do not show source names or promotional links on public pages.
 
 **Policy owner:** MediSondhan product/data governance  
 **Applies to:** All current and future generic medicines and all brand records.
