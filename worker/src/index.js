@@ -264,10 +264,16 @@ export default {
       result.stage="duplicate_email_lookup";
       const existing=await db.prepare("SELECT id FROM public_users WHERE email_normalized=?").bind(probeEmail).first();
       if(existing)throw new Error("Unexpected collision for generated diagnostic email");
+      result.stage="password_hash";
+      const probePassword="MediSondhan-diagnostic-only-9X!";
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const passwordKey=await crypto.subtle.importKey("raw",enc.encode(probePassword),"PBKDF2",false,["deriveBits"]);
+      const derived=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},passwordKey,256));
+      const passwordHash="pbkdf2-sha256$210000$"+b64url(salt)+"$"+b64url(derived);
       result.stage="account_insert_delete_transaction";
       await db.batch([
         db.prepare("INSERT INTO public_users(id,email,email_normalized,password_hash,terms_accepted_at,account_status,email_verified_at,created_at) VALUES(?,?,?,?,?, 'active', NULL, ?)")
-          .bind(probeId,probeEmail,probeEmail,"diagnostic-only-hash",now,now),
+          .bind(probeId,probeEmail,probeEmail,passwordHash,now,now),
         db.prepare("DELETE FROM public_users WHERE id=? AND email_normalized=?").bind(probeId,probeEmail)
       ]);
       result={ok:true,checks:{rate_limit_write:true,rate_limit_read:true,duplicate_email_lookup:true,account_insert_delete_transaction:true},accountPersisted:false};
