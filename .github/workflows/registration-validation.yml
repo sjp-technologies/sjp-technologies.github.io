@@ -1,0 +1,84 @@
+name: MediSondhan public registration validation
+
+on:
+  push:
+    branches: [feature/doctor-medicine-registration-foundation]
+    paths:
+      - "worker/src/**"
+      - "worker/migrations/0184_public_registration_foundation.sql"
+      - "worker/migrations/0185_doctor_medicine_publication.sql"
+      - ".github/workflows/registration-validation.yml"
+  pull_request:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/src/public-registration.js"
+      - "worker/src/public-registration.test.js"
+      - "admin.html"
+      - "worker/src/index.js"
+      - "worker/migrations/0184_public_registration_foundation.sql"
+      - ".github/workflows/registration-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-registration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Worker dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate JavaScript syntax
+        run: |
+          node --check src/index.js
+          node --check src/public-registration.js
+          node --check src/public-registration.test.js
+      - name: Run account and submission API tests
+        run: node --test src/public-registration.test.js
+      - name: Validate registration migration with SQLite
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          db = sqlite3.connect(":memory:")
+          db.execute("PRAGMA foreign_keys = ON")
+          db.executescript(Path("migrations/0001_initial.sql").read_text(encoding="utf-8"))
+          db.executescript(Path("migrations/0003_medicine_alternative_brands.sql").read_text(encoding="utf-8"))
+          db.executescript(Path("migrations/0125_medicine_brand_18_field_profile.sql").read_text(encoding="utf-8"))
+          db.executescript(Path("migrations/0184_public_registration_foundation.sql").read_text(encoding="utf-8"))
+          db.executescript(Path("migrations/0185_doctor_medicine_publication.sql").read_text(encoding="utf-8"))
+          tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          expected = {
+              "public_users", "public_email_login_tokens", "public_user_sessions",
+              "public_auth_rate_limits", "doctor_submissions",
+              "doctor_verification_checks", "medicine_submissions"
+          }
+          assert expected <= tables, f"Missing tables: {expected - tables}"
+          doctor_columns = {r[1] for r in db.execute("PRAGMA table_info(doctors)")}
+          assert {"registration_authority", "registration_number_normalized", "profile_source_submission_id"} <= doctor_columns
+          medicine_columns = {r[1] for r in db.execute("PRAGMA table_info(medicine_brands)")}
+          assert {"product_details_json", "price_min_amount", "price_max_amount"} <= medicine_columns
+          columns = {r[1] for r in db.execute("PRAGMA table_info(public_users)")}
+          assert {"email_normalized", "password_hash", "terms_accepted_at", "email_verified_at"} <= columns
+          db.execute(
+              "INSERT INTO public_users(id,email,email_normalized,password_hash,terms_accepted_at) VALUES('u1','a@example.com','a@example.com','hash','2026-12-13T00:00:00Z')"
+          )
+          db.execute(
+              "INSERT INTO doctor_submissions(id,submitted_by_user_id,submitter_role,professional_category,registration_authority,registration_number_normalized,designation,workplaces_json,payload_json) VALUES('d1','u1','doctor','mbbs','bmdc','BM123','Consultant','[\"Hospital\"]','{}')"
+          )
+          try:
+              db.execute(
+                  "INSERT INTO doctor_submissions(id,submitted_by_user_id,submitter_role,professional_category,registration_authority,registration_number_normalized,designation,workplaces_json,payload_json) VALUES('d2','u1','doctor','mbbs','bhmec','HM123','Consultant','[\"Hospital\"]','{}')"
+              )
+              raise AssertionError("Authority/category mismatch was accepted")
+          except sqlite3.IntegrityError:
+              pass
+          print("Registration schema and professional authority constraints verified.")
+          PY

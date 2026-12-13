@@ -1,5 +1,6 @@
 import { createHybridDatabase } from "./hybrid-database.js";
 import { createClient } from "@libsql/client/web";
+import { handlePublicRegistrationRequest } from "./public-registration.js";
 export { MediSondhanWriteJournal } from "./write-journal.js";
 const SITE_ORIGINS = new Set(["https://sjp-technologies.github.io", "https://medisondhan.github.io"]);
 const enc = new TextEncoder();
@@ -65,6 +66,7 @@ async function validMediAdminToken(request,db,env) {
   const token=auth.startsWith("Bearer ")?auth.slice(7):"";
   if(!token||token.length>300)return false;
   if(env.MEDISONDHAN_ADMIN_PASSWORD&&await validToken(request,env.MEDISONDHAN_ADMIN_PASSWORD))return true;
+  if(env.ADMIN_PASSWORD&&await validToken(request,env.ADMIN_PASSWORD))return true;
   try{
     await db.prepare("CREATE TABLE IF NOT EXISTS medisondhan_sso_sessions (token_hash TEXT PRIMARY KEY, expires_at TEXT NOT NULL, created_at TEXT NOT NULL, scope TEXT NOT NULL)").run();
     const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(token)));
@@ -183,7 +185,8 @@ export default {
   }
   if(url.pathname==="/__staging/failover-recovery" && request.method==="POST"){
     if(env.MEDISONDHAN_ENV!=="staging" || !env.STAGING_TEST_KEY || request.headers.get("X-Staging-Test-Key")!==env.STAGING_TEST_KEY){
-      return json({ok:false,error:"Not found"},404,request);
+      const reason=env.MEDISONDHAN_ENV!=="staging"?"wrong_environment":!env.STAGING_TEST_KEY?"missing_staging_secret":!request.headers.get("X-Staging-Test-Key")?"missing_test_header":"test_key_mismatch";
+      return json({ok:false,error:"Not found",reason},404,request);
     }
     try{
       const probeTable="_medisondhan_failover_probe";
@@ -235,6 +238,8 @@ export default {
     }));
   }
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders(request)});
+  const publicRegistrationResponse=await handlePublicRegistrationRequest({request,env,db,corsHeaders,isAdmin:validMediAdminToken});
+  if(publicRegistrationResponse)return publicRegistrationResponse;
   if(url.pathname==="/health")return json({ok:true,service:"sjp-website-api"},200,request);
   if(url.pathname==="/health-platform/diagnostics"&&request.method==="GET"){
     if(!db)return json({ok:false,error:"D1 binding missing"},503,request);

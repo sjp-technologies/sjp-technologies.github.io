@@ -15,7 +15,7 @@ h1{font-size:clamp(25px,5vw,36px);margin:0 0 7px}.sub{color:var(--muted);margin:
 <div class="top"><div class="brand">SJP TECHNOLOGIES<small>OWNER CONTROL CENTER</small></div><span class="pill">🔐 SECURE ADMIN</span></div>
 <section id="loginBox" class="card login"><h1>অ্যাডমিন লগইন</h1><p class="sub">কেন্দ্রীয় নিয়ন্ত্রণ প্যানেলে প্রবেশ করুন।</p><form id="loginForm"><div class="field"><input id="password" type="password" placeholder="Admin password" autocomplete="current-password" required><button type="submit">লগইন</button></div></form><p id="loginMessage" class="status" role="status"></p></section>
 <section id="dashboard" class="hidden"><div class="actions"><div><h1>কেন্দ্রীয় Control Center</h1><p class="sub" style="margin:4px 0 0">ওয়েবসাইট · মেধার লড়াই · অ্যাপ ব্যবস্থাপনা</p></div><button id="logout" class="danger" type="button">লগআউট</button></div>
-<div class="layout"><aside class="card side"><div class="side-title">CONTROL MENU</div><button class="active" data-tab="overview">📊 সার্বিক Dashboard</button><button data-tab="website">🌐 Website Control</button><button data-tab="page-cms">📝 All Pages CMS</button><button data-tab="website-content">✍️ Page Content Editor</button><button data-tab="questions">🧠 Question Bank</button><button data-tab="app">📱 App Control</button><button data-tab="users">👥 Users & Leaderboard</button><button data-tab="verification">🩺 MediSondhan যাচাই</button><button data-tab="feedback">💬 MediSondhan মতামত</button><button data-tab="reports">📈 Analytics & Reports</button><button data-tab="security">🛡️ Backup & Security</button></aside>
+<div class="layout"><aside class="card side"><div class="side-title">CONTROL MENU</div><button class="active" data-tab="overview">📊 সার্বিক Dashboard</button><button data-tab="website">🌐 Website Control</button><button data-tab="page-cms">📝 All Pages CMS</button><button data-tab="website-content">✍️ Page Content Editor</button><button data-tab="questions">🧠 Question Bank</button><button data-tab="app">📱 App Control</button><button data-tab="users">👥 Users & Leaderboard</button><button data-tab="verification">🩺 MediSondhan যাচাই</button><button data-tab="feedback">💬 MediSondhan মতামত</button><button data-tab="contributions">📥 MediSondhan নতুন আবেদন</button><button data-tab="reports">📈 Analytics & Reports</button><button data-tab="security">🛡️ Backup & Security</button></aside>
 <div>
 <section class="card tab" id="tab-overview"><div class="section-head"><h2>ভিজিটর ও সার্বিক অবস্থা</h2><div class="field"><button id="systemCheck" class="secondary" type="button">সিস্টেম পরীক্ষা</button><button id="refresh" class="secondary" type="button">↻ Refresh</button></div></div><p id="systemCheckStatus" class="status">Worker, Admin API ও CMS সংযোগ পরীক্ষা করা হয়নি।</p><div class="grid"><article class="metric"><div class="label">সর্বমোট ইউনিক ভিজিটর</div><div id="total" class="value">—</div></article><article class="metric"><div class="label">আজকের ইউনিক ভিজিটর</div><div id="today" class="value">—</div></article><article class="metric"><div class="label">এখন অনলাইন</div><div id="online" class="value">—</div></article></div><p id="updated" class="status">ডেটা লোড হচ্ছে…</p><div class="links"><a class="btn secondary" href="https://sjp-technologies.github.io/" target="_blank" rel="noopener">ওয়েবসাইট দেখুন ↗</a><a class="btn secondary" href="https://sjp-technologies.github.io/battle-of-brains.html" target="_blank" rel="noopener">মেধার লড়াই পেজ ↗</a><a class="btn secondary" href="https://github.com/sjp-technologies/sjp-technologies.github.io" target="_blank" rel="noopener">Website Repository ↗</a><a class="btn secondary" href="https://github.com/shahjalalpramanikbpl/medhar-lorai" target="_blank" rel="noopener">App Repository ↗</a></div></section>
 <section class="card tab hidden" id="tab-website"><div class="section-head"><h2>🌐 Website Control</h2><span class="badge">নোটিশ নিয়ন্ত্রণ চালু</span></div><article class="module"><h3>হোমপেজের জরুরি নোটিশ</h3><p>এখানে লেখা সংরক্ষণ করলে ওয়েবসাইটের হোমপেজে দেখাবে। চালু/বন্ধ করা যাবে; সর্বোচ্চ ৩০০ অক্ষর।</p><label class="status" for="noticeText">নোটিশের লেখা</label><textarea id="noticeText" maxlength="300" rows="3" style="width:100%;margin:8px 0 12px;background:#071321;border:1px solid #38506e;border-radius:12px;padding:14px;color:white;font:inherit"></textarea><label style="display:flex;gap:9px;align-items:center;margin-bottom:14px"><input id="noticeEnabled" type="checkbox" style="flex:0;min-width:auto"> হোমপেজে নোটিশটি দেখান</label><div class="field"><button id="saveNotice" type="button">নোটিশ সংরক্ষণ</button><span id="noticeStatus" class="status" role="status"></span></div></article><div class="modules" style="margin-top:14px"><article class="module"><h3>অন্যান্য পেজ ও কনটেন্ট</h3><p>হোমপেজসহ ৮টি প্রধান পেজের শিরোনাম, Hero heading, পরিচিতি ও প্রথম Section text কেন্দ্রীয় CMS থেকে সম্পাদনা করা যায়।</p><a class="btn secondary" href="https://github.com/sjp-technologies/sjp-technologies.github.io" target="_blank" rel="noopener">পেজ ফাইল ও কোড ↗</a></article></div></section>
@@ -28,6 +28,12 @@ h1{font-size:clamp(25px,5vw,36px);margin:0 0 7px}.sub{color:var(--muted);margin:
 <div class="field" style="margin:12px 0"><select id="fbFilter" style="background:#071321;color:white;border:1px solid #38506e;border-radius:12px;padding:12px"><option value="pending">নতুন / অপেক্ষমাণ</option><option value="reviewing">পর্যালোচনাধীন</option><option value="resolved">সমাধান হয়েছে</option><option value="rejected">প্রত্যাখ্যাত</option><option value="all">সব রিপোর্ট</option></select><button id="fbReload" class="secondary" type="button">↻ রিপোর্ট আনুন</button><span id="fbStatus" class="status" aria-live="polite">রিপোর্ট লোড করা হয়নি।</span></div>
 <div class="grid"><article class="metric"><div class="label">এই ফিল্টারে রিপোর্ট</div><div id="fbCount" class="value">—</div></article></div>
 <div id="fbQueue" style="display:grid;gap:14px"></div>
+</section>
+<section class="card tab hidden" id="tab-contributions">
+<div class="section-head"><h2>📥 MediSondhan · Doctor & Medicine Submissions</h2><span class="badge">Private submission queues</span></div>
+<p class="note">ব্যবহারকারীর জমা দেওয়া তথ্য এখানে ব্যক্তিগতভাবে পর্যালোচনা করুন। কোনো আবেদন স্বয়ংক্রিয়ভাবে প্রকাশিত হয় না। চিকিৎসকের ক্ষেত্রে সরকারি পেশাগত নিবন্ধন যাচাই আলাদা এবং বাধ্যতামূলক।</p>
+<div class="field"><select id="contributionType"><option value="doctor">চিকিৎসক আবেদন</option><option value="medicine">ওষুধ আবেদন</option></select><select id="contributionStatus"><option value="pending_review">অপেক্ষমাণ</option><option value="reviewing">পর্যালোচনাধীন</option><option value="needs_changes">সংশোধন প্রয়োজন</option><option value="rejected">প্রত্যাখ্যাত</option></select><button id="contributionReload" class="secondary" type="button">↻ আবেদন আনুন</button><span id="contributionStatusText" class="status" aria-live="polite">তালিকা লোড করা হয়নি।</span></div>
+<div id="contributionQueue" style="display:grid;gap:14px"></div>
 </section>
 <section class="card tab hidden" id="tab-reports"><div class="section-head"><h2>📈 Analytics & Reports</h2><span class="badge plan">পরবর্তী ধাপ</span></div><div class="modules"><article class="module"><h3>দেশ, পেজ ও ডিভাইস</h3><p>GA4 Data API দিয়ে সক্রিয় ব্যবহারকারী, সেশন, পেজভিউ ও এনগেজমেন্ট রিপোর্ট আনুন। GA4 Data API সংযোগ পরীক্ষা করতে রিপোর্ট আনুন। প্রয়োজনীয় credentials Worker-এ আগে থেকেই কনফিগার করা আছে।</p><div class="field"><label>শুরুর তারিখ <input id="gaStart" value="7daysAgo"></label><label>শেষ তারিখ <input id="gaEnd" value="today"></label><button id="loadGa4" type="button">GA4 রিপোর্ট আনুন</button></div><div id="gaOutput" aria-live="polite" style="display:grid;gap:12px;margin-top:14px"></div><a class="btn secondary" href="https://analytics.google.com/" target="_blank" rel="noopener">Google Analytics খুলুন ↗</a></article><article class="module"><h3>অ্যাপ রিপোর্ট</h3><p>অ্যাপের registered users, online activity ও leaderboard App Admin-এ পাওয়া যায়।</p><a class="btn secondary" href="https://shahjalalpramanikbpl.github.io/medhar-lorai/admin.html" target="_blank" rel="noopener">App Reports ↗</a></article><article class="module" style="grid-column:1/-1"><h3>📥 ওয়েবসাইট থেকে অ্যাপ ডাউনলোড রিপোর্ট</h3><p>প্রতিটি অ্যাপের ওয়েবসাইট Download বাটনে ক্লিকের সংখ্যা। নতুন অ্যাপ যোগ হলে তার Download লিংকে data-app-id ও data-app-name যুক্ত করলেই আলাদা হিসাব হবে। এটি ক্লিক গণনা—সম্পন্ন ডাউনলোড বা ইনস্টল নিশ্চিত করে না।</p><div class="field" style="margin:10px 0"><button type="button" class="secondary" data-download-range="today">আজ</button><button type="button" class="secondary" data-download-range="7">গত ৭ দিন</button><button type="button" class="secondary" data-download-range="30">গত ৩০ দিন</button><button type="button" class="secondary" data-download-range="all">সর্বমোট</button></div><div id="downloadReportStatus" class="status" aria-live="polite">রিপোর্ট আনতে একটি সময়সীমা নির্বাচন করুন।</div><div id="downloadReportOutput" style="overflow-x:auto;margin-top:10px"></div></article></div></section>
 <section class="card tab hidden" id="tab-verification">
@@ -223,16 +229,87 @@ async function loadFeedbackQueue(){
      try{await fetch(API+"/admin/medisondhan-feedback-review",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+sessionStorage.getItem(key)},body:JSON.stringify({id:item.id,status:next,note:note.value})}).then(async r=>{const x=await r.json();if(!r.ok)throw Error(x.error||"Update failed");return x});await loadFeedbackQueue()}catch(e){status.textContent="আপডেট ব্যর্থ: "+e.message;btn.disabled=false}
     });actions.append(btn);
    }
+   if(type==="doctor"){
+    const verifyBox=document.createElement("div");verifyBox.style.cssText="border:1px solid #38506e;border-radius:12px;padding:12px;margin-top:12px";
+    const verifyTitle=document.createElement("strong");verifyTitle.textContent="সরকারি পেশাগত নিবন্ধন যাচাই";verifyBox.append(verifyTitle);
+    const method=document.createElement("select");for(const [v,t] of [["official_public_register","সরকারি Public Register"],["official_written_response","সরকারি লিখিত উত্তর"],["official_document_review","সরকারি নথি পর্যালোচনা"],["manual_contact","কর্তৃপক্ষের সঙ্গে সরাসরি যোগাযোগ"]]){const o=document.createElement("option");o.value=v;o.textContent=t;method.append(o)}
+    const result=document.createElement("select");for(const [v,t] of [["confirmed","পরিচয় ও নিবন্ধন নিশ্চিত"],["match_candidate","সম্ভাব্য মিল"],["no_match","মিল পাওয়া যায়নি"],["ambiguous","তথ্য অস্পষ্ট"],["unavailable","যাচাই-সুবিধা অনুপলব্ধ"],["failed","যাচাই ব্যর্থ"]]){const o=document.createElement("option");o.value=v;o.textContent=t;result.append(o)}
+    const decision=document.createElement("select");for(const [v,t] of [["manual_review","আরও ম্যানুয়াল যাচাই প্রয়োজন"],["verified","Verified — পরিচয় নিশ্চিত"],["failed","Failed — মিল নেই/ব্যর্থ"]]){const o=document.createElement("option");o.value=v;o.textContent=t;decision.append(o)}
+    const reference=document.createElement("input");reference.placeholder="সরকারি রেজিস্ট্রি URL / চিঠি / নথির রেফারেন্স";reference.maxLength=500;
+    const discrepancy=document.createElement("textarea");discrepancy.rows=2;discrepancy.maxLength=1000;discrepancy.placeholder="যাচাইয়ের নোট / অমিলের বিবরণ";
+    const verifyButton=document.createElement("button");verifyButton.type="button";verifyButton.textContent="যাচাইয়ের ফল ও প্রমাণ সংরক্ষণ";
+    const verifyStatus=document.createElement("span");verifyStatus.className="status";verifyStatus.setAttribute("role","status");
+    verifyButton.onclick=async()=>{if(!discrepancy.value.trim()){verifyStatus.textContent="যাচাইয়ের নোট লিখুন।";return}if(decision.value==="verified"&&result.value!=="confirmed"){verifyStatus.textContent="Verified করতে হলে ফলাফল 'নিশ্চিত' হতে হবে।";return}if(!confirm("এই পেশাগত যাচাইয়ের সিদ্ধান্ত ও প্রমাণ সংরক্ষণ করবেন?"))return;verifyButton.disabled=true;try{const d=await contributionRequest("/admin/doctor-submission-verification",{method:"POST",body:JSON.stringify({id:row.id,method:method.value,result:result.value,admin_decision:decision.value,source_reference:reference.value,discrepancy_note:discrepancy.value})});verifyStatus.textContent="সংরক্ষিত ✓ "+d.professional_verification_status+" · আবেদন এখনো প্রকাশিত নয়";}catch(e){verifyStatus.textContent="ব্যর্থ: "+e.message;verifyButton.disabled=false}};
+    verifyBox.append(method,result,decision,reference,discrepancy,verifyButton,verifyStatus);card.append(verifyBox);
+   }
+   const publish=document.createElement("button");publish.type="button";publish.textContent=type==="doctor"?"চূড়ান্ত অনুমোদন ও Doctor Profile প্রকাশ":"চূড়ান্ত অনুমোদন ও Medicine Brand প্রকাশ";
+   publish.className="";publish.style.cssText="background:#087f5b;color:white";
+   const verifiedDoctor=type!=="doctor"||row.professional_verification_status==="verified";
+   publish.disabled=!verifiedDoctor||!["pending_review","reviewing","needs_changes"].includes(row.status);
+   if(type==="doctor"&&!verifiedDoctor){const gate=document.createElement("p");gate.className="status";gate.textContent="সরকারি পেশাগত নিবন্ধন Verified না হওয়া পর্যন্ত প্রকাশ বন্ধ। বর্তমান অবস্থা: "+(row.professional_verification_status||"not_checked");card.append(gate)}
+   publish.title=type==="doctor"&&!verifiedDoctor?"প্রথমে সরকারি নিবন্ধন যাচাই সম্পন্ন করুন।":"Final approval";
+   publish.onclick=async()=>{
+    const reviewNote=note.value.trim();
+    if(reviewNote.length<10){status.textContent="চূড়ান্ত অনুমোদনের জন্য কমপক্ষে ১০ অক্ষরের নোট লিখুন।";return}
+    const msg=type==="doctor"?"সরকারি নিবন্ধন নিশ্চিত হয়েছে এবং Doctor profile প্রকাশ করবেন?":"Verified Generic clinical profile মিলিয়ে Medicine Brand ও price প্রকাশ করবেন?";
+    if(!confirm(msg))return;
+    publish.disabled=true;
+    try{
+     const endpoint=type==="doctor"?"/admin/doctor-submission-approve":"/admin/medicine-submission-approve";
+     const result=await contributionRequest(endpoint,{method:"POST",body:JSON.stringify({id:row.id,note:reviewNote})});
+     status.textContent="প্রকাশ সম্পন্ন ✓ "+(result.doctor_id||result.brand_id||result.id);
+     await loadContributionQueue();
+    }catch(e){status.textContent="প্রকাশ ব্যর্থ: "+e.message;publish.disabled=false}
+   };
+   actions.append(publish);
    card.append(actions);root.append(card);
   }
   status.textContent="লোড সম্পন্ন · "+Number(d.total||0).toLocaleString("bn-BD")+"টি রিপোর্ট · Production database";
  }catch(e){status.textContent="রিপোর্ট লোড হয়নি: "+e.message}
 }
 document.getElementById("fbReload").addEventListener("click",loadFeedbackQueue);
+document.getElementById("contributionReload").addEventListener("click",loadContributionQueue);
+document.getElementById("contributionType").addEventListener("change",loadContributionQueue);
+document.getElementById("contributionStatus").addEventListener("change",loadContributionQueue);
+
+async function contributionRequest(path,options={}){
+ const token=sessionStorage.getItem(key);if(!token)throw Error("Admin session expired; আবার লগইন করুন।");
+ const headers={...(options.headers||{}),Authorization:"Bearer "+token};
+ if(options.body)headers["Content-Type"]="application/json";
+ const r=await fetch(API+path,{...options,headers,cache:"no-store"});
+ const d=await r.json();if(!r.ok)throw Error(d.error||("HTTP "+r.status));return d;
+}
+async function loadContributionQueue(){
+ const root=document.getElementById("contributionQueue"),status=document.getElementById("contributionStatusText");
+ root.replaceChildren();status.textContent="আবেদন লোড হচ্ছে…";
+ try{
+  const type=document.getElementById("contributionType").value,filter=document.getElementById("contributionStatus").value;
+  const d=await contributionRequest("/admin/"+(type==="doctor"?"doctor":"medicine")+"-submissions?status="+encodeURIComponent(filter));
+  const rows=d.results||[];status.textContent="লোড সম্পন্ন · "+rows.length+"টি আবেদন";
+  if(!rows.length){const p=document.createElement("p");p.className="status";p.textContent="এই ফিল্টারে কোনো আবেদন নেই।";root.append(p);return}
+  for(const row of rows){
+   const card=document.createElement("article");card.className="module";
+   const payload=row.payload||{};const title=document.createElement("h3");title.textContent=type==="doctor"?(payload.full_name||"নাম নেই"):(payload.brand_name||"Brand name missing")+" · "+(payload.generic_name||"");
+   card.append(title);
+   const lines=type==="doctor"?[
+    ["শ্রেণি",payload.professional_category],["যোগ্যতা",payload.qualification],["বিশেষজ্ঞতা",payload.specialty],["প্রতিষ্ঠান",payload.institution],["পদবি",row.designation],["রেজিস্ট্রেশন কর্তৃপক্ষ",row.registration_authority],["রেজিস্ট্রেশন নম্বর",row.registration_number_normalized],["নিবন্ধন যাচাই অবস্থা",row.professional_verification_status],["ফোন",payload.contact_phone],["কর্মস্থল",(row.workplaces||[]).join(" · ")],["জমাদানকারী",row.submitter_role]
+   ]:[
+    ["Generic",payload.generic_name],["Brand",payload.brand_name],["Manufacturer",payload.manufacturer],["Composition",payload.composition],["Strength",payload.strength],["Dosage Form",payload.dosage_form],["Route",payload.route],["Pack Size",payload.pack_size],["Price Min",payload.price_min_amount],["Price Max",payload.price_max_amount],["Price Unit",payload.price_unit],["DGDA Registration",payload.dgda_registration_number]
+   ];
+   for(const [label,value] of lines){const p=document.createElement("p");p.className="status";p.style.margin="4px 0";p.textContent=label+": "+(value||"—");card.append(p)}
+   const note=document.createElement("textarea");note.placeholder="পর্যালোচনা নোট / সংশোধনের নির্দেশ";note.maxLength=500;note.value=row.review_note||"";card.append(note);
+   const actions=document.createElement("div");actions.className="field";
+   for(const [state,label] of [["reviewing","পর্যালোচনায় নিন"],["needs_changes","সংশোধন চাই"],["rejected","প্রত্যাখ্যান"]]){
+    const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await contributionRequest("/admin/"+(type==="doctor"?"doctor":"medicine")+"-submission-review",{method:"POST",body:JSON.stringify({id:row.id,status:state,note:note.value})});status.textContent="আবেদনের অবস্থা আপডেট হয়েছে।";await loadContributionQueue()}catch(e){status.textContent=e.message;b.disabled=false}};actions.append(b)
+   }
+   card.append(actions);root.append(card);
+  }
+ }catch(e){status.textContent="আবেদন লোড হয়নি: "+e.message}
+}
 document.getElementById("fbFilter").addEventListener("change",loadFeedbackQueue);
 document.getElementById("vReload").addEventListener("click",loadVerificationQueue);
 document.getElementById("vType").addEventListener("change",loadVerificationQueue);
 
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-"+b.dataset.tab));if(b.dataset.tab==="feedback")loadFeedbackQueue()}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-"+b.dataset.tab));if(b.dataset.tab==="feedback")loadFeedbackQueue();if(b.dataset.tab==="contributions")loadContributionQueue()}));
 if(sessionStorage.getItem(key))showDashboard();setInterval(()=>{if(!dashboard.classList.contains("hidden")&&!document.getElementById("tab-overview").classList.contains("hidden"))loadStats()},30000);
 </script></body></html>

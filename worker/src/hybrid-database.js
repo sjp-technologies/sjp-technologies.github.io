@@ -283,9 +283,21 @@ export function createHybridDatabase(env, request = null, dependencies = {}) {
   async function probeD1ReadAndWrite() {
     // D1 must have caught up with the schema migrations already applied to Turso.
     // Require the diagnostic price-range migration too; an older D1 must never be treated as schema-current.
-    const schemaVersion = await d1.prepare("SELECT name FROM d1_migrations WHERE name=?")
-      .bind("0118_diagnostic_test_price_ranges.sql").first();
-    if (!schemaVersion?.name) throw new Error("D1 schema is behind the Turso production migration baseline");
+    if (runtimeEnvironment === "production") {
+      const schemaVersion = await d1.prepare("SELECT name FROM d1_migrations WHERE name=?")
+        .bind("0118_diagnostic_test_price_ranges.sql").first();
+      if (!schemaVersion?.name) throw new Error("D1 schema is behind the Turso production migration baseline");
+    } else {
+      const doctorColumns = await d1.prepare("PRAGMA table_info(doctors)").all();
+      const medicineColumns = await d1.prepare("PRAGMA table_info(medicine_brands)").all();
+      const doctorNames = new Set((doctorColumns.results || []).map((row) => String(row.name)));
+      const medicineNames = new Set((medicineColumns.results || []).map((row) => String(row.name)));
+      if (!doctorNames.has("registration_authority") ||
+          !medicineNames.has("price_min_amount") ||
+          !medicineNames.has("price_max_amount")) {
+        throw new Error("Staging registration/publication schema is incomplete");
+      }
+    }
     // Recovery is accepted only after both a real read and a harmless,
     // idempotent write succeed. A successful ping alone is insufficient.
     await d1.prepare("SELECT COUNT(*) AS recovery_read_probe FROM d1_migrations").first();
