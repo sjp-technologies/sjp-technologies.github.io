@@ -101,25 +101,19 @@ jobs:
           D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
         run: |
           cp wrangler.toml wrangler.production-code-only.toml
-          cat >> wrangler.production-code-only.toml <<EOF
+          if ! grep -q 'binding = "MEDISONDHAN_DB"' wrangler.production-code-only.toml; then
+            cat >> wrangler.production-code-only.toml <<EOF
 
           [[d1_databases]]
           binding = "MEDISONDHAN_DB"
           database_name = "medisondhan-prod"
           database_id = "$D1_DATABASE_ID"
           EOF
+          fi
           grep -q 'database_name = "medisondhan-prod"' wrangler.production-code-only.toml
 
-      - name: Configure Production Turso secret
-        if: steps.changes.outputs.skip_deploy != 'true'
-        working-directory: worker
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
-        run: |
-          test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN repository secret"; exit 1; }
-          printf '%s' "$TURSO_AUTH_TOKEN" | npx --yes wrangler@4 secret put TURSO_AUTH_TOKEN --config wrangler.production-code-only.toml
+      # The existing TURSO_AUTH_TOKEN Worker secret is managed in Cloudflare.
+      # Do not require a duplicate GitHub repository secret for code-only deployments.
 
       - name: Deploy Worker code only — no migrations or catalogue imports
         if: steps.changes.outputs.skip_deploy != 'true'
