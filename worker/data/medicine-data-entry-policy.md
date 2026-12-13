@@ -14,6 +14,8 @@
 
 ## 2. Doctor-first dosage visibility
 
+Adult Dosage and Paediatric Dosage must contain the same complete shared generic-level reference for every brand of the same generic.
+
 For every brand record belonging to the same generic:
 - `adult_dosage` and `paediatric_dosage` must contain the same complete shared generic-level dosage-reference content.
 - The shared content must clearly separate adult and paediatric guidance and cover relevant routes/forms/concentrations and age-/weight-based distinctions where applicable.
