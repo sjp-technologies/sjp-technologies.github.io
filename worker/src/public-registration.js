@@ -1,6 +1,8 @@
 const enc = new TextEncoder();
 const ORIGIN_ALLOWLIST = new Set(["https://medisondhan.github.io", "https://sjp-technologies.github.io"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Cloudflare Workers WebCrypto rejects PBKDF2 iteration counts above 100,000.
+const PBKDF2_ITERATIONS = 100000;
 
 function hex(bytes) { return [...bytes].map(x => x.toString(16).padStart(2, "0")).join(""); }
 function b64url(bytes) { let s=""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_"); }
@@ -22,7 +24,7 @@ async function passwordMatches(password, stored) {
     const [algo, rounds, saltText, expectedText]=String(stored||"").split("$");
     if(algo!=="pbkdf2-sha256" || Number(rounds)!==PBKDF2_ITERATIONS || !saltText || !expectedText) return false;
     const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
-    const actual=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64url(saltText),iterations:210000,hash:"SHA-256"},key,256));
+    const actual=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:fromB64url(saltText),iterations:PBKDF2_ITERATIONS,hash:"SHA-256"},key,256));
     const expected=fromB64url(expectedText);
     if(actual.length!==expected.length)return false;
     let diff=0;for(let i=0;i<actual.length;i++)diff|=actual[i]^expected[i];
