@@ -56,7 +56,7 @@ SET price_amount=280, currency='BDT', price_source='published_mrp',
     price_pack_size='100 ml bottle', price_pack_amount=280, pack_price_amount=280, pack_size_label='100 ml bottle',
     price_checked_at='2026-12-14',
     source_refs_json=json_insert(COALESCE(source_refs_json,'[]'),'$[#]',json_object('source','Curex','url','https://curex.bd/generics/10256/linezolid?company=105','purpose','product price'))
-WHERE id='linz-250aa25a47d0977236f8fec1' AND medicine_id='gen-linezolid' AND verification_status='verified' AND price_amount IS NULL;
+WHERE id='linz-250aa25f47d0977236f8fec1' AND medicine_id='gen-linezolid' AND verification_status='verified' AND price_amount IS NULL;
 
 UPDATE medicine_brands
 SET price_amount=280, currency='BDT', price_source='published_mrp',
