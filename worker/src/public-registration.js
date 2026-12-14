@@ -84,7 +84,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
     "/admin/doctor-submissions","/admin/doctor-submission-review",
     "/admin/medicine-submissions","/admin/medicine-submission-review",
     "/admin/doctor-verification-checks","/admin/doctor-submission-verification",
-    "/admin/doctor-submission-approve","/admin/medicine-submission-approve"
+    "/admin/doctor-submission-approve","/admin/medicine-submission-approve","/admin/master-data-identity"
   ]);
   if(!routes.has(path))return null;
   if(!db || !env.MEDISONDHAN_JOURNAL)return response({ok:false,error:"Registration service temporarily unavailable"},503,request,corsHeaders);
@@ -191,6 +191,12 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
 
   if(path.startsWith("/admin/")) {
     if(!await isAdmin(request,db,env))return response({ok:false,error:"Unauthorized"},401,request,corsHeaders);
+    if(path==="/admin/master-data-identity" && method==="GET") {
+      const counts=await db.prepare("WITH entity_types(entity_type) AS (VALUES ('doctor'),('medicine_generic'),('medicine_brand'),('medicine_product'),('hospital'),('clinic'),('diagnostic_center'),('diagnostic_test')) SELECT t.entity_type,COUNT(i.entity_id) AS total_records FROM entity_types t LEFT JOIN master_data_identity i ON i.entity_type=t.entity_type GROUP BY t.entity_type ORDER BY t.entity_type").all();
+      const duplicates=await db.prepare("SELECT entity_type,canonical_key,matching_records,entity_ids,names FROM master_data_identity_duplicate_candidates ORDER BY matching_records DESC,entity_type,canonical_key LIMIT 100").all();
+      const aliases=await db.prepare("SELECT entity_type,COUNT(*) AS total_aliases FROM master_data_identity_aliases GROUP BY entity_type ORDER BY entity_type").all();
+      return response({ok:true,counts:counts.results||[],duplicate_candidates:duplicates.results||[],aliases:aliases.results||[]},200,request,corsHeaders);
+    }
     if(path==="/admin/doctor-verification-checks" && method==="GET") {
       const id=cleanString(url.searchParams.get("id"),80);
       if(!id)return response({ok:false,error:"Doctor submission ID required"},400,request,corsHeaders);
