@@ -21,6 +21,17 @@ def get_json(url):
     with urllib.request.urlopen(req, timeout=60) as response:
         return json.loads(response.read().decode("utf-8"))
 
+def post_json(url, payload):
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=body, method="POST", headers={
+        "Authorization": "Bearer " + API_KEY,
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "MediSondhanCatalogueImporter/1.0"
+    })
+    with urllib.request.urlopen(req, timeout=60) as response:
+        return json.loads(response.read().decode("utf-8"))
+
 def records_from(obj):
     if isinstance(obj, list):
         return obj
@@ -74,6 +85,37 @@ while url:
     else:
         url = BASE + "?" + urllib.parse.urlencode({"generic": "Linezolid", "limit": 500, "cursor": next_cursor})
 
+# Fetch full medicine objects in batches of 10. The list endpoint can omit
+# the complete prices object; lookup returns unit, strip and pack MRPs with source.
+import time
+id_rows = []
+for row in all_rows:
+    if isinstance(row, dict):
+        ref = first(row, "id", "medicine_id", "product_id", "slug", "code")
+        if ref:
+            id_rows.append((str(ref), row))
+detail_count = 0
+for offset in range(0, len(id_rows), 10):
+    batch = id_rows[offset:offset+10]
+    payload = post_json(BASE + "/lookup", {"refs": [ref for ref, _ in batch]})
+    items = payload.get("items", []) if isinstance(payload, dict) else []
+    detail_map = {}
+    for item in items:
+        if isinstance(item, dict) and isinstance(item.get("medicine"), dict):
+            detail_map[str(item.get("ref", ""))] = item["medicine"]
+    for ref, row in batch:
+        detail = detail_map.get(ref)
+        if not detail:
+            raise SystemExit("Oushodh full-detail lookup failed for source product " + ref)
+        row.update(detail)
+        detail_count += 1
+    if offset + 10 < len(id_rows):
+        time.sleep(10.2)  # stay within a 60-reference/minute key limit
+if len(id_rows) != 85 or detail_count != 85:
+    raise SystemExit(f"Oushodh full-detail integrity check failed: expected 85 detailed products, got {detail_count}.")
+
+print(json.dumps({"oushodh_full_detail_products":detail_count,"price_objects_received":sum(isinstance(r.get("prices"),dict) for _,r in id_rows)},ensure_ascii=False))
+
 # Filter generic strictly; tolerate the API returning a generic-level search wrapper.
 filtered = []
 for r in all_rows:
@@ -98,38 +140,33 @@ def normalise(r):
     strength = first(r, "strength", "strength_text", "product_strength", "composition")
     if not all([brand, maker, form, strength]):
         return None
-    # Current Oushodh API: prices contains all explicitly stated MRPs.
-    # Prefer unit price; otherwise retain a stated size/strip/pack price without calculation.
+    # Use one coherent price class: per-unit prices first, then stated pack/strip prices.
     prices_obj = r.get("prices") if isinstance(r.get("prices"), dict) else {}
     price_options = []
     unit_obj = prices_obj.get("unit")
     if isinstance(unit_obj, dict) and clean_price(unit_obj.get("amount")) is not None:
-        price_options.append((clean_price(unit_obj.get("amount")), first(unit_obj, "source") or first(r, "price_source") or "Oushodh", first(r, "price_per") or "unit"))
-    for item in prices_obj.get("sizes", []) if isinstance(prices_obj.get("sizes"), list) else []:
-        if isinstance(item, dict) and clean_price(item.get("amount")) is not None:
-            price_options.append((clean_price(item.get("amount")), first(item, "source") or "Oushodh", first(item, "size") or "pack"))
-    strip_obj = prices_obj.get("strip")
-    if isinstance(strip_obj, dict) and clean_price(strip_obj.get("amount")) is not None:
+        price_options = [(clean_price(unit_obj.get("amount")), first(unit_obj, "source") or first(r, "price_source") or "Oushodh", first(r, "price_per") or "unit")]
+    elif isinstance(prices_obj.get("sizes"), list) and prices_obj.get("sizes"):
+        price_options = [(clean_price(x.get("amount")), first(x, "source") or "Oushodh", first(x, "size") or "pack") for x in prices_obj["sizes"] if isinstance(x, dict) and clean_price(x.get("amount")) is not None]
+    elif isinstance(prices_obj.get("strip"), dict) and clean_price(prices_obj["strip"].get("amount")) is not None:
+        strip_obj = prices_obj["strip"]
         units = first(strip_obj, "units")
-        price_options.append((clean_price(strip_obj.get("amount")), first(strip_obj, "source") or "Oushodh", (str(units) + " tablets/strip") if units else "strip"))
-    for item in prices_obj.get("packs", []) if isinstance(prices_obj.get("packs"), list) else []:
-        if isinstance(item, dict) and clean_price(item.get("amount")) is not None:
-            price_options.append((clean_price(item.get("amount")), first(item, "source") or "Oushodh", first(item, "label") or "pack"))
-    for item in r.get("unit_prices", []) if isinstance(r.get("unit_prices"), list) else []:
-        if isinstance(item, dict) and clean_price(item.get("price")) is not None:
-            price_options.append((clean_price(item.get("price")), first(item, "source") or first(r, "price_source") or "Oushodh", first(item, "size") or "unit"))
+        price_options = [(clean_price(strip_obj.get("amount")), first(strip_obj, "source") or "Oushodh", (str(units) + " tablets/strip") if units else "strip")]
+    elif isinstance(prices_obj.get("packs"), list) and prices_obj.get("packs"):
+        price_options = [(clean_price(x.get("amount")), first(x, "source") or "Oushodh", first(x, "label") or "pack") for x in prices_obj["packs"] if isinstance(x, dict) and clean_price(x.get("amount")) is not None]
+    elif isinstance(r.get("unit_prices"), list) and r.get("unit_prices"):
+        price_options = [(clean_price(x.get("price")), first(x, "source") or first(r, "price_source") or "Oushodh", first(x, "size") or "unit") for x in r["unit_prices"] if isinstance(x, dict) and clean_price(x.get("price")) is not None]
     if not price_options:
         legacy_price = clean_price(first(r, "mrp", "price", "unit_price", "price_amount"))
         if legacy_price is not None:
-            price_options.append((legacy_price, first(r, "price_source") or "Oushodh", first(r, "price_per") or first(r, "size", "pack_size", "pack", "pack_label") or "listed pack"))
+            price_options = [(legacy_price, first(r, "price_source") or "Oushodh", first(r, "price_per") or first(r, "size", "pack_size", "pack", "pack_label") or "listed pack")]
     price = price_options[0][0] if price_options else None
     price_source = price_options[0][1] if price_options else ""
     pack = price_options[0][2] if price_options else first(r, "size", "pack_size", "pack", "pack_label", "presentation_size")
-    all_amounts = [x[0] for x in price_options]
-    price_min = min(all_amounts) if all_amounts else price
-    price_max = max(all_amounts) if all_amounts else price
+    amounts = [x[0] for x in price_options]
+    price_min = min(amounts) if amounts else price
+    price_max = max(amounts) if amounts else price
     currency = first(prices_obj, "currency") or first(r, "currency") or "BDT"
-    identity_pack = first(r, "pack_size", "pack", "pack_label", "presentation_size")
     source_id = first(r, "id", "medicine_id", "product_id", "slug", "code")
     identity = "|".join([str(brand).casefold(), str(maker).casefold(), str(form).casefold(), str(strength).casefold(), str(identity_pack).casefold()])
     rid = "linz-" + hashlib.sha256(identity.encode()).hexdigest()[:24]
