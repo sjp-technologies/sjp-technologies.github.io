@@ -42,7 +42,7 @@ CREATE TRIGGER IF NOT EXISTS trg_master_identity_alias_doctors
 AFTER INSERT ON doctors
 BEGIN
  INSERT OR IGNORE INTO master_data_identity_aliases(entity_type,entity_id,alias_name,alias_key,source)
- SELECT 'doctor',NEW.id,NEW.name_en,lower(trim(replace(replace(NEW.name_en,'.',''),'  ',' '))),'source';
+ SELECT 'doctor',NEW.id,NEW.name_en,lower(trim(replace(replace(NEW.name_en,'.',''),'  ',' '))),'source' WHERE COALESCE(NEW.name_en,'')<>'';
  INSERT OR IGNORE INTO master_data_identity_aliases(entity_type,entity_id,alias_name,alias_key,source)
  SELECT 'doctor',NEW.id,NEW.name_bn,lower(trim(NEW.name_bn)),'source'
  WHERE COALESCE(NEW.name_bn,'')<>'';
@@ -72,7 +72,7 @@ CREATE TRIGGER IF NOT EXISTS trg_master_identity_alias_generics
 AFTER INSERT ON medicines
 BEGIN
  INSERT OR IGNORE INTO master_data_identity_aliases(entity_type,entity_id,alias_name,alias_key,source)
- SELECT 'medicine_generic',NEW.id,NEW.generic_name_en,lower(trim(replace(replace(NEW.generic_name_en,'.',''),'  ',' '))),'source';
+ SELECT 'medicine_generic',NEW.id,NEW.generic_name_en,lower(trim(replace(replace(NEW.generic_name_en,'.',''),'  ',' '))),'source' WHERE COALESCE(NEW.generic_name_en,'')<>'';
  INSERT OR IGNORE INTO master_data_identity_aliases(entity_type,entity_id,alias_name,alias_key,source)
  SELECT 'medicine_generic',NEW.id,NEW.generic_name_bn,lower(trim(NEW.generic_name_bn)),'source' WHERE COALESCE(NEW.generic_name_bn,'')<>'';
 END;
@@ -81,7 +81,7 @@ CREATE TRIGGER IF NOT EXISTS trg_master_identity_alias_products
 AFTER INSERT ON medicine_brands
 BEGIN
  INSERT OR IGNORE INTO master_data_identity_aliases(entity_type,entity_id,alias_name,alias_key,source)
- SELECT 'medicine_product',NEW.id,NEW.brand_name_en,lower(trim(replace(replace(NEW.brand_name_en,'.',''),'  ',' '))),'source';
+ SELECT 'medicine_product',NEW.id,NEW.brand_name_en,lower(trim(replace(replace(NEW.brand_name_en,'.',''),'  ',' '))),'source' WHERE COALESCE(NEW.brand_name_en,'')<>'';
  INSERT OR IGNORE INTO master_data_identity_aliases(entity_type,entity_id,alias_name,alias_key,source)
  SELECT 'medicine_product',NEW.id,NEW.brand_name_bn,lower(trim(NEW.brand_name_bn)),'source' WHERE COALESCE(NEW.brand_name_bn,'')<>'';
 END;
