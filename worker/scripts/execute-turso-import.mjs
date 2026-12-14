@@ -52,6 +52,20 @@ const isCefuroximeVerification = statement =>
   /^UPDATE\s+medicines\s+SET\s+verification_status\s*=\s*'verified'\s*,/i.test(statement) &&
   /WHERE\s+id\s*=\s*'gen-cefuroxime'\s*$/i.test(statement);
 const isLinezolidImport = filename === "linezolid-oushodh-import.sql";
+const isAtorvastatinImport = filename === "atorvastatin-medex-import.sql";
+const isAtorvastatinGenericUpdate = statement =>
+  isAtorvastatinImport &&
+  /^UPDATE\\s+medicines\\s+SET\\s+verification_status\\s*=\\s*'verified'/i.test(statement) &&
+  /WHERE\\s+id\\s*=\\s*'gen-atorvastatin'\\s*$/i.test(statement);
+const isAtorvastatinSearchIndex = statement =>
+  isAtorvastatinImport &&
+  /^INSERT\\s+INTO\\s+search_index\\s*\\(/i.test(statement) &&
+  /ON\\s+CONFLICT\\s*\\(\\s*entity_type\\s*,\\s*entity_id\\s*\\)\\s*DO\\s+UPDATE/i.test(statement);
+const isAtorvastatinAudit = statement =>
+  isAtorvastatinImport &&
+  /^INSERT\\s+INTO\\s+audit_logs\\s*\\(/i.test(statement) &&
+  /publish_atorvastatin_medex_catalogue/i.test(statement) &&
+  /'gen-atorvastatin'/i.test(statement);
 const isLinezolidGenericInsert = statement =>
   isLinezolidImport &&
   /^INSERT\s+OR\s+IGNORE\s+INTO\s+medicines\s*\(/i.test(statement) &&
@@ -67,7 +81,8 @@ const isLinezolidDuplicateCleanup = statement =>
 const invalid = statements.find(statement =>
   !isBrandUpsert(statement) && !isCefuroximeVerification(statement) &&
   !isLinezolidGenericInsert(statement) && !isLinezolidAudit(statement) &&
-  !isLinezolidDuplicateCleanup(statement));
+  !isLinezolidDuplicateCleanup(statement) && !isAtorvastatinGenericUpdate(statement) &&
+  !isAtorvastatinSearchIndex(statement) && !isAtorvastatinAudit(statement));
 if (!statements.length || invalid) {
   throw new Error("Discovery SQL rejected by allowlist. Invalid statement prefix: " + JSON.stringify((invalid || "").slice(0, 240)));
 }
