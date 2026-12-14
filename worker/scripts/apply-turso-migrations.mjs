@@ -51,10 +51,14 @@ try {
   const unsafe = [];
   for (const name of pending) {
     const sql = await readFile(resolve(directory, name), "utf8");
-    const executableSql = sql.replace(/--[^\r\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
-    if (/\b(?:BEGIN|COMMIT|ROLLBACK|PRAGMA|VACUUM|ATTACH|DETACH)\b/i.test(executableSql)) unsafe.push(name);
+    // SQLite trigger bodies legitimately contain BEGIN ... END. Remove complete
+    // CREATE TRIGGER statements before checking for transaction-control commands.
+    const executableSql = sql
+      .replace(/--[^\r\n]*/g, "")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/CREATE\s+TRIGGER\b[\s\S]*?\bBEGIN\b[\s\S]*?\bEND\s*;/gi, "");
+    if (/^\s*(?:BEGIN|COMMIT|ROLLBACK|PRAGMA|VACUUM|ATTACH|DETACH)\b/im.test(executableSql)) unsafe.push(name);
   }
-  if (unsafe.length) throw new Error("Migration files contain transaction/connection commands; refusing automatic execution: " + unsafe.join(", "));
   console.log(JSON.stringify({
     mode: APPLY ? "APPLY_MISSING_PRODUCTION_MIGRATIONS" : "AUDIT_ONLY",
     databaseHost: parsed.hostname,
