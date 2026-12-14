@@ -3,6 +3,7 @@
 The API key is supplied only by the GitHub Actions secret; it is never stored in the repository.
 """
 import hashlib, json, os, re, urllib.parse, urllib.request
+from html.parser import HTMLParser
 
 API_KEY = os.environ.get("OUSHODH_API_KEY", "").strip()
 if not API_KEY:
@@ -120,6 +121,81 @@ brands = sorted({p["brand"] for p in products.values()}, key=str.casefold)
 makers = sorted({p["maker"] for p in products.values()}, key=str.casefold)
 if len(makers) != 32:
     raise SystemExit(f"Linezolid source integrity check failed: expected 32 manufacturers, parsed {len(makers)}. No import performed.")
+
+# Supplement missing Oushodh prices only when another Bangladesh medicine
+# catalogue has an exact brand + manufacturer + strength + dosage-form match.
+MEDEX_URL = "https://medex.com.bd/generics/688/linezolid/brand-names"
+class TableRows(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.rows=[]; self.row=None; self.cell=None
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr": self.row=[]
+        elif tag == "td" and self.row is not None: self.cell=[]
+    def handle_data(self, data):
+        if self.cell is not None: self.cell.append(data)
+    def handle_endtag(self, tag):
+        if tag == "td" and self.cell is not None:
+            self.row.append(" ".join(" ".join(self.cell).split())); self.cell=None
+        elif tag == "tr" and self.row is not None:
+            if self.row: self.rows.append(self.row)
+            self.row=None
+
+def norm_text(v):
+    return re.sub(r"[^a-z0-9]+", "", str(v).casefold())
+
+def base_brand(v):
+    s = re.sub(r"\\b(100|400|600)\\s*mg\\b", "", str(v), flags=re.I)
+    s = re.sub(r"\\b(tablet|tab|iv|infusion|suspension|syrup|pfs)\\b", "", s, flags=re.I)
+    return norm_text(s)
+
+def form_key(v):
+    s=str(v).casefold()
+    if "susp" in s or "powder" in s: return "suspension"
+    if "infus" in s or "iv" in s: return "infusion"
+    if "tab" in s: return "tablet"
+    return norm_text(s)
+
+def strength_key(v):
+    return re.sub(r"\\s+", "", str(v).casefold()).replace("milligram","mg")
+
+def maker_matches(a,b):
+    x,y=norm_text(a),norm_text(b)
+    return x==y or (len(x)>8 and x in y) or (len(y)>8 and y in x)
+
+try:
+    req=urllib.request.Request(MEDEX_URL,headers={"User-Agent":"Mozilla/5.0 MediSondhanCatalogue/1.0"})
+    with urllib.request.urlopen(req,timeout=45) as response:
+        html=response.read().decode("utf-8","replace")
+    parser=TableRows(); parser.feed(html)
+    medex_rows=[]
+    for row in parser.rows:
+        if len(row)<5: continue
+        brand,form,strength,maker,price_text=row[:5]
+        if not re.search(r"\\d",price_text): continue
+        price=clean_price(price_text)
+        if price is not None:
+            medex_rows.append({"brand":brand,"form":form,"strength":strength,"maker":maker,
+                               "price":price,"pack":price_text})
+    filled=0
+    for p in products.values():
+        if p["price"] is not None: continue
+        candidates=[m for m in medex_rows
+          if base_brand(m["brand"])==base_brand(p["brand"])
+          and form_key(m["form"])==form_key(p["form"])
+          and strength_key(m["strength"])==strength_key(p["strength"])
+          and maker_matches(m["maker"],p["maker"])]
+        if len(candidates)==1:
+            m=candidates[0]
+            p["price"]=m["price"]; p["currency"]="BDT"; p["pack"]=m["pack"]
+            p["price_source"]="MedEx Bangladesh — exact brand/manufacturer/form/strength match"
+            p["price_source_url"]=MEDEX_URL
+            filled+=1
+    print(json.dumps({"medex_price_rows":len(medex_rows),"prices_filled_from_medex":filled,
+      "remaining_without_price":sum(p["price"] is None for p in products.values())},ensure_ascii=False))
+except Exception as exc:
+    print(json.dumps({"secondary_price_source":"MedEx","status":"unavailable","reason":str(exc),
+      "remaining_without_price":sum(p["price"] is None for p in products.values())},ensure_ascii=False))
+
 print(json.dumps({"source_products":len(products),"distinct_brand_labels":len(brands),"manufacturers":len(makers),"brand_labels":brands},ensure_ascii=False))
 
 profile = {
@@ -143,9 +219,12 @@ sql = []
 sql.append("INSERT OR IGNORE INTO medicines (id,generic_name_bn,generic_name_en,brand_names_bn_json,brand_names_en_json,dosage_form,strength,general_information_en,warnings_bn,verification_status,source_refs_json,last_verified_at,updated_at) VALUES ("+
  ",".join([quote(GENERIC_ID),quote("লাইনজোলিড"),quote("Linezolid"),quote("[]"),quote(json.dumps(brands,ensure_ascii=False)),quote("Tablet / Powder for Suspension / IV Infusion"),quote("100 mg/5 ml; 400 mg; 600 mg; 2 mg/ml; 600 mg/300 ml"),quote("Linezolid is an oxazolidinone antibacterial available in oral tablet, oral suspension and intravenous infusion presentations."),quote("শুধুমাত্র রেজিস্টার্ড চিকিৎসকের পরামর্শ অনুযায়ী ওষুধ সেবন করুন।"),quote("verified"),quote(refs),"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')"])+");")
 for p in products.values():
-    source_refs = json.dumps([{"source":"Oushodh Bangladesh medicine catalogue","url":SOURCE,"source_record_id":p["source_id"]}],ensure_ascii=False)
+    refs_for_product = [{"source":"Oushodh Bangladesh medicine catalogue","url":SOURCE,"source_record_id":p["source_id"]}]
+    if p.get("price_source_url"):
+        refs_for_product.append({"source":"MedEx Bangladesh","url":p["price_source_url"],"matched_on":"brand + manufacturer + dosage form + strength"})
+    source_refs = json.dumps(refs_for_product,ensure_ascii=False)
     price = "NULL" if p["price"] is None else str(p["price"])
-    price_source = "NULL" if p["price"] is None else quote("Oushodh/DGDA catalogue; current listed price")
+    price_source = "NULL" if p["price"] is None else quote(p.get("price_source") or "Oushodh Bangladesh catalogue; listed price")
     pack = "NULL" if not p["pack"] else quote(p["pack"])
     raw_json = json.dumps(p["raw"],ensure_ascii=False,separators=(",",":"))
     details = json.dumps(profile,ensure_ascii=False,separators=(",",":"))
