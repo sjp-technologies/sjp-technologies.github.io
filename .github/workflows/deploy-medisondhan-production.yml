@@ -336,7 +336,7 @@ jobs:
             bash scripts/run-import-with-turso-failover.sh cefuroxime-curex-import.sql "SELECT medicine_id, verification_status, COUNT(*) AS products FROM medicine_brands WHERE medicine_id='gen-cefuroxime' GROUP BY medicine_id, verification_status;"
           fi
       - name: Import Linezolid 85 product presentations from 32 manufacturers with shared clinical profile
-        if: ${{ github.event_name != 'schedule' && !contains(github.event.head_commit.modified, 'worker/migrations/0192_linezolid_price_enrichment.sql') && !contains(github.event.head_commit.added, 'worker/migrations/0192_linezolid_price_enrichment.sql') }}
+        if: ${{ github.event_name != 'schedule' && !contains(github.event.head_commit.message, 'price-only migration') && !contains(github.event.head_commit.modified, 'worker/migrations/0192_linezolid_price_enrichment.sql') && !contains(github.event.head_commit.added, 'worker/migrations/0192_linezolid_price_enrichment.sql') }}
         env:
           OUSHODH_API_KEY: ${{ secrets.OUSHODH_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
