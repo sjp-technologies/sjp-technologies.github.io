@@ -278,6 +278,10 @@ except Exception as exc:
     print(json.dumps({"secondary_price_source":"MedEx","status":"unavailable","reason":str(exc),
       "remaining_without_price":sum(p["price"] is None for p in products.values())},ensure_ascii=False))
 
+missing_price_products = sorted([{"brand":p["brand"],"strength":p["strength"],"dosage_form":p["form"],"manufacturer":p["maker"],"pack":p["pack"]} for p in products.values() if p["price"] is None], key=lambda x:(x["dosage_form"],x["strength"],x["brand"].casefold(),x["manufacturer"].casefold()))
+print("LINEZOLID_MISSING_PRICE_PRODUCTS_BEGIN")
+print(json.dumps(missing_price_products,ensure_ascii=False,indent=2))
+print("LINEZOLID_MISSING_PRICE_PRODUCTS_END")
 print(json.dumps({"source_products":len(products),"distinct_brand_labels":len(brands),"manufacturers":len(makers),"brand_labels":brands},ensure_ascii=False))
 
 profile = {
