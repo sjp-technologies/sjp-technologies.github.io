@@ -244,7 +244,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
         return response({ok:false,error:"প্রকাশের জন্য প্রয়োজনীয় চিকিৎসক প্রোফাইলের তথ্য অসম্পূর্ণ।"},409,request,corsHeaders);
       const existing=await db.prepare("SELECT id FROM doctors WHERE registration_authority=? AND registration_number_normalized=? LIMIT 1").bind(sub.registration_authority,sub.registration_number_normalized).first();
       if(existing)return response({ok:false,error:"এই সরকারি নিবন্ধন নম্বরের চিকিৎসক প্রোফাইল আগে থেকেই আছে।"},409,request,corsHeaders);
-      const doctorId="MSD-"+uuid().replace(/-/g,"").slice(0,16).toUpperCase();
+      const doctorId=generateEntityId("doctor");
       const specialties=JSON.stringify([specialty]);
       const chambers=JSON.stringify(workplaces.map(name=>({name,designation,institution})));
       const statements=[
@@ -278,7 +278,7 @@ export async function handlePublicRegistrationRequest({request, env, db, corsHea
       const medicine=await db.prepare("SELECT id,generic_name_en,verification_status FROM medicines WHERE lower(trim(generic_name_en))=lower(trim(?)) ORDER BY CASE WHEN verification_status='verified' THEN 0 ELSE 1 END LIMIT 1").bind(generic).first();
       if(!medicine||medicine.verification_status!=="verified")
         return response({ok:false,error:"এই Generic-এর Verified clinical profile নেই। আগে MediSondhan-এর clinical profile প্রস্তুত ও যাচাই করতে হবে; আবেদন প্রকাশ করা হয়নি।"},409,request,corsHeaders);
-      const brandId="MSB-"+uuid().replace(/-/g,"").slice(0,16).toUpperCase();
+      const brandId=generateEntityId("medicine_product");
       const details={composition:{value:composition},strength:{value:strength},dosage_form:{value:form},route_of_administration:{value:route},pack_size:{value:pack},price_unit:{value:priceUnit},dgda_registration_number:{value:cleanString(p.dgda_registration_number,100)||null},clinical_profile_source:{value:"generic"},submission_id:{value:id}};
       const existing=await db.prepare("SELECT id FROM medicine_brands WHERE medicine_id=? AND lower(trim(brand_name_en))=lower(trim(?)) AND lower(trim(COALESCE(strength,'')))=lower(trim(?)) AND lower(trim(COALESCE(dosage_form,'')))=lower(trim(?)) LIMIT 1").bind(medicine.id,brand,strength,form).first();
       if(existing)return response({ok:false,error:"একই Generic/Brand/Strength/Form আগে থেকেই রয়েছে। Duplicate প্রকাশ করা হয়নি।"},409,request,corsHeaders);
