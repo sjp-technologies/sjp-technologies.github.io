@@ -60,9 +60,13 @@ const isLinezolidAudit = statement =>
   /^INSERT\s+INTO\s+audit_logs\s*\(/i.test(statement) &&
   /publish_linezolid_85_product_catalogue/i.test(statement) &&
   /'gen-linezolid'/i.test(statement);
+const isLinezolidDuplicateCleanup = statement =>
+  isLinezolidImport &&
+  /^DELETE FROM medicine_brands WHERE medicine_id='gen-linezolid' AND id LIKE 'linz-%' AND id NOT IN \\([^)]+\\)$/i.test(statement);
 const invalid = statements.find(statement =>
   !isBrandUpsert(statement) && !isCefuroximeVerification(statement) &&
-  !isLinezolidGenericInsert(statement) && !isLinezolidAudit(statement));
+  !isLinezolidGenericInsert(statement) && !isLinezolidAudit(statement) &&
+  !isLinezolidDuplicateCleanup(statement));
 if (!statements.length || invalid) {
   throw new Error("Discovery SQL rejected by allowlist. Invalid statement prefix: " + JSON.stringify((invalid || "").slice(0, 240)));
 }
