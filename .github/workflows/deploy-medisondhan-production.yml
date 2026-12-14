@@ -809,3 +809,18 @@ jobs:
 # Trigger production migration 0182: exact remaining verified Paracetamol prices.
 
 # Trigger production migration 0182: verified Paracetamol suspension price coverage.
+
+      - name: Report all eight production master identity counts and duplicate candidates
+        if: ${{ github.event_name != 'schedule' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "MASTER_IDENTITY_COUNTS_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "WITH entity_types(entity_type) AS (VALUES ('doctor'),('medicine_generic'),('medicine_brand'),('medicine_product'),('hospital'),('clinic'),('diagnostic_center'),('diagnostic_test')) SELECT t.entity_type,COUNT(i.entity_id) AS total_records FROM entity_types t LEFT JOIN master_data_identity i ON i.entity_type=t.entity_type GROUP BY t.entity_type ORDER BY CASE t.entity_type WHEN 'doctor' THEN 1 WHEN 'medicine_generic' THEN 2 WHEN 'medicine_brand' THEN 3 WHEN 'medicine_product' THEN 4 WHEN 'hospital' THEN 5 WHEN 'clinic' THEN 6 WHEN 'diagnostic_center' THEN 7 ELSE 8 END;"
+          echo "MASTER_IDENTITY_SOURCE_COUNTS_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT entity_type,source_table,COUNT(*) AS total_records FROM master_data_identity GROUP BY entity_type,source_table ORDER BY entity_type,source_table;"
+          echo "MASTER_IDENTITY_DUPLICATE_CANDIDATES_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT entity_type,canonical_key,matching_records,entity_ids FROM master_data_identity_duplicate_candidates ORDER BY matching_records DESC,entity_type LIMIT 100;"
+          echo "MASTER_IDENTITY_ALIAS_COUNTS_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT entity_type,COUNT(*) AS alias_records FROM master_data_identity_aliases GROUP BY entity_type ORDER BY entity_type;"
