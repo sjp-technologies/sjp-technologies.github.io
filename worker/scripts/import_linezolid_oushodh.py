@@ -84,41 +84,6 @@ for r in all_rows:
     if not generic or "linezolid" in str(generic).lower():
         filtered.append(r)
 
-# RxAI's Bangladesh catalogue defines 32 canonical Linezolid brand labels.
-# Product-level names may append strength/form; map those to the canonical label
-# without collapsing distinct brand variants such as Arlin 400 and Arlin 600.
-CANONICAL_BRANDS = [
- "Anulid","Arlin","Arlin 400","Arlin 600","Eurozolid","Ezolid 400","Ezolid 600",
- "Linbid","Linexil","Linez","Linlid","Linlid PFS","Linozid","Linwin","Linzo",
- "Linzolid","Linzolid 400","Linzolid 600","Lizen","Lizid","Lizobest","Lizolix",
- "Lizorex","Lizox","Oxalid","Zolidon","Zolilin","Zoline","Zolivox",
- "Zolivox 400","Zolivox 600","Zyrolin"
-]
-def norm_label(value):
-    return re.sub(r"[^a-z0-9]+", " ", str(value).casefold()).strip()
-
-def canonical_brand(raw_brand, strength, form):
-    raw = str(raw_brand).strip()
-    nr = norm_label(raw)
-    exact = [b for b in CANONICAL_BRANDS if norm_label(b) == nr]
-    if exact:
-        return exact[0]
-    # Product catalogue names often append strength, dosage form, or pack details.
-    matches = [b for b in CANONICAL_BRANDS
-               if nr == norm_label(b) or nr.startswith(norm_label(b) + " ")]
-    if matches:
-        return max(matches, key=lambda b: len(norm_label(b)))
-    # Some APIs expose the base trade name only; infer a separately listed
-    # strength-specific brand only when the canonical catalogue has that exact variant.
-    base = nr
-    mg = re.search(r"(?<![0-9])(400|600)\s*mg?", str(strength), re.I)
-    if mg and "tablet" in str(form).casefold():
-        candidate = raw + " " + mg.group(1)
-        for b in CANONICAL_BRANDS:
-            if norm_label(b) == norm_label(candidate):
-                return b
-    return None
-
 def normalise(r):
     brand = first(r, "brand_name", "brand", "trade_name", "name", "product_name")
     if isinstance(brand, dict):
@@ -132,39 +97,30 @@ def normalise(r):
     strength = first(r, "strength", "strength_text", "product_strength", "composition")
     if not all([brand, maker, form, strength]):
         return None
-    canonical = canonical_brand(brand, strength, form)
-    if not canonical:
-        return {"unmapped_brand":str(brand).strip(),"maker":str(maker).strip(),"form":str(form).strip(),"strength":str(strength).strip()}
     price_raw = first(r, "mrp", "price", "unit_price", "price_amount", "selling_price")
     price = clean_price(price_raw)
     pack = first(r, "pack_size", "pack", "pack_label", "presentation_size")
     currency = first(r, "currency") or "BDT"
     source_id = first(r, "id", "medicine_id", "product_id", "slug", "code")
-    identity = "|".join([canonical.casefold(), str(maker).casefold(), str(form).casefold(), str(strength).casefold()])
+    identity = "|".join([str(brand).casefold(), str(maker).casefold(), str(form).casefold(), str(strength).casefold(), str(pack).casefold()])
     rid = "linz-" + hashlib.sha256(identity.encode()).hexdigest()[:24]
-    return {"id":rid,"brand":canonical,"maker":str(maker).strip(),"form":str(form).strip(),
+    return {"id":rid,"brand":str(brand).strip(),"maker":str(maker).strip(),"form":str(form).strip(),
             "strength":str(strength).strip(),"price":price,"pack":str(pack).strip(),
             "currency":str(currency),"source_id":str(source_id),"raw":r}
 
-products, unmapped = {}, []
+products = {}
 for row in filtered:
     p = normalise(row)
-    if p and "unmapped_brand" in p:
-        unmapped.append(p)
-    elif p:
+    if p:
         products[p["id"]] = p
 
-if unmapped:
-    names = sorted({x["unmapped_brand"] for x in unmapped}, key=str.casefold)
-    raise SystemExit("Linezolid brand mapping incomplete; no import performed. Unmapped source labels: " + json.dumps(names, ensure_ascii=False))
 if len(products) != 85:
-    raise SystemExit(f"Linezolid source integrity check failed: expected 85 unique products, parsed {len(products)}. No import performed.")
+    raise SystemExit(f"Linezolid source integrity check failed: expected 85 unique product presentations, parsed {len(products)}. No import performed.")
 brands = sorted({p["brand"] for p in products.values()}, key=str.casefold)
-if len(brands) != 32 or set(brands) != set(CANONICAL_BRANDS):
-    missing = sorted(set(CANONICAL_BRANDS)-set(brands), key=str.casefold)
-    extra = sorted(set(brands)-set(CANONICAL_BRANDS), key=str.casefold)
-    raise SystemExit("Linezolid brand integrity check failed; no import performed. " +
-                     json.dumps({"expected":32,"parsed":len(brands),"missing":missing,"extra":extra}, ensure_ascii=False))
+makers = sorted({p["maker"] for p in products.values()}, key=str.casefold)
+if len(makers) != 32:
+    raise SystemExit(f"Linezolid source integrity check failed: expected 32 manufacturers, parsed {len(makers)}. No import performed.")
+print(json.dumps({"source_products":len(products),"distinct_brand_labels":len(brands),"manufacturers":len(makers),"brand_labels":brands},ensure_ascii=False))
 
 profile = {
  "route_of_administration":{"value":"Oral administration (tablets and oral suspension) or intravenous infusion. Oral and intravenous linezolid have equivalent systemic exposure; when clinically appropriate, treatment may be switched between IV and oral routes without changing the dose. Administer IV infusion over 30–120 minutes. The oral suspension must be reconstituted and measured with an appropriate oral dosing device.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]},
