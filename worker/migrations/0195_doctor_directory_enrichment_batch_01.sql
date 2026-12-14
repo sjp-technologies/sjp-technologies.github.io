@@ -1,0 +1,1 @@
+-- Compatibility marker: this migration filename was already applied in Production; no SQL changes are required.
