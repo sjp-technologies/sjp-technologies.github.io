@@ -98,16 +98,44 @@ def normalise(r):
     strength = first(r, "strength", "strength_text", "product_strength", "composition")
     if not all([brand, maker, form, strength]):
         return None
-    price_raw = first(r, "mrp", "price", "unit_price", "price_amount", "selling_price")
-    price = clean_price(price_raw)
-    pack = first(r, "pack_size", "pack", "pack_label", "presentation_size")
-    currency = first(r, "currency") or "BDT"
+    # Current Oushodh API: prices contains all explicitly stated MRPs.
+    # Prefer unit price; otherwise retain a stated size/strip/pack price without calculation.
+    prices_obj = r.get("prices") if isinstance(r.get("prices"), dict) else {}
+    price_options = []
+    unit_obj = prices_obj.get("unit")
+    if isinstance(unit_obj, dict) and clean_price(unit_obj.get("amount")) is not None:
+        price_options.append((clean_price(unit_obj.get("amount")), first(unit_obj, "source") or first(r, "price_source") or "Oushodh", first(r, "price_per") or "unit"))
+    for item in prices_obj.get("sizes", []) if isinstance(prices_obj.get("sizes"), list) else []:
+        if isinstance(item, dict) and clean_price(item.get("amount")) is not None:
+            price_options.append((clean_price(item.get("amount")), first(item, "source") or "Oushodh", first(item, "size") or "pack"))
+    strip_obj = prices_obj.get("strip")
+    if isinstance(strip_obj, dict) and clean_price(strip_obj.get("amount")) is not None:
+        units = first(strip_obj, "units")
+        price_options.append((clean_price(strip_obj.get("amount")), first(strip_obj, "source") or "Oushodh", (str(units) + " tablets/strip") if units else "strip"))
+    for item in prices_obj.get("packs", []) if isinstance(prices_obj.get("packs"), list) else []:
+        if isinstance(item, dict) and clean_price(item.get("amount")) is not None:
+            price_options.append((clean_price(item.get("amount")), first(item, "source") or "Oushodh", first(item, "label") or "pack"))
+    for item in r.get("unit_prices", []) if isinstance(r.get("unit_prices"), list) else []:
+        if isinstance(item, dict) and clean_price(item.get("price")) is not None:
+            price_options.append((clean_price(item.get("price")), first(item, "source") or first(r, "price_source") or "Oushodh", first(item, "size") or "unit"))
+    if not price_options:
+        legacy_price = clean_price(first(r, "mrp", "price", "unit_price", "price_amount"))
+        if legacy_price is not None:
+            price_options.append((legacy_price, first(r, "price_source") or "Oushodh", first(r, "price_per") or first(r, "size", "pack_size", "pack", "pack_label") or "listed pack"))
+    price = price_options[0][0] if price_options else None
+    price_source = price_options[0][1] if price_options else ""
+    pack = price_options[0][2] if price_options else first(r, "size", "pack_size", "pack", "pack_label", "presentation_size")
+    all_amounts = [x[0] for x in price_options]
+    price_min = min(all_amounts) if all_amounts else price
+    price_max = max(all_amounts) if all_amounts else price
+    currency = first(prices_obj, "currency") or first(r, "currency") or "BDT"
     source_id = first(r, "id", "medicine_id", "product_id", "slug", "code")
     identity = "|".join([str(brand).casefold(), str(maker).casefold(), str(form).casefold(), str(strength).casefold(), str(pack).casefold()])
     rid = "linz-" + hashlib.sha256(identity.encode()).hexdigest()[:24]
     return {"id":rid,"brand":str(brand).strip(),"maker":str(maker).strip(),"form":str(form).strip(),
-            "strength":str(strength).strip(),"price":price,"pack":str(pack).strip(),
-            "currency":str(currency),"source_id":str(source_id),"raw":r}
+            "strength":str(strength).strip(),"price":price,"price_min":price_min,"price_max":price_max,
+            "price_source":str(price_source),"pack":str(pack).strip(),"currency":str(currency),
+            "source_id":str(source_id),"raw":r}
 
 products = {}
 for row in filtered:
@@ -224,13 +252,15 @@ for p in products.values():
         refs_for_product.append({"source":"MedEx Bangladesh","url":p["price_source_url"],"matched_on":"brand + manufacturer + dosage form + strength"})
     source_refs = json.dumps(refs_for_product,ensure_ascii=False)
     price = "NULL" if p["price"] is None else str(p["price"])
-    price_source = "NULL" if p["price"] is None else quote(p.get("price_source") or "Oushodh Bangladesh catalogue; listed price")
+    price_source = "NULL" if p["price"] is None else quote("Oushodh Bangladesh catalogue (" + (p.get("price_source") or "listed MRP") + ")")
     pack = "NULL" if not p["pack"] else quote(p["pack"])
+    price_min = "NULL" if p.get("price_min") is None else str(p["price_min"])
+    price_max = "NULL" if p.get("price_max") is None else str(p["price_max"])
     raw_json = json.dumps(p["raw"],ensure_ascii=False,separators=(",",":"))
     details = json.dumps(profile,ensure_ascii=False,separators=(",",":"))
     ingredients = quote(json.dumps(["Linezolid"],ensure_ascii=False))
     sql.append("INSERT INTO medicine_brands (id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,registry_match_status,registry_match_note_bn,product_details_json,price_amount,currency,price_source,price_pack_size,last_verified_at,updated_at,price_min_amount,price_max_amount) VALUES ("+
-      ",".join([quote(p["id"]),quote(GENERIC_ID),quote(p["brand"]),quote(p["brand"]),quote(p["maker"]),quote(p["form"]),quote(p["strength"]),quote("verified"),quote(source_refs),ingredients,quote("human"),quote(p["source_id"] or SOURCE),quote("not_checked"),quote("Catalogue listing published from Oushodh source; DGDA registry matching is tracked separately."),quote(details),price,quote(p["currency"] or "BDT"),price_source,pack,"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')",price,price])+
+      ",".join([quote(p["id"]),quote(GENERIC_ID),quote(p["brand"]),quote(p["brand"]),quote(p["maker"]),quote(p["form"]),quote(p["strength"]),quote("verified"),quote(source_refs),ingredients,quote("human"),quote(p["source_id"] or SOURCE),quote("not_checked"),quote("Catalogue listing published from Oushodh source; DGDA registry matching is tracked separately."),quote(details),price,quote(p["currency"] or "BDT"),price_source,pack,"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')",price_min,price_max])+
       ") ON CONFLICT(id) DO UPDATE SET brand_name_en=excluded.brand_name_en,manufacturer_name_en=excluded.manufacturer_name_en,dosage_form=excluded.dosage_form,strength=excluded.strength,verification_status='verified',source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,source_record_id=excluded.source_record_id,product_details_json=excluded.product_details_json,price_amount=COALESCE(excluded.price_amount,medicine_brands.price_amount),currency=COALESCE(excluded.currency,medicine_brands.currency),price_source=COALESCE(excluded.price_source,medicine_brands.price_source),price_pack_size=COALESCE(excluded.price_pack_size,medicine_brands.price_pack_size),price_min_amount=COALESCE(excluded.price_min_amount,medicine_brands.price_min_amount),price_max_amount=COALESCE(excluded.price_max_amount,medicine_brands.price_max_amount),last_verified_at=excluded.last_verified_at,updated_at=excluded.updated_at;")
 sql.append("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) SELECT 'system-curation','publish_linezolid_85_product_catalogue','medicine','gen-linezolid',json_object('verified_products',COUNT(*),'distinct_brands',COUNT(DISTINCT brand_name_en),'products_with_all_13_sections',SUM(CASE WHEN json_valid(product_details_json) AND json_extract(product_details_json,'$.route_of_administration.value') IS NOT NULL AND json_extract(product_details_json,'$.indications.value') IS NOT NULL AND json_extract(product_details_json,'$.mechanism_of_action.value') IS NOT NULL AND json_extract(product_details_json,'$.therapeutic_class.value') IS NOT NULL AND json_extract(product_details_json,'$.adult_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.paediatric_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.side_effects.value') IS NOT NULL AND json_extract(product_details_json,'$.contraindications.value') IS NOT NULL AND json_extract(product_details_json,'$.warnings_and_precautions.value') IS NOT NULL AND json_extract(product_details_json,'$.drug_interactions.value') IS NOT NULL AND json_extract(product_details_json,'$.pregnancy_and_breastfeeding.value') IS NOT NULL AND json_extract(product_details_json,'$.storage_shelf_life.value') IS NOT NULL AND json_extract(product_details_json,'$.overdose_management.value') IS NOT NULL THEN 1 ELSE 0 END)) FROM medicine_brands WHERE medicine_id='gen-linezolid' AND verification_status='verified';")
 with open("linezolid-oushodh-import.sql","w",encoding="utf-8") as f:
