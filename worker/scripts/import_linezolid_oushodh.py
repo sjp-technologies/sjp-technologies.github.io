@@ -144,8 +144,8 @@ def norm_text(v):
     return re.sub(r"[^a-z0-9]+", "", str(v).casefold())
 
 def base_brand(v):
-    s = re.sub(r"\\b(100|400|600)\\s*mg\\b", "", str(v), flags=re.I)
-    s = re.sub(r"\\b(tablet|tab|iv|infusion|suspension|syrup|pfs)\\b", "", s, flags=re.I)
+    s = re.sub(r"\b(100|400|600)\\s*mg\\b", "", str(v), flags=re.I)
+    s = re.sub(r"\b(tablet|tab|iv|infusion|suspension|syrup|pfs)\\b", "", s, flags=re.I)
     return norm_text(s)
 
 def form_key(v):
@@ -156,7 +156,7 @@ def form_key(v):
     return norm_text(s)
 
 def strength_key(v):
-    return re.sub(r"\\s+", "", str(v).casefold()).replace("milligram","mg")
+    return re.sub(r"\s+", "", str(v).casefold()).replace("milligram","mg")
 
 def maker_matches(a,b):
     x,y=norm_text(a),norm_text(b)
@@ -171,7 +171,7 @@ try:
     for row in parser.rows:
         if len(row)<5: continue
         brand,form,strength,maker,price_text=row[:5]
-        if not re.search(r"\\d",price_text): continue
+        if not re.search(r"\d",price_text): continue
         price=clean_price(price_text)
         if price is not None:
             medex_rows.append({"brand":brand,"form":form,"strength":strength,"maker":maker,
