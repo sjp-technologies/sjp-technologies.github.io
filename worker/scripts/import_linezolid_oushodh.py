@@ -2,7 +2,7 @@
 """Import the complete Linezolid Bangladesh catalogue from Oushodh into MediSondhan.
 The API key is supplied only by the GitHub Actions secret; it is never stored in the repository.
 """
-import hashlib, json, os, re, urllib.parse, urllib.request
+import hashlib, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from html.parser import HTMLParser
 
 API_KEY = os.environ.get("OUSHODH_API_KEY", "").strip()
@@ -12,14 +12,31 @@ BASE = "https://api.oushodh.dev/v1/medicines"
 GENERIC_ID = "gen-linezolid"
 SOURCE = "https://oushodh.dev/generics/linezolid"
 
+def send_json(req, label):
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", "replace")
+            try:
+                error_code = json.loads(body).get("error", {}).get("code", "")
+            except Exception:
+                error_code = ""
+            if exc.code == 429 and error_code == "rate_limited" and attempt < 5:
+                wait = int(exc.headers.get("Retry-After", "10"))
+                print(json.dumps({"api_rate_limit":label,"retry_after_seconds":wait},ensure_ascii=False), flush=True)
+                time.sleep(max(1, wait) + 1)
+                continue
+            raise SystemExit(f"Oushodh {label} failed: HTTP {exc.code}, code={error_code or 'unknown'}, body={body[:500]}")
+
 def get_json(url):
     req = urllib.request.Request(url, headers={
         "Authorization": "Bearer " + API_KEY,
         "Accept": "application/json",
         "User-Agent": "MediSondhanCatalogueImporter/1.0"
     })
-    with urllib.request.urlopen(req, timeout=60) as response:
-        return json.loads(response.read().decode("utf-8"))
+    return send_json(req, "GET")
 
 def post_json(url, payload):
     body = json.dumps(payload).encode("utf-8")
@@ -29,8 +46,7 @@ def post_json(url, payload):
         "Content-Type": "application/json",
         "User-Agent": "MediSondhanCatalogueImporter/1.0"
     })
-    with urllib.request.urlopen(req, timeout=60) as response:
-        return json.loads(response.read().decode("utf-8"))
+    return send_json(req, "POST lookup")
 
 def records_from(obj):
     if isinstance(obj, list):
