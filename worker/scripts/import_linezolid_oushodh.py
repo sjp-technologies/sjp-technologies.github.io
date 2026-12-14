@@ -111,7 +111,7 @@ def canonical_brand(raw_brand, strength, form):
     # Some APIs expose the base trade name only; infer a separately listed
     # strength-specific brand only when the canonical catalogue has that exact variant.
     base = nr
-    mg = re.search(r"(?<![0-9])(400|600)\\s*mg?", str(strength), re.I)
+    mg = re.search(r"(?<![0-9])(400|600)\s*mg?", str(strength), re.I)
     if mg and "tablet" in str(form).casefold():
         candidate = raw + " " + mg.group(1)
         for b in CANONICAL_BRANDS:
