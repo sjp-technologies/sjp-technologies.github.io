@@ -10,7 +10,8 @@ const allowed = new Set([
   "metformin-curex-import.sql",
   "omeprazole-curex-import.sql",
   "esomeprazole-curex-import.sql",
-  "cefuroxime-curex-import.sql"
+  "cefuroxime-curex-import.sql",
+  "linezolid-oushodh-import.sql"
 ]);
 const filename = basename(process.argv[2] || "");
 if (!allowed.has(filename)) throw new Error("Import SQL file is not in the approved discovery-import allowlist");
@@ -49,7 +50,19 @@ const isBrandUpsert = statement =>
 const isCefuroximeVerification = statement =>
   /^UPDATE\s+medicines\s+SET\s+verification_status\s*=\s*'verified'\s*,/i.test(statement) &&
   /WHERE\s+id\s*=\s*'gen-cefuroxime'\s*$/i.test(statement);
-const invalid = statements.find(statement => !isBrandUpsert(statement) && !isCefuroximeVerification(statement));
+const isLinezolidImport = filename === "linezolid-oushodh-import.sql";
+const isLinezolidGenericInsert = statement =>
+  isLinezolidImport &&
+  /^INSERT\s+OR\s+IGNORE\s+INTO\s+medicines\s*\(/i.test(statement) &&
+  /VALUES\s*\(\s*'gen-linezolid'\s*,/i.test(statement);
+const isLinezolidAudit = statement =>
+  isLinezolidImport &&
+  /^INSERT\s+INTO\s+audit_logs\s*\(/i.test(statement) &&
+  /publish_linezolid_85_product_catalogue/i.test(statement) &&
+  /'gen-linezolid'/i.test(statement);
+const invalid = statements.find(statement =>
+  !isBrandUpsert(statement) && !isCefuroximeVerification(statement) &&
+  !isLinezolidGenericInsert(statement) && !isLinezolidAudit(statement));
 if (!statements.length || invalid) {
   throw new Error("Discovery SQL rejected by allowlist. Invalid statement prefix: " + JSON.stringify((invalid || "").slice(0, 240)));
 }
