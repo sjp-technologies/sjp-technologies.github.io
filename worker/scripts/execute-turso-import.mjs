@@ -62,7 +62,7 @@ const isLinezolidAudit = statement =>
   /'gen-linezolid'/i.test(statement);
 const isLinezolidDuplicateCleanup = statement =>
   isLinezolidImport &&
-  /^DELETE FROM medicine_brands WHERE medicine_id='gen-linezolid' AND id LIKE 'linz-%' AND id NOT IN \\([^)]+\\)$/i.test(statement);
+  /^DELETE FROM medicine_brands WHERE medicine_id='gen-linezolid' AND id LIKE 'linz-%' AND id NOT IN \([^)]+\)$/i.test(statement);
 const invalid = statements.find(statement =>
   !isBrandUpsert(statement) && !isCefuroximeVerification(statement) &&
   !isLinezolidGenericInsert(statement) && !isLinezolidAudit(statement) &&
