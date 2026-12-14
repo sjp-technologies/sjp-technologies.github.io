@@ -63,6 +63,18 @@ jobs:
               const r=await db.execute("SELECT COUNT(*) AS n FROM \""+t+"\"");
               rowCounts[t]=Number(r.rows[0].n);
             }
+            const masterIdentityCounts=names.has("master_data_identity")
+              ? (await db.execute("WITH entity_types(entity_type) AS (VALUES ('doctor'),('medicine_generic'),('medicine_brand'),('medicine_product'),('hospital'),('clinic'),('diagnostic_center'),('diagnostic_test')) SELECT t.entity_type,COUNT(i.entity_id) AS total_records FROM entity_types t LEFT JOIN master_data_identity i ON i.entity_type=t.entity_type GROUP BY t.entity_type ORDER BY t.entity_type")).rows
+              : [];
+            const masterIdentitySourceCounts=names.has("master_data_identity")
+              ? (await db.execute("SELECT entity_type,source_table,COUNT(*) AS total_records FROM master_data_identity GROUP BY entity_type,source_table ORDER BY entity_type,source_table")).rows
+              : [];
+            const masterIdentityAliasCounts=names.has("master_data_identity_aliases")
+              ? (await db.execute("SELECT entity_type,COUNT(*) AS total_aliases FROM master_data_identity_aliases GROUP BY entity_type ORDER BY entity_type")).rows
+              : [];
+            const masterIdentityDuplicateCandidates=names.has("master_data_identity_duplicate_candidates")
+              ? (await db.execute("SELECT entity_type,canonical_key,matching_records,entity_ids,names FROM master_data_identity_duplicate_candidates ORDER BY matching_records DESC,entity_type,canonical_key LIMIT 100")).rows
+              : [];
             const medicineBrandStatuses=names.has("medicine_brands")
               ? (await db.execute("SELECT verification_status,COUNT(*) AS n FROM medicine_brands GROUP BY verification_status ORDER BY verification_status")).rows
               : [];
@@ -95,6 +107,10 @@ jobs:
               pendingMigrations:pending,
               unknownLedgerEntries:unknown,
               rowCounts,
+              masterIdentityCounts,
+              masterIdentitySourceCounts,
+              masterIdentityAliasCounts,
+              masterIdentityDuplicateCandidates,
               medicineBrandStatuses,
               brandCoverageByGeneric,
               paracetamolGenericRows,
