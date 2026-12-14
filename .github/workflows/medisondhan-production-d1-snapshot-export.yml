@@ -72,13 +72,13 @@ jobs:
           CHECK="$(sqlite3 /tmp/medisondhan-production.sqlite 'PRAGMA integrity_check;')"
           test "$CHECK" = "ok" || { echo "SQLite integrity_check failed: $CHECK"; exit 1; }
           FK="$(sqlite3 /tmp/medisondhan-production.sqlite 'PRAGMA foreign_key_check;')"
-          test -z "$FK" || { echo "Foreign-key check failed"; printf '%s\n' "$FK"; exit 1; }
+          test -z "$FK" || { echo "Foreign-key check failed"; printf '%s\\n' "$FK"; exit 1; }
           sqlite3 /tmp/medisondhan-production.sqlite ".tables" > /tmp/snapshot-tables.txt
           sha256sum /tmp/medisondhan-production.sqlite > /tmp/medisondhan-production.sqlite.sha256
           node - <<'NODE'
           const fs = require("fs");
           const { execFileSync } = require("child_process");
-          const tables = execFileSync("sqlite3", ["/tmp/medisondhan-production.sqlite", "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name;"], {encoding:"utf8"}).trim().split("\n").filter(Boolean);
+          const tables = execFileSync("sqlite3", ["/tmp/medisondhan-production.sqlite", "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name;"], {encoding:"utf8"}).trim().split("\\n").filter(Boolean);
           const counts = {};
           for (const table of tables) {
             const escaped = table.replace(/"/g, '""');
@@ -93,7 +93,7 @@ jobs:
             table_count: tables.length,
             row_counts: counts
           };
-          fs.writeFileSync("/tmp/medisondhan-snapshot-metadata.json", JSON.stringify(meta, null, 2) + "\n");
+          fs.writeFileSync("/tmp/medisondhan-snapshot-metadata.json", JSON.stringify(meta, null, 2) + "\\n");
           NODE
           cp /tmp/medisondhan-production.sqlite ./medisondhan-production.sqlite
           cp /tmp/medisondhan-production.sqlite.sha256 ./medisondhan-production.sqlite.sha256
@@ -112,4 +112,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Trigger a fresh read-only Production D1 snapshot for diagnostic-data migration safety.
+# Trigger a fresh read-only Production D1 snapshot for doctor enrichment.
