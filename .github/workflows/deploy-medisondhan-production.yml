@@ -317,7 +317,7 @@ jobs:
           else
             bash scripts/run-import-with-turso-failover.sh cefuroxime-curex-import.sql "SELECT medicine_id, verification_status, COUNT(*) AS products FROM medicine_brands WHERE medicine_id='gen-cefuroxime' GROUP BY medicine_id, verification_status;"
           fi
-      - name: Import Linezolid 32-brand 85-product catalogue and shared clinical profile
+      - name: Import Linezolid 85 product presentations from 32 manufacturers with shared clinical profile
         if: ${{ github.event_name != 'schedule' }}
         env:
           OUSHODH_API_KEY: ${{ secrets.OUSHODH_API_KEY }}
@@ -330,7 +330,7 @@ jobs:
           if [ "${TURSO_FAILOVER:-false}" = "true" ]; then
             node scripts/execute-turso-import.mjs linezolid-oushodh-import.sql
           else
-            bash scripts/run-import-with-turso-failover.sh linezolid-oushodh-import.sql "SELECT COUNT(*) AS verified_products, COUNT(DISTINCT brand_name_en) AS distinct_brands, SUM(CASE WHEN json_extract(product_details_json,'$.adult_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.paediatric_dosage.value') IS NOT NULL THEN 1 ELSE 0 END) AS with_shared_dosages FROM medicine_brands WHERE medicine_id='gen-linezolid' AND verification_status='verified';"
+            bash scripts/run-import-with-turso-failover.sh linezolid-oushodh-import.sql "SELECT COUNT(*) AS verified_products, COUNT(DISTINCT brand_name_en) AS distinct_brand_labels, COUNT(DISTINCT manufacturer_name_en) AS manufacturers, SUM(CASE WHEN json_extract(product_details_json,'$.adult_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.paediatric_dosage.value') IS NOT NULL THEN 1 ELSE 0 END) AS with_shared_dosages FROM medicine_brands WHERE medicine_id='gen-linezolid' AND verification_status='verified';"
           fi
       - name: Report verified medicine brand coverage by generic
         if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
