@@ -87,3 +87,14 @@ BEGIN
  VALUES('medicine_product',NEW.id,'medicine_brands',NEW.id,COALESCE(NULLIF(NEW.brand_name_en,''),NEW.brand_name_bn),
  lower(trim(replace(replace(replace(COALESCE(NULLIF(NEW.brand_name_en,''),NEW.brand_name_bn),'  ',' '),'.',''),'  ',' '))));
 END;
+CREATE TRIGGER IF NOT EXISTS trg_master_identity_brand_insert AFTER INSERT ON medicine_brands
+BEGIN
+ INSERT OR IGNORE INTO master_data_identity(entity_type,entity_id,source_table,source_record_id,canonical_name,canonical_key)
+ VALUES('medicine_brand',
+ 'brand-' || lower(hex(substr(NEW.medicine_id || ':' || lower(trim(COALESCE(NULLIF(NEW.brand_name_en,''),NEW.brand_name_bn))),1,120))),
+ 'medicine_brands',
+ NEW.medicine_id || ':' || lower(trim(COALESCE(NULLIF(NEW.brand_name_en,''),NEW.brand_name_bn))),
+ COALESCE(NULLIF(NEW.brand_name_en,''),NEW.brand_name_bn),
+ lower(trim(COALESCE(NULLIF(NEW.brand_name_en,''),NEW.brand_name_bn))));
+END;
+
