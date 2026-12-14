@@ -1,0 +1,86 @@
+name: MediSondhan Production D1 read-only snapshot export
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/medisondhan-production-d1-snapshot-export.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-production-d1-snapshot
+  cancel-in-progress: false
+
+jobs:
+  export-production-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout current production worker and scripts
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install SQLite tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes sqlite3
+
+      - name: Export exact Production D1 database (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 d1 list --json > /tmp/d1-list.json
+          node - <<'NODE'
+          const fs = require("fs");
+          const raw = JSON.parse(fs.readFileSync("/tmp/d1-list.json", "utf8"));
+          const rows = Array.isArray(raw) ? raw : (raw.result || raw.databases || []);
+          const matches = rows.filter(db => db.name === "medisondhan-prod");
+          if (matches.length !== 1) throw new Error("Expected exactly one medisondhan-prod D1 database");
+          const id = matches[0].uuid || matches[0].database_id || matches[0].id;
+          if (!id || !/^[0-9a-f-]{36}$/i.test(id)) throw new Error("Could not verify Production D1 database ID");
+          fs.writeFileSync("/tmp/production-d1-id.txt", id);
+          NODE
+          npx --yes wrangler@4 d1 export medisondhan-prod --remote --output=/tmp/medisondhan-production.sql
+          test -s /tmp/medisondhan-production.sql
+
+      - name: Build and validate read-only SQLite snapshot
+        run: |
+          set -euo pipefail
+          sqlite3 /tmp/medisondhan-production.sqlite < /tmp/medisondhan-production.sql
+          test "$(sqlite3 /tmp/medisondhan-production.sqlite 'PRAGMA integrity_check;')" = "ok"
+          test -z "$(sqlite3 /tmp/medisondhan-production.sqlite 'PRAGMA foreign_key_check;')"
+          sha256sum /tmp/medisondhan-production.sqlite > medisondhan-production.sqlite.sha256
+          cp /tmp/medisondhan-production.sqlite medisondhan-production.sqlite
+          node - <<'NODE'
+          const {execFileSync}=require("child_process");
+          const tables=execFileSync("sqlite3",["medisondhan-production.sqlite","SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name"],{encoding:"utf8"}).trim().split("\n").filter(Boolean);
+          const counts={};
+          for(const t of tables){const q=t.replace(/"/g,'""');counts[t]=Number(execFileSync("sqlite3",["medisondhan-production.sqlite",'SELECT COUNT(*) FROM "'+q+'"'],{encoding:"utf8"}).trim());}
+          require("fs").writeFileSync("medisondhan-snapshot-metadata.json",JSON.stringify({database_name:"medisondhan-prod",source:"Cloudflare D1 remote export",exported_at:new Date().toISOString(),integrity_check:"ok",foreign_key_check:"ok",table_count:tables.length,row_counts:counts},null,2));
+          NODE
+
+      - name: Upload immutable snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: medisondhan-production-d1-snapshot-${{ github.run_id }}
+          path: |
+            worker/medisondhan-production.sqlite
+            worker/medisondhan-production.sqlite.sha256
+            worker/medisondhan-snapshot-metadata.json
+          if-no-files-found: error
+          retention-days: 14
