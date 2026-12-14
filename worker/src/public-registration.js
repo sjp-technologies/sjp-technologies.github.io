@@ -1,3 +1,4 @@
+import { generateEntityId } from "./entity-identity.js";
 const enc = new TextEncoder();
 const ORIGIN_ALLOWLIST = new Set(["https://medisondhan.github.io", "https://sjp-technologies.github.io"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
