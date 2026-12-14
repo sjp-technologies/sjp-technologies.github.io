@@ -55,15 +55,15 @@ const isLinezolidImport = filename === "linezolid-oushodh-import.sql";
 const isAtorvastatinImport = filename === "atorvastatin-medex-import.sql";
 const isAtorvastatinGenericUpdate = statement =>
   isAtorvastatinImport &&
-  /^UPDATE\\s+medicines\\s+SET\\s+verification_status\\s*=\\s*'verified'/i.test(statement) &&
-  /WHERE\\s+id\\s*=\\s*'gen-atorvastatin'\\s*$/i.test(statement);
+  /^UPDATE\s+medicines\s+SET\s+verification_status\s*=\s*'verified'/i.test(statement) &&
+  /WHERE\s+id\s*=\s*'gen-atorvastatin'\s*$/i.test(statement);
 const isAtorvastatinSearchIndex = statement =>
   isAtorvastatinImport &&
-  /^INSERT\\s+INTO\\s+search_index\\s*\\(/i.test(statement) &&
-  /ON\\s+CONFLICT\\s*\\(\\s*entity_type\\s*,\\s*entity_id\\s*\\)\\s*DO\\s+UPDATE/i.test(statement);
+  /^INSERT\s+INTO\s+search_index\s*\(/i.test(statement) &&
+  /ON\s+CONFLICT\s*\(\s*entity_type\s*,\s*entity_id\s*\)\s*DO\s+UPDATE/i.test(statement);
 const isAtorvastatinAudit = statement =>
   isAtorvastatinImport &&
-  /^INSERT\\s+INTO\\s+audit_logs\\s*\\(/i.test(statement) &&
+  /^INSERT\s+INTO\s+audit_logs\s*\(/i.test(statement) &&
   /publish_atorvastatin_medex_catalogue/i.test(statement) &&
   /'gen-atorvastatin'/i.test(statement);
 const isLinezolidGenericInsert = statement =>
