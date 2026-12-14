@@ -24,7 +24,7 @@ def records_from(obj):
     if isinstance(obj, list):
         return obj
     if isinstance(obj, dict):
-        for key in ("data", "medicines", "items", "results", "records"):
+        for key in ("items", "data", "medicines", "results", "records"):
             value = obj.get(key)
             if isinstance(value, list):
                 return value
@@ -64,10 +64,10 @@ while url:
     all_rows.extend(rows)
     next_cursor = ""
     if isinstance(payload, dict):
-        next_cursor = first(payload, "next_cursor", "nextCursor", "cursor_next")
+        next_cursor = first(payload, "next", "next_cursor", "nextCursor", "cursor_next")
         pagination = payload.get("pagination") or payload.get("meta") or {}
         if not next_cursor and isinstance(pagination, dict):
-            next_cursor = first(pagination, "next_cursor", "nextCursor", "next")
+            next_cursor = first(pagination, "next", "next_cursor", "nextCursor")
     if not next_cursor:
         url = ""
     else:
