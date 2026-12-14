@@ -144,8 +144,8 @@ def norm_text(v):
     return re.sub(r"[^a-z0-9]+", "", str(v).casefold())
 
 def base_brand(v):
-    s = re.sub(r"\b(100|400|600)\\s*mg\\b", "", str(v), flags=re.I)
-    s = re.sub(r"\b(tablet|tab|iv|infusion|suspension|syrup|pfs)\\b", "", s, flags=re.I)
+    s = re.sub(r"\b(100|400|600)\s*mg\b", "", str(v), flags=re.I)
+    s = re.sub(r"\b(tablet|tab|iv|infusion|suspension|syrup|pfs)\b", "", s, flags=re.I)
     return norm_text(s)
 
 def form_key(v):
