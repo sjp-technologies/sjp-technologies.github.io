@@ -84,3 +84,5 @@ jobs:
             worker/medisondhan-snapshot-metadata.json
           if-no-files-found: error
           retention-days: 14
+
+# Trigger post-enrichment read-only Production snapshot.
