@@ -184,7 +184,7 @@ def normalise(r):
     price_max = max(amounts) if amounts else price
     currency = first(prices_obj, "currency") or first(r, "currency") or "BDT"
     source_id = first(r, "id", "medicine_id", "product_id", "slug", "code")
-    identity = "|".join([str(brand).casefold(), str(maker).casefold(), str(form).casefold(), str(strength).casefold(), str(identity_pack).casefold()])
+    identity = "|".join([str(brand).casefold(), str(maker).casefold(), str(form).casefold(), str(strength).casefold(), str(pack or "").casefold()])
     rid = "linz-" + hashlib.sha256(identity.encode()).hexdigest()[:24]
     return {"id":rid,"brand":str(brand).strip(),"maker":str(maker).strip(),"form":str(form).strip(),
             "strength":str(strength).strip(),"price":price,"price_min":price_min,"price_max":price_max,
