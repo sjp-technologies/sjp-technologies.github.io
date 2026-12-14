@@ -10,8 +10,7 @@ CREATE TABLE IF NOT EXISTS master_data_identity_aliases (
   alias_key TEXT NOT NULL,
   source TEXT NOT NULL DEFAULT 'system',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  PRIMARY KEY(entity_type, entity_id, alias_key),
-  FOREIGN KEY(entity_type, entity_id) REFERENCES master_data_identity(entity_type, entity_id)
+  PRIMARY KEY(entity_type, entity_id, alias_key)
 );
 CREATE INDEX IF NOT EXISTS idx_master_identity_alias_key
   ON master_data_identity_aliases(entity_type, alias_key);
