@@ -197,6 +197,20 @@ jobs:
             echo "D1 migration failed for a non-quota reason; refusing database failover."
             exit "$status"
           fi
+      - name: Read-only Linezolid production price-gap diagnostic
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "LINEZOLID_SCHEMA_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "PRAGMA table_info(medicine_brands);"
+          echo "LINEZOLID_SCHEMA_END"
+          echo "LINEZOLID_SAMPLE_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT * FROM medicine_brands WHERE medicine_id='gen-linezolid' LIMIT 3;"
+          echo "LINEZOLID_SAMPLE_END"
+          echo "LINEZOLID_PRICE_COUNTS_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(*) AS products, SUM(CASE WHEN price_amount IS NOT NULL AND price_amount<>'' THEN 1 ELSE 0 END) AS with_price, SUM(CASE WHEN price_min_amount IS NOT NULL AND price_min_amount<>'' THEN 1 ELSE 0 END) AS with_min_price, SUM(CASE WHEN price_max_amount IS NOT NULL AND price_max_amount<>'' THEN 1 ELSE 0 END) AS with_max_price FROM medicine_brands WHERE medicine_id='gen-linezolid' AND verification_status='verified';"
+          echo "LINEZOLID_PRICE_COUNTS_END"
       - name: Diagnose live Paracetamol brand profile and price coverage
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
