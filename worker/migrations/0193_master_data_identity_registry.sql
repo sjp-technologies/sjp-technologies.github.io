@@ -41,6 +41,20 @@ SELECT 'medicine_product',id,'medicine_brands',id,COALESCE(NULLIF(brand_name_en,
  lower(trim(replace(replace(replace(COALESCE(NULLIF(brand_name_en,''),brand_name_bn),'  ',' '),'.',''),'  ',' ')))
 FROM medicine_brands WHERE id IS NOT NULL AND trim(id)<>'';
 
+-- Brand identity is distinct from each strength/form product presentation.
+-- Deterministic brand IDs are derived from generic ID + normalized brand name;
+-- existing product IDs remain untouched.
+INSERT OR IGNORE INTO master_data_identity(entity_type,entity_id,source_table,source_record_id,canonical_name,canonical_key)
+SELECT 'medicine_brand',
+ 'brand-' || lower(hex(substr(medicine_id || ':' || lower(trim(COALESCE(NULLIF(brand_name_en,''),brand_name_bn))),1,120))),
+ 'medicine_brands',
+ medicine_id || ':' || lower(trim(COALESCE(NULLIF(brand_name_en,''),brand_name_bn))),
+ COALESCE(NULLIF(brand_name_en,''),brand_name_bn),
+ lower(trim(COALESCE(NULLIF(brand_name_en,''),brand_name_bn)))
+FROM medicine_brands
+WHERE id IS NOT NULL AND trim(id)<>'' AND medicine_id IS NOT NULL
+GROUP BY medicine_id, lower(trim(COALESCE(NULLIF(brand_name_en,''),brand_name_bn)));
+
 -- Keep the central identity registry synchronized for future inserts.
 CREATE TRIGGER IF NOT EXISTS trg_master_identity_doctors_insert AFTER INSERT ON doctors
 BEGIN
