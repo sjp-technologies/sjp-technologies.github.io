@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Import the complete Linezolid Bangladesh catalogue from Oushodh into MediSondhan.
+The API key is supplied only by the GitHub Actions secret; it is never stored in the repository.
+"""
+import hashlib, json, os, re, urllib.parse, urllib.request
+
+API_KEY = os.environ.get("OUSHODH_API_KEY", "").strip()
+if not API_KEY:
+    raise SystemExit("OUSHODH_API_KEY secret is missing.")
+BASE = "https://api.oushodh.dev/v1/medicines"
+GENERIC_ID = "gen-linezolid"
+SOURCE = "https://oushodh.dev/generics/linezolid"
+
+def get_json(url):
+    req = urllib.request.Request(url, headers={
+        "Authorization": "Bearer " + API_KEY,
+        "Accept": "application/json",
+        "User-Agent": "MediSondhanCatalogueImporter/1.0"
+    })
+    with urllib.request.urlopen(req, timeout=60) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+def records_from(obj):
+    if isinstance(obj, list):
+        return obj
+    if isinstance(obj, dict):
+        for key in ("data", "medicines", "items", "results", "records"):
+            value = obj.get(key)
+            if isinstance(value, list):
+                return value
+            if isinstance(value, dict):
+                nested = records_from(value)
+                if nested:
+                    return nested
+    return []
+
+def first(obj, *keys):
+    for key in keys:
+        value = obj.get(key)
+        if value is not None and str(value).strip():
+            return value
+    return ""
+
+def quote(v):
+    return "'" + str(v).replace("'", "''") + "'"
+
+def clean_price(v):
+    if isinstance(v, dict):
+        v = first(v, "amount", "value", "mrp", "price")
+    if isinstance(v, (int, float)):
+        return float(v)
+    m = re.search(r"\d+(?:\.\d{1,2})?", str(v).replace(",", ""))
+    return float(m.group(0)) if m else None
+
+# Pull all pages. The API accepts generic=Linezolid and cursor pagination.
+url = BASE + "?" + urllib.parse.urlencode({"generic": "Linezolid", "limit": 500})
+all_rows, seen_urls = [], set()
+while url:
+    if url in seen_urls:
+        raise SystemExit("Oushodh pagination loop detected; import stopped.")
+    seen_urls.add(url)
+    payload = get_json(url)
+    rows = records_from(payload)
+    all_rows.extend(rows)
+    next_cursor = ""
+    if isinstance(payload, dict):
+        next_cursor = first(payload, "next_cursor", "nextCursor", "cursor_next")
+        pagination = payload.get("pagination") or payload.get("meta") or {}
+        if not next_cursor and isinstance(pagination, dict):
+            next_cursor = first(pagination, "next_cursor", "nextCursor", "next")
+    if not next_cursor:
+        url = ""
+    else:
+        url = BASE + "?" + urllib.parse.urlencode({"generic": "Linezolid", "limit": 500, "cursor": next_cursor})
+
+# Filter generic strictly; tolerate the API returning a generic-level search wrapper.
+filtered = []
+for r in all_rows:
+    if not isinstance(r, dict):
+        continue
+    generic = first(r, "generic_name", "generic", "generic_name_en", "active_ingredient")
+    if isinstance(generic, dict):
+        generic = first(generic, "name", "name_en")
+    if not generic or "linezolid" in str(generic).lower():
+        filtered.append(r)
+
+def normalise(r):
+    brand = first(r, "brand_name", "brand", "name", "product_name", "trade_name")
+    if isinstance(brand, dict):
+        brand = first(brand, "name", "name_en", "brand_name")
+    maker = first(r, "manufacturer_name", "manufacturer", "maker", "company", "manufacturer_name_en")
+    if isinstance(maker, dict):
+        maker = first(maker, "name", "name_en", "company_name")
+    form = first(r, "dosage_form", "form", "dosage_form_name", "presentation")
+    if isinstance(form, dict):
+        form = first(form, "name", "name_en", "label")
+    strength = first(r, "strength", "strength_text", "product_strength", "composition")
+    if not all([brand, maker, form, strength]):
+        return None
+    price_raw = first(r, "mrp", "price", "unit_price", "price_amount", "selling_price")
+    price = clean_price(price_raw)
+    pack = first(r, "pack_size", "pack", "pack_label", "presentation_size")
+    currency = first(r, "currency") or "BDT"
+    source_id = first(r, "id", "medicine_id", "product_id", "slug", "code")
+    identity = "|".join([str(brand).casefold(), str(maker).casefold(), str(form).casefold(), str(strength).casefold()])
+    rid = "linz-" + hashlib.sha256(identity.encode()).hexdigest()[:24]
+    return {"id":rid,"brand":str(brand).strip(),"maker":str(maker).strip(),"form":str(form).strip(),
+            "strength":str(strength).strip(),"price":price,"pack":str(pack).strip(),
+            "currency":str(currency),"source_id":str(source_id),"raw":r}
+
+products = {}
+for row in filtered:
+    p = normalise(row)
+    if p:
+        products[p["id"]] = p
+
+if len(products) != 85:
+    raise SystemExit(f"Linezolid source integrity check failed: expected 85 unique products, parsed {len(products)}. No import performed.")
+brands = sorted({p["brand"] for p in products.values()}, key=str.casefold)
+if len(brands) != 32:
+    raise SystemExit(f"Linezolid source integrity check failed: expected 32 distinct brand names, parsed {len(brands)}. No import performed.")
+
+profile = {
+ "route_of_administration":{"value":"Oral administration (tablets and oral suspension) or intravenous infusion. Oral and intravenous linezolid have equivalent systemic exposure; when clinically appropriate, treatment may be switched between IV and oral routes without changing the dose. Administer IV infusion over 30–120 minutes. The oral suspension must be reconstituted and measured with an appropriate oral dosing device.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]},
+ "indications":{"value":"Treatment of susceptible Gram-positive bacterial infections, including nosocomial pneumonia, community-acquired pneumonia, complicated skin and skin-structure infections, uncomplicated skin and skin-structure infections (for susceptible organisms), and vancomycin-resistant Enterococcus faecium infections, including concurrent bacteraemia. Linezolid is not indicated for Gram-negative infections; if a Gram-negative pathogen is suspected or documented, appropriate Gram-negative therapy is required.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]},
+ "mechanism_of_action":{"value":"Oxazolidinone antibacterial. Linezolid binds to the 23S portion of the 50S ribosomal subunit and prevents formation of the functional 70S initiation complex, thereby inhibiting bacterial protein synthesis. It is generally bacteriostatic against enterococci and staphylococci and may be bactericidal against some streptococci.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://practice.rxai.bd/drugs/generics/4191-linezolid"]},
+ "therapeutic_class":{"value":"Oxazolidinone antibacterial; protein-synthesis inhibitor.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf"]},
+ "adult_dosage":{"value":"ADULTS AND ADOLESCENTS 12 YEARS AND OLDER — all listed oral and IV presentations: Nosocomial pneumonia, community-acquired pneumonia, complicated skin/skin-structure infection, and vancomycin-resistant Enterococcus faecium infection: 600 mg orally or by IV infusion every 12 hours. Usual duration: 10–14 days for pneumonia and complicated skin/skin-structure infection; 14–28 days for VRE infection. Uncomplicated skin/skin-structure infection: 400 mg orally every 12 hours for adults; adolescents 12 years and older: 600 mg orally every 12 hours, usually 10–14 days. The usual adult maximum is 1,200 mg/day. Do not use 400 mg tablets to imply a different regimen where the indication requires 600 mg. Renal impairment: routine dose adjustment is not required by the product label, but metabolites may accumulate in severe renal impairment; monitor closely, particularly for thrombocytopenia. Hepatic impairment: no adjustment is generally required for mild-to-moderate impairment; severe impairment has limited data. Treatment beyond 28 days has not been adequately evaluated in controlled trials. Dose and duration are indication-specific and require prescriber oversight.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd","https://practice.rxai.bd/drugs/generics/4191-linezolid"]},
+ "paediatric_dosage":{"value":"CHILDREN FROM BIRTH THROUGH 11 YEARS — for nosocomial pneumonia, community-acquired pneumonia, complicated skin/skin-structure infection, and VRE infection: 10 mg/kg per dose orally or by IV infusion every 8 hours (30 mg/kg/day); do not exceed the applicable adult dose. For uncomplicated skin/skin-structure infection: birth to <5 years, 10 mg/kg per dose orally every 8 hours; 5–11 years, 10 mg/kg per dose orally every 12 hours. Adolescents 12 years and older use the applicable adult regimen (usually 600 mg every 12 hours; 400 mg every 12 hours for adult uncomplicated skin infection only). Premature neonates <7 days with gestational age <34 weeks: initiate 10 mg/kg every 12 hours; consider every-8-hour dosing if response is suboptimal. Oral suspension concentration is 100 mg/5 mL; calculate each dose by weight and measure accurately. Paediatric maximum: do not exceed the adult dose for the corresponding indication. Duration follows the indication-specific adult ranges (generally 10–14 days for pneumonia/complicated skin infection and 14–28 days for VRE).","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd","https://practice.rxai.bd/drugs/generics/4191-linezolid"]},
+ "side_effects":{"value":"Common adverse reactions include diarrhoea, nausea, vomiting, headache, anaemia, and thrombocytopenia. Clinically important reactions include myelosuppression (including thrombocytopenia, anaemia, leukopenia and pancytopenia), peripheral and optic neuropathy (especially with prolonged use), lactic acidosis, serotonin syndrome, hypoglycaemia in patients receiving glucose-lowering medicines, seizures, and hypersensitivity reactions.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]},
+ "contraindications":{"value":"Contraindicated in patients with known hypersensitivity to linezolid or any product component. Do not administer to patients taking monoamine oxidase inhibitors (MAOIs) or within 2 weeks of taking an MAOI. Concomitant use with adrenergic or serotonergic medicines is restricted or requires careful risk assessment and monitoring as described in the prescribing information.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]},
+ "warnings_and_precautions":{"value":"Use only for proven or strongly suspected susceptible Gram-positive bacterial infection. Monitor complete blood counts at least weekly, particularly during treatment longer than 2 weeks, in patients with pre-existing myelosuppression, severe renal impairment, chronic infection, or concomitant marrow-suppressing medicines; discontinue or reassess if myelosuppression worsens. Watch for serotonin syndrome with serotonergic antidepressants and other serotonergic agents; monitor blood pressure with sympathomimetics, vasopressors and dopaminergic agents. Assess new visual changes or peripheral neuropathy, especially after 28 days. Consider lactic acidosis if recurrent nausea, vomiting or unexplained acidosis occurs. Monitor blood glucose in patients with diabetes taking insulin or oral hypoglycaemic agents. Linezolid is not a treatment for Gram-negative infection.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]},
+ "drug_interactions":{"value":"MAO inhibitors: contraindicated during use and for 2 weeks after stopping. Serotonergic agents (SSRIs, SNRIs, tricyclic antidepressants, buspirone, tramadol, meperidine and other serotonergic medicines): risk of serotonin syndrome; avoid where possible or use only with specialist risk management and monitoring. Adrenergic agents, sympathomimetics, vasopressors and dopaminergic agents: may cause a significant blood-pressure increase; monitor. Insulin and oral hypoglycaemic agents: hypoglycaemia has been reported; monitor glucose and adjust antidiabetic therapy as clinically appropriate. Rifampin may reduce linezolid exposure. Monitor for additive myelosuppression with marrow-suppressing medicines.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd","https://practice.rxai.bd/drugs/generics/4191-linezolid"]},
+ "pregnancy_and_breastfeeding":{"value":"Pregnancy: human data are insufficient to establish the risk. Use during pregnancy only when clearly needed after an individual benefit–risk assessment. Breastfeeding: it is not known whether linezolid is present in human milk; consider the importance of treatment to the mother and potential effects on the breastfed infant, and make an individual clinical decision.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]},
+ "storage_shelf_life":{"value":"Store tablets and reconstituted oral suspension according to the product-specific manufacturer instructions. Protect from excessive heat and moisture; keep the container tightly closed and keep all presentations out of the reach of children. Do not use after the labelled expiry date. IV infusion storage conditions are product-specific and must follow the approved pack information.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]},
+ "overdose_management":{"value":"There is no specific antidote. Discontinue linezolid and provide supportive and symptomatic care, including maintenance of glomerular filtration and appropriate fluid/electrolyte management. Haemodialysis can remove a portion of linezolid; seek urgent toxicology or specialist advice for suspected overdose. Monitor blood counts and clinical status.","source_refs":["https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021132s050lbl.pdf","https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=6e70e63b-bfd5-478d-a8ee-8ba22c9efabd"]}
+}
+profile_json = json.dumps(profile, ensure_ascii=False, separators=(",",":"))
+refs = json.dumps([{"source":"Oushodh Bangladesh medicine catalogue","url":SOURCE},{"source":"RxAI Practice Bangladesh brand catalogue","url":"https://practice.rxai.bd/drugs/generics/4191-linezolid"}], ensure_ascii=False)
+sql = []
+sql.append("INSERT OR IGNORE INTO medicines (id,generic_name_bn,generic_name_en,brand_names_bn_json,brand_names_en_json,dosage_form,strength,general_information_en,warnings_bn,verification_status,source_refs_json,last_verified_at,updated_at) VALUES ("+
+ ",".join([quote(GENERIC_ID),quote("লাইনজোলিড"),quote("Linezolid"),quote("[]"),quote(json.dumps(brands,ensure_ascii=False)),quote("Tablet / Powder for Suspension / IV Infusion"),quote("100 mg/5 ml; 400 mg; 600 mg; 2 mg/ml; 600 mg/300 ml"),quote("Linezolid is an oxazolidinone antibacterial available in oral tablet, oral suspension and intravenous infusion presentations."),quote("শুধুমাত্র রেজিস্টার্ড চিকিৎসকের পরামর্শ অনুযায়ী ওষুধ সেবন করুন।"),quote("verified"),quote(refs),"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')"])+");")
+for p in products.values():
+    source_refs = json.dumps([{"source":"Oushodh Bangladesh medicine catalogue","url":SOURCE,"source_record_id":p["source_id"]}],ensure_ascii=False)
+    price = "NULL" if p["price"] is None else str(p["price"])
+    price_source = "NULL" if p["price"] is None else quote("Oushodh/DGDA catalogue; current listed price")
+    pack = "NULL" if not p["pack"] else quote(p["pack"])
+    raw_json = json.dumps(p["raw"],ensure_ascii=False,separators=(",",":"))
+    details = json.dumps(profile,ensure_ascii=False,separators=(",",":"))
+    ingredients = quote(json.dumps(["Linezolid"],ensure_ascii=False))
+    sql.append("INSERT INTO medicine_brands (id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_en,dosage_form,strength,verification_status,source_refs_json,active_ingredients_json,product_category,source_record_id,registry_match_status,registry_match_note_bn,product_details_json,price_amount,currency,price_source,price_pack_size,last_verified_at,updated_at,price_min_amount,price_max_amount) VALUES ("+
+      ",".join([quote(p["id"]),quote(GENERIC_ID),quote(p["brand"]),quote(p["brand"]),quote(p["maker"]),quote(p["form"]),quote(p["strength"]),quote("verified"),quote(source_refs),ingredients,quote("human"),quote(p["source_id"] or SOURCE),quote("not_checked"),quote("Catalogue listing published from Oushodh source; DGDA registry matching is tracked separately."),quote(details),price,quote(p["currency"] or "BDT"),price_source,pack,"strftime('%Y-%m-%dT%H:%M:%fZ','now')","strftime('%Y-%m-%dT%H:%M:%fZ','now')",price,price])+
+      ") ON CONFLICT(id) DO UPDATE SET brand_name_en=excluded.brand_name_en,manufacturer_name_en=excluded.manufacturer_name_en,dosage_form=excluded.dosage_form,strength=excluded.strength,verification_status='verified',source_refs_json=excluded.source_refs_json,active_ingredients_json=excluded.active_ingredients_json,source_record_id=excluded.source_record_id,product_details_json=excluded.product_details_json,price_amount=COALESCE(excluded.price_amount,medicine_brands.price_amount),currency=COALESCE(excluded.currency,medicine_brands.currency),price_source=COALESCE(excluded.price_source,medicine_brands.price_source),price_pack_size=COALESCE(excluded.price_pack_size,medicine_brands.price_pack_size),price_min_amount=COALESCE(excluded.price_min_amount,medicine_brands.price_min_amount),price_max_amount=COALESCE(excluded.price_max_amount,medicine_brands.price_max_amount),last_verified_at=excluded.last_verified_at,updated_at=excluded.updated_at;")
+sql.append("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot) SELECT 'system-curation','publish_linezolid_85_product_catalogue','medicine','gen-linezolid',json_object('verified_products',COUNT(*),'distinct_brands',COUNT(DISTINCT brand_name_en),'products_with_all_13_sections',SUM(CASE WHEN json_valid(product_details_json) AND json_extract(product_details_json,'$.route_of_administration.value') IS NOT NULL AND json_extract(product_details_json,'$.indications.value') IS NOT NULL AND json_extract(product_details_json,'$.mechanism_of_action.value') IS NOT NULL AND json_extract(product_details_json,'$.therapeutic_class.value') IS NOT NULL AND json_extract(product_details_json,'$.adult_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.paediatric_dosage.value') IS NOT NULL AND json_extract(product_details_json,'$.side_effects.value') IS NOT NULL AND json_extract(product_details_json,'$.contraindications.value') IS NOT NULL AND json_extract(product_details_json,'$.warnings_and_precautions.value') IS NOT NULL AND json_extract(product_details_json,'$.drug_interactions.value') IS NOT NULL AND json_extract(product_details_json,'$.pregnancy_and_breastfeeding.value') IS NOT NULL AND json_extract(product_details_json,'$.storage_shelf_life.value') IS NOT NULL AND json_extract(product_details_json,'$.overdose_management.value') IS NOT NULL THEN 1 ELSE 0 END)) FROM medicine_brands WHERE medicine_id='gen-linezolid' AND verification_status='verified';")
+with open("linezolid-oushodh-import.sql","w",encoding="utf-8") as f:
+    f.write("\n".join(sql)+"\n")
+print(json.dumps({"source_products":len(products),"distinct_brands":len(brands),"products_with_price":sum(p["price"] is not None for p in products.values()),"products_without_price":sum(p["price"] is None for p in products.values()),"sql_file":"linezolid-oushodh-import.sql"},ensure_ascii=False))
