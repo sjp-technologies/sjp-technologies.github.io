@@ -50,7 +50,7 @@ WHERE NOT EXISTS (SELECT 1 FROM doctors WHERE instr(lower(replace(name_en,'.',''
 INSERT INTO doctors (id,name_bn,name_en,specialties_json,workplace_ids_json,verification_status,source_refs_json,created_by,updated_by)
 SELECT 'rangpur-popular-shah-sarwar-jahan','প্রফেসর ডা. শাহ মো. সারওয়ার জাহান','Prof. Dr. Shah Md. Sarwar Jahan','["Medicine"]','["dghs-facility-10001618"]','pending_review',
 '[{"title":"Prof. Dr. Shah Md. Sarwar Jahan — Rangpur chamber profile","publisher":"Popular Diagnostic Centre Ltd.","source_url":"https://old.populardiagnostic.com/our-doctor-profile/3627","accessed_at":"2026-12-15"}]','system-curation','system-curation'
-WHERE NOT EXISTS (SELECT 1 FROM doctors WHERE instr(lower(replace(name_en,'.','')) LIKE '%shah md%sarwar jahan%' OR lower(name_en),'sarwar jahan')>0 OR instr(lower(name_bn),'সারওয়ার জাহান')>0);
+WHERE NOT EXISTS (SELECT 1 FROM doctors WHERE (instr(lower(name_en),'shah md')>0 AND instr(lower(name_en),'sarwar jahan')>0) OR instr(lower(name_en),'sarwar jahan')>0 OR instr(lower(name_bn),'সারওয়ার জাহান')>0);
 
 INSERT INTO doctors (id,name_bn,name_en,specialties_json,workplace_ids_json,verification_status,source_refs_json,created_by,updated_by)
 SELECT 'rangpur-popular-helal-mia','ডা. মো. হেলাল মিয়া','Asso. Prof. Dr. Helal Mia','["Medicine"]','["dghs-facility-10001618"]','pending_review',
