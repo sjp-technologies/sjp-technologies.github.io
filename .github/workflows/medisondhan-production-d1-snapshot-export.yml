@@ -102,6 +102,12 @@ jobs:
           cat ./medisondhan-production.sqlite.sha256
           cat ./medisondhan-snapshot-metadata.json
 
+      - name: Emit production doctors with missing chamber data for batch matching
+        run: |
+          set -euo pipefail
+          echo "BLANK_CHAMBER_DOCTORS_BEGIN"
+          sqlite3 -json ./medisondhan-production.sqlite "SELECT id,name_bn,name_en,specialties_json,verification_status FROM doctors WHERE chamber_locations_json IS NULL OR trim(chamber_locations_json)='' OR (json_valid(chamber_locations_json)=1 AND json_array_length(chamber_locations_json)=0) ORDER BY name_en;"
+          echo "BLANK_CHAMBER_DOCTORS_END"
       - name: Upload immutable snapshot artifact
         uses: actions/upload-artifact@v4
         with:
