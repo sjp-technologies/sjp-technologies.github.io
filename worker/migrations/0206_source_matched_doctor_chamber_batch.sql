@@ -67,26 +67,3 @@ SET searchable_text=trim(COALESCE(searchable_text,'') || ' Parkview Hospital Kat
     normalized_tokens=trim(COALESCE(normalized_tokens,'') || ' parkview hospital katalganj panchlaish chattogram'),
     updated_at='2026-12-15T23:20:00.000Z'
 WHERE entity_type='doctor' AND entity_id='cmc-gastro-mostafa-noor-mohsin';
-
--- Rangpur: Dr. Abu Md. Towab — retain the existing Unit-2 chamber and add the separately listed Unit-1 chamber.
-UPDATE doctors
-SET chamber_locations_json=CASE
-      WHEN EXISTS (
-        SELECT 1 FROM json_each(chamber_locations_json)
-        WHERE instr(lower(COALESCE(json_extract(value,'$.facility_name'),'')),'unit-1')>0
-           OR instr(lower(COALESCE(json_extract(value,'$.address'),'')),'77/1')>0
-      ) THEN chamber_locations_json
-      ELSE json_insert(chamber_locations_json,'$[#]',json('{"facility_name":"Popular Diagnostic Center, Rangpur — Unit 1","address":"77/1, Road 01, Dhap, Jail Road, Rangpur-5400","room":"প্রকাশিত নয়","days":"Saturday, Sunday, Monday, Tuesday, Thursday","hours":"4:00 PM–9:00 PM","appointment_phone":"09666-787813"}'))
-    END,
-    source_refs_json=json_insert(COALESCE(NULLIF(source_refs_json,''),'[]'),'$[#]',json('{"title":"Dr. Abu Md. Towab — Popular Diagnostic Center Unit-1 chamber listing","publisher":"Doctorlist Bangladesh","source_url":"https://www.doctorlist.info.bd/rangpur-doctors","accessed_at":"2026-12-15"}')),
-    updated_at='2026-12-15T23:25:00.000Z', updated_by='system-curation',
-    data_version=COALESCE(data_version,0)+1
-WHERE id='rangpur-abu-md-towab'
-  AND json_valid(chamber_locations_json)=1
-  AND json_array_length(chamber_locations_json)>0;
-
-UPDATE search_index
-SET searchable_text=trim(COALESCE(searchable_text,'') || ' Popular Diagnostic Center Unit 1 77/1 Road 01 Dhap Rangpur'),
-    normalized_tokens=trim(COALESCE(normalized_tokens,'') || ' popular diagnostic center unit 1 77 1 road 01 dhap rangpur'),
-    updated_at='2026-12-15T23:25:00.000Z'
-WHERE entity_type='doctor' AND entity_id='rangpur-abu-md-towab';
