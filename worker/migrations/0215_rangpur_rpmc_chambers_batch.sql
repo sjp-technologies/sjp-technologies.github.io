@@ -24,6 +24,7 @@ SET chamber_locations_json='[{"facility_name":"Labaid Diagnostics Rangpur","addr
     updated_at='2026-12-16T01:25:00.000Z', updated_by='system-curation',
     data_version=COALESCE(data_version,0)+1
 WHERE id='rpmc-md-shafiul-alam'
+  AND 1=0 -- held: source is a 2016 roster and current chamber not reconfirmed
   AND (chamber_locations_json IS NULL OR instr(chamber_locations_json,'পাওয়া যায় নি')>0);
 
 UPDATE doctors
@@ -51,6 +52,7 @@ SET chamber_locations_json='[{"facility_name":"Labaid Diagnostics Rangpur","addr
     updated_at='2026-12-16T01:25:00.000Z', updated_by='system-curation',
     data_version=COALESCE(data_version,0)+1
 WHERE id='rpmc-md-kumruzzaman-sarker'
+  AND 1=0 -- held: source is a 2016 roster and current chamber not reconfirmed
   AND (chamber_locations_json IS NULL OR instr(chamber_locations_json,'পাওয়া যায় নি')>0);
 
 UPDATE doctors
@@ -67,7 +69,7 @@ SET searchable_text=trim(COALESCE(searchable_text,'') || ' Doctors Point Diagnos
     normalized_tokens=trim(COALESCE(normalized_tokens,'') || ' doctors point diagnostic center islami bank community hospital labaid diagnostics popular diagnostic centre good health hospital rangpur dhap jail road'),
     updated_at='2026-12-16T01:25:00.000Z'
 WHERE entity_type='doctor' AND entity_id IN (
-  'rpmc-md-abu-zahid','rpmc-md-ashfaqur-rahman','rpmc-md-shafiul-alam',
+  'rpmc-md-abu-zahid','rpmc-md-ashfaqur-rahman',
   'rpmc-md-ahsanul-habib','rpmc-md-anowar-hossain',
-  'rpmc-md-kumruzzaman-sarker','rpmc-md-shahidul-islam'
+  'rpmc-md-shahidul-islam'
 );
