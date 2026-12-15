@@ -79,7 +79,7 @@ jobs:
           node - <<'NODE'
           const fs = require("fs");
           const { execFileSync } = require("child_process");
-          const tables = execFileSync("sqlite3", ["/tmp/medisondhan-production.sqlite", "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name;"], {encoding:"utf8"}).trim().split(/\\r?\\n/).filter(Boolean);
+          const tables = execFileSync("sqlite3", ["/tmp/medisondhan-production.sqlite", "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name;"], {encoding:"utf8"}).trim().split(/\r?\n/).filter(Boolean);
           const counts = {};
           for (const table of tables) {
             const escaped = table.replace(/"/g, '""');
