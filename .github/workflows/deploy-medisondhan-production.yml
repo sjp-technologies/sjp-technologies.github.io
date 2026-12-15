@@ -16,6 +16,7 @@ on:
     # Worker source-only changes use deploy-medisondhan-worker-code-only.yml.
     paths:
       - "worker/migrations/**"
+      - "migrations/**"
       - "worker/data/**"
       - "worker/scripts/import_*.py"
       - "worker/scripts/apply-turso-migrations.mjs"
