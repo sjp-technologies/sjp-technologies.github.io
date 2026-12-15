@@ -46,9 +46,9 @@ WHERE id='cmc-faculty-mohammad-qausarul-matin'
   AND (chamber_locations_json IS NULL OR instr(chamber_locations_json,'পাওয়া যায় নি')>0);
 
 UPDATE doctors
-SET chamber_locations_json='[{"facility_name":"Popular Diagnostic Centre Ltd. (Chattogram Branch)","address":"20/B, K.B. Fazlul Kader Road, Panchlaish, Chattogram","room":"প্রকাশিত নয়","days":"Saturday, Sunday, Monday","hours":"5:00 PM–7:00 PM","appointment_phone":"09666-787810"},{"facility_name":"Popular Diagnostic Centre Ltd. (Chattogram Branch)","address":"20/B, K.B. Fazlul Kader Road, Panchlaish, Chattogram","room":"প্রকাশিত নয়","days":"Tuesday, Wednesday","hours":"7:00 PM–9:00 PM","appointment_phone":"09666-787810"}]',
+SET chamber_locations_json='[{"facility_name":"Popular Diagnostic Centre Ltd. (Chattogram Branch)","address":"20/B, K.B. Fazlul Kader Road, Panchlaish, Chattogram","room":"প্রকাশিত নয়","days":"Saturday, Sunday, Monday; Tuesday, Wednesday","hours":"Saturday–Monday 5:00 PM–7:00 PM; Tuesday–Wednesday 7:00 PM–9:00 PM","appointment_phone":"09666-787810"}]',
     appointment_phone_public='09666-787810',
-    source_refs_json=json_insert(COALESCE(NULLIF(source_refs_json,''),'[]'),'$[#]',json('{"title":"Prof. Dr. Mohammed Younus official Popular Diagnostic Center chamber schedule","publisher":"Popular Diagnostic Center Ltd.; HealthIndex BD","source_url":"https://www.populardiagnostic.com/doctor/prof-dr-mohammad-younus","accessed_at":"2026-12-15"}')),
+    source_refs_json=json_insert(COALESCE(NULLIF(source_refs_json,''),'[]'),'$[#]',json('{"title":"Prof. Dr. Mohammed Younus official Popular Diagnostic Center chamber schedule","publisher":"Popular Diagnostic Center Ltd.; HealthIndex BD","source_url":"https://www.populardiagnostic.com/doctors/medicine/prof-dr-mohammad-younus-medicine/5614","accessed_at":"2026-12-15"}')),
     updated_at='2026-12-16T02:20:00.000Z', updated_by='system-curation',
     data_version=COALESCE(data_version,0)+1
 WHERE id='cmc-faculty-mohammed-yunus'
