@@ -1,5 +1,6 @@
 name: Deploy MediSondhan Production
 # 0206 source-matched doctor chamber batch: apply to production D1 and Turso mirrors.
+# Includes Rangpur Unit-1/Unit-2 identity-matched chambers and official Parkview roster.
 # Linezolid import reads every Oushodh prices.unit, sizes, strip and packs MRP value.
 # Preserve legacy product IDs and remove only superseded Linezolid import IDs by source-backed canonical IDs.
 # Linezolid missing-price enrichment uses exact MedEx brand, maker, form and strength matches.
