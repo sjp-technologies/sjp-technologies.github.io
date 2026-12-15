@@ -1,4 +1,5 @@
 name: MediSondhan Production D1 read-only snapshot export
+# Read-only production snapshot refresh for doctor chamber identity matching.
 
 on:
   workflow_dispatch:
