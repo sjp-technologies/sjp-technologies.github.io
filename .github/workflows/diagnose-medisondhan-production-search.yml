@@ -1,5 +1,5 @@
 name: Diagnose MediSondhan Production Search
-# Read-only production API diagnostics, including doctor publication and search-index counts.
+# Read-only Production API and doctor-field diagnostics.
 on:
   push:
     branches: [production/medisondhan]
@@ -11,11 +11,28 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
       - name: Capture production API diagnostics (read-only)
         run: |
           set +e
           BASE="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          for path in "/health" "/health-platform/diagnostics" "/health-platform/search?q=Paracetamol&debug=1" "/health-platform/search?q=Paracetamol&type=medicine&debug=1" "/health-platform/detail?type=medicine&id=gen-paracetamol"; do
+          for path in "/health" "/health-platform/diagnostics"; do
             echo "===== $path ====="
-            curl --silent --show-error --max-time 35 -H "Origin: https://medisondhan.github.io" -H "Cache-Control: no-cache" -w "\nHTTP_STATUS=%{http_code}\n" "$BASE$path"
+            curl --silent --show-error --max-time 35 -H "Origin: https://medisondhan.github.io" -H "Cache-Control: no-cache" -w "\\nHTTP_STATUS=%{http_code}\\n" "$BASE$path"
           done
+      - name: Audit Production doctor profile completeness (read-only)
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -e
+          echo "===== DOCTOR FIELD COMPLETENESS ====="
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT verification_status, COUNT(*) AS total, SUM(CASE WHEN degrees_en IS NULL OR trim(degrees_en)='' THEN 1 ELSE 0 END) AS missing_degrees, SUM(CASE WHEN specialties_json IS NULL OR trim(specialties_json)='' OR specialties_json='[]' THEN 1 ELSE 0 END) AS missing_specialty, SUM(CASE WHEN institution IS NULL OR trim(institution)='' THEN 1 ELSE 0 END) AS missing_institution, SUM(CASE WHEN designation_en IS NULL OR trim(designation_en)='' THEN 1 ELSE 0 END) AS missing_designation, SUM(CASE WHEN workplace_ids_json IS NULL OR trim(workplace_ids_json)='' OR workplace_ids_json='[]' THEN 1 ELSE 0 END) AS missing_workplace, SUM(CASE WHEN chamber_locations_json IS NULL OR trim(chamber_locations_json)='' OR chamber_locations_json='[]' THEN 1 ELSE 0 END) AS missing_chamber, SUM(CASE WHEN source_refs_json IS NULL OR trim(source_refs_json)='' OR source_refs_json='[]' THEN 1 ELSE 0 END) AS missing_sources, SUM(CASE WHEN bmdc_registration_number IS NULL OR trim(bmdc_registration_number)='' THEN 1 ELSE 0 END) AS missing_bmdc_number FROM doctors GROUP BY verification_status ORDER BY verification_status;"
+          echo "===== CLINICAL PROFILES WITH NO CHAMBER (FIRST 80) ====="
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT id, name_bn, name_en, specialties_json, institution, designation_en, verification_status FROM doctors WHERE chamber_locations_json IS NULL OR trim(chamber_locations_json)='' OR chamber_locations_json='[]' ORDER BY verification_status, name_en LIMIT 80;"
+          echo "===== DOCTOR IDS WITHOUT SEARCH INDEX ====="
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT d.id, d.name_bn, d.name_en, d.verification_status FROM doctors d LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id WHERE s.entity_id IS NULL ORDER BY d.name_en;"
