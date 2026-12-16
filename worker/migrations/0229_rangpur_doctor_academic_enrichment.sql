@@ -35,7 +35,7 @@ SET degrees_en='MBBS, MD (Gastroenterology), MACP (USA), MACG (USA)',
     designation_bn='সহকারী অধ্যাপক',
     source_refs_json=json_insert(COALESCE(NULLIF(source_refs_json,''),'[]'),'$[#]',
       json('{"title":"Asst. Prof. Dr. Md. Shakhawat Hossain — official doctor profile","publisher":"Popular Diagnostic Centre Ltd.","source_url":"https://www.populardiagnostic.com/doctors/gastroenterology/asst-prof-dr-md-shakhawat-hossain-gastroenterology/4154","accessed_at":"2026-12-16"}'),
-      json('{"title":"Editorial Masthead — Journal of Rangpur Medical College","publisher":"Rangpur Medical College","source_url":"https://journal.rpmc.edu.bd/index.php/jrpmc/about/editorialMasthead","accessed_at":"2026-12-16"}')),
+      '$[#]', json('{"title":"Editorial Masthead — Journal of Rangpur Medical College","publisher":"Rangpur Medical College","source_url":"https://journal.rpmc.edu.bd/index.php/jrpmc/about/editorialMasthead","accessed_at":"2026-12-16"}')),
     updated_at='2026-12-16T12:00:00.000Z',
     updated_by='source-enrichment',
     data_version=COALESCE(data_version,0)+1
