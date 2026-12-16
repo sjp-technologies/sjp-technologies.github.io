@@ -1,5 +1,5 @@
 name: Diagnose MediSondhan Production Search
-# Recheck after permanent Turso-primary deployment
+# Read-only production API diagnostics, including doctor publication and search-index counts.
 on:
   push:
     branches: [production/medisondhan]
@@ -15,7 +15,7 @@ jobs:
         run: |
           set +e
           BASE="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev"
-          for path in "/health" "/health-platform/search?q=Paracetamol&debug=1" "/health-platform/search?q=Paracetamol&type=medicine&debug=1" "/health-platform/detail?type=medicine&id=gen-paracetamol"; do
+          for path in "/health" "/health-platform/diagnostics" "/health-platform/search?q=Paracetamol&debug=1" "/health-platform/search?q=Paracetamol&type=medicine&debug=1" "/health-platform/detail?type=medicine&id=gen-paracetamol"; do
             echo "===== $path ====="
             curl --silent --show-error --max-time 35 -H "Origin: https://medisondhan.github.io" -H "Cache-Control: no-cache" -w "\nHTTP_STATUS=%{http_code}\n" "$BASE$path"
           done
