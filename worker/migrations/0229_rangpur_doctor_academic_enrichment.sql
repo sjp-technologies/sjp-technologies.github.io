@@ -7,8 +7,6 @@ SET degrees_en='MBBS, MD (Medicine), RpMCH',
     designation_en='Associate Professor, Medicine',
     designation='Associate Professor',
     designation_bn='সহযোগী অধ্যাপক',
-    source_refs_json=json_insert(COALESCE(NULLIF(source_refs_json,''),'[]'),'$[#]',
-      json('{"title":"Asso. Prof. Dr. Helal Mia — official doctor profile","publisher":"Popular Diagnostic Centre Ltd.","source_url":"https://www.populardiagnostic.com/doctors/medicine/asso-prof-dr-helal-mia-medicine/3653","accessed_at":"2026-12-16"}')),
     updated_at='2026-12-16T12:00:00.000Z',
     updated_by='source-enrichment',
     data_version=COALESCE(data_version,0)+1
