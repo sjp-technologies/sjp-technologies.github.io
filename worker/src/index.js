@@ -466,6 +466,10 @@ export default {
         "SELECT "+spec.columns.join(",")+" FROM "+spec.table+" WHERE id=? AND verification_status='verified' LIMIT 1"
       ).bind(id).first();
       if(!record)return json({ok:false,error:"Record not found or not verified"},404,request);
+      if(type==="doctor"){
+        const workplaceRows=await db.prepare("SELECT id,name_bn,name_en,district,city FROM facilities WHERE id IN (SELECT value FROM json_each(?)) ORDER BY name_en").bind(record.workplace_ids_json||"[]").all();
+        record.workplace_facilities=(workplaceRows.results||[]).map(row=>({id:row.id,name_bn:row.name_bn,name_en:row.name_en,location:[row.city,row.district].filter(Boolean).join(" · ")||null}));
+      }
       if(type==="medicine"){
         const selectedBrandId=String(url.searchParams.get("brand_id")||"").trim();
         if(selectedBrandId.length>120)return json({error:"Invalid brand ID"},400,request);
