@@ -707,7 +707,60 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       if(!hasPriceMin) sql=sql.replace("CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT price_min_amount FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_price_min_amount", "NULL AS test_price_min_amount");
       if(!hasPriceMax) sql=sql.replace("CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT price_max_amount FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_price_max_amount", "NULL AS test_price_max_amount");
       const result=await db.prepare(sql).bind(...args,limit).all();
-      const results=(result.results||[]).map(row=>{const parse=(value,fallback=[])=>{try{const v=JSON.parse(value||"null");return v??fallback}catch{return fallback}};const alternatives=parse(row.alternatives_json).slice(0,12);const chambers=parse(row.chambers_json);const specialties=parse(row.specialties_json);const facilityPhones=parse(row.facility_phones_json);const facilityServices=parse(row.facility_services_json);const facilityHours=parse(row.facility_hours_json,null);const {alternatives_json,chambers_json,specialties_json,facility_phones_json,facility_services_json,facility_hours_json,...item}=row;const summary={name_bn:item.display_bn,name_en:item.display_en,category:item.specialty_or_category||null,designation:item.designation_bn||item.designation_en||null,degrees:item.degrees_bn||item.degrees_en||null,generic:item.generic_name_bn||item.generic_name_en||null,strength:alternatives[0]?.strength||null,dosage_form:alternatives[0]?.dosage_form||null,manufacturer:alternatives[0]?.manufacturer_name_bn||alternatives[0]?.manufacturer_name_en||null,location:[item.area,item.district].filter(Boolean).join(" · ")||null};const details={};if(item.entity_type==="doctor"){details.designation=item.designation_bn||item.designation_en||null;details.degrees=item.degrees_bn||item.degrees_en||null;details.specialties=specialties;details.workplaces={bn:item.workplace_names_bn,en:item.workplace_names_en};details.chambers=chambers;details.appointment_phone_public=item.appointment_phone_public||null;}else if(item.entity_type==="medicine"){details.generic={bn:item.generic_name_bn,en:item.generic_name_en};details.information_bn=item.medicine_information_bn||null;details.warnings_bn=item.medicine_warnings_bn||null;details.brands=alternatives;}else if(item.entity_type==="facility"){details.address={bn:item.address_bn,en:item.address_en};details.phones=facilityPhones;details.website=item.facility_website||null;details.services=facilityServices;details.opening_hours=facilityHours;details.coordinates=item.latitude!=null&&item.longitude!=null?{latitude:item.latitude,longitude:item.longitude}:null;}else if(item.entity_type==="diagnostic_test"){details.description={bn:item.test_description_bn,en:item.test_description_en};details.preparation={bn:item.test_preparation_bn,en:item.test_preparation_en};details.clinical_purpose_bn=item.clinical_purpose_bn||null;details.sample_type_bn=item.sample_type_bn||null;details.result_context_bn=item.result_context_bn||null;details.reference_range_bn=item.reference_range_bn||null;details.price=item.test_price_min_amount==null&&item.test_price_max_amount==null&&item.test_price_amount==null?null:{amount:item.test_price_amount??null,min:item.test_price_min_amount??null,max:item.test_price_max_amount??null,currency:item.test_currency||"BDT",source:item.test_price_source||null,checked_at:item.test_price_checked_at||null};details.report_time_bn=item.report_time_bn||null;}return {...item,summary,details,alternatives,chambers,specialties,facilityPhones,facilityServices};});
+      // Resolve doctor workplaces with the same facility-ID + institution fallback
+      // rules as /health-platform/detail. Do this in two batched reads, not N+1 queries.
+      const searchRows=result.results||[];
+      const doctorIds=[...new Set(searchRows.filter(x=>x.entity_type==="doctor").map(x=>String(x.entity_id)))];
+      const doctorWorkplaceMap=new Map();
+      if(doctorIds.length){
+        const placeholders=doctorIds.map(()=>"?").join(",");
+        const doctorRows=await db.prepare("SELECT id,institution,workplace_ids_json FROM doctors WHERE id IN ("+placeholders+")").bind(...doctorIds).all();
+        const doctors=doctorRows.results||[];
+        const workplaceIdsByDoctor=new Map();
+        const allWorkplaceIds=new Set();
+        for(const doctor of doctors){
+          let ids=[];try{ids=JSON.parse(doctor.workplace_ids_json||"[]")}catch{}
+          if(!Array.isArray(ids))ids=[];
+          workplaceIdsByDoctor.set(String(doctor.id),ids);
+          ids.forEach(id=>allWorkplaceIds.add(String(id)));
+        }
+        const facilityRows=allWorkplaceIds.size
+          ? await db.prepare("SELECT id,name_bn,name_en,district,city FROM facilities WHERE id IN ("+[...allWorkplaceIds].map(()=>"?").join(",")+")").bind(...allWorkplaceIds).all()
+          : {results:[]};
+        const facilitiesById=new Map((facilityRows.results||[]).map(x=>[String(x.id),x]));
+        const knownDghsFacilities={
+          "dghs-facility-10001618":{name_bn:"রংপুর মেডিকেল কলেজ হাসপাতাল",name_en:"Rangpur Medical College Hospital",location:"Rangpur"},
+          "dghs-facility-10000756":{name_bn:"চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল",name_en:"Chattogram Medical College Hospital",location:"Panchlaish · Chattogram"},
+          "dghs-facility-10000838":{name_bn:"সীতাকুন্ড উপজেলা স্বাস্থ্য কমপ্লেক্স",name_en:"Sitakunda Upazila Health Complex",location:"Sitakunda · Chattogram"}
+        };
+        for(const doctor of doctors){
+          const ids=workplaceIdsByDoctor.get(String(doctor.id))||[];
+          const workplaces=ids.map(id=>{
+            const facility=facilitiesById.get(String(id));
+            if(facility)return {id:facility.id,name_bn:facility.name_bn,name_en:facility.name_en,location:[facility.city,facility.district].filter(Boolean).join(" · ")||null};
+            return knownDghsFacilities[String(id)]?{id,...knownDghsFacilities[String(id)]}:null;
+          }).filter(Boolean);
+          const institutionRaw=String(doctor.institution||"").trim();
+          const institution=institutionRaw.toLowerCase();
+          const hasNamedWorkplace=workplaces.some(x=>String(x.name_bn||x.name_en||"").trim()&&!/^dghs-facility-[A-Za-z0-9_-]+$/i.test(String(x.name_bn||x.name_en||"").trim()));
+          if(institution.includes("rangpur community medical college")){
+            workplaces.splice(0,workplaces.length,{id:null,name_bn:"রংপুর কমিউনিটি মেডিকেল কলেজ",name_en:"Rangpur Community Medical College",location:"Rangpur"});
+          }else if(!hasNamedWorkplace){
+            let fallback=null,fallbackId=null;
+            if(institution.includes("sitakunda")){fallbackId="dghs-facility-10000838";fallback=knownDghsFacilities[fallbackId];}
+            else if(institution.includes("chittagong medical college")||institution.includes("chattogram medical college")){fallbackId="dghs-facility-10000756";fallback=knownDghsFacilities[fallbackId];}
+            else if(institution.includes("rangpur medical college")){fallbackId="dghs-facility-10001618";fallback=knownDghsFacilities[fallbackId];}
+            if(fallback)workplaces.splice(0,workplaces.length,{id:ids[0]||fallbackId,...fallback});
+            else if(institutionRaw&&!/^dghs-facility-[A-Za-z0-9_-]+$/i.test(institutionRaw))workplaces.splice(0,workplaces.length,{id:ids[0]||null,name_en:institutionRaw,location:null});
+            else workplaces.splice(0,workplaces.length);
+          }
+          doctorWorkplaceMap.set(String(doctor.id),{
+            en:workplaces.map(x=>x.name_en).filter(Boolean).join(" · ")||null,
+            bn:workplaces.map(x=>x.name_bn).filter(Boolean).join(" · ")||null
+          });
+        }
+      }
+      const results=(result.results||[]).map(row=>{const workplace=doctorWorkplaceMap.get(String(row.entity_id));if(row.entity_type==='doctor'&&workplace){row.workplace_names_en=workplace.en;row.workplace_names_bn=workplace.bn;}const parse=(value,fallback=[])=>{try{const v=JSON.parse(value||"null");return v??fallback}catch{return fallback}};const alternatives=parse(row.alternatives_json).slice(0,12);const chambers=parse(row.chambers_json);const specialties=parse(row.specialties_json);const facilityPhones=parse(row.facility_phones_json);const facilityServices=parse(row.facility_services_json);const facilityHours=parse(row.facility_hours_json,null);const {alternatives_json,chambers_json,specialties_json,facility_phones_json,facility_services_json,facility_hours_json,...item}=row;const summary={name_bn:item.display_bn,name_en:item.display_en,category:item.specialty_or_category||null,designation:item.designation_bn||item.designation_en||null,degrees:item.degrees_bn||item.degrees_en||null,generic:item.generic_name_bn||item.generic_name_en||null,strength:alternatives[0]?.strength||null,dosage_form:alternatives[0]?.dosage_form||null,manufacturer:alternatives[0]?.manufacturer_name_bn||alternatives[0]?.manufacturer_name_en||null,location:[item.area,item.district].filter(Boolean).join(" · ")||null};const details={};if(item.entity_type==="doctor"){details.designation=item.designation_bn||item.designation_en||null;details.degrees=item.degrees_bn||item.degrees_en||null;details.specialties=specialties;details.workplaces={bn:item.workplace_names_bn,en:item.workplace_names_en};details.chambers=chambers;details.appointment_phone_public=item.appointment_phone_public||null;}else if(item.entity_type==="medicine"){details.generic={bn:item.generic_name_bn,en:item.generic_name_en};details.information_bn=item.medicine_information_bn||null;details.warnings_bn=item.medicine_warnings_bn||null;details.brands=alternatives;}else if(item.entity_type==="facility"){details.address={bn:item.address_bn,en:item.address_en};details.phones=facilityPhones;details.website=item.facility_website||null;details.services=facilityServices;details.opening_hours=facilityHours;details.coordinates=item.latitude!=null&&item.longitude!=null?{latitude:item.latitude,longitude:item.longitude}:null;}else if(item.entity_type==="diagnostic_test"){details.description={bn:item.test_description_bn,en:item.test_description_en};details.preparation={bn:item.test_preparation_bn,en:item.test_preparation_en};details.clinical_purpose_bn=item.clinical_purpose_bn||null;details.sample_type_bn=item.sample_type_bn||null;details.result_context_bn=item.result_context_bn||null;details.reference_range_bn=item.reference_range_bn||null;details.price=item.test_price_min_amount==null&&item.test_price_max_amount==null&&item.test_price_amount==null?null:{amount:item.test_price_amount??null,min:item.test_price_min_amount??null,max:item.test_price_max_amount??null,currency:item.test_currency||"BDT",source:item.test_price_source||null,checked_at:item.test_price_checked_at||null};details.report_time_bn=item.report_time_bn||null;}return {...item,summary,details,alternatives,chambers,specialties,facilityPhones,facilityServices};});
       return json(stripPublicSourceAttribution({ok:true,query:raw,count:results.length,results}),200,request);
     }catch(e){console.error("MediSondhan search SQL failed",String(e?.message||e).slice(0,300));return json({error:"Search service temporarily unavailable"},502,request)}
   }
