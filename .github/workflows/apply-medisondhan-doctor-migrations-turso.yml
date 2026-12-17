@@ -1,0 +1,80 @@
+name: Apply approved MediSondhan doctor migrations to Turso failover
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/migrations/0237_restore_mahfuj_ul_anwar_search_index.sql"
+      - "worker/migrations/0238_set_consultant_for_missing_doctor_designations.sql"
+      - ".github/workflows/apply-medisondhan-doctor-migrations-turso.yml"
+permissions:
+  contents: read
+concurrency:
+  group: medisondhan-doctor-migrations-turso
+  cancel-in-progress: false
+jobs:
+  apply-approved-migrations:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout approved production branch
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install database client
+        run: npm install --no-audit --no-fund
+      - name: Apply only the two approved pending migrations to pinned Turso failover
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from '@libsql/client';
+          import { readFile } from 'node:fs/promises';
+          const expected='medisondshan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondshan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const token=process.env.TURSO_AUTH_TOKEN;
+          if(!token) throw new Error('TURSO_AUTH_TOKEN missing');
+          const parsed=new URL(url);
+          const pinned='medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          if(parsed.protocol!=='libsql:' || parsed.hostname!==pinned || parsed.port || parsed.username || parsed.password || parsed.pathname || parsed.search || parsed.hash) {
+            throw new Error('Refusing to write to any non-pinned MediSondhan production Turso database');
+          }
+          const db=createClient({url,authToken:token});
+          const files=[
+            'migrations/0237_restore_mahfuj_ul_anwar_search_index.sql',
+            'migrations/0238_set_consultant_for_missing_doctor_designations.sql'
+          ];
+          const tables=await db.execute("SELECT name FROM sqlite_master WHERE type='table'");
+          const names=new Set(tables.rows.map(r=>String(r.name)));
+          for(const required of ['d1_migrations','doctors','search_index','audit_logs']) if(!names.has(required)) throw new Error('Missing required production table: '+required);
+          const cols=await db.execute('PRAGMA table_info(doctors)');
+          const colnames=new Set(cols.rows.map(r=>String(r.name)));
+          for(const required of ['designation_en','designation','designation_bn','updated_at','updated_by','data_version']) if(!colnames.has(required)) throw new Error('Missing doctor column: '+required);
+          const ledger=await db.execute('SELECT name FROM d1_migrations');
+          const applied=new Set(ledger.rows.map(r=>String(r.name)));
+          const pending=files.filter(name=>!applied.has(name));
+          console.log(JSON.stringify({databaseHost:parsed.hostname,pending,alreadyApplied:files.filter(x=>applied.has(x))},null,2));
+          for(const name of pending){
+            const sql=await readFile(name.replace('migrations/','migrations/'),'utf8');
+            console.log('Applying '+name);
+            await db.executeMultiple('BEGIN IMMEDIATE;\\n'+sql+'\\nINSERT INTO d1_migrations(name) VALUES ('+"'"+name.split('/').pop().replaceAll("'","''")+"'"+');\\nCOMMIT;');
+            const check=await db.execute({sql:'SELECT name FROM d1_migrations WHERE name=?',args:[name.split('/').pop()]});
+            if(!check.rows.length) throw new Error('Migration ledger not confirmed: '+name);
+          }
+          const counts=await db.execute("SELECT designation_en,COUNT(*) AS n FROM doctors GROUP BY designation_en ORDER BY designation_en");
+          const unknown=await db.execute("SELECT COUNT(*) AS n FROM doctors WHERE designation_en NOT IN ('Professor','Associate Professor','Assistant Professor','Consultant','Specialist','Medical Officer','General Practitioner','Private Practitioner') OR designation_en IS NULL OR trim(designation_en)=''");
+          const mahfuj=await db.execute("SELECT COUNT(*) AS n FROM search_index WHERE entity_type='doctor' AND entity_id='rpmc-md-mahfuj-ul-anwar'");
+          const total=await db.execute('SELECT COUNT(*) AS n FROM doctors');
+          if(Number(unknown.rows[0].n)!==0) throw new Error('Unmapped doctor designations remain');
+          if(Number(mahfuj.rows[0].n)!==1) throw new Error('Mahfuj search index row is not present');
+          const finalLedger=await db.execute('SELECT name FROM d1_migrations');
+          const appliedFinal=new Set(finalLedger.rows.map(r=>String(r.name)));
+          console.log(JSON.stringify({ok:true,appliedThisRun:pending.length,totalDoctors:Number(total.rows[0].n),designationCounts:counts.rows,unmappedDesignationCount:Number(unknown.rows[0].n),mahfujSearchIndexRows:Number(mahfuj.rows[0].n),migrations:files.map(x=>({name:x.split('/').pop(),applied:appliedFinal.has(x.split('/').pop())}))},null,2));
+          await db.close();
+          NODE
