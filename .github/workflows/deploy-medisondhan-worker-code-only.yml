@@ -344,7 +344,7 @@ jobs:
               try { record = JSON.parse(body).record; } catch { failures.push(id + ": invalid detail JSON"); continue; }
               const designation = record?.designation_en || record?.designation || record?.designation_bn;
               const workplaceNames = (record?.workplace_facilities || []).map(x => x.name_en || x.name_bn).filter(Boolean);
-              const status = {designation:!!designation,workplaceNames};
+              const status = {designation:!!designation,workplaceNames,workplace_ids_json:record?.workplace_ids_json,institution:record?.institution};
               console.log("DOCTOR_DETAIL " + id + " " + JSON.stringify(status));
               if (!designation) failures.push(id + ": designation missing");
               if (!workplaceNames.length) failures.push(id + ": named workplace missing");
