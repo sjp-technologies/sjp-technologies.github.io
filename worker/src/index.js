@@ -1376,3 +1376,5 @@ export class VisitorStore {
 // Re-run production diagnostics with detailed search error output enabled.
 
 // Production verification checkpoint: test complete generic medicine detail payloads.
+
+// Production code-only deployment trigger: activate the already-applied doctor data updates.
