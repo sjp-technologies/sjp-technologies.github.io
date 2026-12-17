@@ -9,8 +9,9 @@ SET designation_en='Consultant',
     updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),
     updated_by='owner-designation-default',
     data_version=COALESCE(data_version,0)+1
-WHERE designation_en IS NULL OR trim(designation_en)=''
-  OR (designation_en IS NULL AND designation IS NULL AND designation_bn IS NULL);
+WHERE (designation_en IS NULL OR trim(designation_en)='')
+  AND (designation IS NULL OR trim(designation)='')
+  AND (designation_bn IS NULL OR trim(designation_bn)='');
 
 UPDATE search_index
 SET searchable_text=trim(COALESCE(searchable_text,'')||' Consultant কনসালট্যান্ট'),
