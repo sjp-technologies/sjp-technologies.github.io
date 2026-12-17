@@ -315,3 +315,45 @@ jobs:
             console.log("PASS: all 10 owner-approved doctors are returned by public doctor search.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
+
+      - name: Verify all 10 public doctor detail profiles
+        if: steps.changes.outputs.skip_deploy != 'true'
+        run: |
+          node <<'NODE'
+          const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const doctors = [
+            ["rpmc-md-abu-zahid", "Abu Zahid"],
+            ["rpmc-md-mahfuj-ul-anwar", "Mahfuj Ul Anwar"],
+            ["rpmc-md-shafiul-alam", "Shafiul Alam"],
+            ["chattogram-popular-waliur-rahman", "Waliur Rahman"],
+            ["rpmc-md-zahurul-haque", "Zahurul Haque"],
+            ["chattogram-popular-shiba-prasad-nandy", "Shiba Prasad Nandy"],
+            ["chattogram-popular-syed-selim-sarwar", "Syed Selim Sarwar"],
+            ["cmc-faculty-panchanan-acharjee", "Panchanan Acharjee"],
+            ["rangpur-popular-devendra-nath-sarkar", "Devendra Nath Sarkar"],
+            ["rangpur-popular-amaresh-chandra-saha", "Amaresh Chandra Saha"]
+          ];
+          (async () => {
+            const failures = [];
+            for (const [id, label] of doctors) {
+              const url = base + "/health-platform/detail?type=doctor&id=" + encodeURIComponent(id);
+              const response = await fetch(url, { headers: { Origin: "https://medisondhan.github.io", "Cache-Control": "no-cache" } });
+              const body = await response.text();
+              if (!response.ok) { failures.push(id + ": detail HTTP " + response.status); console.log("DOCTOR_DETAIL " + id + " HTTP " + response.status); continue; }
+              let record;
+              try { record = JSON.parse(body).record; } catch { failures.push(id + ": invalid detail JSON"); continue; }
+              const designation = record?.designation_en || record?.designation || record?.designation_bn;
+              const degrees = record?.degrees_en || record?.degrees_bn;
+              const workplaceNames = (record?.workplace_facilities || []).map(x => x.name_en || x.name_bn).filter(Boolean);
+              const chambers = (() => { try { const x=JSON.parse(record?.chamber_locations_json || "[]"); return Array.isArray(x) ? x.length : 0; } catch { return 0; } })();
+              const status = {designation:!!designation,degrees:!!degrees,workplaceNames,chambers};
+              console.log("DOCTOR_DETAIL " + id + " " + JSON.stringify(status));
+              if (!designation) failures.push(id + ": designation missing");
+              if (!degrees) failures.push(id + ": degrees missing");
+              if (!workplaceNames.length) failures.push(id + ": named workplace missing");
+              if (!chambers) failures.push(id + ": chamber information missing");
+            }
+            if (failures.length) throw new Error("Public doctor detail failures: " + failures.join("; "));
+            console.log("PASS: all 10 public doctor detail profiles have designation, degrees, named workplace and chamber data.");
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
