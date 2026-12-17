@@ -476,16 +476,27 @@ export default {
         };
         let workplaceIds=[];try{workplaceIds=JSON.parse(record.workplace_ids_json||"[]")}catch{}
         const resolvedIds=new Set(record.workplace_facilities.map(x=>x.id));
-        for(const [facilityId,info] of Object.entries(knownDghsFacilities)){if(workplaceIds.includes(facilityId)&&!resolvedIds.has(facilityId))record.workplace_facilities.push({id:facilityId,...info});}
-        const institution=String(record.institution||"").toLowerCase();
+        for(const [facilityId,info] of Object.entries(knownDghsFacilities)){
+          if(workplaceIds.includes(facilityId)&&!resolvedIds.has(facilityId))
+            record.workplace_facilities.push({id:facilityId,...info});
+        }
+        const institutionRaw=String(record.institution||"").trim();
+        const institution=institutionRaw.toLowerCase();
+        const hasNamedWorkplace=record.workplace_facilities.some(x=>
+          String(x.name_bn||x.name_en||"").trim() &&
+          !/^dghs-facility-[A-Za-z0-9_-]+$/i.test(String(x.name_bn||x.name_en||"").trim())
+        );
         if(institution.includes("rangpur community medical college")){
           record.workplace_facilities=[{id:null,name_bn:"রংপুর কমিউনিটি মেডিকেল কলেজ",name_en:"Rangpur Community Medical College",location:"Rangpur"}];
-        }else if(!record.workplace_facilities.length){
+        }else if(!hasNamedWorkplace){
           let fallback=null,fallbackId=null;
           if(institution.includes("sitakunda")){fallbackId="dghs-facility-10000838";fallback=knownDghsFacilities[fallbackId];}
           else if(institution.includes("chittagong medical college")||institution.includes("chattogram medical college")){fallbackId="dghs-facility-10000756";fallback=knownDghsFacilities[fallbackId];}
           else if(institution.includes("rangpur medical college")){fallbackId="dghs-facility-10001618";fallback=knownDghsFacilities[fallbackId];}
-          if(fallback)record.workplace_facilities.push({id:workplaceIds[0]||fallbackId,...fallback});
+          if(fallback)record.workplace_facilities=[{id:workplaceIds[0]||fallbackId,...fallback}];
+          else if(institutionRaw && !/^dghs-facility-[A-Za-z0-9_-]+$/i.test(institutionRaw))
+            record.workplace_facilities=[{id:workplaceIds[0]||null,name_en:institutionRaw,location:null}];
+          else record.workplace_facilities=[];
         }
       }
       if(type==="medicine"){
