@@ -477,8 +477,10 @@ export default {
         let workplaceIds=[];try{workplaceIds=JSON.parse(record.workplace_ids_json||"[]")}catch{}
         const resolvedIds=new Set(record.workplace_facilities.map(x=>x.id));
         for(const [facilityId,info] of Object.entries(knownDghsFacilities)){if(workplaceIds.includes(facilityId)&&!resolvedIds.has(facilityId))record.workplace_facilities.push({id:facilityId,...info});}
-        if(!record.workplace_facilities.length){
-          const institution=String(record.institution||"").toLowerCase();
+        const institution=String(record.institution||"").toLowerCase();
+        if(institution.includes("rangpur community medical college")){
+          record.workplace_facilities=[{id:null,name_bn:"রংপুর কমিউনিটি মেডিকেল কলেজ",name_en:"Rangpur Community Medical College",location:"Rangpur"}];
+        }else if(!record.workplace_facilities.length){
           let fallback=null,fallbackId=null;
           if(institution.includes("sitakunda")){fallbackId="dghs-facility-10000838";fallback=knownDghsFacilities[fallbackId];}
           else if(institution.includes("chittagong medical college")||institution.includes("chattogram medical college")){fallbackId="dghs-facility-10000756";fallback=knownDghsFacilities[fallbackId];}
