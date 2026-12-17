@@ -348,6 +348,7 @@ jobs:
               console.log("DOCTOR_DETAIL " + id + " " + JSON.stringify(status));
               if (!designation) failures.push(id + ": designation missing");
               if (!workplaceNames.length) failures.push(id + ": named workplace missing");
+              if (id === "rangpur-popular-amaresh-chandra-saha" && !workplaceNames.includes("Rangpur Community Medical College")) failures.push(id + ": source-backed Rangpur Community Medical College affiliation not shown");
             }
             if (failures.length) throw new Error("Public doctor detail failures: " + failures.join("; "));
             console.log("PASS: all 10 public doctor detail profiles have designation and named workplace; unsupported optional fields remain unpublished.");
