@@ -1,4 +1,5 @@
 -- 0238: normalize every doctor designation to the owner's eight approved categories.
+-- Owner rule confirmed 2026-12-17: any unclassified/missing rank defaults to Consultant.
 -- Existing approved categories are retained; all unknown, unrecognized or missing
 -- designations become Consultant. Keep the three public designation fields aligned.
 WITH current_values AS (
