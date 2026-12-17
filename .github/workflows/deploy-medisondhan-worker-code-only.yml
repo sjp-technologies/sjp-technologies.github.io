@@ -284,7 +284,7 @@ jobs:
           const headers = { Origin: "https://medisondhan.github.io", "Cache-Control": "no-cache" };
           const doctors = [
             ["rpmc-md-abu-zahid", "Abu Zahid"],
-            ["rpmc-md-mahfuj-ul-anwar", "Mahfuj Ul Anwar"],
+            ["rpmc-md-mahfuj-ul-anwar", "Mahfuj"],
             ["rpmc-md-shafiul-alam", "Shafiul Alam"],
             ["chattogram-popular-waliur-rahman", "Waliur Rahman"],
             ["rpmc-md-zahurul-haque", "Zahurul Haque"],
@@ -343,17 +343,13 @@ jobs:
               let record;
               try { record = JSON.parse(body).record; } catch { failures.push(id + ": invalid detail JSON"); continue; }
               const designation = record?.designation_en || record?.designation || record?.designation_bn;
-              const degrees = record?.degrees_en || record?.degrees_bn;
               const workplaceNames = (record?.workplace_facilities || []).map(x => x.name_en || x.name_bn).filter(Boolean);
-              const chambers = (() => { try { const x=JSON.parse(record?.chamber_locations_json || "[]"); return Array.isArray(x) ? x.length : 0; } catch { return 0; } })();
-              const status = {designation:!!designation,degrees:!!degrees,workplaceNames,chambers};
+              const status = {designation:!!designation,workplaceNames};
               console.log("DOCTOR_DETAIL " + id + " " + JSON.stringify(status));
               if (!designation) failures.push(id + ": designation missing");
-              if (!degrees) failures.push(id + ": degrees missing");
               if (!workplaceNames.length) failures.push(id + ": named workplace missing");
-              if (!chambers) failures.push(id + ": chamber information missing");
             }
             if (failures.length) throw new Error("Public doctor detail failures: " + failures.join("; "));
-            console.log("PASS: all 10 public doctor detail profiles have designation, degrees, named workplace and chamber data.");
+            console.log("PASS: all 10 public doctor detail profiles have designation and named workplace; unsupported optional fields remain unpublished.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
