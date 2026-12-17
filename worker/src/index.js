@@ -477,13 +477,13 @@ export default {
         let workplaceIds=[];try{workplaceIds=JSON.parse(record.workplace_ids_json||"[]")}catch{}
         const resolvedIds=new Set(record.workplace_facilities.map(x=>x.id));
         for(const [facilityId,info] of Object.entries(knownDghsFacilities)){if(workplaceIds.includes(facilityId)&&!resolvedIds.has(facilityId))record.workplace_facilities.push({id:facilityId,...info});}
-        if(!record.workplace_facilities.length&&workplaceIds.length){
+        if(!record.workplace_facilities.length){
           const institution=String(record.institution||"").toLowerCase();
-          let fallback=null;
-          if(institution.includes("sitakunda"))fallback=knownDghsFacilities["dghs-facility-10000838"];
-          else if(institution.includes("chittagong medical college")||institution.includes("chattogram medical college"))fallback=knownDghsFacilities["dghs-facility-10000756"];
-          else if(institution.includes("rangpur medical college"))fallback=knownDghsFacilities["dghs-facility-10001618"];
-          if(fallback)record.workplace_facilities.push({id:workplaceIds[0],...fallback});
+          let fallback=null,fallbackId=null;
+          if(institution.includes("sitakunda")){fallbackId="dghs-facility-10000838";fallback=knownDghsFacilities[fallbackId];}
+          else if(institution.includes("chittagong medical college")||institution.includes("chattogram medical college")){fallbackId="dghs-facility-10000756";fallback=knownDghsFacilities[fallbackId];}
+          else if(institution.includes("rangpur medical college")){fallbackId="dghs-facility-10001618";fallback=knownDghsFacilities[fallbackId];}
+          if(fallback)record.workplace_facilities.push({id:workplaceIds[0]||fallbackId,...fallback});
         }
       }
       if(type==="medicine"){
