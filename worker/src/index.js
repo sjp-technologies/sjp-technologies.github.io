@@ -471,7 +471,8 @@ export default {
         record.workplace_facilities=(workplaceRows.results||[]).map(row=>({id:row.id,name_bn:row.name_bn,name_en:row.name_en,location:[row.city,row.district].filter(Boolean).join(" · ")||null}));
         const knownDghsFacilities={
           "dghs-facility-10001618":{name_bn:"রংপুর মেডিকেল কলেজ হাসপাতাল",name_en:"Rangpur Medical College Hospital",location:"Rangpur"},
-          "dghs-facility-10000756":{name_bn:"চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল",name_en:"Chattogram Medical College Hospital",location:"Panchlaish · Chattogram"}
+          "dghs-facility-10000756":{name_bn:"চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল",name_en:"Chattogram Medical College Hospital",location:"Panchlaish · Chattogram"},
+          "dghs-facility-10000838":{name_bn:"সীতাকুন্ড উপজেলা স্বাস্থ্য কমপ্লেক্স",name_en:"Sitakunda Upazila Health Complex",location:"Sitakunda · Chattogram"}
         };
         let workplaceIds=[];try{workplaceIds=JSON.parse(record.workplace_ids_json||"[]")}catch{}
         const resolvedIds=new Set(record.workplace_facilities.map(x=>x.id));
