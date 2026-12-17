@@ -36,8 +36,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { createClient } from '@libsql/client';
           import { readFile } from 'node:fs/promises';
-          const expected='medisondshan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
-          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondshan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
           const token=process.env.TURSO_AUTH_TOKEN;
           if(!token) throw new Error('TURSO_AUTH_TOKEN missing');
           const parsed=new URL(url);
@@ -63,7 +62,7 @@ jobs:
           for(const name of pending){
             const sql=await readFile(name.replace('migrations/','migrations/'),'utf8');
             console.log('Applying '+name);
-            await db.executeMultiple('BEGIN IMMEDIATE;\\n'+sql+'\\nINSERT INTO d1_migrations(name) VALUES ('+"'"+name.split('/').pop().replaceAll("'","''")+"'"+');\\nCOMMIT;');
+            await db.executeMultiple('BEGIN IMMEDIATE;\n'+sql+'\nINSERT INTO d1_migrations(name) VALUES ('+"'"+name.split('/').pop().replaceAll("'","''")+"'"+');\\nCOMMIT;');
             const check=await db.execute({sql:'SELECT name FROM d1_migrations WHERE name=?',args:[name.split('/').pop()]});
             if(!check.rows.length) throw new Error('Migration ledger not confirmed: '+name);
           }
