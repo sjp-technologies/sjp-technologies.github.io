@@ -78,6 +78,19 @@ jobs:
             const medicineBrandStatuses=names.has("medicine_brands")
               ? (await db.execute("SELECT verification_status,COUNT(*) AS n FROM medicine_brands GROUP BY verification_status ORDER BY verification_status")).rows
               : [];
+            const doctorBatchIds=[
+              "rpmc-md-abu-zahid","rpmc-md-mahfuj-ul-anwar","rpmc-md-shafiul-alam",
+              "chattogram-popular-waliur-rahman","rpmc-md-zahurul-haque",
+              "chattogram-popular-shiba-prasad-nandy","chattogram-popular-syed-selim-sarwar",
+              "cmc-faculty-panchanan-acharjee","rangpur-popular-devendra-nath-sarkar",
+              "rangpur-popular-amaresh-chandra-saha"
+            ];
+            const doctorBatchDiagnostics=names.has("doctors")
+              ? (await db.execute({
+                  sql:"SELECT id,name_bn,name_en,degrees_en,specialties_json,institution,designation_en,workplace_ids_json,chamber_locations_json,source_refs_json,verification_status,updated_at FROM doctors WHERE id IN ("+doctorBatchIds.map(()=>"?").join(",")+") ORDER BY id",
+                  args:doctorBatchIds
+                })).rows
+              : [];
             const brandCoverageByGeneric=names.has("medicine_brands")&&names.has("medicines")
               ? (await db.execute("SELECT m.id AS medicine_id,m.generic_name_en,COUNT(b.id) AS total_brands,SUM(CASE WHEN b.verification_status='verified' THEN 1 ELSE 0 END) AS verified_brands,SUM(CASE WHEN b.verification_status='pending_review' THEN 1 ELSE 0 END) AS pending_review_brands,SUM(CASE WHEN b.verification_status='rejected' THEN 1 ELSE 0 END) AS rejected_brands FROM medicines m LEFT JOIN medicine_brands b ON b.medicine_id=m.id GROUP BY m.id,m.generic_name_en ORDER BY m.generic_name_en")).rows
               : [];
@@ -112,6 +125,7 @@ jobs:
               masterIdentityAliasCounts,
               masterIdentityDuplicateCandidates,
               medicineBrandStatuses,
+              doctorBatchDiagnostics,
               brandCoverageByGeneric,
               paracetamolGenericRows,
               paracetamolCounts,
