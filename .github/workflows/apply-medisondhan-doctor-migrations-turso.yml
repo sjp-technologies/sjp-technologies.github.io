@@ -62,7 +62,7 @@ jobs:
           for(const name of pending){
             const sql=await readFile(name.replace('migrations/','migrations/'),'utf8');
             console.log('Applying '+name);
-            await db.executeMultiple('BEGIN IMMEDIATE;\n'+sql+'\nINSERT INTO d1_migrations(name) VALUES ('+"'"+name.split('/').pop().replaceAll("'","''")+"'"+');\\nCOMMIT;');
+            await db.executeMultiple('BEGIN IMMEDIATE;\n'+sql+'\nINSERT INTO d1_migrations(name) VALUES ('+"'"+name.split('/').pop().replaceAll("'","''")+"'"+');\nCOMMIT;');
             const check=await db.execute({sql:'SELECT name FROM d1_migrations WHERE name=?',args:[name.split('/').pop()]});
             if(!check.rows.length) throw new Error('Migration ledger not confirmed: '+name);
           }
