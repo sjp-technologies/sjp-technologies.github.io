@@ -307,9 +307,15 @@ jobs:
               const rows = Array.isArray(payload.results) ? payload.results :
                 Array.isArray(payload.data) ? payload.data :
                 Array.isArray(payload.records) ? payload.records : [];
-              const matched = rows.find(row => row.entity_id === id || row.id === id || row.doctor_id === id);\n              const found = !!matched;\n              const workplace = matched?.workplace_names_en || matched?.workplace_en || matched?.workplace || "";\n              const workplaceText = Array.isArray(workplace) ? workplace.join(" | ") : String(workplace);\n              const workplaceOk = workplaceText.includes(expectedWorkplace);\n              console.log("DOCTOR_SEARCH_WORKPLACE " + id + " expected=" + expectedWorkplace + " actual=" + workplaceText + " " + (workplaceOk ? "MATCH" : "MISMATCH"));
+              const matched = rows.find(row => row.entity_id === id || row.id === id || row.doctor_id === id);
+              const found = !!matched;
+              const workplace = matched?.workplace_names_en || matched?.workplace_en || matched?.workplace || "";
+              const workplaceText = Array.isArray(workplace) ? workplace.join(" | ") : String(workplace);
+              const workplaceOk = workplaceText.includes(expectedWorkplace);
+              console.log("DOCTOR_SEARCH_WORKPLACE " + id + " expected=" + expectedWorkplace + " actual=" + workplaceText + " " + (workplaceOk ? "MATCH" : "MISMATCH"));
               console.log("DOCTOR_PUBLIC_RESULT " + id + " " + (found ? "FOUND" : "NOT_FOUND") + " result_count=" + rows.length);
-              if (!found) failures.push(id + ": not present in public search");\n              else if (!workplaceOk) failures.push(id + ": search workplace mismatch; expected " + expectedWorkplace + ", got " + workplaceText);
+              if (!found) failures.push(id + ": not present in public search");
+              else if (!workplaceOk) failures.push(id + ": search workplace mismatch; expected " + expectedWorkplace + ", got " + workplaceText);
             }
             if (failures.length) throw new Error("Public doctor search failures: " + failures.join("; "));
             console.log("PASS: all 10 owner-approved doctors are returned by public doctor search.");
