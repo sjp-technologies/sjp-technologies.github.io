@@ -46,14 +46,21 @@ jobs:
         run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/medisondhan-wrangler-dry-run
       - name: Validate generated Production config and D1 binding without deployment
         run: |
-          cp wrangler.toml wrangler.production.dry-run.toml
-          cat >> wrangler.production.dry-run.toml <<'EOF'
-
-          [[d1_databases]]
-          binding = "MEDISONDHAN_DB"
-          database_name = "medisondhan-prod"
-          database_id = "00000000-0000-0000-0000-000000000000"
-          migrations_dir = "migrations"
-          EOF
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          let s = fs.readFileSync('wrangler.toml', 'utf8');
+          const blocks = [...s.matchAll(/\[\[d1_databases\]\]([\s\S]*?)(?=\n\[\[|\n\[|$)/g)];
+          const target = blocks.find(m => /binding\s*=\s*"MEDISONDHAN_DB"/.test(m[1]));
+          if (!target) throw new Error('Existing MEDISONDHAN_DB binding not found.');
+          let block = target[0]
+            .replace(/database_name\s*=\s*"[^"]*"/, 'database_name = "medisondhan-prod"')
+            .replace(/database_id\s*=\s*"[^"]*"/, 'database_id = "00000000-0000-0000-0000-000000000000"');
+          block = /migrations_dir\s*=/.test(block)
+            ? block.replace(/migrations_dir\s*=\s*"[^"]*"/, 'migrations_dir = "migrations"')
+            : block + '\nmigrations_dir = "migrations"';
+          s = s.replace(target[0], block);
+          fs.writeFileSync('wrangler.production.dry-run.toml', s);
+          NODE
+          test "$(grep -c 'binding = "MEDISONDHAN_DB"' wrangler.production.dry-run.toml)" -eq 1
           npx --yes wrangler@4 deploy --dry-run --config wrangler.production.dry-run.toml --outdir /tmp/medisondhan-production-wrangler-dry-run
           rm -f wrangler.production.dry-run.toml
