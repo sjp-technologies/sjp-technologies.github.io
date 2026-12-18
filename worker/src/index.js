@@ -942,11 +942,15 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       const current=await db.prepare("SELECT * FROM "+type+" WHERE id=?").bind(id).first();
       if(!current)return json({error:"Record not found"},404,request);
       if(action==="archive"||action==="restore"){
+        if(!columns.includes("verification_status"))return json({error:"This record type cannot be safely archived"},400,request);
         const state=action==="archive"?"archived":"active",now=new Date().toISOString();
         const before=await db.prepare("SELECT * FROM admin_content_state WHERE entity_type=? AND entity_id=?").bind(type,id).first();
+        const previousStatus=action==="archive"?String(current.verification_status||"draft"):String(before?.previous_status||"draft");
+        if(action==="restore"&&(!before||before.state!=="archived"))return json({error:"Record is not archived"},409,request);
         await db.batch([
-          db.prepare("INSERT INTO admin_content_state(entity_type,entity_id,state,updated_at,updated_by) VALUES(?,?,?,?, 'owner') ON CONFLICT(entity_type,entity_id) DO UPDATE SET state=excluded.state,updated_at=excluded.updated_at,updated_by='owner'").bind(type,id,state,now),
-          db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(before||{state:"active"}),JSON.stringify({state,updated_at:now}))
+          db.prepare("UPDATE "+type+" SET verification_status=?,updated_at=?"+(columns.includes("updated_by")?",updated_by='owner'":"")+(columns.includes("data_version")?",data_version=data_version+1":"")+" WHERE id=?").bind(action==="archive"?"draft":previousStatus,now,id),
+          db.prepare("INSERT INTO admin_content_state(entity_type,entity_id,state,previous_status,updated_at,updated_by) VALUES(?,?,?,?,?, 'owner') ON CONFLICT(entity_type,entity_id) DO UPDATE SET state=excluded.state,previous_status=excluded.previous_status,updated_at=excluded.updated_at,updated_by='owner'").bind(type,id,state,action==="archive"?previousStatus:(before?.previous_status||"draft"),now),
+          db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(current),JSON.stringify({verification_status:action==="archive"?"draft":previousStatus,archive_state:state,updated_at:now}))
         ]);
         return json({ok:true,type,id,action,state,updatedAt:now},200,request);
       }
