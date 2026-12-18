@@ -25,7 +25,7 @@ h1{font-size:clamp(25px,5vw,36px);margin:0 0 7px}.sub{color:var(--muted);margin:
 <section class="card tab hidden" id="tab-data-editor">
  <div class="section-head"><h2>🗂️ MediSondhan · সব তথ্য সম্পাদনা</h2><span class="badge">Owner-only · Production API</span></div>
  <p class="note">ডাক্তার, হাসপাতাল, টেস্ট, জেনেরিক, ওষুধের ব্র্যান্ড, স্বাস্থ্য নিবন্ধ, জরুরি সেবা ও ভৌগোলিক তথ্য খুঁজে সম্পাদনা করুন। স্থায়ী ID পরিবর্তন করা যাবে না। JSON-এ সম্পাদনা করে Save বা Publish করুন।</p>
- <div class="field" style="margin:12px 0"><select id="dataEditorType"><option value="doctors">ডাক্তার</option><option value="facilities">হাসপাতাল / ক্লিনিক / ডায়াগনস্টিক</option><option value="diagnostic_tests">ডায়াগনস্টিক টেস্ট</option><option value="medicines">ওষুধের জেনেরিক</option><option value="medicine_brands">ওষুধের ব্র্যান্ড / পণ্য</option><option value="health_articles">স্বাস্থ্য নিবন্ধ</option><option value="emergency_services">জরুরি সেবা</option><option value="geography_nodes">বিভাগ / জেলা / উপজেলা / এলাকা</option></select><input id="dataEditorQuery" placeholder="নাম বা ID দিয়ে খুঁজুন"><button id="dataEditorSearch" type="button">তথ্য খুঁজুন</button></div>
+ <div class="field" style="margin:12px 0"><select id="dataEditorType"><option value="doctors">ডাক্তার</option><option value="facilities">হাসপাতাল / ক্লিনিক / ডায়াগনস্টিক</option><option value="diagnostic_tests">ডায়াগনস্টিক টেস্ট</option><option value="medicines">ওষুধের জেনেরিক</option><option value="medicine_brands">ওষুধের ব্র্যান্ড / পণ্য</option><option value="health_articles">স্বাস্থ্য নিবন্ধ</option><option value="emergency_services">জরুরি সেবা</option><option value="geography_nodes">বিভাগ / জেলা / উপজেলা / এলাকা</option></select><input id="dataEditorQuery" placeholder="নাম বা ID দিয়ে খুঁজুন"><button id="dataEditorSearch" type="button">তথ্য খুঁজুন</button><button id="dataEditorCreate" class="secondary" type="button">＋ নতুন রেকর্ড</button></div>
  <p id="dataEditorStatus" class="status" aria-live="polite">তথ্য লোড করতে ধরন নির্বাচন করে খুঁজুন।</p><div id="dataEditorResults" style="display:grid;gap:14px"></div>
 </section>
 <section class="card tab hidden" id="tab-feedback">
@@ -338,6 +338,14 @@ async function loadUniversalContent(){
   }
  }catch(e){status.textContent="তথ্য লোড হয়নি: "+e.message}
 }
+document.getElementById("dataEditorCreate").addEventListener("click",async()=>{
+ const type=document.getElementById("dataEditorType").value;
+ const raw=prompt("নতুন "+type+" রেকর্ডের প্রয়োজনীয় ফিল্ডসহ JSON দিন। ID স্বয়ংক্রিয়ভাবে তৈরি হবে।");
+ if(raw===null)return;
+ let fields;try{fields=JSON.parse(raw)}catch{alert("JSON ফরম্যাট সঠিক নয়।");return}
+ if(!fields||typeof fields!=="object"||Array.isArray(fields)){alert("একটি JSON object দিতে হবে।");return}
+ try{const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type),{method:"POST",body:JSON.stringify({action:"create",fields})});alert("নতুন রেকর্ড তৈরি হয়েছে: "+d.id);await loadUniversalContent()}catch(e){alert("রেকর্ড তৈরি হয়নি: "+e.message)}
+});
 document.getElementById("dataEditorSearch").addEventListener("click",loadUniversalContent);
 document.getElementById("dataEditorQuery").addEventListener("keydown",e=>{if(e.key==="Enter")loadUniversalContent()});
 document.getElementById("dataEditorType").addEventListener("change",loadUniversalContent);
