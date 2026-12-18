@@ -180,17 +180,16 @@ jobs:
             SELECT id,name_bn,name_en,area,city,district,verification_status
             FROM facilities
             WHERE
-              lower(coalesce(name_en,'')) LIKE '%chittagong general%'
-              OR lower(coalesce(name_en,'')) LIKE '%sir salimullah%'
-              OR lower(coalesce(name_en,'')) LIKE '%mitford%'
-              OR lower(coalesce(name_en,'')) LIKE '%chittagong medical college%'
-              OR lower(coalesce(name_en,'')) LIKE '%sitakunda upazila health%'
-              OR lower(coalesce(name_bn,'')) LIKE '%চট্টগ্রাম জেনারেল%'
-              OR lower(coalesce(name_bn,'')) LIKE '%স্যার সলিমুল্লাহ%'
-              OR lower(coalesce(name_bn,'')) LIKE '%সীতাকুণ্ড উপজেলা স্বাস্থ্য%'
+              instr(lower(coalesce(name_en,'')),'chittagong general')>0
+              OR instr(lower(coalesce(name_en,'')),'sir salimullah')>0
+              OR instr(lower(coalesce(name_en,'')),'mitford')>0
+              OR instr(lower(coalesce(name_en,'')),'chittagong medical college')>0
+              OR instr(lower(coalesce(name_en,'')),'sitakunda upazila health')>0
+              OR instr(coalesce(name_bn,''),'চট্টগ্রাম জেনারেল')>0
+              OR instr(coalesce(name_bn,''),'স্যার সলিমুল্লাহ')>0
+              OR instr(coalesce(name_bn,''),'সীতাকুণ্ড উপজেলা স্বাস্থ্য')>0
             ORDER BY name_en,name_bn,id;
-          `;
-          const facilityRaw = execFileSync("npx", ["--yes","wrangler@4","d1","execute","medisondhan-prod","--remote","--command",facilityLookupSql,"--json"], {encoding:"utf8", stdio:["ignore","pipe","pipe"]});
+          `;          const facilityRaw = execFileSync("npx", ["--yes","wrangler@4","d1","execute","medisondhan-prod","--remote","--command",facilityLookupSql,"--json"], {encoding:"utf8", stdio:["ignore","pipe","pipe"]});
           const facilityParsed = JSON.parse(facilityRaw);
           const facilityRows = Array.isArray(facilityParsed) ? facilityParsed.flatMap(x=>x.results||[]) : (facilityParsed.results||[]);
           for (const row of facilityRows) console.log("CANDIDATE_EXISTING_FACILITY="+JSON.stringify(row));
