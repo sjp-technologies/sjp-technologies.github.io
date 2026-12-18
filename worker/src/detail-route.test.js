@@ -27,6 +27,7 @@ test("verified-only detail endpoint returns whitelisted public doctor, facility 
     await client.executeMultiple(`
       CREATE TABLE doctors(
         id TEXT PRIMARY KEY,name_bn TEXT,name_en TEXT,degrees_bn TEXT,degrees_en TEXT,
+        designation TEXT,designation_en TEXT,designation_bn TEXT,institution TEXT,
         specialties_json TEXT,workplace_ids_json TEXT,chamber_locations_json TEXT,
         appointment_phone_public TEXT,profile_image TEXT,last_verified_at TEXT,
         verification_status TEXT,source_refs_json TEXT,created_by TEXT
