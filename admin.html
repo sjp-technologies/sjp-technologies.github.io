@@ -316,11 +316,12 @@ document.getElementById("fbFilter").addEventListener("change",loadFeedbackQueue)
 document.getElementById("vReload").addEventListener("click",loadVerificationQueue);
 document.getElementById("vType").addEventListener("change",loadVerificationQueue);
 
+let dataEditorOffset=0;
 async function loadUniversalContent(){
  const root=document.getElementById("dataEditorResults"),status=document.getElementById("dataEditorStatus");root.replaceChildren();status.textContent="Production ডেটাবেজ থেকে তথ্য আনা হচ্ছে…";
  try{
   const type=document.getElementById("dataEditorType").value,q=document.getElementById("dataEditorQuery").value.trim();
-  const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(q)+"&limit=50&offset=0&includeArchived="+(document.getElementById("dataEditorArchived").checked?"true":"false"));
+  const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(q)+"&limit=50&offset="+dataEditorOffset+"&includeArchived="+(document.getElementById("dataEditorArchived").checked?"true":"false"));
   status.textContent="লোড সম্পন্ন · "+Number(d.total||0).toLocaleString("bn-BD")+"টি রেকর্ড · "+type+" · Production database";
   if(!(d.results||[]).length){const p=document.createElement("p");p.className="status";p.textContent="কোনো রেকর্ড পাওয়া যায়নি।";root.append(p);return}
   for(const record of d.results){
@@ -349,6 +350,7 @@ async function loadUniversalContent(){
    }
    save.onclick=()=>submit("save");publish.onclick=()=>submit("publish");unpublish.onclick=()=>submit("unpublish");archive.onclick=()=>submit(record._admin_archived?"restore":"archive");actions.append(save,publish,unpublish,archive,result);card.append(actions);root.append(card);
   }
+  const pager=document.createElement("div");pager.className="field";const prev=document.createElement("button");prev.type="button";prev.className="secondary";prev.textContent="← আগের পৃষ্ঠা";prev.disabled=dataEditorOffset<=0;const next=document.createElement("button");next.type="button";next.textContent="পরের পৃষ্ঠা →";next.disabled=dataEditorOffset+Number(d.limit||50)>=Number(d.total||0);const page=document.createElement("span");page.className="status";page.textContent="দেখানো হচ্ছে "+(d.total?dataEditorOffset+1:0)+"–"+Math.min(dataEditorOffset+(d.results||[]).length,Number(d.total||0))+" / "+Number(d.total||0);prev.onclick=()=>{dataEditorOffset=Math.max(0,dataEditorOffset-Number(d.limit||50));loadUniversalContent()};next.onclick=()=>{dataEditorOffset+=Number(d.limit||50);loadUniversalContent()};pager.append(prev,page,next);root.append(pager);
  }catch(e){status.textContent="তথ্য লোড হয়নি: "+e.message}
 }
 document.getElementById("dataEditorCreate").addEventListener("click",async()=>{
@@ -377,10 +379,10 @@ document.getElementById("dataEditorCreate").addEventListener("click",async()=>{
   };
  }catch(e){status.textContent="ফর্ম তৈরি হয়নি: "+e.message;submit.disabled=true}
 });
-document.getElementById("dataEditorArchived").addEventListener("change",loadUniversalContent);
-document.getElementById("dataEditorSearch").addEventListener("click",loadUniversalContent);
-document.getElementById("dataEditorQuery").addEventListener("keydown",e=>{if(e.key==="Enter")loadUniversalContent()});
-document.getElementById("dataEditorType").addEventListener("change",loadUniversalContent);
+document.getElementById("dataEditorArchived").addEventListener("change",()=>{dataEditorOffset=0;loadUniversalContent()});
+document.getElementById("dataEditorSearch").addEventListener("click",()=>{dataEditorOffset=0;loadUniversalContent()});
+document.getElementById("dataEditorQuery").addEventListener("keydown",e=>{if(e.key==="Enter"){dataEditorOffset=0;loadUniversalContent()}});
+document.getElementById("dataEditorType").addEventListener("change",()=>{dataEditorOffset=0;loadUniversalContent()});
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-"+b.dataset.tab));if(b.dataset.tab==="feedback")loadFeedbackQueue();if(b.dataset.tab==="contributions")loadContributionQueue()}));
 if(sessionStorage.getItem(key))showDashboard();setInterval(()=>{if(!dashboard.classList.contains("hidden")&&!document.getElementById("tab-overview").classList.contains("hidden"))loadStats()},30000);
