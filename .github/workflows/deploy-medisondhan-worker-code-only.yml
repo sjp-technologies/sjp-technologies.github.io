@@ -128,7 +128,6 @@ jobs:
                 CASE WHEN json_valid(d.workplace_ids_json)
                   THEN d.workplace_ids_json ELSE '[]' END
               ) j
-              WHERE d.verification_status='verified'
             )
             SELECT
               dw.facility_id,
@@ -152,7 +151,20 @@ jobs:
           try { parsed=JSON.parse(raw); } catch { console.log(raw); throw new Error("Could not parse Production D1 workplace inventory"); }
           const rows = Array.isArray(parsed) ? parsed.flatMap(x=>x.results||[]) : (parsed.results||[]);
           const missing = rows.filter(x=>x.mapping_status!=="FACILITY_RECORD_PRESENT");
-          console.log("PRODUCTION_VERIFIED_DOCTOR_WORKPLACE_FACILITY_IDS="+rows.length);
+          const summarySql = `
+            SELECT
+              COUNT(*) AS total_doctors,
+              SUM(CASE WHEN workplace_ids_json IS NULL OR TRIM(workplace_ids_json)='' OR TRIM(workplace_ids_json)='[]' THEN 1 ELSE 0 END) AS doctors_without_workplace_ids,
+              SUM(CASE WHEN workplace_ids_json IS NOT NULL AND TRIM(workplace_ids_json)<>'' AND json_valid(workplace_ids_json)=0 THEN 1 ELSE 0 END) AS doctors_with_invalid_workplace_json,
+              SUM(CASE WHEN verification_status='verified' THEN 1 ELSE 0 END) AS verified_doctors,
+              SUM(CASE WHEN verification_status<>'verified' OR verification_status IS NULL THEN 1 ELSE 0 END) AS nonverified_doctors
+            FROM doctors;
+          `;
+          const summaryRaw = execFileSync("npx", ["--yes","wrangler@4","d1","execute","medisondhan-prod","--remote","--command",summarySql,"--json"], {encoding:"utf8", stdio:["ignore","pipe","pipe"]});
+          const summaryParsed = JSON.parse(summaryRaw);
+          const summaryRows = Array.isArray(summaryParsed) ? summaryParsed.flatMap(x=>x.results||[]) : (summaryParsed.results||[]);
+          console.log("PRODUCTION_ALL_DOCTOR_SUMMARY="+JSON.stringify(summaryRows[0]||{}));
+          console.log("PRODUCTION_ALL_DOCTOR_WORKPLACE_FACILITY_IDS="+rows.length);
           console.log("PRODUCTION_MISSING_OR_INCOMPLETE_FACILITY_IDS="+missing.length);
           for (const row of rows) console.log(JSON.stringify(row));
           NODE
