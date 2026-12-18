@@ -352,12 +352,30 @@ async function loadUniversalContent(){
  }catch(e){status.textContent="তথ্য লোড হয়নি: "+e.message}
 }
 document.getElementById("dataEditorCreate").addEventListener("click",async()=>{
- const type=document.getElementById("dataEditorType").value;
- const raw=prompt("নতুন "+type+" রেকর্ডের প্রয়োজনীয় ফিল্ডসহ JSON দিন। ID স্বয়ংক্রিয়ভাবে তৈরি হবে।");
- if(raw===null)return;
- let fields;try{fields=JSON.parse(raw)}catch{alert("JSON ফরম্যাট সঠিক নয়।");return}
- if(!fields||typeof fields!=="object"||Array.isArray(fields)){alert("একটি JSON object দিতে হবে।");return}
- try{const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type),{method:"POST",body:JSON.stringify({action:"create",fields})});alert("নতুন রেকর্ড তৈরি হয়েছে: "+d.id);await loadUniversalContent()}catch(e){alert("রেকর্ড তৈরি হয়নি: "+e.message)}
+ const type=document.getElementById("dataEditorType").value,root=document.getElementById("dataEditorResults");
+ const panel=document.createElement("article");panel.className="module";panel.innerHTML="<h3>＋ নতুন রেকর্ড তৈরি</h3><p class='status'>প্রয়োজনীয় তথ্য পূরণ করুন। স্থায়ী ID স্বয়ংক্রিয়ভাবে তৈরি হবে।</p>";
+ const form=document.createElement("div");form.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px";
+ const actions=document.createElement("div");actions.className="field";const submit=document.createElement("button");submit.textContent="রেকর্ড তৈরি করুন";const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="বাতিল";const status=document.createElement("span");status.className="status";
+ actions.append(submit,cancel,status);panel.append(form,actions);root.prepend(panel);cancel.onclick=()=>panel.remove();submit.disabled=true;
+ try{
+  const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&limit=1");
+  const protectedKeys=new Set(["id","created_at","created_by","updated_at","updated_by","data_version"]);
+  const controls=new Map();
+  for(const col of d.schema||[]){const key=col.name;if(protectedKeys.has(key))continue;
+   const wrap=document.createElement("label");wrap.style.cssText="display:grid;gap:5px;font-size:13px";wrap.textContent=(key.replace(/_json$/,"").replaceAll("_"," ")+(col.notnull?" *":""));
+   let input;const isJson=key.endsWith("_json"),isLong=isJson||/body|description|notes|address|source|summary|preparation|warning|information/i.test(key);
+   if(key==="verification_status"){input=document.createElement("select");for(const v of ["draft","pending_review","verified","rejected"]){const o=document.createElement("option");o.value=v;o.textContent=v;input.append(o)}input.value="draft"}
+   else if(isLong){input=document.createElement("textarea");input.rows=3;input.value=isJson?"[]":""}
+   else{input=document.createElement("input");input.type=/INT|REAL|NUM|DECIMAL/i.test(col.type||"")||/latitude|longitude|price|amount/i.test(key)?"number":"text";if(input.type==="number")input.step="any"}
+   input.style.cssText="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #52657c;background:#071321;color:white";
+   controls.set(key,{input,isJson,required:!!col.notnull});wrap.append(input);form.append(wrap);
+  }
+  submit.disabled=false;
+  submit.onclick=async()=>{const fields={};try{for(const [k,c] of controls){const raw=c.input.value;if(c.required&&raw.trim()===""&&!c.isJson){throw Error(k+" আবশ্যক")}if(raw.trim()==="")continue;fields[k]=c.isJson?JSON.parse(raw):c.input.type==="number"?Number(raw):raw}}catch(e){status.textContent="তথ্য সঠিক নয়: "+e.message;return}
+   submit.disabled=true;status.textContent="রেকর্ড তৈরি হচ্ছে…";
+   try{const created=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type),{method:"POST",body:JSON.stringify({action:"create",fields})});status.textContent="তৈরি হয়েছে ✓ "+created.id;await loadUniversalContent()}catch(e){status.textContent="তৈরি হয়নি: "+e.message;submit.disabled=false}
+  };
+ }catch(e){status.textContent="ফর্ম তৈরি হয়নি: "+e.message;submit.disabled=true}
 });
 document.getElementById("dataEditorArchived").addEventListener("change",loadUniversalContent);
 document.getElementById("dataEditorSearch").addEventListener("click",loadUniversalContent);
