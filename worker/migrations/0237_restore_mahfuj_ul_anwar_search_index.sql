@@ -65,3 +65,4 @@ INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,after_snapshot)
 SELECT 'system-curation','restore_doctor_search_index','doctor','rpmc-md-mahfuj-ul-anwar',
        json_object('indexed',EXISTS(SELECT 1 FROM search_index WHERE entity_type='doctor' AND entity_id='rpmc-md-mahfuj-ul-anwar'),
                    'reason','0234 updated search_index but did not INSERT when row was absent');
+-- Re-trigger production migration workflow after the D1 daily quota reset.
