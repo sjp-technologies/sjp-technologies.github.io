@@ -164,6 +164,18 @@ jobs:
           const summaryParsed = JSON.parse(summaryRaw);
           const summaryRows = Array.isArray(summaryParsed) ? summaryParsed.flatMap(x=>x.results||[]) : (summaryParsed.results||[]);
           console.log("PRODUCTION_ALL_DOCTOR_SUMMARY="+JSON.stringify(summaryRows[0]||{}));
+          const noWorkplaceSql = `
+            SELECT id,name_bn,name_en,designation_bn,designation_en,verification_status,institution,workplace_ids_json
+            FROM doctors
+            WHERE workplace_ids_json IS NULL OR TRIM(workplace_ids_json)='' OR TRIM(workplace_ids_json)='[]'
+               OR json_valid(workplace_ids_json)=0
+            ORDER BY name_en,name_bn,id;
+          `;
+          const noWorkplaceRaw = execFileSync("npx", ["--yes","wrangler@4","d1","execute","medisondhan-prod","--remote","--command",noWorkplaceSql,"--json"], {encoding:"utf8", stdio:["ignore","pipe","pipe"]});
+          const noWorkplaceParsed = JSON.parse(noWorkplaceRaw);
+          const noWorkplaceRows = Array.isArray(noWorkplaceParsed) ? noWorkplaceParsed.flatMap(x=>x.results||[]) : (noWorkplaceParsed.results||[]);
+          console.log("PRODUCTION_DOCTORS_WITHOUT_VALID_WORKPLACE_ID_COUNT="+noWorkplaceRows.length);
+          for (const row of noWorkplaceRows) console.log("DOCTOR_WITHOUT_WORKPLACE_ID="+JSON.stringify(row));
           console.log("PRODUCTION_ALL_DOCTOR_WORKPLACE_FACILITY_IDS="+rows.length);
           console.log("PRODUCTION_MISSING_OR_INCOMPLETE_FACILITY_IDS="+missing.length);
           for (const row of rows) console.log(JSON.stringify(row));
