@@ -176,6 +176,24 @@ jobs:
           const noWorkplaceRows = Array.isArray(noWorkplaceParsed) ? noWorkplaceParsed.flatMap(x=>x.results||[]) : (noWorkplaceParsed.results||[]);
           console.log("PRODUCTION_DOCTORS_WITHOUT_VALID_WORKPLACE_ID_COUNT="+noWorkplaceRows.length);
           for (const row of noWorkplaceRows) console.log("DOCTOR_WITHOUT_WORKPLACE_ID="+JSON.stringify(row));
+          const facilityLookupSql = `
+            SELECT id,name_bn,name_en,area,city,district,verification_status
+            FROM facilities
+            WHERE
+              lower(coalesce(name_en,'')) LIKE '%chittagong general%'
+              OR lower(coalesce(name_en,'')) LIKE '%sir salimullah%'
+              OR lower(coalesce(name_en,'')) LIKE '%mitford%'
+              OR lower(coalesce(name_en,'')) LIKE '%chittagong medical college%'
+              OR lower(coalesce(name_en,'')) LIKE '%sitakunda upazila health%'
+              OR lower(coalesce(name_bn,'')) LIKE '%চট্টগ্রাম জেনারেল%'
+              OR lower(coalesce(name_bn,'')) LIKE '%স্যার সলিমুল্লাহ%'
+              OR lower(coalesce(name_bn,'')) LIKE '%সীতাকুণ্ড উপজেলা স্বাস্থ্য%'
+            ORDER BY name_en,name_bn,id;
+          `;
+          const facilityRaw = execFileSync("npx", ["--yes","wrangler@4","d1","execute","medisondhan-prod","--remote","--command",facilityLookupSql,"--json"], {encoding:"utf8", stdio:["ignore","pipe","pipe"]});
+          const facilityParsed = JSON.parse(facilityRaw);
+          const facilityRows = Array.isArray(facilityParsed) ? facilityParsed.flatMap(x=>x.results||[]) : (facilityParsed.results||[]);
+          for (const row of facilityRows) console.log("CANDIDATE_EXISTING_FACILITY="+JSON.stringify(row));
           console.log("PRODUCTION_ALL_DOCTOR_WORKPLACE_FACILITY_IDS="+rows.length);
           console.log("PRODUCTION_MISSING_OR_INCOMPLETE_FACILITY_IDS="+missing.length);
           for (const row of rows) console.log(JSON.stringify(row));
