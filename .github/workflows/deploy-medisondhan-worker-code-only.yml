@@ -283,20 +283,20 @@ jobs:
           const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
           const headers = { Origin: "https://medisondhan.github.io", "Cache-Control": "no-cache" };
           const doctors = [
-            ["rpmc-md-abu-zahid", "Abu Zahid"],
-            ["rpmc-md-mahfuj-ul-anwar", "Mahfuj"],
-            ["rpmc-md-shafiul-alam", "Shafiul Alam"],
-            ["chattogram-popular-waliur-rahman", "Waliur Rahman"],
-            ["rpmc-md-zahurul-haque", "Zahurul Haque"],
-            ["chattogram-popular-shiba-prasad-nandy", "Shiba Prasad Nandy"],
-            ["chattogram-popular-syed-selim-sarwar", "Syed Selim Sarwar"],
-            ["cmc-faculty-panchanan-acharjee", "Panchanan Acharjee"],
-            ["rangpur-popular-devendra-nath-sarkar", "Devendra Nath Sarkar"],
+            ["rpmc-md-abu-zahid", "Abu Zahid", "Rangpur Medical College Hospital"],
+            ["rpmc-md-mahfuj-ul-anwar", "Mahfuj Ul Anwar", "Rangpur Medical College Hospital"],
+            ["rpmc-md-shafiul-alam", "Shafiul Alam", "Rangpur Medical College Hospital"],
+            ["chattogram-popular-waliur-rahman", "Waliur Rahman", "Sitakunda Upazila Health Complex"],
+            ["rpmc-md-zahurul-haque", "Zahurul Haque", "Rangpur Medical College Hospital"],
+            ["chattogram-popular-shiba-prasad-nandy", "Shiba Prasad Nandy", "Chattogram Medical College Hospital"],
+            ["chattogram-popular-syed-selim-sarwar", "Syed Selim Sarwar", "Chattogram Medical College Hospital"],
+            ["cmc-faculty-panchanan-acharjee", "Panchanan Acharjee", "Chattogram Medical College Hospital"],
+            ["rangpur-popular-devendra-nath-sarkar", "Devendra Nath Sarkar", "Rangpur Medical College Hospital"],
             ["rangpur-popular-amaresh-chandra-saha", "Amaresh Chandra Saha"]
           ];
           (async () => {
             let failures = [];
-            for (const [id, query] of doctors) {
+            for (const [id, query, expectedWorkplace] of doctors) {
               const url = base + "/health-platform/search?type=doctor&q=" + encodeURIComponent(query) + "&limit=50";
               const response = await fetch(url, { headers });
               const body = await response.text();
@@ -307,9 +307,9 @@ jobs:
               const rows = Array.isArray(payload.results) ? payload.results :
                 Array.isArray(payload.data) ? payload.data :
                 Array.isArray(payload.records) ? payload.records : [];
-              const found = rows.some(row => row.entity_id === id || row.id === id || row.doctor_id === id);
+              const matched = rows.find(row => row.entity_id === id || row.id === id || row.doctor_id === id);\n              const found = !!matched;\n              const workplace = matched?.workplace_names_en || matched?.workplace_en || matched?.workplace || "";\n              const workplaceText = Array.isArray(workplace) ? workplace.join(" | ") : String(workplace);\n              const workplaceOk = workplaceText.includes(expectedWorkplace);\n              console.log("DOCTOR_SEARCH_WORKPLACE " + id + " expected=" + expectedWorkplace + " actual=" + workplaceText + " " + (workplaceOk ? "MATCH" : "MISMATCH"));
               console.log("DOCTOR_PUBLIC_RESULT " + id + " " + (found ? "FOUND" : "NOT_FOUND") + " result_count=" + rows.length);
-              if (!found) failures.push(id + ": not present in public search");
+              if (!found) failures.push(id + ": not present in public search");\n              else if (!workplaceOk) failures.push(id + ": search workplace mismatch; expected " + expectedWorkplace + ", got " + workplaceText);
             }
             if (failures.length) throw new Error("Public doctor search failures: " + failures.join("; "));
             console.log("PASS: all 10 owner-approved doctors are returned by public doctor search.");
