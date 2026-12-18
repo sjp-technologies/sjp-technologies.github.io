@@ -902,14 +902,15 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         const searchable=["id","name_bn","name_en","generic_name_bn","generic_name_en","brand_name_bn","brand_name_en","facility_name_bn","facility_name_en","title_bn","title_en","service_name_bn","service_name_en"].filter(x=>columns.includes(x));
         let where="",args=[];
         if(q&&searchable.length){where=" WHERE ("+searchable.map(x=>x+" LIKE ?").join(" OR ")+")";args=searchable.map(()=>"%"+q+"%");}
-        const [rows,count]=await Promise.all([
-          db.prepare("SELECT * FROM "+type+where+" ORDER BY "+(columns.includes("updated_at")?"updated_at DESC,":"")+"id LIMIT ? OFFSET ?").bind(...args,limit,offset).all(),
-          db.prepare("SELECT COUNT(*) AS total FROM "+type+where).bind(...args).first()
-        ]);
-        const archivedRows=await db.prepare("SELECT entity_id FROM admin_content_state WHERE entity_type=? AND state='archived'").bind(type).all();
-        const archived=new Set((archivedRows.results||[]).map(x=>String(x.entity_id)));
         const includeArchived=url.searchParams.get("includeArchived")==="true";
-        const visible=(rows.results||[]).map(row=>({...row,_admin_archived:archived.has(String(row.id))})).filter(row=>includeArchived||!row._admin_archived);
+        if(!includeArchived)where+=(where?" AND ":" WHERE ")+"NOT EXISTS (SELECT 1 FROM admin_content_state acs WHERE acs.entity_type='"+type+"' AND acs.entity_id="+type+".id AND acs.state='archived')";
+        const [rows,count,archivedRows]=await Promise.all([
+          db.prepare("SELECT * FROM "+type+where+" ORDER BY "+(columns.includes("updated_at")?"updated_at DESC,":"")+"id LIMIT ? OFFSET ?").bind(...args,limit,offset).all(),
+          db.prepare("SELECT COUNT(*) AS total FROM "+type+where).bind(...args).first(),
+          db.prepare("SELECT entity_id FROM admin_content_state WHERE entity_type=? AND state='archived'").bind(type).all()
+        ]);
+        const archived=new Set((archivedRows.results||[]).map(x=>String(x.entity_id)));
+        const visible=(rows.results||[]).map(row=>({...row,_admin_archived:archived.has(String(row.id))}));
         return json({ok:true,type,total:Number(count?.total||0),visibleTotal:visible.length,limit,offset,columns,schema:(schema.results||[]).map(x=>({name:x.name,type:x.type,notnull:x.notnull,pk:x.pk})),results:visible},200,request);
       }
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
