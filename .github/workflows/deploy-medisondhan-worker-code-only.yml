@@ -112,6 +112,51 @@ jobs:
           fi
           grep -q 'database_name = "medisondhan-prod"' wrangler.production-code-only.toml
 
+      - name: Inventory every doctor workplace mapping in Production D1
+        if: steps.changes.outputs.skip_deploy != 'true'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node <<'NODE'
+          const { execFileSync } = require("node:child_process");
+          const sql = `
+            WITH doctor_workplaces AS (
+              SELECT d.id AS doctor_id, TRIM(j.value) AS facility_id
+              FROM doctors d, json_each(
+                CASE WHEN json_valid(d.workplace_ids_json)
+                  THEN d.workplace_ids_json ELSE '[]' END
+              ) j
+              WHERE d.verification_status='verified'
+            )
+            SELECT
+              dw.facility_id,
+              COUNT(DISTINCT dw.doctor_id) AS doctor_count,
+              CASE WHEN f.id IS NULL THEN 'MISSING_FACILITY_RECORD'
+                   WHEN COALESCE(NULLIF(TRIM(f.name_bn),''),NULLIF(TRIM(f.name_en),'')) IS NULL
+                     THEN 'MISSING_FACILITY_NAME'
+                   ELSE 'FACILITY_RECORD_PRESENT' END AS mapping_status,
+              MAX(f.name_bn) AS name_bn,
+              MAX(f.name_en) AS name_en,
+              MAX(f.area) AS area,
+              MAX(f.city) AS city,
+              MAX(f.district) AS district
+            FROM doctor_workplaces dw
+            LEFT JOIN facilities f ON f.id=dw.facility_id
+            GROUP BY dw.facility_id, mapping_status
+            ORDER BY mapping_status, doctor_count DESC, dw.facility_id;
+          `;
+          const raw = execFileSync("npx", ["--yes","wrangler@4","d1","execute","medisondhan-prod","--remote","--command",sql,"--json"], {encoding:"utf8", stdio:["ignore","pipe","pipe"]});
+          let parsed;
+          try { parsed=JSON.parse(raw); } catch { console.log(raw); throw new Error("Could not parse Production D1 workplace inventory"); }
+          const rows = Array.isArray(parsed) ? parsed.flatMap(x=>x.results||[]) : (parsed.results||[]);
+          const missing = rows.filter(x=>x.mapping_status!=="FACILITY_RECORD_PRESENT");
+          console.log("PRODUCTION_VERIFIED_DOCTOR_WORKPLACE_FACILITY_IDS="+rows.length);
+          console.log("PRODUCTION_MISSING_OR_INCOMPLETE_FACILITY_IDS="+missing.length);
+          for (const row of rows) console.log(JSON.stringify(row));
+          NODE
+
       # The existing TURSO_AUTH_TOKEN Worker secret is managed in Cloudflare.
       # Do not require a duplicate GitHub repository secret for code-only deployments.
 
