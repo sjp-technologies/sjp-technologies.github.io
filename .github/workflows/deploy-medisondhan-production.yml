@@ -828,3 +828,5 @@ jobs:
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT entity_type,canonical_key,matching_records,entity_ids FROM master_data_identity_duplicate_candidates ORDER BY matching_records DESC,entity_type LIMIT 100;"
           echo "MASTER_IDENTITY_ALIAS_COUNTS_BEGIN"
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT entity_type,COUNT(*) AS alias_records FROM master_data_identity_aliases GROUP BY entity_type ORDER BY entity_type;"
+
+# Trigger production deployment for MediSondhan universal Admin Editor migration 0244.
