@@ -23,6 +23,30 @@ jobs:
             echo "===== $path ====="
             curl --silent --show-error --max-time 35 -H "Origin: https://medisondhan.github.io" -H "Cache-Control: no-cache" -w "\\nHTTP_STATUS=%{http_code}\\n" "$BASE$path"
           done
+      - name: Assert live public search and workplace for Mahfuj and Amaresh
+        env:
+          MEDISONDHAN_API: https://sjp-website-api.shahjalalpramanik-bpl.workers.dev
+        run: |
+          node --input-type=module <<'NODE'
+          const base=process.env.MEDISONDHAN_API;
+          for (const [query,id] of [
+            ["Mahfuj","rpmc-md-mahfuj-ul-anwar"],
+            ["Amaresh","rangpur-popular-amaresh-chandra-saha"]
+          ]) {
+            const url=new URL("/health-platform/search",base);
+            url.searchParams.set("q",query);
+            url.searchParams.set("type","doctor");
+            url.searchParams.set("limit","30");
+            const response=await fetch(url,{headers:{"Cache-Control":"no-cache","Origin":"https://medisondhan.github.io"}});
+            const payload=await response.json();
+            if(!response.ok||payload.ok!==true) throw new Error(query+" search failed: HTTP "+response.status+" "+JSON.stringify(payload));
+            const record=(payload.results||[]).find(x=>x.entity_id===id);
+            if(!record) throw new Error(query+" missing from public search; results="+JSON.stringify((payload.results||[]).map(x=>({id:x.entity_id,name:x.display_en}))));
+            const workplace=String(record.workplace_names_en||record.details?.workplaces?.en||"");
+            if(!workplace.includes("Rangpur Medical College Hospital")) throw new Error(query+" workplace mismatch: "+workplace);
+            console.log("PASS: "+query+" found by public doctor search; workplace="+workplace);
+          }
+          NODE
       - name: Audit Production doctor profile completeness (read-only)
         working-directory: worker
         env:
