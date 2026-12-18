@@ -906,7 +906,11 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
           db.prepare("SELECT * FROM "+type+where+" ORDER BY "+(columns.includes("updated_at")?"updated_at DESC,":"")+"id LIMIT ? OFFSET ?").bind(...args,limit,offset).all(),
           db.prepare("SELECT COUNT(*) AS total FROM "+type+where).bind(...args).first()
         ]);
-        return json({ok:true,type,total:Number(count?.total||0),limit,offset,columns,results:rows.results||[]},200,request);
+        const archivedRows=await db.prepare("SELECT entity_id FROM admin_content_state WHERE entity_type=? AND state='archived'").bind(type).all();
+        const archived=new Set((archivedRows.results||[]).map(x=>String(x.entity_id)));
+        const includeArchived=url.searchParams.get("includeArchived")==="true";
+        const visible=(rows.results||[]).map(row=>({...row,_admin_archived:archived.has(String(row.id))})).filter(row=>includeArchived||!row._admin_archived);
+        return json({ok:true,type,total:Number(count?.total||0),visibleTotal:visible.length,limit,offset,columns,schema:(schema.results||[]).map(x=>({name:x.name,type:x.type,notnull:x.notnull,pk:x.pk})),results:visible},200,request);
       }
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
       const fields=body.fields&&typeof body.fields==="object"&&!Array.isArray(body.fields)?body.fields:{};
@@ -937,6 +941,15 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       if(!id||id.length>160)return json({error:"Valid immutable record ID required"},400,request);
       const current=await db.prepare("SELECT * FROM "+type+" WHERE id=?").bind(id).first();
       if(!current)return json({error:"Record not found"},404,request);
+      if(action==="archive"||action==="restore"){
+        const state=action==="archive"?"archived":"active",now=new Date().toISOString();
+        const before=await db.prepare("SELECT * FROM admin_content_state WHERE entity_type=? AND entity_id=?").bind(type,id).first();
+        await db.batch([
+          db.prepare("INSERT INTO admin_content_state(entity_type,entity_id,state,updated_at,updated_by) VALUES(?,?,?,?, 'owner') ON CONFLICT(entity_type,entity_id) DO UPDATE SET state=excluded.state,updated_at=excluded.updated_at,updated_by='owner'").bind(type,id,state,now),
+          db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(before||{state:"active"}),JSON.stringify({state,updated_at:now}))
+        ]);
+        return json({ok:true,type,id,action,state,updatedAt:now},200,request);
+      }
       const updates=editable;
       if(!["save","publish","unpublish"].includes(action))return json({error:"Unsupported action"},400,request);
       if(action!=="save"){
