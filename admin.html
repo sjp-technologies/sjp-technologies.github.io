@@ -333,9 +333,9 @@ async function loadUniversalContent(){
    for(const [key,value] of Object.entries(record)){if(protectedKeys.has(key)||key==="_admin_archived")continue;
     const wrap=document.createElement("label");wrap.style.cssText="display:grid;gap:5px;font-size:13px";wrap.textContent=labelFor(key);
     const meta=schemaByName.get(key)||{},isJson=key.endsWith("_json")||(typeof value==="object"&&value!==null),isLong=isJson||String(value??"").length>100||/body|description|notes|warning|information|preparation|address|source|summary|operation|indication|interaction|contraindication|dosage|storage|overdose/i.test(key);
-    let input;
+    let input,jsonValue=value;if(isJson&&typeof value==="string"){try{jsonValue=JSON.parse(value)}catch{jsonValue=value}}
     if(key==="verification_status"){input=document.createElement("select");for(const v of ["draft","pending_review","verified","rejected"]){const o=document.createElement("option");o.value=v;o.textContent=v;input.append(o)}input.value=value??"draft"}
-    else if(isLong){input=document.createElement("textarea");input.rows=isJson?3:2;input.value=isJson?JSON.stringify(value??(key.endsWith("_json")?[]:{}),null,2):(value??"")}
+    else if(isLong){input=document.createElement("textarea");input.rows=isJson?3:2;input.value=isJson?(typeof jsonValue==="string"?jsonValue:JSON.stringify(jsonValue??(key.endsWith("_json")?[]:{}),null,2)):(value??"")}
     else{input=document.createElement("input");input.value=value??"";if(/INT|REAL|NUM|DECIMAL/i.test(meta.type||"")||/latitude|longitude|price|amount|radius|count/i.test(key))input.type="number";else input.type="text";if(input.type==="number")input.step="any"}
     input.style.cssText="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #52657c;background:#071321;color:white";if(key==="verification_status")input.disabled=true;
     controls.set(key,{input,isJson,isNumber:input.type==="number"});wrap.append(input);form.append(wrap);
