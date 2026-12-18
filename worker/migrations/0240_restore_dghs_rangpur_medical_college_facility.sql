@@ -1,6 +1,7 @@
 -- Restore the canonical DGHS facility record referenced by existing doctor profiles.
 -- DGHS facility code: 10001618. Public name/location are used by doctor workplace resolvers.
 -- Keep pending_review until facility registry details are independently reviewed.
+-- This migration restores the canonical workplace target for existing doctor records.
 
 INSERT OR IGNORE INTO facilities (
   id, facility_type, name_bn, name_en, address_bn, address_en, area, city, district,
