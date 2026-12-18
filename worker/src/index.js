@@ -882,6 +882,66 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       return json({ok:true,enabled},200,request);
     }catch(e){return json({error:"Verification access setting failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
+
+  // Owner-only universal MediSondhan content editor. Table and column names
+  // are read from a fixed allowlist + live schema; record IDs remain immutable.
+  if(url.pathname==="/admin/content-records"&&(request.method==="GET"||request.method==="POST")){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!db||!env.MEDISONDHAN_JOURNAL||!(await validMediAdminToken(request,db,env)))
+      return json({error:"Unauthorized or MediSondhan database unavailable"},401,request);
+    const allowedTables=new Set(["doctors","facilities","diagnostic_tests","medicines","medicine_brands","health_articles","emergency_services","geography_nodes"]);
+    const type=String(url.searchParams.get("type")||"");
+    if(!allowedTables.has(type))return json({error:"Unsupported content type"},400,request);
+    try{
+      const schema=await db.prepare("PRAGMA table_info("+type+")").all();
+      const columns=(schema.results||[]).map(x=>x.name);
+      if(!columns.includes("id"))return json({error:"This content type has no stable ID column"},400,request);
+      if(request.method==="GET"){
+        const q=String(url.searchParams.get("q")||"").trim().slice(0,120);
+        const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"30",10)||30));
+        const offset=Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0);
+        const searchable=["id","name_bn","name_en","generic_name_bn","generic_name_en","brand_name_bn","brand_name_en","facility_name_bn","facility_name_en","title_bn","title_en"].filter(x=>columns.includes(x));
+        let where="",args=[];
+        if(q&&searchable.length){where=" WHERE ("+searchable.map(x=>x+" LIKE ?").join(" OR ")+")";args=searchable.map(()=>"%"+q+"%");}
+        const [rows,count]=await Promise.all([
+          db.prepare("SELECT * FROM "+type+where+" ORDER BY "+(columns.includes("updated_at")?"updated_at DESC,":"")+"id LIMIT ? OFFSET ?").bind(...args,limit,offset).all(),
+          db.prepare("SELECT COUNT(*) AS total FROM "+type+where).bind(...args).first()
+        ]);
+        return json({ok:true,type,total:Number(count?.total||0),limit,offset,columns,results:rows.results||[]},200,request);
+      }
+      let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+      const id=String(body.id||"").trim(),fields=body.fields&&typeof body.fields==="object"&&!Array.isArray(body.fields)?body.fields:{};
+      if(!id||id.length>160)return json({error:"Valid immutable record ID required"},400,request);
+      const current=await db.prepare("SELECT * FROM "+type+" WHERE id=?").bind(id).first();
+      if(!current)return json({error:"Record not found"},404,request);
+      const protectedColumns=new Set(["id","created_at","created_by","updated_at","updated_by","data_version"]);
+      const updates=Object.entries(fields).filter(([key,value])=>columns.includes(key)&&!protectedColumns.has(key)&&value!==undefined);
+      const action=String(body.action||"save");
+      if(!["save","publish","unpublish"].includes(action))return json({error:"Unsupported action"},400,request);
+      if(action!=="save"){
+        if(!columns.includes("verification_status"))return json({error:"This record type has no publication status field"},400,request);
+        updates.push(["verification_status",action==="publish"?"verified":"pending_review"]);
+        if(columns.includes("last_verified_at"))updates.push(["last_verified_at",action==="publish"?new Date().toISOString():null]);
+      }
+      if(!updates.length)return json({error:"No editable fields supplied"},400,request);
+      const unique=[...new Map(updates).entries()];
+      const now=new Date().toISOString();
+      const set=unique.map(([key])=>key+"=?");
+      const values=unique.map(([,value])=>typeof value==="object"&&value!==null?JSON.stringify(value):value);
+      if(columns.includes("updated_at")){set.push("updated_at=?");values.push(now);}
+      if(columns.includes("updated_by")){set.push("updated_by=?");values.push("owner");}
+      if(columns.includes("data_version"))set.push("data_version=data_version+1");
+      const after={...current};for(const [key,value] of unique)after[key]=value;
+      const auditColumns=["actor_uid","action","entity_type","entity_id","before_snapshot","after_snapshot"];
+      const statements=[
+        db.prepare("UPDATE "+type+" SET "+set.join(",")+" WHERE id=?").bind(...values,id),
+        db.prepare("INSERT INTO audit_logs("+auditColumns.join(",")+") VALUES(?,?,?,?,?,?)").bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(current),JSON.stringify(after))
+      ];
+      const result=await db.batch(statements);
+      if(Number(result[0]?.meta?.changes||0)!==1)return json({error:"Record update did not complete"},409,request);
+      return json({ok:true,type,id,action,updatedAt:now,record:after},200,request);
+    }catch(error){return json({error:"Content editor request failed",detail:String(error?.message||error).slice(0,350)},502,request)}
+  }
+
   // Owner-only verification workflow for facility and doctor records.
   if(url.pathname==="/admin/verification-queue"&&request.method==="GET"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
