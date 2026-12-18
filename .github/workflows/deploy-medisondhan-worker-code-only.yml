@@ -190,8 +190,8 @@ jobs:
               OR instr(coalesce(name_bn,''),'সীতাকুণ্ড উপজেলা স্বাস্থ্য')>0
               OR instr(lower(coalesce(name_en,'')),'cox')>0
               OR instr(coalesce(name_bn,''),'কক্সবাজার')>0
-    OR (instr(lower(coalesce(district,'')),'cox')>0 AND instr(lower(coalesce(name_en,'')),'medical college')>0)
-    OR (instr(lower(coalesce(city,'')),'cox')>0 AND instr(lower(coalesce(name_en,'')),'medical college')>0)
+              OR (instr(lower(coalesce(district,'')),'cox')>0 AND instr(lower(coalesce(name_en,'')),'medical college')>0)
+              OR (instr(lower(coalesce(city,'')),'cox')>0 AND instr(lower(coalesce(name_en,'')),'medical college')>0)
             ORDER BY name_en,name_bn,id;
           `;          const facilityRaw = execFileSync("npx", ["--yes","wrangler@4","d1","execute","medisondhan-prod","--remote","--command",facilityLookupSql,"--json"], {encoding:"utf8", stdio:["ignore","pipe","pipe"]});
           const facilityParsed = JSON.parse(facilityRaw);
