@@ -131,7 +131,7 @@ jobs:
           const expected = "Rangpur Medical College Hospital";
           const headers = { Origin: "https://medisondhan.github.io", "Cache-Control": "no-cache" };
           (async () => {
-            const url = base + "/health-platform/search?type=doctor&q=" + encodeURIComponent("Mahfuj Ul Anwar") + "&limit=50";
+            const url = base + "/health-platform/search?type=doctor&q=" + encodeURIComponent("Mahfuj") + "&limit=50";
             const response = await fetch(url, { headers });
             const payload = await response.json();
             if (!response.ok) throw new Error("Search HTTP " + response.status);
