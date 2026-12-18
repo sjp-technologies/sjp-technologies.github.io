@@ -25,7 +25,7 @@ h1{font-size:clamp(25px,5vw,36px);margin:0 0 7px}.sub{color:var(--muted);margin:
 <section class="card tab hidden" id="tab-data-editor">
  <div class="section-head"><h2>🗂️ MediSondhan · সব তথ্য সম্পাদনা</h2><span class="badge">Owner-only · Production API</span></div>
  <p class="note">ডাক্তার, হাসপাতাল, টেস্ট, জেনেরিক, ওষুধের ব্র্যান্ড, স্বাস্থ্য নিবন্ধ, জরুরি সেবা ও ভৌগোলিক তথ্য খুঁজে সম্পাদনা করুন। স্থায়ী ID পরিবর্তন করা যাবে না। JSON-এ সম্পাদনা করে Save বা Publish করুন।</p>
- <div class="field" style="margin:12px 0"><select id="dataEditorType"><option value="doctors">ডাক্তার</option><option value="facilities">হাসপাতাল / ক্লিনিক / ডায়াগনস্টিক</option><option value="diagnostic_tests">ডায়াগনস্টিক টেস্ট</option><option value="medicines">ওষুধের জেনেরিক</option><option value="medicine_brands">ওষুধের ব্র্যান্ড / পণ্য</option><option value="health_articles">স্বাস্থ্য নিবন্ধ</option><option value="emergency_services">জরুরি সেবা</option><option value="geography_nodes">বিভাগ / জেলা / উপজেলা / এলাকা</option></select><input id="dataEditorQuery" placeholder="নাম বা ID দিয়ে খুঁজুন"><button id="dataEditorSearch" type="button">তথ্য খুঁজুন</button><button id="dataEditorCreate" class="secondary" type="button">＋ নতুন রেকর্ড</button></div>
+ <div class="field" style="margin:12px 0"><select id="dataEditorType"><option value="doctors">ডাক্তার</option><option value="facilities">হাসপাতাল / ক্লিনিক / ডায়াগনস্টিক</option><option value="diagnostic_tests">ডায়াগনস্টিক টেস্ট</option><option value="medicines">ওষুধের জেনেরিক</option><option value="medicine_brands">ওষুধের ব্র্যান্ড / পণ্য</option><option value="health_articles">স্বাস্থ্য নিবন্ধ</option><option value="emergency_services">জরুরি সেবা</option><option value="geography_nodes">বিভাগ / জেলা / উপজেলা / এলাকা</option></select><input id="dataEditorQuery" placeholder="নাম বা ID দিয়ে খুঁজুন"><button id="dataEditorSearch" type="button">তথ্য খুঁজুন</button><button id="dataEditorCreate" class="secondary" type="button">＋ নতুন রেকর্ড</button><label style="display:flex;align-items:center;gap:6px"><input id="dataEditorArchived" type="checkbox"> Archived-ও দেখান</label></div>
  <p id="dataEditorStatus" class="status" aria-live="polite">তথ্য লোড করতে ধরন নির্বাচন করে খুঁজুন।</p><div id="dataEditorResults" style="display:grid;gap:14px"></div>
 </section>
 <section class="card tab hidden" id="tab-feedback">
@@ -320,21 +320,34 @@ async function loadUniversalContent(){
  const root=document.getElementById("dataEditorResults"),status=document.getElementById("dataEditorStatus");root.replaceChildren();status.textContent="Production ডেটাবেজ থেকে তথ্য আনা হচ্ছে…";
  try{
   const type=document.getElementById("dataEditorType").value,q=document.getElementById("dataEditorQuery").value.trim();
-  const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(q)+"&limit=50&offset=0");
+  const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(q)+"&limit=50&offset=0&includeArchived="+(document.getElementById("dataEditorArchived").checked?"true":"false"));
   status.textContent="লোড সম্পন্ন · "+Number(d.total||0).toLocaleString("bn-BD")+"টি রেকর্ড · "+type+" · Production database";
   if(!(d.results||[]).length){const p=document.createElement("p");p.className="status";p.textContent="কোনো রেকর্ড পাওয়া যায়নি।";root.append(p);return}
   for(const record of d.results){
    const card=document.createElement("article");card.className="module";const title=document.createElement("h3");title.textContent=record.name_bn||record.name_en||record.generic_name_bn||record.generic_name_en||record.brand_name_bn||record.brand_name_en||record.title_bn||record.title_en||record.id;card.append(title);
    const meta=document.createElement("p");meta.className="status";meta.textContent="স্থায়ী ID: "+record.id+" · প্রকাশ/যাচাই অবস্থা: "+(record.verification_status||record.status||"—");card.append(meta);
-   const editor=document.createElement("textarea");editor.rows=12;editor.spellcheck=false;editor.style.cssText="width:100%;font:12px/1.6 ui-monospace,monospace;margin:8px 0";editor.value=JSON.stringify(record,null,2);card.append(editor);
-   const actions=document.createElement("div");actions.className="field";const save=document.createElement("button");save.type="button";save.textContent="পরিবর্তন সংরক্ষণ";const publish=document.createElement("button");publish.type="button";publish.textContent="সরাসরি Publish";const unpublish=document.createElement("button");unpublish.type="button";unpublish.className="secondary";unpublish.textContent="Unpublish";const result=document.createElement("span");result.className="status";result.setAttribute("role","status");
-   async function submit(action){let parsed;try{parsed=JSON.parse(editor.value)}catch{result.textContent="JSON ফরম্যাট সঠিক নয়।";return}if(String(parsed.id)!==String(record.id)){result.textContent="স্থায়ী ID পরিবর্তন করা যাবে না।";return}
-    const protectedKeys=new Set(["id","created_at","created_by","updated_at","updated_by","data_version"]),fields={};for(const [k,v] of Object.entries(parsed))if(!protectedKeys.has(k))fields[k]=v;
-    if(action!=="save"&&!confirm(action==="publish"?"এই রেকর্ডটি সরাসরি প্রকাশ করবেন?":"এই রেকর্ডের প্রকাশনা বন্ধ করবেন?"))return;
-    save.disabled=publish.disabled=unpublish.disabled=true;result.textContent="সংরক্ষণ হচ্ছে…";
-    try{const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type),{method:"POST",body:JSON.stringify({id:record.id,fields,action})});result.textContent="সংরক্ষিত ✓ "+(d.action||"save")+" · "+d.id;await loadUniversalContent()}catch(e){result.textContent="ব্যর্থ: "+e.message;save.disabled=publish.disabled=unpublish.disabled=false}
+   const form=document.createElement("div");form.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0";
+   const protectedKeys=new Set(["id","created_at","created_by","updated_at","updated_by","data_version"]),controls=new Map();
+   const schemaByName=new Map((d.schema||[]).map(x=>[x.name,x]));
+   const labelFor=k=>({name_bn:"নাম (বাংলা)",name_en:"নাম (ইংরেজি)",generic_name_bn:"জেনেরিক নাম (বাংলা)",generic_name_en:"জেনেরিক নাম (ইংরেজি)",brand_name_bn:"ব্র্যান্ড নাম (বাংলা)",brand_name_en:"ব্র্যান্ড নাম (ইংরেজি)",title_bn:"শিরোনাম (বাংলা)",title_en:"শিরোনাম (ইংরেজি)",verification_status:"প্রকাশনা অবস্থা",address_bn:"ঠিকানা (বাংলা)",address_en:"ঠিকানা (ইংরেজি)",designation:"পদবি",institution:"কর্মস্থল",specialty:"বিশেষজ্ঞতা",description_bn:"বিবরণ (বাংলা)",description_en:"বিবরণ (ইংরেজি)",phone_number:"ফোন নম্বর",website:"ওয়েবসাইট",price_min_amount:"সর্বনিম্ন মূল্য",price_max_amount:"সর্বোচ্চ মূল্য",price_amount:"মূল্য",strength:"শক্তি",dosage_form:"ডোজ ফর্ম",manufacturer_name_en:"প্রস্তুতকারক"}[k]||k.replace(/_json$/,"").replaceAll("_"," ")); 
+   for(const [key,value] of Object.entries(record)){if(protectedKeys.has(key)||key==="_admin_archived")continue;
+    const wrap=document.createElement("label");wrap.style.cssText="display:grid;gap:5px;font-size:13px";wrap.textContent=labelFor(key);
+    const meta=schemaByName.get(key)||{},isJson=key.endsWith("_json")||(typeof value==="object"&&value!==null),isLong=isJson||String(value??"").length>100||/body|description|notes|warning|information|preparation|address|source|summary|operation|indication|interaction|contraindication|dosage|storage|overdose/i.test(key);
+    let input;
+    if(key==="verification_status"){input=document.createElement("select");for(const v of ["draft","pending_review","verified","rejected"]){const o=document.createElement("option");o.value=v;o.textContent=v;input.append(o)}input.value=value??"draft"}
+    else if(isLong){input=document.createElement("textarea");input.rows=isJson?3:2;input.value=isJson?JSON.stringify(value??(key.endsWith("_json")?[]:{}),null,2):(value??"")}
+    else{input=document.createElement("input");input.value=value??"";if(/INT|REAL|NUM|DECIMAL/i.test(meta.type||"")||/latitude|longitude|price|amount|radius|count/i.test(key))input.type="number";else input.type="text";if(input.type==="number")input.step="any"}
+    input.style.cssText="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #52657c;background:#071321;color:white";if(key==="verification_status")input.disabled=true;
+    controls.set(key,{input,isJson,isNumber:input.type==="number"});wrap.append(input);form.append(wrap);
    }
-   save.onclick=()=>submit("save");publish.onclick=()=>submit("publish");unpublish.onclick=()=>submit("unpublish");actions.append(save,publish,unpublish,result);card.append(actions);root.append(card);
+   card.append(form);
+   const actions=document.createElement("div");actions.className="field";const save=document.createElement("button");save.type="button";save.textContent="পরিবর্তন সংরক্ষণ";const publish=document.createElement("button");publish.type="button";publish.textContent="সরাসরি Publish";const unpublish=document.createElement("button");unpublish.type="button";unpublish.className="secondary";unpublish.textContent="Unpublish";const archive=document.createElement("button");archive.type="button";archive.className="secondary";archive.textContent=record._admin_archived?"আর্কাইভ থেকে ফেরান":"Archive";const result=document.createElement("span");result.className="status";result.setAttribute("role","status");
+   async function submit(action){const fields={};try{for(const [k,c] of controls){let v=c.input.value;if(c.isJson)v=JSON.parse(v);else if(c.isNumber)v=v===""?null:Number(v);else if(v==="")v=null;fields[k]=v}}catch(e){result.textContent="JSON/সংখ্যার ঘর সঠিকভাবে পূরণ করুন: "+e.message;return}
+    if(action!=="save"&&!confirm(action==="publish"?"এই রেকর্ডটি সরাসরি প্রকাশ করবেন?":action==="unpublish"?"এই রেকর্ডের প্রকাশনা বন্ধ করবেন?":action==="archive"?"রেকর্ডটি Archive করবেন?":"Archive থেকে ফিরিয়ে আনবেন?"))return;
+    [save,publish,unpublish,archive].forEach(b=>b.disabled=true);result.textContent="সংরক্ষণ হচ্ছে…";
+    try{const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type),{method:"POST",body:JSON.stringify({id:record.id,fields,action})});result.textContent="সম্পন্ন ✓ "+(d.action||"save")+" · "+d.id;await loadUniversalContent()}catch(e){result.textContent="ব্যর্থ: "+e.message;[save,publish,unpublish,archive].forEach(b=>b.disabled=false)}
+   }
+   save.onclick=()=>submit("save");publish.onclick=()=>submit("publish");unpublish.onclick=()=>submit("unpublish");archive.onclick=()=>submit(record._admin_archived?"restore":"archive");actions.append(save,publish,unpublish,archive,result);card.append(actions);root.append(card);
   }
  }catch(e){status.textContent="তথ্য লোড হয়নি: "+e.message}
 }
@@ -346,6 +359,7 @@ document.getElementById("dataEditorCreate").addEventListener("click",async()=>{
  if(!fields||typeof fields!=="object"||Array.isArray(fields)){alert("একটি JSON object দিতে হবে।");return}
  try{const d=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type),{method:"POST",body:JSON.stringify({action:"create",fields})});alert("নতুন রেকর্ড তৈরি হয়েছে: "+d.id);await loadUniversalContent()}catch(e){alert("রেকর্ড তৈরি হয়নি: "+e.message)}
 });
+document.getElementById("dataEditorArchived").addEventListener("change",loadUniversalContent);
 document.getElementById("dataEditorSearch").addEventListener("click",loadUniversalContent);
 document.getElementById("dataEditorQuery").addEventListener("keydown",e=>{if(e.key==="Enter")loadUniversalContent()});
 document.getElementById("dataEditorType").addEventListener("change",loadUniversalContent);
