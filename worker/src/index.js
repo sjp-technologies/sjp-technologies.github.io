@@ -899,7 +899,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         const q=String(url.searchParams.get("q")||"").trim().slice(0,120);
         const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"30",10)||30));
         const offset=Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0);
-        const searchable=["id","name_bn","name_en","generic_name_bn","generic_name_en","brand_name_bn","brand_name_en","facility_name_bn","facility_name_en","title_bn","title_en"].filter(x=>columns.includes(x));
+        const searchable=["id","name_bn","name_en","generic_name_bn","generic_name_en","brand_name_bn","brand_name_en","facility_name_bn","facility_name_en","title_bn","title_en","service_name_bn","service_name_en"].filter(x=>columns.includes(x));
         let where="",args=[];
         if(q&&searchable.length){where=" WHERE ("+searchable.map(x=>x+" LIKE ?").join(" OR ")+")";args=searchable.map(()=>"%"+q+"%");}
         const [rows,count]=await Promise.all([
@@ -920,8 +920,8 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       if(action==="create"){
         const id=String(body.id||type.replace(/s$/,"")+"-"+crypto.randomUUID()).trim();
         if(id.length>160||!id)return json({error:"Invalid record ID"},400,request);
-        const insertFields=[["id",id],...editable];
-        if(columns.includes("verification_status")&&!insertFields.some(([k])=>k==="verification_status"))insertFields.push(["verification_status","draft"]);
+        const insertFields=[["id",id],...editable.filter(([k])=>k!=="verification_status")];
+        if(columns.includes("verification_status"))insertFields.push(["verification_status","draft"]);
         if(columns.includes("created_by"))insertFields.push(["created_by","owner"]);
         if(columns.includes("updated_by"))insertFields.push(["updated_by","owner"]);
         const keys=insertFields.map(([k])=>k),values=insertFields.map(([,v])=>typeof v==="object"&&v!==null?JSON.stringify(v):v);
