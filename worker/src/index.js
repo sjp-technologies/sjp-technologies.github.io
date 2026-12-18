@@ -472,7 +472,10 @@ export default {
         const knownDghsFacilities={
           "dghs-facility-10001618":{name_bn:"রংপুর মেডিকেল কলেজ হাসপাতাল",name_en:"Rangpur Medical College Hospital",location:"Rangpur"},
           "dghs-facility-10000756":{name_bn:"চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল",name_en:"Chattogram Medical College Hospital",location:"Panchlaish · Chattogram"},
-          "dghs-facility-10000838":{name_bn:"সীতাকুন্ড উপজেলা স্বাস্থ্য কমপ্লেক্স",name_en:"Sitakunda Upazila Health Complex",location:"Sitakunda · Chattogram"}
+          "dghs-facility-10000838":{name_bn:"সীতাকুন্ড উপজেলা স্বাস্থ্য কমপ্লেক্স",name_en:"Sitakunda Upazila Health Complex",location:"Sitakunda · Chattogram"},
+          "dghs-facility-10000753":{name_bn:"চট্টগ্রাম ২৫০ শয্যা জেনারেল হাসপাতাল",name_en:"Chattogram 250 Bed General Hospital",location:"Kotwali · Chattogram"},
+          "dghs-facility-10000056":{name_bn:"স্যার সলিমুল্লাহ মেডিকেল কলেজ ও মিটফোর্ড হাসপাতাল",name_en:"Sir Salimullah Medical College & Mitford Hospital",location:"Dhaka"},
+          "dghs-facility-10035418":{name_bn:"কক্সবাজার মেডিকেল কলেজ হাসপাতাল",name_en:"Cox's Bazar Medical College Hospital",location:"Cox's Bazar"}
         };
         let workplaceIds=[];try{workplaceIds=JSON.parse(record.workplace_ids_json||"[]")}catch{}
         const resolvedIds=new Set(record.workplace_facilities.map(x=>x.id));
@@ -732,7 +735,10 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         const knownDghsFacilities={
           "dghs-facility-10001618":{name_bn:"রংপুর মেডিকেল কলেজ হাসপাতাল",name_en:"Rangpur Medical College Hospital",location:"Rangpur"},
           "dghs-facility-10000756":{name_bn:"চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল",name_en:"Chattogram Medical College Hospital",location:"Panchlaish · Chattogram"},
-          "dghs-facility-10000838":{name_bn:"সীতাকুন্ড উপজেলা স্বাস্থ্য কমপ্লেক্স",name_en:"Sitakunda Upazila Health Complex",location:"Sitakunda · Chattogram"}
+          "dghs-facility-10000838":{name_bn:"সীতাকুন্ড উপজেলা স্বাস্থ্য কমপ্লেক্স",name_en:"Sitakunda Upazila Health Complex",location:"Sitakunda · Chattogram"},
+          "dghs-facility-10000753":{name_bn:"চট্টগ্রাম ২৫০ শয্যা জেনারেল হাসপাতাল",name_en:"Chattogram 250 Bed General Hospital",location:"Kotwali · Chattogram"},
+          "dghs-facility-10000056":{name_bn:"স্যার সলিমুল্লাহ মেডিকেল কলেজ ও মিটফোর্ড হাসপাতাল",name_en:"Sir Salimullah Medical College & Mitford Hospital",location:"Dhaka"},
+          "dghs-facility-10035418":{name_bn:"কক্সবাজার মেডিকেল কলেজ হাসপাতাল",name_en:"Cox's Bazar Medical College Hospital",location:"Cox's Bazar"}
         };
         for(const doctor of doctors){
           const ids=workplaceIdsByDoctor.get(String(doctor.id))||[];
