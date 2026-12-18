@@ -909,13 +909,35 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         return json({ok:true,type,total:Number(count?.total||0),limit,offset,columns,results:rows.results||[]},200,request);
       }
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
-      const id=String(body.id||"").trim(),fields=body.fields&&typeof body.fields==="object"&&!Array.isArray(body.fields)?body.fields:{};
+      const fields=body.fields&&typeof body.fields==="object"&&!Array.isArray(body.fields)?body.fields:{};
+      const action=String(body.action||"save");
+      const protectedColumns=new Set(["id","created_at","created_by","updated_at","updated_by","data_version"]);
+      const editable=Object.entries(fields).filter(([key,value])=>columns.includes(key)&&!protectedColumns.has(key)&&value!==undefined);
+      if(action==="create"){
+        const id=String(body.id||type.replace(/s$/,"")+"-"+crypto.randomUUID()).trim();
+        if(id.length>160||!id)return json({error:"Invalid record ID"},400,request);
+        const insertFields=[["id",id],...editable];
+        if(columns.includes("verification_status")&&!insertFields.some(([k])=>k==="verification_status"))insertFields.push(["verification_status","draft"]);
+        if(columns.includes("created_by"))insertFields.push(["created_by","owner"]);
+        if(columns.includes("updated_by"))insertFields.push(["updated_by","owner"]);
+        const keys=insertFields.map(([k])=>k),values=insertFields.map(([,v])=>typeof v==="object"&&v!==null?JSON.stringify(v):v);
+        const now=new Date().toISOString();
+        if(columns.includes("created_at")){keys.push("created_at");values.push(now)}
+        if(columns.includes("updated_at")){keys.push("updated_at");values.push(now)}
+        try{
+          const created=Object.fromEntries(insertFields);
+          await db.batch([
+            db.prepare("INSERT INTO "+type+"("+keys.join(",")+") VALUES("+keys.map(()=>"?").join(",")+")").bind(...values),
+            db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","ADMIN_CONTENT_CREATE",type,id,null,JSON.stringify(created))
+          ]);
+          return json({ok:true,type,id,action:"create",record:created},201,request);
+        }catch(error){return json({error:"Record creation failed; required fields or constraints may be missing",detail:String(error?.message||error).slice(0,300)},400,request)}
+      }
+      const id=String(body.id||"").trim();
       if(!id||id.length>160)return json({error:"Valid immutable record ID required"},400,request);
       const current=await db.prepare("SELECT * FROM "+type+" WHERE id=?").bind(id).first();
       if(!current)return json({error:"Record not found"},404,request);
-      const protectedColumns=new Set(["id","created_at","created_by","updated_at","updated_by","data_version"]);
-      const updates=Object.entries(fields).filter(([key,value])=>columns.includes(key)&&!protectedColumns.has(key)&&value!==undefined);
-      const action=String(body.action||"save");
+      const updates=editable;
       if(!["save","publish","unpublish"].includes(action))return json({error:"Unsupported action"},400,request);
       if(action!=="save"){
         if(!columns.includes("verification_status"))return json({error:"This record type has no publication status field"},400,request);
