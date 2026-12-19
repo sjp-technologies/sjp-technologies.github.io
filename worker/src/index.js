@@ -134,6 +134,15 @@ export default {
  async fetch(request,env,ctx) {
   const db = env.MEDISONDHAN_DB && env.MEDISONDHAN_JOURNAL ? createHybridDatabase(env, request, { waitUntil: promise => ctx.waitUntil(promise) }) : null;
   const url=new URL(request.url);
+  // Private service-binding endpoint used by the isolated Dev Worker to verify
+  // Central Admin sessions. The signing secret stays only on this Worker.
+  // Requiring the service-binding hostname prevents public workers.dev access.
+  if(url.hostname==="sjp-website-api.internal" && url.pathname==="/__internal/admin/session-check" && request.method==="POST"){
+    if(!env.ADMIN_PASSWORD || !(await validToken(request,env.ADMIN_PASSWORD))){
+      return json({ok:false,error:"Unauthorized"},401,request);
+    }
+    return json({ok:true,scope:"admin"},200,request);
+  }
   if(url.pathname==="/__production/failover-recovery" && request.method==="POST"){
     if(!env.PRODUCTION_FAILOVER_TEST_KEY || request.headers.get("X-Production-Failover-Test-Key")!==env.PRODUCTION_FAILOVER_TEST_KEY || !env.MEDISONDHAN_DB || !env.MEDISONDHAN_JOURNAL || !env.TURSO_DATABASE_URL || !env.TURSO_AUTH_TOKEN){
       return json({ok:false,error:"Not found"},404,request);
