@@ -108,7 +108,8 @@ jobs:
             console.log("MediSondhan browser preview verified: HTTP " + previewResponse.status + ", " + previewHtml.length + " chars");
             const diag = await get("/health-platform/diagnostics");
             if (diag.ok !== true || !Array.isArray(diag.tables)) throw new Error("D1 diagnostics failed: " + JSON.stringify(diag));
-            console.log("D1 schema verified:", diag.tableCount, "tables");
+            if (!diag.tables.includes("admin_content_state")) throw new Error("Dev Admin Editor archive migration is missing: " + JSON.stringify(diag.tables));
+            console.log("D1 schema verified:", diag.tableCount, "tables; admin_content_state migration present");
             const geo = diag.geography || {};
             const counts = geo.counts || {};
             if (counts.division !== 8 || counts.district !== 64 || counts.upazila !== 495 ||
