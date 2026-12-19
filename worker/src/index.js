@@ -1711,3 +1711,5 @@ export class VisitorStore {
 // Production code-only deployment trigger: activate the already-applied doctor data updates.
 
 // 2026-12-17: trigger code-only production deployment after owner-approved doctor batch 0236; no schema changes.
+
+// Production code-only deployment trigger: BMDC editor constraint normalization.
