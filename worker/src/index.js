@@ -988,6 +988,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     const allowedTables=new Set(["doctors","facilities","diagnostic_tests","medicines","medicine_brands","health_articles","emergency_services","geography_nodes"]);
     const type=String(url.searchParams.get("type")||"");
     if(!allowedTables.has(type))return json({error:"Unsupported content type"},400,request);
+    let editorStage="schema inspection";
     try{
       const schema=await db.prepare("PRAGMA table_info("+type+")").all();
       const columns=(schema.results||[]).map(x=>x.name);
@@ -1043,6 +1044,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       }
       const id=String(body.id||"").trim();
       if(!id||id.length>160)return json({error:"Valid immutable record ID required"},400,request);
+      editorStage="record lookup";
       const current=await db.prepare("SELECT * FROM "+type+" WHERE id=?").bind(id).first();
       if(!current)return json({error:"Record not found"},404,request);
       if(action==="archive"||action==="restore"){
@@ -1078,12 +1080,14 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       if(columns.includes("updated_at")){set.push("updated_at=?");values.push(now);}
       if(columns.includes("updated_by")){set.push("updated_by=?");values.push("owner");}
       if(columns.includes("data_version"))set.push("data_version=data_version+1");
+      editorStage="record update and audit preparation";
       const after={...current};for(const [key,value] of unique)after[key]=value;
       const auditColumns=["actor_uid","action","entity_type","entity_id","before_snapshot","after_snapshot"];
       const statements=[
         db.prepare("UPDATE "+type+" SET "+set.join(",")+" WHERE id=?").bind(...values,id),
         db.prepare("INSERT INTO audit_logs("+auditColumns.join(",")+") VALUES(?,?,?,?,?,?)").bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(current),JSON.stringify(after))
       ];
+      editorStage="verified search-index preparation";
       if(action!=="unpublish"&&after.verification_status==="verified"){
         const indexStatement=await buildAdminSearchIndexStatement(db,type,after);
         if(indexStatement)statements.push(indexStatement);
@@ -1093,10 +1097,11 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
           if(parent){const parentIndex=await buildAdminSearchIndexStatement(db,"medicines",parent);if(parentIndex)statements.push(parentIndex);}
         }
       }
+      editorStage="atomic database batch (record + audit + search index)";
       const result=await db.batch(statements);
       if(Number(result[0]?.meta?.changes||0)!==1)return json({error:"Record update did not complete"},409,request);
       return json({ok:true,type,id,action,updatedAt:now,record:after},200,request);
-    }catch(error){return json({error:"Content editor request failed",detail:String(error?.message||error).slice(0,350)},502,request)}
+    }catch(error){console.error("MediSondhan content editor failure",editorStage,String(error?.message||error).slice(0,350));return json({error:"Content editor request failed",stage:editorStage,detail:String(error?.message||error).slice(0,350),errorName:String(error?.name||"Error")},502,request)}
   }
 
   // Owner-only verification workflow for facility and doctor records.
