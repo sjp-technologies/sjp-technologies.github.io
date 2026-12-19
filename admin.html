@@ -295,7 +295,7 @@ async function contributionRequest(path,options={}){
  const headers={...(options.headers||{}),Authorization:"Bearer "+token};
  if(options.body)headers["Content-Type"]="application/json";
  const r=await fetch(API+path,{...options,headers,cache:"no-store"});
- const d=await r.json();if(!r.ok)throw Error(d.error||("HTTP "+r.status));return d;
+ const d=await r.json();if(!r.ok)throw Error([d.error||("HTTP "+r.status),d.detail].filter(Boolean).join(" — "));return d;
 }
 async function loadContributionQueue(){
  const root=document.getElementById("contributionQueue"),status=document.getElementById("contributionStatusText");
