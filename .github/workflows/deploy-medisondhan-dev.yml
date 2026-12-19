@@ -34,6 +34,8 @@ jobs:
       - name: Validate development target
         run: |
           node --check src/index.js
+          grep -q 'url.pathname==="/admin/content-records"' src/index.js
+          test -f migrations/0060_admin_content_soft_archive.sql
           node <<'NODE'
           const fs = require("node:fs");
           const config = fs.readFileSync("wrangler.dev.toml", "utf8");
@@ -178,5 +180,15 @@ jobs:
               throw new Error("Central Admin service-binding verification failed: HTTP " + sso.status + ": " + JSON.stringify(ssoBody));
             }
             console.log("Central Admin service binding verified; invalid session rejected without creating a Dev session");
+
+            // Universal content editor is also owner-only; no bearer token must yield 401.
+            const editor = await fetch(BASE + "/admin/content-records?type=facilities", {
+              headers: { Origin: ORIGIN }
+            });
+            const editorBody = await editor.json();
+            if (editor.status !== 401 || !String(editorBody.error || "").includes("Unauthorized")) {
+              throw new Error("Universal Dev Admin Editor must reject unauthenticated access: HTTP " + editor.status + ": " + JSON.stringify(editorBody));
+            }
+            console.log("Universal content editor owner-only API protection verified: HTTP 401");
           })().catch(e => { console.error(e.stack || e); process.exit(1); });
           NODE
