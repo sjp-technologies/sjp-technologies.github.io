@@ -154,17 +154,24 @@ document.getElementById("pcLoad").addEventListener("click",pcLoad);document.getE
 
 const MEDI_DEV_API="https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev";
 const mediDevTokenKey="sjp_medisondhan_dev_admin_session";
+async function mediDevJson(response){
+ const raw=await response.text();let data;
+ try{data=raw?JSON.parse(raw):{};}catch{throw Error("Dev Worker থেকে JSON নয় এমন উত্তর এসেছে (HTTP "+response.status+"): "+raw.slice(0,160));}
+ if(!response.ok)throw Error(data.error||("HTTP "+response.status));
+ return data;
+}
 async function mediDevLogin(){
  const centralToken=sessionStorage.getItem(key);if(!centralToken)throw Error("Central Admin session নেই; আগে Central Admin-এ লগইন করুন।");
- const r=await fetch(MEDI_DEV_API+"/admin/sso/exchange",{method:"POST",headers:{Authorization:"Bearer "+centralToken}});
- const d=await r.json();if(!r.ok||!d.token)throw Error(d.error||"Central Admin SSO যাচাই ব্যর্থ");
+ const r=await fetch(MEDI_DEV_API+"/admin/sso/exchange",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+centralToken},body:JSON.stringify({centralToken}),cache:"no-store"});
+ const d=await mediDevJson(r);if(!d.token)throw Error("Central Admin SSO থেকে Dev session token পাওয়া যায়নি");
  sessionStorage.setItem(mediDevTokenKey,d.token);return d.token;
 }
 async function mediDevRequest(path,options={}){
- const token=sessionStorage.getItem(mediDevTokenKey);if(!token)token=await mediDevLogin();
- const headers={...(options.headers||{}),Authorization:"Bearer "+token};
- const r=await fetch(MEDI_DEV_API+path,{...options,headers,cache:"no-store"});
- const d=await r.json();if(!r.ok)throw Error(d.error||("HTTP "+r.status));return d;
+ let token=sessionStorage.getItem(mediDevTokenKey);if(!token)token=await mediDevLogin();
+ const send=()=>fetch(MEDI_DEV_API+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token},cache:"no-store"});
+ let r=await send();
+ if(r.status===401){sessionStorage.removeItem(mediDevTokenKey);token=await mediDevLogin();r=await send();}
+ return mediDevJson(r);
 }
 function vText(value){return value===null||value===undefined||value===""?"—":String(value)}
 function vField(label,value){const row=document.createElement("div");row.style.cssText="margin:5px 0;color:#c7d8eb;font-size:13px;overflow-wrap:anywhere";const b=document.createElement("strong");b.textContent=label+": ";row.append(b,document.createTextNode(vText(value)));return row}
