@@ -34,7 +34,7 @@ test("verified-only detail endpoint returns whitelisted public doctor, facility 
       );
       CREATE TABLE facilities(
         id TEXT PRIMARY KEY,facility_type TEXT,name_bn TEXT,name_en TEXT,address_bn TEXT,address_en TEXT,
-        area TEXT,city TEXT,district TEXT,phone_public_json TEXT,website TEXT,services_json TEXT,
+        area TEXT,city TEXT,district TEXT,upazila TEXT,phone_public_json TEXT,website TEXT,services_json TEXT,
         opening_hours_json TEXT,latitude REAL,longitude REAL,image_url TEXT,last_verified_at TEXT,
         verification_status TEXT,source_refs_json TEXT
       );
@@ -47,7 +47,7 @@ test("verified-only detail endpoint returns whitelisted public doctor, facility 
       );
       INSERT INTO doctors(id,name_bn,name_en,degrees_bn,degrees_en,specialties_json,workplace_ids_json,chamber_locations_json,appointment_phone_public,profile_image,last_verified_at,verification_status,source_refs_json,created_by) VALUES('doc-1','ডা. পরীক্ষা','Test Doctor','এমবিবিএস','MBBS','[]','[]','[]','01700000000',NULL,'2026-12-01','verified','secret-source','admin');
       INSERT INTO doctors(id,name_bn,name_en,degrees_bn,degrees_en,specialties_json,workplace_ids_json,chamber_locations_json,appointment_phone_public,profile_image,last_verified_at,verification_status,source_refs_json,created_by) VALUES('doc-pending','অযাচাইকৃত','Pending Doctor',NULL,NULL,'[]','[]','[]',NULL,NULL,NULL,'pending_review','[]','admin');
-      INSERT INTO facilities VALUES('facility-1','hospital','পরীক্ষা হাসপাতাল','Test Hospital','চট্টগ্রাম','Chattogram','Panchlaish','Chattogram','Chattogram','[]',NULL,'[]',NULL,NULL,NULL,NULL,'2026-12-01','verified','secret-source');
+      INSERT INTO facilities VALUES('facility-1','hospital','পরীক্ষা হাসপাতাল','Test Hospital','চট্টগ্রাম','Chattogram','Panchlaish','Chattogram','Chattogram','Panchlaish','[]',NULL,'[]',NULL,NULL,NULL,NULL,'2026-12-01','verified','secret-source');
       INSERT INTO diagnostic_tests VALUES('test-1','রক্ত পরীক্ষা','Blood Test','blood','বিবরণ','Description','প্রস্তুতি','Preparation',500,NULL,NULL,'BDT','provider','2026-12-01','[]','রক্ত','নির্ণয়','context','range','same day','2026-12-01','verified','secret-source');
     `);
 
