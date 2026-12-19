@@ -40,6 +40,8 @@ jobs:
             'binding = "MEDISONDHAN_DB"',
             'database_name = "medisondhan-dev"',
             'database_id = "15f2d687-0633-4d81-8c71-ed282e390f3b"'
+            'binding = "CENTRAL_ADMIN"',
+            'service = "sjp-website-api"'
           ]) {
             if (!config.includes(required)) throw new Error("Unsafe or incomplete dev config: " + required);
           }
@@ -62,3 +64,16 @@ jobs:
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(r.ok!==true)process.exit(1);console.log("Development Worker health verified")})'
           curl --fail --silent --show-error "$BASE/health-platform/search?q=paracetamol" \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);if(r.ok!==true||!Array.isArray(r.results))process.exit(1);console.log("D1 search binding verified; result count:",r.count)})'
+          # Invalid-token probe verifies the Central Admin service binding; it creates no session.
+          SSO_STATUS="$(curl --silent --show-error -o /tmp/central-sso-check.json -w '%{http_code}' \
+            -X POST "$BASE/admin/sso/exchange" \
+            -H "Origin: https://sjp-technologies.github.io" \
+            -H "Content-Type: application/json" \
+            --data '{"centralToken":"invalid-sso-smoke-test-token"}')"
+          if [ "$SSO_STATUS" != "401" ]; then
+            echo "Central Admin service-binding SSO smoke test failed (HTTP $SSO_STATUS):"
+            cat /tmp/central-sso-check.json
+            exit 1
+          fi
+          node -e 'const fs=require("fs");const r=JSON.parse(fs.readFileSync("/tmp/central-sso-check.json","utf8"));if(r.error!=="Central Admin session is invalid or expired")throw new Error(JSON.stringify(r));console.log("Central Admin service binding verified; invalid session rejected")'
+
