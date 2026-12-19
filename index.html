@@ -71,6 +71,53 @@
 }
 @media(prefers-reduced-motion:reduce){.home-page .info-card{transition:none}.home-page .info-card:hover{transform:none}}
 </style>
+
+<style id="sjp-home-white-background-restore">
+/* Restore the clean white homepage background and readable dark text. */
+.home-page main>.section,
+.home-page #about,
+.home-page #journey,
+.home-page #initiatives,
+.home-page #updates,
+.home-page #medisondhan,
+.home-page #medhar-lorai,
+.home-page #digital-safety{
+  background:#fff!important;
+  color:#243247!important;
+  border-color:#e5eaf0!important;
+}
+.home-page main>.section:before{display:none!important}
+.home-page main>.section .section-title,
+.home-page main>.section h2,
+.home-page main>.section h3,
+.home-page main>.section .section-copy,
+.home-page main>.section p,
+.home-page main>.section li{color:#243247!important}
+.home-page main>.section .eyebrow{color:#52708d!important}
+.home-page main>.section .info-card,
+.home-page #updates .grid-3,
+.home-page #journey .info-card,
+.home-page #about .info-card{
+  background:#fff!important;
+  color:#243247!important;
+  border:1px solid #e3e9ef!important;
+  box-shadow:0 8px 24px rgba(24,45,70,.07)!important;
+}
+.home-page main>.section .info-card h3{color:#173b59!important}
+.home-page main>.section .info-card p,
+.home-page main>.section .info-card li{color:#40546a!important}
+.home-page main>.section .info-card a{color:#1769aa!important}
+.home-page #connect>.wrap{
+  background:#fff!important;
+  border-color:#e3e9ef!important;
+  box-shadow:0 8px 24px rgba(24,45,70,.07)!important;
+}
+.home-page #connect>.wrap .eyebrow{color:#52708d!important}
+.home-page #connect>.wrap h2{color:#173b59!important}
+.home-page #connect>.wrap>p{color:#40546a!important}
+.home-page #medhar-lorai .info-card:nth-child(3n+2){transform:none}
+.home-page main>.section .section-head:after{background:#6b9bbd!important}
+</style>
 <style id="sjp-home-readable-text">
 /* Readability correction: prioritize clear, high-contrast Bengali text */
 .home-page main>.section .section-head .section-title,
