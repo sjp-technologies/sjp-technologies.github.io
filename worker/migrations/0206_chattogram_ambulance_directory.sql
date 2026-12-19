@@ -32,3 +32,5 @@ display_bn=excluded.display_bn,display_en=excluded.display_en,
 normalized_tokens=excluded.normalized_tokens,district=excluded.district,
 area=excluded.area,specialty_or_category=excluded.specialty_or_category,
 searchable_text=excluded.searchable_text,updated_at=excluded.updated_at;
+
+-- Trigger production import after workflow registration.
