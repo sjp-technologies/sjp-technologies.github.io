@@ -118,6 +118,59 @@ async function getGa4AccessToken(serviceAccount) {
   return data.access_token;
 }
 
+
+// Keep the public search catalogue synchronized with owner-edited records.
+// Public search reads search_index first and then enforces verification_status;
+// updating the source table alone is not enough for newly published content.
+async function buildAdminSearchIndexStatement(db,type,record){
+  const entityTypes={doctors:"doctor",facilities:"facility",diagnostic_tests:"diagnostic_test",medicines:"medicine",health_articles:"health_article",emergency_services:"emergency_service"};
+  const entityType=entityTypes[type];
+  if(!entityType)return null;
+  const searchableFields={
+    doctors:["name_bn","name_en","degrees_bn","degrees_en","specialty","specialty_bn","designation_bn","designation_en","institution","department","department_bn","workplace_name_bn","workplace_name_en","address_bn","address_en","district","upazila","area","city","specialties_json","workplace_ids_json"],
+    facilities:["name_bn","name_en","facility_type","address_bn","address_en","area","city","district","services_json"],
+    diagnostic_tests:["name_bn","name_en","category","category_id","description_bn","description_en"],
+    medicines:["generic_name_bn","generic_name_en","brand_names_bn_json","brand_names_en_json","dosage_form","strength","general_information_bn","general_information_en"],
+    health_articles:["title_bn","title_en","summary_bn","summary_en","body_bn","body_en","category_id","tags_json"],
+    emergency_services:["service_name_bn","service_name_en","coverage_area","operating_notes_bn","operating_notes_en"]
+  }[type]||[];
+  const displayBn=String(record.name_bn||record.generic_name_bn||record.title_bn||record.service_name_bn||record.name||record.generic_name_en||record.title_en||record.service_name_en||record.id||"").trim();
+  const displayEn=String(record.name_en||record.generic_name_en||record.title_en||record.service_name_en||"").trim();
+  const readList=(value)=>{
+    if(Array.isArray(value))return value;
+    if(value===null||value===undefined||value==="")return [];
+    try{const parsed=JSON.parse(String(value));return Array.isArray(parsed)?parsed:[]}catch{return []}
+  };
+  const textValues=[];
+  for(const key of searchableFields){
+    const value=record[key];
+    if(value===null||value===undefined||value==="")continue;
+    if(typeof value==="string"&&/^(?:\[|\{)/.test(value.trim())){
+      try{
+        const parsed=JSON.parse(value);
+        if(Array.isArray(parsed))textValues.push(...parsed.map(x=>typeof x==="string"?x:JSON.stringify(x)));
+        else if(parsed&&typeof parsed==="object")textValues.push(...Object.values(parsed).map(x=>typeof x==="string"?x:""));
+        else textValues.push(value);
+      }catch{textValues.push(value)}
+    }else if(typeof value==="object")textValues.push(JSON.stringify(value));
+    else textValues.push(String(value));
+  }
+  const searchableText=[record.id,displayBn,displayEn,...textValues].filter(Boolean).join(" ").replace(/\s+/g," ").slice(0,24000);
+  const normalizedTokens=[...new Set(searchableText.toLocaleLowerCase().normalize("NFC").split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>1))].join(" ");
+  let existing={};
+  try{
+    existing=await db.prepare("SELECT aliases_bn_json,aliases_en_json,aliases_banglish_json FROM search_index WHERE entity_type=? AND entity_id=?").bind(entityType,String(record.id)).first()||{};
+  }catch{}
+  const aliasesBn=readList(existing.aliases_bn_json);
+  const aliasesEn=readList(existing.aliases_en_json);
+  const aliasesBanglish=readList(existing.aliases_banglish_json);
+  const district=record.district??null;
+  const area=record.upazila??record.area??record.city??null;
+  const specialty=record.specialty_bn??record.specialty??record.facility_type??record.category??record.category_id??null;
+  return db.prepare("INSERT INTO search_index(entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,aliases_banglish_json,normalized_tokens,district,area,specialty_or_category,searchable_text,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(entity_type,entity_id) DO UPDATE SET display_bn=excluded.display_bn,display_en=excluded.display_en,aliases_bn_json=excluded.aliases_bn_json,aliases_en_json=excluded.aliases_en_json,aliases_banglish_json=excluded.aliases_banglish_json,normalized_tokens=excluded.normalized_tokens,district=excluded.district,area=excluded.area,specialty_or_category=excluded.specialty_or_category,searchable_text=excluded.searchable_text,updated_at=excluded.updated_at")
+    .bind(entityType,String(record.id),displayBn||String(record.id),displayEn||null,JSON.stringify(aliasesBn),JSON.stringify(aliasesEn),JSON.stringify(aliasesBanglish),normalizedTokens,district,area,specialty,searchableText,new Date().toISOString());
+}
+
 export default {
  async scheduled(controller,env,ctx) {
   if(!env.MEDISONDHAN_DB || !env.MEDISONDHAN_JOURNAL) return;
@@ -920,7 +973,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         ]);
         const archived=new Set((archivedRows.results||[]).map(x=>String(x.entity_id)));
         const visible=(rows.results||[]).map(row=>({...row,_admin_archived:archived.has(String(row.id))}));
-        return json({ok:true,type,total:Number(count?.total||0),visibleTotal:visible.length,limit,offset,columns,schema:(schema.results||[]).map(x=>({name:x.name,type:x.type,notnull:x.notnull,pk:x.pk})),results:visible},200,request);
+        return json({ok:true,type,total:Number(count?.total||0),visibleTotal:visible.length,limit,offset,columns,schema:(schema.results||[]).map(x=>({name:x.name,type:x.type,notnull:x.notnull,pk:x.pk,defaultValue:x.dflt_value??null})),results:visible},200,request);
       }
       let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
       const fields=body.fields&&typeof body.fields==="object"&&!Array.isArray(body.fields)?body.fields:{};
@@ -957,11 +1010,16 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         const before=await db.prepare("SELECT * FROM admin_content_state WHERE entity_type=? AND entity_id=?").bind(type,id).first();
         const previousStatus=action==="archive"?String(current.verification_status||"draft"):String(before?.previous_status||"draft");
         if(action==="restore"&&(!before||before.state!=="archived"))return json({error:"Record is not archived"},409,request);
-        await db.batch([
+        const archiveStatements=[
           db.prepare("UPDATE "+type+" SET verification_status=?,updated_at=?"+(columns.includes("updated_by")?",updated_by='owner'":"")+(columns.includes("data_version")?",data_version=data_version+1":"")+" WHERE id=?").bind(action==="archive"?"draft":previousStatus,now,id),
           db.prepare("INSERT INTO admin_content_state(entity_type,entity_id,state,previous_status,updated_at,updated_by) VALUES(?,?,?,?,?, 'owner') ON CONFLICT(entity_type,entity_id) DO UPDATE SET state=excluded.state,previous_status=excluded.previous_status,updated_at=excluded.updated_at,updated_by='owner'").bind(type,id,state,action==="archive"?previousStatus:(before?.previous_status||"draft"),now),
           db.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)").bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(current),JSON.stringify({verification_status:action==="archive"?"draft":previousStatus,archive_state:state,updated_at:now}))
-        ]);
+        ];
+        if(action==="restore"&&previousStatus==="verified"){
+          const indexStatement=await buildAdminSearchIndexStatement(db,type,current);
+          if(indexStatement)archiveStatements.push(indexStatement);
+        }
+        await db.batch(archiveStatements);
         return json({ok:true,type,id,action,state,updatedAt:now},200,request);
       }
       const updates=editable;
@@ -985,6 +1043,15 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         db.prepare("UPDATE "+type+" SET "+set.join(",")+" WHERE id=?").bind(...values,id),
         db.prepare("INSERT INTO audit_logs("+auditColumns.join(",")+") VALUES(?,?,?,?,?,?)").bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(current),JSON.stringify(after))
       ];
+      if(action!=="unpublish"&&after.verification_status==="verified"){
+        const indexStatement=await buildAdminSearchIndexStatement(db,type,after);
+        if(indexStatement)statements.push(indexStatement);
+        // A medicine brand is searched through its parent generic's search-index row.
+        if(type==="medicine_brands"&&after.medicine_id){
+          const parent=await db.prepare("SELECT * FROM medicines WHERE id=? AND verification_status='verified'").bind(String(after.medicine_id)).first();
+          if(parent){const parentIndex=await buildAdminSearchIndexStatement(db,"medicines",parent);if(parentIndex)statements.push(parentIndex);}
+        }
+      }
       const result=await db.batch(statements);
       if(Number(result[0]?.meta?.changes||0)!==1)return json({error:"Record update did not complete"},409,request);
       return json({ok:true,type,id,action,updatedAt:now,record:after},200,request);
