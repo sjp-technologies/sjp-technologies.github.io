@@ -550,9 +550,9 @@ export default {
     if(!id||id.length>120)return json({error:"Valid record ID required"},400,request);
     const records={
       doctor:{table:"doctors",columns:["id","name_bn","name_en","designation","designation_en","designation_bn","degrees_bn","degrees_en","institution","specialties_json","workplace_ids_json","chamber_locations_json","appointment_phone_public","profile_image","last_verified_at"]},
-      facility:{table:"facilities",columns:["id","facility_type","name_bn","name_en","address_bn","address_en","area","city","district","phone_public_json","website","services_json","opening_hours_json","latitude","longitude","last_verified_at"]},
+      facility:{table:"facilities",columns:["id","facility_type","name_bn","name_en","address_bn","address_en","area","city","district","phone_public_json","website","services_json","opening_hours_json","latitude","longitude","image_url","last_verified_at"]},
       diagnostic_test:{table:"diagnostic_tests",columns:["id","name_bn","name_en","category_id","description_bn","description_en","preparation_bn","preparation_en","price_amount","price_min_amount","price_max_amount","currency","price_source","price_checked_at","available_facility_ids_json","sample_type_bn","clinical_purpose_bn","result_context_bn","reference_range_bn","report_time_bn","last_verified_at"]},
-      medicine:{table:"medicines",columns:["id","generic_name_bn","generic_name_en","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en","last_verified_at"]}
+      medicine:{table:"medicines",columns:["id","generic_name_bn","generic_name_en","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en","image_url","last_verified_at"]}
     };
     if(!Object.prototype.hasOwnProperty.call(records,type))return json({error:"Invalid record type"},400,request);
     if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
@@ -659,7 +659,7 @@ export default {
         }else{
           const brandSchema=await db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='medicine_brands' LIMIT 1").first();
           const brandTableSql=String(brandSchema?.sql||"").toLowerCase();
-          const optionalBrandFields=[...optionalPriceFields,"route_en","storage_en","overdose_management_en"].filter(name=>new RegExp("\\b"+name+"\\b").test(brandTableSql));
+          const optionalBrandFields=[...optionalPriceFields,"route_en","storage_en","overdose_management_en","image_url"].filter(name=>new RegExp("\\b"+name+"\\b").test(brandTableSql));
           const baseBrandFields="id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,product_details_json,registration_number,registry_match_status,price_amount,currency,price_source,price_pack_size,price_pack_amount,price_checked_at,minimum_age_years,maximum_age_years,age_limit_note_bn,pregnancy_category,pregnancy_note_bn,pregnancy_note_en,age_limit_note_en,mechanism_of_action_bn,mechanism_of_action_en,effectiveness_bn,effectiveness_en,approved_uses_bn,approved_uses_en,therapeutic_class_en,indications_bn,indications_en,adult_dose_bn,adult_dose_en,child_dose_bn,child_dose_en,side_effects_bn,side_effects_en,cautions_bn,cautions_en,warnings_en,contraindications_en,interactions_en,source_refs_json,last_verified_at,clinical_guideline_id";
           const brands=await db.prepare(
             "SELECT "+[baseBrandFields,...optionalBrandFields].join(",")+" FROM medicine_brands WHERE medicine_id=? AND verification_status='verified' AND (?='' OR id=?) ORDER BY brand_name_bn"
