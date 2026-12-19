@@ -1047,6 +1047,19 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       editorStage="record lookup";
       const current=await db.prepare("SELECT * FROM "+type+" WHERE id=?").bind(id).first();
       if(!current)return json({error:"Record not found"},404,request);
+      // The BMDC check-status column has a strict SQLite CHECK constraint.
+      // Ignore an unknown UI/legacy value during an otherwise valid doctor edit,
+      // preserving the record's existing status instead of rejecting the whole save.
+      if(type==="doctors"){
+        const statusField=editable.find(([key])=>key==="bmdc_check_status");
+        if(statusField){
+          const allowedBmdcStatuses=new Set(["not_checked","verified","not_found","needs_manual_review"]);
+          const raw=String(statusField[1]??"").trim().toLowerCase();
+          const aliases=new Map([["not checked","not_checked"],["not-checked","not_checked"],["verified","verified"],["not found","not_found"],["not-found","not_found"],["needs manual review","needs_manual_review"],["needs-manual-review","needs_manual_review"]]);
+          const normalized=aliases.get(raw)||raw;
+          statusField[1]=allowedBmdcStatuses.has(normalized)?normalized:(current.bmdc_check_status||"not_checked");
+        }
+      }
       if(action==="archive"||action==="restore"){
         if(!columns.includes("verification_status"))return json({error:"This record type cannot be safely archived"},400,request);
         const state=action==="archive"?"archived":"active",now=new Date().toISOString();
