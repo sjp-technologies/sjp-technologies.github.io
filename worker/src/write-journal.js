@@ -144,6 +144,44 @@ export class MediSondhanWriteJournal {
         return json({ ok: true, eventId, sequenceNo, duplicate });
       }
 
+      if (url.pathname === "/failed-events" && request.method === "GET") {
+        const rows = this.ctx.storage.sql.exec(
+          "SELECT event_id,sequence_no,created_at,d1_applied,turso_applied,d1_attempts,turso_attempts,last_error FROM journal_events WHERE (d1_applied=0 OR turso_applied=0) AND last_error IS NOT NULL ORDER BY sequence_no LIMIT 100"
+        ).toArray();
+        return json({ ok: true, events: rows.map(row => ({
+          eventId: row.event_id, sequenceNo: Number(row.sequence_no), createdAt: row.created_at,
+          d1Applied: Number(row.d1_applied) === 1, tursoApplied: Number(row.turso_applied) === 1,
+          d1Attempts: Number(row.d1_attempts), tursoAttempts: Number(row.turso_attempts),
+          lastError: String(row.last_error || "").slice(0, 500)
+        })) });
+      }
+
+      if (url.pathname === "/quarantine-bmdc-check" && request.method === "POST") {
+        const body = await request.json();
+        const eventIds = Array.isArray(body.eventIds) ? [...new Set(body.eventIds.map(value => String(value)))] : [];
+        if (!eventIds.length || eventIds.length > 100 || body.confirm !== "QUARANTINE_FAILED_BMDC_EDITOR_WRITES") {
+          return json({ ok: false, error: "Explicit BMDC journal recovery confirmation and event IDs are required" }, 400);
+        }
+        const quarantined = [];
+        this.ctx.storage.transactionSync(() => {
+          for (const eventId of eventIds) {
+            const row = this.ctx.storage.sql.exec(
+              "SELECT event_id,last_error,d1_applied,turso_applied FROM journal_events WHERE event_id=?",
+              eventId
+            ).toArray()[0];
+            if (!row || !String(row.last_error || "").includes("CHECK constraint failed: bmdc_check_status IN ('not_checked','verified','not_found','needs_manual_review')")) {
+              throw new Error("Refusing to quarantine an event without the exact known BMDC CHECK failure");
+            }
+            this.ctx.storage.sql.exec(
+              "UPDATE journal_events SET d1_applied=1,turso_applied=1,last_error=?,lease_target=NULL,lease_owner=NULL,lease_until=NULL WHERE event_id=?",
+              "QUARANTINED (not applied): " + String(row.last_error).slice(0, 350), eventId
+            );
+            quarantined.push(eventId);
+          }
+        });
+        return json({ ok: true, quarantined });
+      }
+
       if (url.pathname === "/event" && request.method === "GET") {
         const eventId = String(url.searchParams.get("eventId") || "");
         if (!eventId) return json({ ok: false, error: "eventId is required" }, 400);
