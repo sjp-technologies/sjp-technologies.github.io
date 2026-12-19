@@ -319,6 +319,142 @@ export default {
       return json({ok:true,enabled},200,request);
     }catch(e){return json({error:"Verification access setting failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
+  // Owner-only universal content editor for the isolated Dev database.
+  // All table names are fixed by an allowlist and all editable columns come
+  // from PRAGMA metadata; record IDs and ownership timestamps stay immutable.
+  if(url.pathname==="/admin/content-records"&&(request.method==="GET"||request.method==="POST")){
+    const database=env.MEDISONDHAN_DB;
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!database||
+       !(await validMediAdminToken(request,database,env))){
+      return json({error:"Unauthorized or Dev database unavailable"},401,request);
+    }
+    const allowedTables=new Set(["doctors","facilities","diagnostic_tests","medicines","medicine_brands","health_articles","emergency_services","geography_nodes"]);
+    const type=String(url.searchParams.get("type")||"");
+    if(!allowedTables.has(type))return json({error:"Unsupported content type"},400,request);
+    try{
+      const schema=await database.prepare("PRAGMA table_info("+type+")").all();
+      const schemaRows=schema.results||[];
+      const columns=schemaRows.map(x=>x.name);
+      if(!columns.includes("id"))return json({error:"This Dev content type is not present or has no stable ID column"},404,request);
+      if(request.method==="GET"){
+        const q=String(url.searchParams.get("q")||"").trim().slice(0,120);
+        const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"30",10)||30));
+        const offset=Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0);
+        const searchable=["id","name_bn","name_en","generic_name_bn","generic_name_en","brand_name_bn","brand_name_en","facility_name_bn","facility_name_en","title_bn","title_en","service_name_bn","service_name_en","node_name_bn","node_name_en","node_type"].filter(x=>columns.includes(x));
+        let where="",args=[];
+        if(q&&searchable.length){
+          where=" WHERE ("+searchable.map(x=>x+" LIKE ?").join(" OR ")+")";
+          args=searchable.map(()=>"%" + q + "%");
+        }
+        const includeArchived=url.searchParams.get("includeArchived")==="true";
+        if(!includeArchived){
+          where+=(where?" AND ":" WHERE ")+"NOT EXISTS (SELECT 1 FROM admin_content_state acs WHERE acs.entity_type='"+type+"' AND acs.entity_id="+type+".id AND acs.state='archived')";
+        }
+        const order=columns.includes("updated_at")?"updated_at DESC, id":"id";
+        const [rows,count,archivedRows]=await Promise.all([
+          database.prepare("SELECT * FROM "+type+where+" ORDER BY "+order+" LIMIT ? OFFSET ?").bind(...args,limit,offset).all(),
+          database.prepare("SELECT COUNT(*) AS total FROM "+type+where).bind(...args).first(),
+          database.prepare("SELECT entity_id FROM admin_content_state WHERE entity_type=? AND state='archived'").bind(type).all()
+        ]);
+        const archived=new Set((archivedRows.results||[]).map(x=>String(x.entity_id)));
+        const visible=(rows.results||[]).map(row=>({...row,_admin_archived:archived.has(String(row.id))}));
+        return json({
+          ok:true,type,total:Number(count?.total||0),limit,offset,
+          columns,
+          schema:schemaRows.map(x=>({name:x.name,type:x.type,notnull:x.notnull,pk:x.pk,defaultValue:x.dflt_value})),
+          results:visible
+        },200,request);
+      }
+      let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400,request)}
+      const fields=body.fields&&typeof body.fields==="object"&&!Array.isArray(body.fields)?body.fields:{};
+      const action=String(body.action||"save");
+      const protectedColumns=new Set(["id","created_at","created_by","updated_at","updated_by","data_version"]);
+      const editable=Object.entries(fields).filter(([key,value])=>
+        columns.includes(key)&&!protectedColumns.has(key)&&value!==undefined
+      );
+      if(action==="create"){
+        const id=String(body.id||type.replace(/s$/,"")+"-"+crypto.randomUUID()).trim();
+        if(!id||id.length>160||!/^[a-zA-Z0-9._:-]+$/.test(id))return json({error:"Invalid record ID"},400,request);
+        const insertFields=[["id",id],...editable.filter(([key])=>key!=="verification_status")];
+        if(columns.includes("verification_status"))insertFields.push(["verification_status","draft"]);
+        if(columns.includes("created_by"))insertFields.push(["created_by","owner"]);
+        if(columns.includes("updated_by"))insertFields.push(["updated_by","owner"]);
+        const keys=insertFields.map(([key])=>key);
+        const values=insertFields.map(([,value])=>typeof value==="object"&&value!==null?JSON.stringify(value):value);
+        const now=new Date().toISOString();
+        if(columns.includes("created_at")){keys.push("created_at");values.push(now)}
+        if(columns.includes("updated_at")){keys.push("updated_at");values.push(now)}
+        const created=Object.fromEntries(insertFields);
+        try{
+          const result=await database.batch([
+            database.prepare("INSERT INTO "+type+"("+keys.join(",")+") VALUES("+keys.map(()=>" ?").join(",")+")").bind(...values),
+            database.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)")
+              .bind("owner","ADMIN_CONTENT_CREATE",type,id,null,JSON.stringify(created))
+          ]);
+          if(Number(result[0]?.meta?.changes||0)!==1)return json({error:"Record creation did not complete"},409,request);
+          return json({ok:true,type,id,action:"create",record:created},201,request);
+        }catch(error){
+          return json({error:"Record creation failed; required fields or constraints may be missing",detail:String(error?.message||error).slice(0,300)},400,request);
+        }
+      }
+      const id=String(body.id||"").trim();
+      if(!id||id.length>160)return json({error:"Valid immutable record ID required"},400,request);
+      const current=await database.prepare("SELECT * FROM "+type+" WHERE id=?").bind(id).first();
+      if(!current)return json({error:"Record not found"},404,request);
+      if(action==="archive"||action==="restore"){
+        if(!columns.includes("verification_status"))return json({error:"This record type cannot be safely archived"},400,request);
+        const state=action==="archive"?"archived":"active",now=new Date().toISOString();
+        const before=await database.prepare("SELECT * FROM admin_content_state WHERE entity_type=? AND entity_id=?").bind(type,id).first();
+        const previousStatus=action==="archive"?String(current.verification_status||"draft"):String(before?.previous_status||"draft");
+        if(action==="restore"&&(!before||before.state!=="archived"))return json({error:"Record is not archived"},409,request);
+        const set=["verification_status=?","updated_at=?"];
+        const values=[action==="archive"?"draft":previousStatus,now];
+        if(columns.includes("updated_by")){set.push("updated_by=?");values.push("owner")}
+        if(columns.includes("data_version"))set.push("data_version=data_version+1");
+        values.push(id);
+        const result=await database.batch([
+          database.prepare("UPDATE "+type+" SET "+set.join(",")+" WHERE id=?").bind(...values),
+          database.prepare("INSERT INTO admin_content_state(entity_type,entity_id,state,previous_status,updated_at,updated_by) VALUES(?,?,?,?,?,'owner') ON CONFLICT(entity_type,entity_id) DO UPDATE SET state=excluded.state,previous_status=excluded.previous_status,updated_at=excluded.updated_at,updated_by='owner'")
+            .bind(type,id,state,action==="archive"?previousStatus:(before?.previous_status||"draft"),now),
+          database.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)")
+            .bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(current),JSON.stringify({verification_status:action==="archive"?"draft":previousStatus,archive_state:state,updated_at:now}))
+        ]);
+        if(Number(result[0]?.meta?.changes||0)!==1)return json({error:"Archive state change did not complete"},409,request);
+        return json({ok:true,type,id,action,state,updatedAt:now},200,request);
+      }
+      if(!["save","publish","unpublish"].includes(action))return json({error:"Unsupported action"},400,request);
+      const updates=editable.filter(([key])=>key!=="verification_status");
+      if(action!=="save"){
+        if(!columns.includes("verification_status"))return json({error:"This record type has no publication status field"},400,request);
+        updates.push(["verification_status",action==="publish"?"verified":"pending_review"]);
+        if(columns.includes("last_verified_at"))updates.push(["last_verified_at",action==="publish"?new Date().toISOString():null]);
+      }
+      if(!updates.length)return json({error:"No editable fields supplied"},400,request);
+      const unique=[...new Map(updates).entries()];
+      const now=new Date().toISOString(),set=[];
+      const values=[];
+      for(const [key,value] of unique){
+        set.push(key+"=?");
+        values.push(typeof value==="object"&&value!==null?JSON.stringify(value):value);
+      }
+      if(columns.includes("updated_at")){set.push("updated_at=?");values.push(now)}
+      if(columns.includes("updated_by")){set.push("updated_by=?");values.push("owner")}
+      if(columns.includes("data_version"))set.push("data_version=data_version+1");
+      values.push(id);
+      const after={...current};for(const [key,value] of unique)after[key]=value;
+      const result=await database.batch([
+        database.prepare("UPDATE "+type+" SET "+set.join(",")+" WHERE id=?").bind(...values),
+        database.prepare("INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)")
+          .bind("owner","ADMIN_CONTENT_"+action.toUpperCase(),type,id,JSON.stringify(current),JSON.stringify(after))
+      ]);
+      if(Number(result[0]?.meta?.changes||0)!==1)return json({error:"Record update did not complete"},409,request);
+      return json({ok:true,type,id,action,updatedAt:now,record:after},200,request);
+    }catch(error){
+      console.error("Dev Admin content editor failed",String(error?.message||error).slice(0,350));
+      return json({error:"Content editor request failed",detail:String(error?.message||error).slice(0,350)},502,request);
+    }
+  }
+
   // Owner-only verification workflow for facility and doctor records.
   if(url.pathname==="/admin/verification-queue"&&request.method==="GET"){
     if(!SITE_ORIGINS.has(request.headers.get("Origin")))return json({error:"Unauthorized"},401,request);
