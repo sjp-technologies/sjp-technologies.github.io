@@ -982,6 +982,33 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
   // Owner-only universal MediSondhan content editor. Preserve database error details for owner diagnostics.
 // Owner-only universal MediSondhan content editor. Table and column names
   // are read from a fixed allowlist + live schema; record IDs remain immutable.
+  // Owner-only recovery for poisoned journal events left by the legacy BMDC CHECK failure.
+  if(url.pathname==="/admin/recover-editor-journal"&&request.method==="POST"){
+    if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!db||!env.MEDISONDHAN_JOURNAL||
+       !(await validMediAdminToken(request,db,env)))return json({error:"Unauthorized"},401,request);
+    try{
+      const journal=env.MEDISONDHAN_JOURNAL.get(env.MEDISONDHAN_JOURNAL.idFromName("medisondhan-write-journal-v1"));
+      const pendingResponse=await journal.fetch(new Request("https://medisondhan-journal.internal/failed-events",{method:"GET"}));
+      const pending=await pendingResponse.json();
+      if(!pendingResponse.ok||pending.ok!==true)throw new Error(pending.error||"Could not inspect failed journal events");
+      const knownError="CHECK constraint failed: bmdc_check_status IN ('not_checked','verified','not_found','needs_manual_review')";
+      const matches=(pending.events||[]).filter(event=>String(event.lastError||"").includes(knownError));
+      if(!matches.length)return json({ok:true,quarantined:[],message:"No pending journal event with the exact legacy BMDC CHECK failure was found.",pendingFailedEvents:(pending.events||[]).length},200,request);
+      const response=await journal.fetch(new Request("https://medisondhan-journal.internal/quarantine-bmdc-check",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({confirm:"QUARANTINE_FAILED_BMDC_EDITOR_WRITES",eventIds:matches.map(event=>event.eventId)})
+      }));
+      const result=await response.json();
+      if(!response.ok||result.ok!==true)throw new Error(result.error||"Failed to quarantine poisoned BMDC journal events");
+      const stateResponse=await journal.fetch(new Request("https://medisondhan-journal.internal/state",{method:"GET"}));
+      const state=await stateResponse.json();
+      return json({ok:true,quarantined:result.quarantined||[],state:{mode:state.mode,pendingD1:state.pendingD1,pendingTurso:state.pendingTurso,totalEvents:state.totalEvents},note:"Failed legacy writes were quarantined, not applied. Their attempted edits must be resubmitted after recovery."},200,request);
+    }catch(error){
+      console.error("MediSondhan journal recovery failed",String(error?.message||error).slice(0,300));
+      return json({error:"Editor journal recovery failed",detail:String(error?.message||error).slice(0,300)},502,request);
+    }
+  }
+
   if(url.pathname==="/admin/content-records"&&(request.method==="GET"||request.method==="POST")){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!db||!env.MEDISONDHAN_JOURNAL||!(await validMediAdminToken(request,db,env)))
       return json({error:"Unauthorized or MediSondhan database unavailable"},401,request);
