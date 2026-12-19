@@ -47,7 +47,7 @@ test("verified-only detail endpoint returns whitelisted public doctor, facility 
       );
       INSERT INTO doctors(id,name_bn,name_en,degrees_bn,degrees_en,specialties_json,workplace_ids_json,chamber_locations_json,appointment_phone_public,profile_image,last_verified_at,verification_status,source_refs_json,created_by) VALUES('doc-1','ডা. পরীক্ষা','Test Doctor','এমবিবিএস','MBBS','[]','[]','[]','01700000000',NULL,'2026-12-01','verified','secret-source','admin');
       INSERT INTO doctors(id,name_bn,name_en,degrees_bn,degrees_en,specialties_json,workplace_ids_json,chamber_locations_json,appointment_phone_public,profile_image,last_verified_at,verification_status,source_refs_json,created_by) VALUES('doc-pending','অযাচাইকৃত','Pending Doctor',NULL,NULL,'[]','[]','[]',NULL,NULL,NULL,'pending_review','[]','admin');
-      INSERT INTO facilities VALUES('facility-1','hospital','পরীক্ষা হাসপাতাল','Test Hospital','চট্টগ্রাম','Chattogram','Panchlaish','Chattogram','Chattogram','[]',NULL,'[]',NULL,NULL,NULL,'2026-12-01','verified','secret-source');
+      INSERT INTO facilities VALUES('facility-1','hospital','পরীক্ষা হাসপাতাল','Test Hospital','চট্টগ্রাম','Chattogram','Panchlaish','Chattogram','Chattogram','[]',NULL,'[]',NULL,NULL,NULL,NULL,'2026-12-01','verified','secret-source');
       INSERT INTO diagnostic_tests VALUES('test-1','রক্ত পরীক্ষা','Blood Test','blood','বিবরণ','Description','প্রস্তুতি','Preparation',500,NULL,NULL,'BDT','provider','2026-12-01','[]','রক্ত','নির্ণয়','context','range','same day','2026-12-01','verified','secret-source');
     `);
 
@@ -108,7 +108,7 @@ test("medicine detail includes only verified brand products", async () => {
         clinical_sections_json TEXT,pregnancy_guidelines_json TEXT,lactation_guidelines_json TEXT,
         section_review_json TEXT,evidence_quality TEXT,reviewer_id TEXT,reviewed_at TEXT,completion_checked_at TEXT
       );
-      INSERT INTO medicines VALUES('para','প্যারাসিটামল','Paracetamol','tablet','500 mg','তথ্য','Info','সতর্কতা','Warnings','2026-12-01','verified');
+      INSERT INTO medicines VALUES('para','প্যারাসিটামল','Paracetamol','tablet','500 mg','তথ্য','Info','সতর্কতা','Warnings',NULL,'2026-12-01','verified');
       INSERT INTO medicine_brands(id,medicine_id,brand_name_bn,brand_name_en,manufacturer_name_bn,manufacturer_name_en,strength,dosage_form,registration_number,registry_match_status,price_amount,currency,price_source,last_verified_at,verification_status,clinical_guideline_id)
       VALUES('brand-1','para','নাপা','Napa','বেক্সিমকো','Beximco','500 mg','tablet','DAR-1','not_checked',1.5,'BDT','source','2026-12-01','verified','guideline-para-500');
       UPDATE medicine_brands SET product_details_json='{"route_of_administration":{"value":"Oral"},"indications":{"value":"Indications text"},"mechanism_of_action":{"value":"Mechanism text"},"therapeutic_class":{"value":"Therapeutic class"},"adult_dosage":{"value":"Adult dosage"},"paediatric_dosage":{"value":"Paediatric dosage"},"side_effects":{"value":"Side effects"},"contraindications":{"value":"Contraindications"},"warnings_and_precautions":{"value":"Warnings"},"drug_interactions":{"value":"Interactions"},"pregnancy_and_breastfeeding":{"value":"Pregnancy and breastfeeding"},"storage_shelf_life":{"value":"Store below 25 C"},"overdose_management":{"value":"Overdose management"}}' WHERE id='brand-1';
