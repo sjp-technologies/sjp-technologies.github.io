@@ -1,0 +1,102 @@
+name: MediSondhan Turso Daily Backup
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:30 Asia/Dhaka
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-turso-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate required private backup configuration
+        env:
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.MEDISONDHAN_BACKUP_BUCKET }}
+        run: |
+          set -euo pipefail
+          test -n "$TURSO_AUTH_TOKEN"
+          test -n "$R2_ACCOUNT_ID"
+          test -n "$R2_ACCESS_KEY_ID"
+          test -n "$R2_SECRET_ACCESS_KEY"
+          test -n "$R2_BUCKET"
+          node -e 'const u=new URL(process.env.TURSO_DATABASE_URL||""); if(u.protocol!=="libsql:"||u.hostname!=="medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io"||u.port||u.username||u.password||u.pathname||u.search||u.hash) process.exit(1)'
+          echo "Pinned production Turso endpoint and private R2 credentials are configured."
+
+      - name: Export complete Turso SQL dump
+        env:
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          HOST="${TURSO_DATABASE_URL#libsql://}"
+          HOST="${HOST%%/*}"
+          mkdir -p backup
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            -H "Authorization: Bearer $TURSO_AUTH_TOKEN" \
+            "https://$HOST/dump" -o backup/medisondhan-production.sql
+          test -s backup/medisondhan-production.sql
+          grep -q "CREATE TABLE" backup/medisondhan-production.sql
+          gzip -9 backup/medisondhan-production.sql
+          sha256sum backup/medisondhan-production.sql.gz > backup/SHA256SUMS
+          cat > backup/manifest.json <<EOF
+          {
+            "database": "medisondhan-prod",
+            "created_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "format": "libsql-sql-dump-gzip",
+            "file": "medisondhan-production.sql.gz",
+            "sha256": "$(cut -d' ' -f1 backup/SHA256SUMS)"
+          }
+          EOF
+
+      - name: Upload encrypted-in-transit dump to private Cloudflare R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.MEDISONDHAN_BACKUP_BUCKET }}
+        run: |
+          set -euo pipefail
+          export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+          export AWS_DEFAULT_REGION=auto
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          PREFIX="medisondhan/production/$(date -u +%Y/%m/%d)"
+          aws --endpoint-url "$ENDPOINT" s3 cp backup/medisondhan-production.sql.gz "s3://$R2_BUCKET/$PREFIX/medisondhan-production.sql.gz" --only-show-errors
+          aws --endpoint-url "$ENDPOINT" s3 cp backup/SHA256SUMS "s3://$R2_BUCKET/$PREFIX/SHA256SUMS" --only-show-errors
+          aws --endpoint-url "$ENDPOINT" s3 cp backup/manifest.json "s3://$R2_BUCKET/$PREFIX/manifest.json" --only-show-errors
+          aws --endpoint-url "$ENDPOINT" s3 cp "s3://$R2_BUCKET/$PREFIX/medisondhan-production.sql.gz" backup/roundtrip.sql.gz --only-show-errors
+          echo "$(cut -d' ' -f1 backup/SHA256SUMS)  backup/roundtrip.sql.gz" | sha256sum --check -
+
+      - name: Retain the latest 30 daily backup folders
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.MEDISONDHAN_BACKUP_BUCKET }}
+        run: |
+          set -euo pipefail
+          export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+          export AWS_DEFAULT_REGION=auto
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          CUTOFF="$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ)"
+          KEYS="$(aws --endpoint-url "$ENDPOINT" s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix 'medisondhan/production/' --query "Contents[?LastModified<='$CUTOFF'].Key" --output text)"
+          if [ -n "$KEYS" ] && [ "$KEYS" != "None" ]; then
+            for key in $KEYS; do
+              aws --endpoint-url "$ENDPOINT" s3 rm "s3://$R2_BUCKET/$key" --only-show-errors
+            done
+          fi
+          echo "Backup upload and checksum round-trip succeeded; expired objects pruned."
