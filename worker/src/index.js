@@ -127,10 +127,10 @@ async function buildAdminSearchIndexStatement(db,type,record){
   const entityType=entityTypes[type];
   if(!entityType)return null;
   const searchableFields={
-    doctors:["name_bn","name_en","degrees_bn","degrees_en","specialty","specialty_bn","designation_bn","designation_en","institution","department","department_bn","workplace_name_bn","workplace_name_en","address_bn","address_en","district","upazila","area","city","specialties_json","workplace_ids_json"],
+    doctors:["name_bn","name_en","degrees_bn","degrees_en","specialty","specialty_bn","designation_bn","designation_en","institution","department","department_bn","workplace_name_bn","workplace_name_en","address_bn","address_en","district","upazila","area","city","specialties_json","workplace_ids_json","chamber_locations_json"],
     facilities:["name_bn","name_en","facility_type","address_bn","address_en","area","city","district","services_json"],
-    diagnostic_tests:["name_bn","name_en","category","category_id","description_bn","description_en"],
-    medicines:["generic_name_bn","generic_name_en","brand_names_bn_json","brand_names_en_json","dosage_form","strength","general_information_bn","general_information_en"],
+    diagnostic_tests:["name_bn","name_en","category","category_id","description_bn","description_en","preparation_bn","preparation_en"],
+    medicines:["generic_name_bn","generic_name_en","brand_names_bn_json","brand_names_en_json","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en"],
     health_articles:["title_bn","title_en","summary_bn","summary_en","body_bn","body_en","category_id","tags_json"],
     emergency_services:["service_name_bn","service_name_en","coverage_area","operating_notes_bn","operating_notes_en"]
   }[type]||[];
@@ -141,34 +141,64 @@ async function buildAdminSearchIndexStatement(db,type,record){
     if(value===null||value===undefined||value==="")return [];
     try{const parsed=JSON.parse(String(value));return Array.isArray(parsed)?parsed:[]}catch{return []}
   };
+  const flatten=(value,out)=>{
+    if(value===null||value===undefined||value==="")return;
+    if(Array.isArray(value)){for(const item of value)flatten(item,out);return}
+    if(typeof value==="object"){for(const item of Object.values(value))flatten(item,out);return}
+    out.push(String(value));
+  };
   const textValues=[];
   for(const key of searchableFields){
     const value=record[key];
     if(value===null||value===undefined||value==="")continue;
     if(typeof value==="string"&&/^(?:\[|\{)/.test(value.trim())){
-      try{
-        const parsed=JSON.parse(value);
-        if(Array.isArray(parsed))textValues.push(...parsed.map(x=>typeof x==="string"?x:JSON.stringify(x)));
-        else if(parsed&&typeof parsed==="object")textValues.push(...Object.values(parsed).map(x=>typeof x==="string"?x:""));
-        else textValues.push(value);
-      }catch{textValues.push(value)}
-    }else if(typeof value==="object")textValues.push(JSON.stringify(value));
-    else textValues.push(String(value));
+      try{flatten(JSON.parse(value),textValues)}catch{textValues.push(value)}
+    }else flatten(value,textValues);
   }
-  const searchableText=[record.id,displayBn,displayEn,...textValues].filter(Boolean).join(" ").replace(/\s+/g," ").slice(0,24000);
-  const normalizedTokens=[...new Set(searchableText.toLocaleLowerCase().normalize("NFC").split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>1))].join(" ");
+  // Resolve doctor workplace IDs into their actual facility names so a doctor
+  // is searchable by the mapped hospital/clinic, not by an opaque facility ID.
+  if(type==="doctors"){
+    const workplaceIds=readList(record.workplace_ids_json).map(x=>String(x)).filter(Boolean).slice(0,50);
+    if(workplaceIds.length){
+      const facilityRows=await db.prepare("SELECT name_bn,name_en FROM facilities WHERE id IN ("+workplaceIds.map(()=>"?").join(",")+")").bind(...workplaceIds).all();
+      for(const facility of facilityRows.results||[])flatten([facility.name_bn,facility.name_en],textValues);
+    }
+  }
   let existing={};
   try{
-    existing=await db.prepare("SELECT aliases_bn_json,aliases_en_json,aliases_banglish_json FROM search_index WHERE entity_type=? AND entity_id=?").bind(entityType,String(record.id)).first()||{};
+    existing=await db.prepare("SELECT aliases_bn_json,aliases_en_json,aliases_banglish_json,geography_node_id FROM search_index WHERE entity_type=? AND entity_id=?").bind(entityType,String(record.id)).first()||{};
   }catch{}
   const aliasesBn=readList(existing.aliases_bn_json);
   const aliasesEn=readList(existing.aliases_en_json);
   const aliasesBanglish=readList(existing.aliases_banglish_json);
-  const district=record.district??null;
-  const area=record.upazila??record.area??record.city??null;
+  let district=record.district??null;
+  let area=record.upazila??record.area??record.city??null;
+  const geographyNodeId=Object.prototype.hasOwnProperty.call(record,"geography_node_id")?record.geography_node_id:(existing.geography_node_id??null);
+  if(geographyNodeId){
+    try{
+      const node=await db.prepare("SELECT id,node_type,name_en,parent_id FROM geography_nodes WHERE id=?").bind(String(geographyNodeId)).first();
+      if(node){
+        if(!district&&node.node_type==="district")district=node.name_en;
+        if(!area&&!["division","district"].includes(node.node_type))area=node.name_en;
+        if(node.parent_id){
+          const parent=await db.prepare("SELECT id,node_type,name_en,parent_id FROM geography_nodes WHERE id=?").bind(String(node.parent_id)).first();
+          if(parent){
+            if(!district&&parent.node_type==="district")district=parent.name_en;
+            if(parent.node_type!=="division"&&parent.node_type!=="district"&&!area)area=parent.name_en;
+            if(!district&&parent.parent_id){
+              const grand=await db.prepare("SELECT node_type,name_en FROM geography_nodes WHERE id=?").bind(String(parent.parent_id)).first();
+              if(grand?.node_type==="district")district=grand.name_en;
+            }
+          }
+        }
+      }
+    }catch{}
+  }
   const specialty=record.specialty_bn??record.specialty??record.facility_type??record.category??record.category_id??null;
-  return db.prepare("INSERT INTO search_index(entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,aliases_banglish_json,normalized_tokens,district,area,specialty_or_category,searchable_text,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(entity_type,entity_id) DO UPDATE SET display_bn=excluded.display_bn,display_en=excluded.display_en,aliases_bn_json=excluded.aliases_bn_json,aliases_en_json=excluded.aliases_en_json,aliases_banglish_json=excluded.aliases_banglish_json,normalized_tokens=excluded.normalized_tokens,district=excluded.district,area=excluded.area,specialty_or_category=excluded.specialty_or_category,searchable_text=excluded.searchable_text,updated_at=excluded.updated_at")
-    .bind(entityType,String(record.id),displayBn||String(record.id),displayEn||null,JSON.stringify(aliasesBn),JSON.stringify(aliasesEn),JSON.stringify(aliasesBanglish),normalizedTokens,district,area,specialty,searchableText,new Date().toISOString());
+  const searchableText=[record.id,displayBn,displayEn,...textValues,...aliasesBn,...aliasesEn,...aliasesBanglish].filter(Boolean).join(" ").replace(/\s+/g," ").slice(0,24000);
+  const normalizedTokens=[...new Set(searchableText.toLocaleLowerCase().normalize("NFC").split(/[\s,;|/()\-]+/).filter(x=>x.length>1))].join(" ");
+  return db.prepare("INSERT INTO search_index(entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,aliases_banglish_json,normalized_tokens,district,area,specialty_or_category,searchable_text,geography_node_id,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(entity_type,entity_id) DO UPDATE SET display_bn=excluded.display_bn,display_en=excluded.display_en,aliases_bn_json=excluded.aliases_bn_json,aliases_en_json=excluded.aliases_en_json,aliases_banglish_json=excluded.aliases_banglish_json,normalized_tokens=excluded.normalized_tokens,district=excluded.district,area=excluded.area,specialty_or_category=excluded.specialty_or_category,searchable_text=excluded.searchable_text,geography_node_id=excluded.geography_node_id,updated_at=excluded.updated_at")
+    .bind(entityType,String(record.id),displayBn||String(record.id),displayEn||null,JSON.stringify(aliasesBn),JSON.stringify(aliasesEn),JSON.stringify(aliasesBanglish),normalizedTokens,district,area,specialty,searchableText,geographyNodeId,new Date().toISOString());
 }
 
 export default {
