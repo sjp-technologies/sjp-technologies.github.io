@@ -34,7 +34,7 @@ async function bootstrapSso(){
  history.replaceState(null,"",location.pathname+location.search);
  const btn=document.getElementById("loginBtn");btn.disabled=true;authStatus.textContent="Central Admin সেশন যাচাই হচ্ছে…";
  try{await exchangeCentralSession(centralToken);auth.classList.add("hidden");app.classList.remove("hidden");await load();return true}
- catch(e){authStatus.textContent="Central Admin SSO ব্যর্থ: "+e.message;authStatus.className="status error";btn.disabled=false;return false}
+ catch(e){token="";sessionStorage.removeItem("sjp_medisondhan_standalone_session");authStatus.textContent="Central Admin SSO ব্যর্থ: "+e.message;authStatus.className="status error";btn.disabled=false;return false}
 }
 function field(label,value){const p=document.createElement("p");const b=document.createElement("strong");b.textContent=label+": ";p.append(b,document.createTextNode(value==null||value===""?"—":String(value)));return p}
 async function connect(){
