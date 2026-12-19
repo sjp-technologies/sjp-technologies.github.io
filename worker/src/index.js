@@ -961,7 +961,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         const q=String(url.searchParams.get("q")||"").trim().slice(0,120);
         const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"30",10)||30));
         const offset=Math.max(0,Number.parseInt(url.searchParams.get("offset")||"0",10)||0);
-        const searchable=["id","name_bn","name_en","generic_name_bn","generic_name_en","brand_name_bn","brand_name_en","facility_name_bn","facility_name_en","title_bn","title_en","service_name_bn","service_name_en","node_name_bn","node_name_en","node_type"].filter(x=>columns.includes(x));
+        const searchable=["id","name","name_bn","name_en","generic_name_bn","generic_name_en","brand_name_bn","brand_name_en","facility_name_bn","facility_name_en","title_bn","title_en","service_name_bn","service_name_en","node_name_bn","node_name_en","node_type","designation_bn","designation_en","designation","institution","specialty","specialty_bn","district","upazila","area","city","manufacturer_name_bn","manufacturer_name_en","medicine_id","category"].filter(x=>columns.includes(x));
         let where="",args=[];
         if(q&&searchable.length){where=" WHERE ("+searchable.map(x=>x+" LIKE ?").join(" OR ")+")";args=searchable.map(()=>"%"+q+"%");}
         const statusFilter=String(url.searchParams.get("status")||"").trim();
