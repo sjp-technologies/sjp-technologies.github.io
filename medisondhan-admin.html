@@ -20,8 +20,22 @@ main{max-width:1100px;margin:auto}.top,.row,.head{display:flex;justify-content:s
 </main><script>
 const API="https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev";
 const auth=document.getElementById("auth"),app=document.getElementById("app"),authStatus=document.getElementById("authStatus");
-let token="";
-async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token},cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||("HTTP "+r.status));return d}
+let token=sessionStorage.getItem("sjp_medisondhan_standalone_session")||"";
+async function readJson(r){const raw=await r.text();let d;try{d=raw?JSON.parse(raw):{}}catch{throw Error("Dev Worker থেকে JSON নয় এমন উত্তর এসেছে (HTTP "+r.status+"): "+raw.slice(0,160))}if(!r.ok)throw Error(d.error||("HTTP "+r.status));return d}
+async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token},cache:"no-store"});return readJson(r)}
+async function exchangeCentralSession(centralToken){
+ const r=await fetch(API+"/admin/sso/exchange",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+centralToken},body:JSON.stringify({centralToken}),cache:"no-store"});
+ const d=await readJson(r);if(!d.token)throw Error("Central Admin SSO থেকে MediSondhan session পাওয়া যায়নি");
+ token=d.token;sessionStorage.setItem("sjp_medisondhan_standalone_session",token);
+}
+async function bootstrapSso(){
+ const params=new URLSearchParams(location.hash.replace(/^#/,"")),centralToken=params.get("sso");
+ if(!centralToken)return false;
+ history.replaceState(null,"",location.pathname+location.search);
+ const btn=document.getElementById("loginBtn");btn.disabled=true;authStatus.textContent="Central Admin সেশন যাচাই হচ্ছে…";
+ try{await exchangeCentralSession(centralToken);auth.classList.add("hidden");app.classList.remove("hidden");await load();return true}
+ catch(e){authStatus.textContent="Central Admin SSO ব্যর্থ: "+e.message;authStatus.className="status error";btn.disabled=false;return false}
+}
 function field(label,value){const p=document.createElement("p");const b=document.createElement("strong");b.textContent=label+": ";p.append(b,document.createTextNode(value==null||value===""?"—":String(value)));return p}
 async function connect(){
  const password=document.getElementById("adminPassword").value;
@@ -42,4 +56,5 @@ const el=document.createElement("label");el.className="status";el.textContent="�
 yes.addEventListener("click",()=>decide("verified"));no.addEventListener("click",()=>decide("rejected"));actions.append(yes,no,st);card.append(el,evidence,nl,note,actions);root.append(card)}}
 async function load(){const s=document.getElementById("queueStatus");s.textContent="Dev database থেকে pending রেকর্ড আনা হচ্ছে…";document.getElementById("queue").replaceChildren();try{const t=document.getElementById("type").value,d=await request("/admin/verification-queue?type="+encodeURIComponent(t)+"&limit=100&offset=0");render(d.results||[]);s.textContent="লোড সম্পন্ন · "+Number(d.count||0).toLocaleString("bn-BD")+"টি pending রেকর্ড · Dev database"}catch(e){s.textContent="তালিকা লোড হয়নি: "+e.message}}
 document.getElementById("loginForm").addEventListener("submit",e=>{e.preventDefault();connect()});document.getElementById("reload").addEventListener("click",load);document.getElementById("type").addEventListener("change",load);
+bootstrapSso().then(ok=>{if(!ok&&token){auth.classList.add("hidden");app.classList.remove("hidden");load().catch(()=>{})}});
 </script></body></html>
