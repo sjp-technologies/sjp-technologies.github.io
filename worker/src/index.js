@@ -1056,8 +1056,10 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         const raw=String(statusField?statusField[1]:(current.bmdc_check_status??"")).trim().toLowerCase();
         const normalized=aliases.get(raw)||raw;
         const safeStatus=allowedBmdcStatuses.has(normalized)?normalized:"not_checked";
+        // Always write the validated value, even when the editor omitted this field.
+        // This also repairs a stale/invalid value on whichever primary receives the write.
         if(statusField)statusField[1]=safeStatus;
-        else if(!allowedBmdcStatuses.has(String(current.bmdc_check_status??"").trim().toLowerCase()))editable.push(["bmdc_check_status",safeStatus]);
+        else editable.push(["bmdc_check_status",safeStatus]);
       }
       if(action==="archive"||action==="restore"){
         if(!columns.includes("verification_status"))return json({error:"This record type cannot be safely archived"},400,request);
