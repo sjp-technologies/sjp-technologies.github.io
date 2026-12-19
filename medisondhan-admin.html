@@ -15,6 +15,29 @@ main{max-width:1100px;margin:auto}.top,.row,.head{display:flex;justify-content:s
 <section id="app" class="hidden">
 <div class="grid"><article class="metric"><div class="label">যাচাই অপেক্ষায় হাসপাতাল/ক্লিনিক</div><div id="facCount" class="value">—</div></article><article class="metric"><div class="label">যাচাই অপেক্ষায় ডাক্তার</div><div id="docCount" class="value">—</div></article><article class="metric"><div class="label">মোট প্রদর্শিত</div><div id="totalCount" class="value">—</div></article></div>
 <div class="card"><div class="row"><h2>যাচাইয়ের তালিকা</h2><div class="field"><select id="type" style="width:auto"><option value="all">সব রেকর্ড</option><option value="facilities">হাসপাতাল/ক্লিনিক</option><option value="doctors">ডাক্তার</option></select><button id="reload" class="secondary" type="button">↻ রিফ্রেশ</button></div></div><p id="queueStatus" class="status" aria-live="polite">তালিকা লোড করা হয়নি।</p><div id="queue"></div></div>
+<div class="field" style="margin-top:14px"><button id="showDataEditor" class="secondary" type="button">🗂️ সব তথ্য সম্পাদনা খুলুন</button><span class="status">ডাক্তার, হাসপাতাল, টেস্ট, ওষুধসহ সব Dev রেকর্ড সম্পাদনা করুন।</span></div>
+<section id="dataEditorPanel" class="card hidden">
+ <div class="row"><h2>🗂️ সব তথ্য সম্পাদনা</h2><span class="badge">DEV DATABASE · OWNER ONLY</span></div>
+ <p class="note">সব ধরনের MediSondhan তথ্য এখানে খুঁজে সম্পাদনা, নতুন রেকর্ড তৈরি, Publish/Unpublish এবং Archive/Restore করা যাবে। স্থায়ী Record ID ও তৈরি/হালনাগাদের মালিকানা-সময় পরিবর্তন করা যাবে না। প্রতিটি পরিবর্তন Audit Log-এ থাকবে।</p>
+ <div class="field" style="margin:12px 0">
+  <select id="editorType" style="flex:1;min-width:180px">
+   <option value="doctors">ডাক্তার</option>
+   <option value="facilities">হাসপাতাল / ক্লিনিক / ডায়াগনস্টিক</option>
+   <option value="diagnostic_tests">ডায়াগনস্টিক টেস্ট</option>
+   <option value="medicines">ওষুধের জেনেরিক</option>
+   <option value="medicine_brands">ওষুধের ব্র্যান্ড / পণ্য</option>
+   <option value="health_articles">স্বাস্থ্য নিবন্ধ</option>
+   <option value="emergency_services">জরুরি সেবা</option>
+   <option value="geography_nodes">বিভাগ / জেলা / উপজেলা / এলাকা</option>
+  </select>
+  <input id="editorQuery" placeholder="নাম বা স্থায়ী ID দিয়ে খুঁজুন" style="flex:2;min-width:200px">
+  <button id="editorSearch" type="button">তথ্য খুঁজুন</button>
+  <button id="editorCreate" class="secondary" type="button">＋ নতুন রেকর্ড</button>
+  <label style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input id="editorArchived" type="checkbox" style="width:auto"> Archived-ও দেখান</label>
+ </div>
+ <p id="editorStatus" class="status" aria-live="polite">তথ্য লোড করতে ধরন নির্বাচন করে খুঁজুন।</p>
+ <div id="editorResults" style="display:grid;gap:14px"></div>
+</section>
 </section>
 <p class="foot">SJP TECHNOLOGIES · MediSondhan · সব অনুমোদন/প্রত্যাখ্যান Audit Log-এ সংরক্ষিত হয়।</p>
 </main><script>
@@ -51,10 +74,149 @@ async function connect(){
  }catch(e){token="";sessionStorage.removeItem("sjp_medisondhan_standalone_session");authStatus.textContent="লগইন ব্যর্থ: "+e.message;authStatus.className="status error";btn.disabled=false}
 }
 function render(items){const root=document.getElementById("queue");root.replaceChildren();let f=0,d=0;for(const x of items){if(x.entityType==="facilities")f++;else d++}document.getElementById("facCount").textContent=f.toLocaleString("bn-BD");document.getElementById("docCount").textContent=d.toLocaleString("bn-BD");document.getElementById("totalCount").textContent=items.length.toLocaleString("bn-BD");if(!items.length){const p=document.createElement("p");p.className="status";p.textContent="এই ফিল্টারে কোনো pending_review রেকর্ড নেই।";root.append(p);return}
-for(const item of items){const r=item.record||{},card=document.createElement("article");card.className="record";const head=document.createElement("div");head.className="head";const title=document.createElement("h3");title.textContent=(item.entityType==="doctors"?"👨‍⚕️ ডাক্তার · ":"🏥 হাসপাতাল/ক্লিনিক · ")+(r.name_bn||r.name||r.name_en||r.id);const badge=document.createElement("span");badge.className="tag";badge.textContent="PENDING REVIEW";head.append(title,badge);card.append(head);card.append(field("রেকর্ড ID",r.id),field("বাংলা নাম",r.name_bn||r.name),field("ইংরেজি নাম",r.name_en),field("বিশেষত্ব/ধরন",r.specialty||r.specialty_bn||r.facility_type||r.designation),field("জেলা",r.district),field("উপজেলা/এলাকা",r.upazila||r.area),field("ঠিকানা",r.address||r.address_bn),field("ফোন",r.phone||r.phone_number),field("ওয়েবসাইট",r.website||r.website_url));const refs=Array.isArray(item.sourceRefs)?item.sourceRefs:[];card.append(field("বর্তমান তথ্যসূত্র",refs.length+"টি"));for(const ref of refs){const u=typeof ref==="string"?ref:(ref.url||ref.source_url||"");if(/^https:\/\//i.test(u)){const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=u;card.append(a)}}
+for(const item of items){const r=item.record||{},card=document.createElement("article");card.className="record";const head=document.createElement("div");head.className="head";const title=document.createElement("h3");title.textContent=(item.entityType==="doctors"?"👨‍⚕️ ডাক্তার · ":"🏥 হাসপাতাল/ক্লিনিক · ")+(r.name_bn||r.name||r.name_en||r.id);const badge=document.createElement("span");badge.className="tag";badge.textContent="PENDING REVIEW";head.append(title,badge);card.append(head);card.append(field("রেকর্ড ID",r.id),field("বাংলা নাম",r.name_bn||r.name),field("ইংরেজি নাম",r.name_en),field("বিশেষত্ব/ধরন",r.specialty||r.specialty_bn||r.facility_type||r.designation),field("জেলা",r.district),field("উপজেলা/এলাকা",r.upazila||r.area),field("ঠিকানা",r.address||r.address_bn),field("ফোন",r.phone||r.phone_number),field("ওয়েবসাইট",r.website||r.website_url));const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="✏️ এই রেকর্ড সম্পাদনা";edit.addEventListener("click",()=>openRecordEditor(item.entityType,r.id));card.append(edit);const refs=Array.isArray(item.sourceRefs)?item.sourceRefs:[];card.append(field("বর্তমান তথ্যসূত্র",refs.length+"টি"));for(const ref of refs){const u=typeof ref==="string"?ref:(ref.url||ref.source_url||"");if(/^https:\/\//i.test(u)){const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.textContent=u;card.append(a)}}
 const el=document.createElement("label");el.className="status";el.textContent="যাচাইয়ের প্রমাণ URL (প্রতি লাইনে একটি HTTPS লিংক)";const evidence=document.createElement("textarea");evidence.rows=3;evidence.placeholder="https://official-source.example/";const nl=document.createElement("label");nl.className="status";nl.textContent="পর্যালোচনা নোট (কমপক্ষে ১০ অক্ষর)";const note=document.createElement("textarea");note.rows=2;note.maxLength=1000;note.placeholder="কোন উৎসে কী তথ্য মিলেছে / প্রত্যাখ্যানের কারণ লিখুন";const actions=document.createElement("div");actions.className="field";const yes=document.createElement("button");yes.textContent="✓ Verified করে প্রকাশ";const no=document.createElement("button");no.className="danger";no.textContent="Rejected";const st=document.createElement("span");st.className="status";async function decide(decision){const reviewNote=note.value.trim(),evidenceUrls=evidence.value.split(/\n+/).map(v=>v.trim()).filter(Boolean);if(reviewNote.length<10){st.textContent="কমপক্ষে ১০ অক্ষরের নোট দিন।";return}if(decision==="verified"&&!evidenceUrls.length){st.textContent="Verified করতে অন্তত একটি প্রমাণ URL দিন।";return}if(evidenceUrls.some(v=>!/^https:\/\//i.test(v))){st.textContent="সব প্রমাণ URL HTTPS হতে হবে।";return}if(!confirm(decision==="verified"?"উৎস মিলিয়ে তথ্যটি Verified করে প্রকাশ করবেন?":"তথ্যটি Rejected করবেন?"))return;yes.disabled=no.disabled=true;st.textContent="সংরক্ষণ হচ্ছে…";try{const out=await request("/admin/verify-record",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entityType:item.entityType,id:r.id,decision,reviewNote,evidenceUrls})});st.textContent="সংরক্ষিত ✓ "+out.verification_status;await load()}catch(e){st.textContent="ব্যর্থ: "+e.message;yes.disabled=no.disabled=false}}
 yes.addEventListener("click",()=>decide("verified"));no.addEventListener("click",()=>decide("rejected"));actions.append(yes,no,st);card.append(el,evidence,nl,note,actions);root.append(card)}}
 async function load(){const s=document.getElementById("queueStatus");s.textContent="Dev database থেকে pending রেকর্ড আনা হচ্ছে…";document.getElementById("queue").replaceChildren();try{const t=document.getElementById("type").value,d=await request("/admin/verification-queue?type="+encodeURIComponent(t)+"&limit=100&offset=0");render(d.results||[]);s.textContent="লোড সম্পন্ন · "+Number(d.count||0).toLocaleString("bn-BD")+"টি pending রেকর্ড · Dev database"}catch(e){s.textContent="তালিকা লোড হয়নি: "+e.message}}
+
+let editorOffset=0;
+const editorProtected=new Set(["id","created_at","created_by","updated_at","updated_by","data_version"]);
+const editorLabels={name_bn:"নাম (বাংলা)",name_en:"নাম (ইংরেজি)",generic_name_bn:"জেনেরিক নাম (বাংলা)",generic_name_en:"জেনেরিক নাম (ইংরেজি)",brand_name_bn:"ব্র্যান্ড নাম (বাংলা)",brand_name_en:"ব্র্যান্ড নাম (ইংরেজি)",title_bn:"শিরোনাম (বাংলা)",title_en:"শিরোনাম (ইংরেজি)",verification_status:"প্রকাশনা অবস্থা",address_bn:"ঠিকানা (বাংলা)",address_en:"ঠিকানা (ইংরেজি)",degrees_bn:"শিক্ষাগত যোগ্যতা (বাংলা)",degrees_en:"শিক্ষাগত যোগ্যতা (ইংরেজি)",specialties_json:"বিশেষজ্ঞতা (JSON)",workplace_ids_json:"কর্মস্থলের ID (JSON)",chamber_locations_json:"চেম্বার/সিরিয়াল তথ্য (JSON)",phone_public_json:"প্রকাশযোগ্য ফোন নম্বর (JSON)",appointment_phone_public:"অ্যাপয়েন্টমেন্ট ফোন",website:"ওয়েবসাইট",price_min_amount:"সর্বনিম্ন মূল্য",price_max_amount:"সর্বোচ্চ মূল্য",price_amount:"মূল্য",strength:"শক্তি",dosage_form:"ডোজ ফর্ম",manufacturer_name_en:"প্রস্তুতকারক",source_refs_json:"তথ্যসূত্র (JSON)",geography_node_id:"ভৌগোলিক নোড ID"};
+function editorLabel(key){return editorLabels[key]||key.replace(/_json$/,"").replaceAll("_"," ")}
+function editorControl(value,column){
+ const key=column.name,meta=column;
+ const isJson=key.endsWith("_json"),isNumber=/INT|REAL|NUM|DECIMAL|FLOAT|DOUBLE/i.test(meta.type||"")||/latitude|longitude|price|amount|radius|count|sort_order/i.test(key);
+ let input,normalized=value;
+ if(isJson){
+  if(typeof value==="string"){try{normalized=JSON.parse(value)}catch{normalized=value}}
+  input=document.createElement("textarea");input.rows=4;
+  input.value=normalized==null?"[]":(typeof normalized==="string"?normalized:JSON.stringify(normalized,null,2));
+ }else if(key==="verification_status"){
+  input=document.createElement("select");
+  for(const state of ["draft","pending_review","verified","rejected"]){const option=document.createElement("option");option.value=state;option.textContent=state;input.append(option)}
+  input.value=value||"draft";input.disabled=true;
+ }else if(/body|description|notes|address|source|summary|preparation|warning|information|operation|indication|interaction|contraindication|dosage|storage|overdose|mechanism|therapeutic|side_effect|precaution|pregnancy|breastfeeding/i.test(key)||String(value??"").length>120){
+  input=document.createElement("textarea");input.rows=3;input.value=value??"";
+ }else{
+  input=document.createElement("input");input.type=isNumber?"number":"text";if(isNumber)input.step="any";input.value=value??"";
+ }
+ input.style.cssText="width:100%;min-width:0;box-sizing:border-box;padding:10px;border-radius:9px;border:1px solid #38506e;background:#071321;color:white";
+ return {input,isJson,isNumber,required:!!meta.notnull&&!editorProtected.has(key)&&meta.defaultValue==null&&key!=="verification_status"};
+}
+async function openRecordEditor(type,id){
+ const panel=document.getElementById("dataEditorPanel");panel.classList.remove("hidden");
+ document.getElementById("editorType").value=type;document.getElementById("editorQuery").value=id;
+ document.getElementById("editorArchived").checked=false;editorOffset=0;
+ await loadContentRecords();panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadContentRecords(){
+ const root=document.getElementById("editorResults"),status=document.getElementById("editorStatus");
+ root.replaceChildren();status.textContent="Dev database থেকে তথ্য আনা হচ্ছে…";
+ try{
+  const type=document.getElementById("editorType").value,q=document.getElementById("editorQuery").value.trim();
+  const d=await request("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(q)+"&limit=20&offset="+editorOffset+"&includeArchived="+(document.getElementById("editorArchived").checked?"true":"false"));
+  status.textContent="লোড সম্পন্ন · "+Number(d.total||0).toLocaleString("bn-BD")+"টি রেকর্ড · "+type+" · Dev database";
+  if(!(d.results||[]).length){const empty=document.createElement("p");empty.className="status";empty.textContent="কোনো রেকর্ড পাওয়া যায়নি।";root.append(empty);return}
+  const schemaByName=new Map((d.schema||[]).map(col=>[col.name,col]));
+  for(const record of d.results){
+   const card=document.createElement("article");card.className="record";
+   const title=document.createElement("h3");title.textContent=record.name_bn||record.name_en||record.generic_name_bn||record.generic_name_en||record.brand_name_bn||record.brand_name_en||record.title_bn||record.title_en||record.service_name_bn||record.service_name_en||record.id;
+   card.append(title,field("স্থায়ী Record ID",record.id),field("প্রকাশনা অবস্থা",record.verification_status||"প্রযোজ্য নয়"));
+   if(record._admin_archived)card.append(field("Archive অবস্থা","Archived"));
+   const form=document.createElement("div");form.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0";
+   const controls=new Map();
+   for(const [key,value] of Object.entries(record)){
+    if(editorProtected.has(key)||key==="_admin_archived")continue;
+    const col=schemaByName.get(key)||{name:key,type:"TEXT",notnull:0,defaultValue:null};
+    const control=editorControl(value,col),wrap=document.createElement("label");
+    wrap.style.cssText="display:grid;gap:5px;min-width:0;font-size:13px;color:#c7d8eb";
+    wrap.textContent=editorLabel(key)+(control.required?" *":"");
+    wrap.append(control.input);controls.set(key,control);form.append(wrap);
+   }
+   card.append(form);
+   const actions=document.createElement("div");actions.className="field";
+   const save=document.createElement("button");save.type="button";save.textContent="পরিবর্তন সংরক্ষণ";
+   const publish=document.createElement("button");publish.type="button";publish.textContent="Publish";
+   const unpublish=document.createElement("button");unpublish.type="button";unpublish.className="secondary";unpublish.textContent="Unpublish";
+   const archive=document.createElement("button");archive.type="button";archive.className="secondary";archive.textContent=record._admin_archived?"Archive থেকে ফেরান":"Archive";
+   const result=document.createElement("span");result.className="status";result.setAttribute("role","status");
+   const hasStatus=schemaByName.has("verification_status");
+   publish.hidden=!hasStatus;unpublish.hidden=!hasStatus;archive.hidden=!hasStatus;
+   async function submit(action){
+    const fields={};
+    try{
+     for(const [key,control] of controls){
+      const raw=control.input.value;
+      if(control.required&&raw.trim()==="")throw Error(editorLabel(key)+" আবশ্যক");
+      if(control.isJson){fields[key]=JSON.parse(raw||"[]");continue}
+      if(control.isNumber){fields[key]=raw===""?null:Number(raw);continue}
+      fields[key]=raw===""?null:raw;
+     }
+    }catch(e){result.textContent="তথ্য সঠিক নয়: "+e.message;return}
+    if(action!=="save"&&!confirm(action==="publish"?"এই রেকর্ডটি সরাসরি Publish করবেন?":action==="unpublish"?"এই রেকর্ড Unpublish করবেন?":action==="archive"?"এই রেকর্ড Archive করবেন?":"Archived রেকর্ড ফিরিয়ে আনবেন?"))return;
+    [save,publish,unpublish,archive].forEach(button=>button.disabled=true);result.textContent="সংরক্ষণ হচ্ছে…";
+    try{
+     const out=await request("/admin/content-records?type="+encodeURIComponent(type),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:record.id,fields,action})});
+     result.textContent="সম্পন্ন ✓ "+(out.action||action)+" · "+out.id;await loadContentRecords();
+    }catch(e){result.textContent="সংরক্ষণ ব্যর্থ: "+e.message;[save,publish,unpublish,archive].forEach(button=>button.disabled=false)}
+   }
+   save.addEventListener("click",()=>submit("save"));publish.addEventListener("click",()=>submit("publish"));unpublish.addEventListener("click",()=>submit("unpublish"));archive.addEventListener("click",()=>submit(record._admin_archived?"restore":"archive"));
+   actions.append(save,publish,unpublish,archive,result);card.append(actions);root.append(card);
+  }
+  const pager=document.createElement("div");pager.className="field";
+  const previous=document.createElement("button");previous.type="button";previous.className="secondary";previous.textContent="← আগের পৃষ্ঠা";previous.disabled=editorOffset<=0;
+  const next=document.createElement("button");next.type="button";next.textContent="পরের পৃষ্ঠা →";next.disabled=editorOffset+Number(d.limit||20)>=Number(d.total||0);
+  const page=document.createElement("span");page.className="status";page.textContent="দেখানো হচ্ছে "+(d.total?editorOffset+1:0)+"–"+Math.min(editorOffset+(d.results||[]).length,Number(d.total||0))+" / "+Number(d.total||0);
+  previous.onclick=()=>{editorOffset=Math.max(0,editorOffset-Number(d.limit||20));loadContentRecords()};
+  next.onclick=()=>{editorOffset+=Number(d.limit||20);loadContentRecords()};
+  pager.append(previous,page,next);root.append(pager);
+ }catch(e){status.textContent="তথ্য লোড হয়নি: "+e.message}
+}
+async function createContentRecord(){
+ const type=document.getElementById("editorType").value,root=document.getElementById("editorResults"),status=document.getElementById("editorStatus");
+ try{
+  const schema=await request("/admin/content-records?type="+encodeURIComponent(type)+"&limit=1");
+  const card=document.createElement("article");card.className="record";
+  const title=document.createElement("h3");title.textContent="＋ নতুন রেকর্ড তৈরি";card.append(title);
+  const form=document.createElement("div");form.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0";
+  const controls=new Map();
+  for(const col of schema.schema||[]){
+   const key=col.name;if(editorProtected.has(key)||key==="verification_status")continue;
+   const defaultValue=col.defaultValue;
+   const control=editorControl(col.name.endsWith("_json")?"[]":"",col);
+   if(col.name.endsWith("_json"))control.input.value="[]";
+   const wrap=document.createElement("label");wrap.style.cssText="display:grid;gap:5px;min-width:0;font-size:13px;color:#c7d8eb";
+   wrap.textContent=editorLabel(key)+(control.required?" *":"");wrap.append(control.input);controls.set(key,control);form.append(wrap);
+  }
+  const actions=document.createElement("div");actions.className="field";
+  const save=document.createElement("button");save.type="button";save.textContent="রেকর্ড তৈরি করুন";
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="বাতিল";
+  const result=document.createElement("span");result.className="status";actions.append(save,cancel,result);card.append(form,actions);root.prepend(card);
+  cancel.onclick=()=>card.remove();
+  save.onclick=async()=>{
+   const fields={};
+   try{
+    for(const [key,control] of controls){
+     const raw=control.input.value;if(control.required&&raw.trim()==="")throw Error(editorLabel(key)+" আবশ্যক");
+     if(raw==="")continue;
+     fields[key]=control.isJson?JSON.parse(raw):(control.isNumber?Number(raw):raw);
+    }
+   }catch(e){result.textContent="তথ্য সঠিক নয়: "+e.message;return}
+   save.disabled=true;result.textContent="রেকর্ড তৈরি হচ্ছে…";
+   try{const created=await request("/admin/content-records?type="+encodeURIComponent(type),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"create",fields})});result.textContent="তৈরি হয়েছে ✓ "+created.id;document.getElementById("editorQuery").value=created.id;editorOffset=0;await loadContentRecords()}
+   catch(e){result.textContent="রেকর্ড তৈরি হয়নি: "+e.message;save.disabled=false}
+  };
+  status.textContent="নতুন রেকর্ডের ফর্ম তৈরি হয়েছে · আবশ্যক (*) ঘর পূরণ করুন।";
+ }catch(e){status.textContent="নতুন রেকর্ডের ফর্ম তৈরি হয়নি: "+e.message}
+}
+function showUniversalEditor(){document.getElementById("dataEditorPanel").classList.remove("hidden");document.getElementById("dataEditorPanel").scrollIntoView({behavior:"smooth",block:"start"});loadContentRecords()}
+document.getElementById("showDataEditor").addEventListener("click",showUniversalEditor);
+document.getElementById("editorSearch").addEventListener("click",()=>{editorOffset=0;loadContentRecords()});
+document.getElementById("editorQuery").addEventListener("keydown",e=>{if(e.key==="Enter"){editorOffset=0;loadContentRecords()}});
+document.getElementById("editorType").addEventListener("change",()=>{editorOffset=0;loadContentRecords()});
+document.getElementById("editorArchived").addEventListener("change",()=>{editorOffset=0;loadContentRecords()});
+document.getElementById("editorCreate").addEventListener("click",createContentRecord);
+
 document.getElementById("loginForm").addEventListener("submit",e=>{e.preventDefault();connect()});document.getElementById("reload").addEventListener("click",load);document.getElementById("type").addEventListener("change",load);
 bootstrapSso().then(ok=>{if(!ok&&token){auth.classList.add("hidden");app.classList.remove("hidden");load().catch(()=>{})}});
 </script></body></html>
