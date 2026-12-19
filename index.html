@@ -70,6 +70,37 @@
  .home-page #about .section-head{padding-left:15px}
 }
 @media(prefers-reduced-motion:reduce){.home-page .info-card{transition:none}.home-page .info-card:hover{transform:none}}
+</style>
+<style id="sjp-home-readable-text">
+/* Readability correction: prioritize clear, high-contrast Bengali text */
+.home-page main>.section .section-head .section-title,
+.home-page main>.section .info-card h3,
+.home-page main>.section .highlight h3,
+.home-page main>.section h2,
+.home-page main>.section h3{color:#ffffff!important;text-shadow:none!important;opacity:1!important}
+.home-page main>.section .section-copy,
+.home-page main>.section .info-card p,
+.home-page main>.section .info-card li,
+.home-page main>.section .highlight p,
+.home-page main>.section> .wrap>p{color:#e2ebf5!important;opacity:1!important;font-size:15px;line-height:1.85}
+.home-page main>.section .info-card{color:#f5f8fc!important}
+.home-page main>.section .info-card .eyebrow{color:#f0d5ff!important;font-size:12px;letter-spacing:.4px}
+.home-page main>.section .info-card a{color:#ffe0a8!important;text-decoration:underline;text-underline-offset:3px}
+.home-page main>.section .section-head:after{opacity:1}
+.home-page #about .section-copy,.home-page #journey .section-copy,
+.home-page #initiatives .section-copy,.home-page #updates .section-copy,
+.home-page #medisondhan .section-copy,.home-page #medhar-lorai .section-copy,
+.home-page #digital-safety .section-copy{color:#e2ebf5!important}
+.home-page #medisondhan .info-card h3,
+.home-page #medhar-lorai .info-card h3,
+.home-page #digital-safety .info-card h3{color:#ffffff!important}
+.home-page #updates .info-card .eyebrow{color:#f0d5ff!important}
+@media(max-width:800px){
+ .home-page main>.section .section-copy,
+ .home-page main>.section .info-card p,
+ .home-page main>.section .info-card li,
+ .home-page main>.section .highlight p{font-size:15px;line-height:1.9}
+}
 </style></head><body class="home-page">
 <style>
 .sjp-announcement{--ann-bg:#071c2d;--ann-accent:#81e8dc;position:relative;z-index:30;display:flex;align-items:center;gap:12px;min-height:44px;padding:7px max(12px,calc((100vw - 1180px)/2));background:linear-gradient(100deg,#071c2d,#12364a 55%,#102b3d);border-bottom:1px solid #397c91;color:#f4fbff;font-family:system-ui,"Noto Sans Bengali",sans-serif}
