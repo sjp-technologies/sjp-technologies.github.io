@@ -172,6 +172,9 @@ export class MediSondhanWriteJournal {
             if (!row || !String(row.last_error || "").includes("CHECK constraint failed: bmdc_check_status IN ('not_checked','verified','not_found','needs_manual_review')")) {
               throw new Error("Refusing to quarantine an event without the exact known BMDC CHECK failure");
             }
+            if (Number(row.d1_applied) === 1 || Number(row.turso_applied) === 1) {
+              throw new Error("Refusing to quarantine an event already applied to one or more databases");
+            }
             this.ctx.storage.sql.exec(
               "UPDATE journal_events SET d1_applied=1,turso_applied=1,last_error=?,lease_target=NULL,lease_owner=NULL,lease_until=NULL WHERE event_id=?",
               "QUARANTINED (not applied): " + String(row.last_error).slice(0, 350), eventId
