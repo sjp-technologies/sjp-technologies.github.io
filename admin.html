@@ -181,14 +181,14 @@ async function mediDevRequest(path,options={}){
 }
 function vText(value){return value===null||value===undefined||value===""?"—":String(value)}
 function vField(label,value){const row=document.createElement("div");row.style.cssText="margin:5px 0;color:#c7d8eb;font-size:13px;overflow-wrap:anywhere";const b=document.createElement("strong");b.textContent=label+": ";row.append(b,document.createTextNode(vText(value)));return row}
-async function showDataEditor(type,id){
+async function showDataEditor(type,id,includeArchived=false){
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab==="data-editor"));
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!=="tab-data-editor"));
  const panel=document.getElementById("tab-data-editor");
  document.getElementById("dataEditorType").value=type;
  document.getElementById("dataEditorQuery").value=id||"";
  document.getElementById("dataEditorStatusFilter").value="";
- document.getElementById("dataEditorArchived").checked=false;
+ document.getElementById("dataEditorArchived").checked=!!includeArchived;
  dataEditorOffset=0;
  await loadUniversalContent();
  panel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -198,11 +198,11 @@ async function copyDevQueueRecordToProduction(item,button,status){
  if(!id){status.textContent="স্থায়ী ID নেই; Production-এ নেওয়া যাচ্ছে না।";return}
  button.disabled=true;status.textContent="Production ডেটাবেজে একই ID খোঁজা হচ্ছে…";
  try{
-  const existing=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(id)+"&limit=10");
+  const existing=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(id)+"&limit=10&includeArchived=true");
   const match=(existing.results||[]).find(x=>String(x.id)===id);
   if(match){
    status.textContent="এই স্থায়ী ID Production-এ আগে থেকেই আছে। বিদ্যমান তথ্য অপরিবর্তিত রেখে Editor খুলছি।";
-   await showDataEditor(type,id);return;
+   await showDataEditor(type,id,!!match._admin_archived);return;
   }
   const allowed=new Set(existing.columns||[]);
   const protectedFields=new Set(["id","created_at","created_by","updated_at","updated_by","data_version","verification_status","_admin_archived"]);
@@ -217,8 +217,9 @@ async function copyDevQueueRecordToProduction(item,button,status){
   await showDataEditor(type,created.id||id);
  }catch(error){
   try{
-   const check=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(id)+"&limit=10");
-   if((check.results||[]).some(x=>String(x.id)===id)){status.textContent="Production-এ একই ID পাওয়া গেছে; কোনো তথ্য overwrite হয়নি। Editor খুলছি।";await showDataEditor(type,id);return}
+   const check=await contributionRequest("/admin/content-records?type="+encodeURIComponent(type)+"&q="+encodeURIComponent(id)+"&limit=10&includeArchived=true");
+   const found=(check.results||[]).find(x=>String(x.id)===id);
+   if(found){status.textContent="Production-এ একই ID পাওয়া গেছে; কোনো তথ্য overwrite হয়নি। Editor খুলছি।";await showDataEditor(type,id,!!found._admin_archived);return}
   }catch{}
   status.textContent="Production Draft তৈরি হয়নি: "+error.message;
  }finally{button.disabled=false}
