@@ -992,8 +992,10 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       const pending=await pendingResponse.json();
       if(!pendingResponse.ok||pending.ok!==true)throw new Error(pending.error||"Could not inspect failed journal events");
       const knownError="CHECK constraint failed: bmdc_check_status IN ('not_checked','verified','not_found','needs_manual_review')";
-      const matches=(pending.events||[]).filter(event=>String(event.lastError||"").includes(knownError));
-      if(!matches.length)return json({ok:true,quarantined:[],message:"No pending journal event with the exact legacy BMDC CHECK failure was found.",pendingFailedEvents:(pending.events||[]).length},200,request);
+      const exactFailures=(pending.events||[]).filter(event=>String(event.lastError||"").includes(knownError));
+      const matches=exactFailures.filter(event=>event.d1Applied===false&&event.tursoApplied===false&&(Number(event.d1Attempts)>0||Number(event.tursoAttempts)>0));
+      const blockedPartiallyApplied=exactFailures.filter(event=>event.d1Applied===true||event.tursoApplied===true).map(event=>event.eventId);
+      if(!matches.length)return json({ok:true,quarantined:[],blockedPartiallyApplied,message:blockedPartiallyApplied.length?"Matching failed events already applied to one database were left untouched for manual reconciliation.":"No safely quarantinable pending journal event with the exact legacy BMDC CHECK failure was found.",pendingFailedEvents:(pending.events||[]).length},200,request);
       const response=await journal.fetch(new Request("https://medisondhan-journal.internal/quarantine-bmdc-check",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({confirm:"QUARANTINE_FAILED_BMDC_EDITOR_WRITES",eventIds:matches.map(event=>event.eventId)})
