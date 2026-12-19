@@ -550,7 +550,7 @@ export default {
     if(!id||id.length>120)return json({error:"Valid record ID required"},400,request);
     const records={
       doctor:{table:"doctors",columns:["id","name_bn","name_en","designation","designation_en","designation_bn","degrees_bn","degrees_en","institution","specialties_json","workplace_ids_json","chamber_locations_json","appointment_phone_public","profile_image","last_verified_at"]},
-      facility:{table:"facilities",columns:["id","facility_type","name_bn","name_en","address_bn","address_en","area","city","district","phone_public_json","website","services_json","opening_hours_json","latitude","longitude","image_url","last_verified_at"]},
+      facility:{table:"facilities",columns:["id","facility_type","name_bn","name_en","address_bn","address_en","area","city","district","upazila","phone_public_json","website","services_json","opening_hours_json","latitude","longitude","image_url","last_verified_at"]},
       diagnostic_test:{table:"diagnostic_tests",columns:["id","name_bn","name_en","category_id","description_bn","description_en","preparation_bn","preparation_en","price_amount","price_min_amount","price_max_amount","currency","price_source","price_checked_at","available_facility_ids_json","sample_type_bn","clinical_purpose_bn","result_context_bn","reference_range_bn","report_time_bn","last_verified_at"]},
       medicine:{table:"medicines",columns:["id","generic_name_bn","generic_name_en","dosage_form","strength","general_information_bn","general_information_en","warnings_bn","warnings_en","image_url","last_verified_at"]}
     };
@@ -563,8 +563,8 @@ export default {
       ).bind(id).first();
       if(!record)return json({ok:false,error:"Record not found or not verified"},404,request);
       if(type==="doctor"){
-        const workplaceRows=await db.prepare("SELECT id,name_bn,name_en,area,city,district,latitude,longitude FROM facilities WHERE id IN (SELECT value FROM json_each(?)) ORDER BY name_en").bind(record.workplace_ids_json||"[]").all();
-        record.workplace_facilities=(workplaceRows.results||[]).map(row=>({id:row.id,name_bn:row.name_bn,name_en:row.name_en,location:[row.area,row.city,row.district].filter(Boolean).join(" · ")||null,area:row.area||null,city:row.city||null,district:row.district||null,latitude:row.latitude??null,longitude:row.longitude??null}));
+        const workplaceRows=await db.prepare("SELECT id,name_bn,name_en,area,city,district,upazila,latitude,longitude FROM facilities WHERE id IN (SELECT value FROM json_each(?)) ORDER BY name_en").bind(record.workplace_ids_json||"[]").all();
+        record.workplace_facilities=(workplaceRows.results||[]).map(row=>({id:row.id,name_bn:row.name_bn,name_en:row.name_en,location:[row.area,row.upazila,row.city,row.district].filter(Boolean).join(" · ")||null,area:row.area||null,upazila:row.upazila||null,city:row.city||null,district:row.district||null,latitude:row.latitude??null,longitude:row.longitude??null}));
         const knownDghsFacilities={
           "dghs-facility-10001618":{name_bn:"রংপুর মেডিকেল কলেজ হাসপাতাল",name_en:"Rangpur Medical College Hospital",location:"Rangpur"},
           "dghs-facility-10000756":{name_bn:"চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল",name_en:"Chattogram Medical College Hospital",location:"Panchlaish · Chattogram"},
