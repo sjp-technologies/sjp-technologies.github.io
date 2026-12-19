@@ -1047,18 +1047,17 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       editorStage="record lookup";
       const current=await db.prepare("SELECT * FROM "+type+" WHERE id=?").bind(id).first();
       if(!current)return json({error:"Record not found"},404,request);
-      // The BMDC check-status column has a strict SQLite CHECK constraint.
-      // Ignore an unknown UI/legacy value during an otherwise valid doctor edit,
-      // preserving the record's existing status instead of rejecting the whole save.
+      // Normalize both submitted and legacy stored BMDC values before any UPDATE.
+      // A pre-existing invalid value must not make every unrelated doctor edit fail.
       if(type==="doctors"){
+        const allowedBmdcStatuses=new Set(["not_checked","verified","not_found","needs_manual_review"]);
+        const aliases=new Map([["not checked","not_checked"],["not-checked","not_checked"],["verified","verified"],["not found","not_found"],["not-found","not_found"],["needs manual review","needs_manual_review"],["needs-manual-review","needs_manual_review"]]);
         const statusField=editable.find(([key])=>key==="bmdc_check_status");
-        if(statusField){
-          const allowedBmdcStatuses=new Set(["not_checked","verified","not_found","needs_manual_review"]);
-          const raw=String(statusField[1]??"").trim().toLowerCase();
-          const aliases=new Map([["not checked","not_checked"],["not-checked","not_checked"],["verified","verified"],["not found","not_found"],["not-found","not_found"],["needs manual review","needs_manual_review"],["needs-manual-review","needs_manual_review"]]);
-          const normalized=aliases.get(raw)||raw;
-          statusField[1]=allowedBmdcStatuses.has(normalized)?normalized:(current.bmdc_check_status||"not_checked");
-        }
+        const raw=String(statusField?statusField[1]:(current.bmdc_check_status??"")).trim().toLowerCase();
+        const normalized=aliases.get(raw)||raw;
+        const safeStatus=allowedBmdcStatuses.has(normalized)?normalized:"not_checked";
+        if(statusField)statusField[1]=safeStatus;
+        else if(!allowedBmdcStatuses.has(String(current.bmdc_check_status??"").trim().toLowerCase()))editable.push(["bmdc_check_status",safeStatus]);
       }
       if(action==="archive"||action==="restore"){
         if(!columns.includes("verification_status"))return json({error:"This record type cannot be safely archived"},400,request);
