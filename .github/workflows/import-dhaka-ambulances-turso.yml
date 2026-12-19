@@ -1,0 +1,55 @@
+name: Import Dhaka ambulance directory to production Turso
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/migrations/0208_dhaka_ambulance_directory.sql"
+      - ".github/workflows/import-dhaka-ambulances-turso.yml"
+permissions:
+  contents: read
+concurrency:
+  group: medisondhan-production-ambulance-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned LibSQL client
+        run: npm install --no-audit --no-fund
+      - name: Apply idempotent production migration and verify public index
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from '@libsql/client';
+          import { readFile } from 'node:fs/promises';
+          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const token=process.env.TURSO_AUTH_TOKEN;
+          if(!token) throw new Error('TURSO_AUTH_TOKEN missing');
+          const parsed=new URL(url);
+          const pinned='medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          if(parsed.protocol!=='libsql:' || parsed.hostname!==pinned || parsed.port || parsed.username || parsed.password || parsed.pathname || parsed.search || parsed.hash) throw new Error('Refusing non-production Turso target');
+          const db=createClient({url,authToken:token,intMode:'number'});
+          const names=new Set((await db.execute("SELECT name FROM sqlite_master WHERE type='table'")).rows.map(r=>String(r.name)));
+          for(const table of ['emergency_services','search_index','d1_migrations']) if(!names.has(table)) throw new Error('Missing production table '+table);
+          const before=await db.execute("SELECT COUNT(*) AS n FROM emergency_services WHERE id LIKE 'dhk-ambulance-%'");
+          const sql=await readFile('migrations/0208_dhaka_ambulance_directory.sql','utf8');
+          const statements=sql.split(/;\\s*(?=INSERT)/i).map(s=>s.trim()).filter(Boolean);
+          if(statements.length!==2) throw new Error('Expected two idempotent migration statements, got '+statements.length);
+          for(let i=0;i<statements.length;i++){ console.log('Applying SQL statement '+(i+1)); await db.execute(statements[i]); }
+          await db.execute({sql:'INSERT OR IGNORE INTO d1_migrations(name) VALUES (?)',args:['0208_dhaka_ambulance_directory.sql']});
+          const rows=await db.execute("SELECT e.id,e.service_name_en,e.phone_number,e.verification_status,COUNT(s.entity_id) AS indexed FROM emergency_services e LEFT JOIN search_index s ON s.entity_type='emergency_service' AND s.entity_id=e.id WHERE e.id LIKE 'dhk-ambulance-%' GROUP BY e.id ORDER BY e.id");
+          if(rows.rows.length!==20 || rows.rows.some(r=>Number(r.indexed)!==1 || r.verification_status!=='verified')) throw new Error('Post-write verification failed: '+JSON.stringify(rows.rows));
+          console.log(JSON.stringify({ok:true,database:parsed.hostname,existingBefore:Number(before.rows[0].n),records:rows.rows},null,2));
+          await db.close();
+          NODE
