@@ -979,7 +979,8 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     }catch(e){return json({error:"Verification access setting failed",detail:String(e?.message||e).slice(0,250)},502,request)}
   }
 
-  // Owner-only universal MediSondhan content editor. Table and column names
+  // Owner-only universal MediSondhan content editor. Preserve database error details for owner diagnostics.
+// Owner-only universal MediSondhan content editor. Table and column names
   // are read from a fixed allowlist + live schema; record IDs remain immutable.
   if(url.pathname==="/admin/content-records"&&(request.method==="GET"||request.method==="POST")){
     if(!SITE_ORIGINS.has(request.headers.get("Origin"))||!db||!env.MEDISONDHAN_JOURNAL||!(await validMediAdminToken(request,db,env)))
