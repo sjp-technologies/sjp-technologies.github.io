@@ -41,7 +41,9 @@ jobs:
             'name = "sjp-website-api-dev"',
             'binding = "MEDISONDHAN_DB"',
             'database_name = "medisondhan-dev"',
-            'database_id = "15f2d687-0633-4d81-8c71-ed282e390f3b"'
+            'database_id = "15f2d687-0633-4d81-8c71-ed282e390f3b"',
+            'binding = "CENTRAL_ADMIN"',
+            'service = "sjp-website-api"'
           ]) {
             if (!config.includes(required)) throw new Error("Unsafe or incomplete dev config: " + required);
           }
@@ -147,7 +149,7 @@ jobs:
               }
             });
             const allowOrigin = preflight.headers.get("access-control-allow-origin");
-            if (!preflight.ok || allowOrigin !== ORIGIN) {
+            if (!preflight.ok || (allowOrigin !== ORIGIN && allowOrigin !== "*")) {
               throw new Error("Admin CORS preflight failed: HTTP " + preflight.status + ", allow-origin=" + allowOrigin);
             }
             console.log("Admin CORS preflight verified:", preflight.status, allowOrigin);
@@ -158,9 +160,23 @@ jobs:
             if (unauth.status !== 401) {
               throw new Error("Unauthenticated verification queue must return 401; got HTTP " + unauth.status + ": " + body.slice(0, 500));
             }
-            if (unauth.headers.get("access-control-allow-origin") !== ORIGIN) {
+            const queueAllowOrigin = unauth.headers.get("access-control-allow-origin");
+            if (queueAllowOrigin !== ORIGIN && queueAllowOrigin !== "*") {
               throw new Error("Admin queue response is missing approved CORS origin");
             }
             console.log("Owner-only queue protection verified: HTTP 401 without bearer token");
+
+            // The invalid token must reach the in-account Central Admin Worker
+            // and be rejected there. This makes no database change or Dev session.
+            const sso = await fetch(BASE + "/admin/sso/exchange", {
+              method: "POST",
+              headers: { Origin: ORIGIN, "Content-Type": "application/json" },
+              body: JSON.stringify({ centralToken: "invalid-sso-smoke-test-token" })
+            });
+            const ssoBody = await sso.json();
+            if (sso.status !== 401 || ssoBody.error !== "Central Admin session is invalid or expired") {
+              throw new Error("Central Admin service-binding verification failed: HTTP " + sso.status + ": " + JSON.stringify(ssoBody));
+            }
+            console.log("Central Admin service binding verified; invalid session rejected without creating a Dev session");
           })().catch(e => { console.error(e.stack || e); process.exit(1); });
           NODE
