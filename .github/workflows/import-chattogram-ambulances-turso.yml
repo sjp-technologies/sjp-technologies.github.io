@@ -44,7 +44,7 @@ jobs:
           for(const table of ['emergency_services','search_index','d1_migrations']) if(!names.has(table)) throw new Error('Missing production table '+table);
           const before=await db.execute("SELECT COUNT(*) AS n FROM emergency_services WHERE id LIKE 'ctg-ambulance-%'");
           const sql=await readFile('migrations/0206_chattogram_ambulance_directory.sql','utf8');
-          await db.executeMultiple('BEGIN IMMEDIATE;\\n'+sql+"\\nINSERT OR IGNORE INTO d1_migrations(name) VALUES ('0206_chattogram_ambulance_directory.sql');\\nCOMMIT;");
+          await db.executeMultiple('BEGIN IMMEDIATE;\n'+sql+"\nINSERT OR IGNORE INTO d1_migrations(name) VALUES ('0206_chattogram_ambulance_directory.sql');\\nCOMMIT;");
           const rows=await db.execute("SELECT e.id,e.service_name_en,e.phone_number,e.verification_status,COUNT(s.entity_id) AS indexed FROM emergency_services e LEFT JOIN search_index s ON s.entity_type='emergency_service' AND s.entity_id=e.id WHERE e.id LIKE 'ctg-ambulance-%' GROUP BY e.id ORDER BY e.id");
           const expected=10;
           if(rows.rows.length!==expected || rows.rows.some(r=>Number(r.indexed)!==1 || r.verification_status!=='verified')) throw new Error('Post-write verification failed: '+JSON.stringify(rows.rows));
