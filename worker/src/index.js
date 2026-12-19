@@ -134,8 +134,8 @@ async function buildAdminSearchIndexStatement(db,type,record){
     health_articles:["title_bn","title_en","summary_bn","summary_en","body_bn","body_en","category_id","tags_json"],
     emergency_services:["service_name_bn","service_name_en","coverage_area","operating_notes_bn","operating_notes_en"]
   }[type]||[];
-  const displayBn=String(record.name_bn||record.generic_name_bn||record.title_bn||record.service_name_bn||record.name||record.generic_name_en||record.title_en||record.service_name_en||record.id||"").trim();
   const displayEn=String(record.name_en||record.generic_name_en||record.title_en||record.service_name_en||"").trim();
+  const displayBn=String(record.name_bn||record.generic_name_bn||record.title_bn||record.service_name_bn||record.name||record.generic_name_en||record.title_en||record.service_name_en||displayEn||record.id||"").trim();
   const readList=(value)=>{
     if(Array.isArray(value))return value;
     if(value===null||value===undefined||value==="")return [];
@@ -194,7 +194,11 @@ async function buildAdminSearchIndexStatement(db,type,record){
       }
     }catch{}
   }
-  const specialty=record.specialty_bn??record.specialty??record.facility_type??record.category??record.category_id??null;
+  let specialty=record.specialty_bn??record.specialty??record.facility_type??record.category??record.category_id??record.dosage_form??record.coverage_area??null;
+  if(!specialty&&type==="doctors"){
+    const first=readList(record.specialties_json)[0];
+    specialty=first&&typeof first==="object"?(first.name_bn||first.name_en||first.name||null):(first||null);
+  }
   const searchableText=[record.id,displayBn,displayEn,...textValues,...aliasesBn,...aliasesEn,...aliasesBanglish].filter(Boolean).join(" ").replace(/\s+/g," ").slice(0,24000);
   const normalizedTokens=[...new Set(searchableText.toLocaleLowerCase().normalize("NFC").split(/[\s,;|/()\-]+/).filter(x=>x.length>1))].join(" ");
   return db.prepare("INSERT INTO search_index(entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,aliases_banglish_json,normalized_tokens,district,area,specialty_or_category,searchable_text,geography_node_id,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(entity_type,entity_id) DO UPDATE SET display_bn=excluded.display_bn,display_en=excluded.display_en,aliases_bn_json=excluded.aliases_bn_json,aliases_en_json=excluded.aliases_en_json,aliases_banglish_json=excluded.aliases_banglish_json,normalized_tokens=excluded.normalized_tokens,district=excluded.district,area=excluded.area,specialty_or_category=excluded.specialty_or_category,searchable_text=excluded.searchable_text,geography_node_id=excluded.geography_node_id,updated_at=excluded.updated_at")
