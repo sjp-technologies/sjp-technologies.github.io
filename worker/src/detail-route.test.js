@@ -35,7 +35,7 @@ test("verified-only detail endpoint returns whitelisted public doctor, facility 
       CREATE TABLE facilities(
         id TEXT PRIMARY KEY,facility_type TEXT,name_bn TEXT,name_en TEXT,address_bn TEXT,address_en TEXT,
         area TEXT,city TEXT,district TEXT,phone_public_json TEXT,website TEXT,services_json TEXT,
-        opening_hours_json TEXT,latitude REAL,longitude REAL,last_verified_at TEXT,
+        opening_hours_json TEXT,latitude REAL,longitude REAL,image_url TEXT,last_verified_at TEXT,
         verification_status TEXT,source_refs_json TEXT
       );
       CREATE TABLE diagnostic_tests(
@@ -81,7 +81,7 @@ test("medicine detail includes only verified brand products", async () => {
     await client.executeMultiple(`
       CREATE TABLE medicines(
         id TEXT PRIMARY KEY,generic_name_bn TEXT,generic_name_en TEXT,dosage_form TEXT,strength TEXT,
-        general_information_bn TEXT,general_information_en TEXT,warnings_bn TEXT,warnings_en TEXT,
+        general_information_bn TEXT,general_information_en TEXT,warnings_bn TEXT,warnings_en TEXT,image_url TEXT,
         last_verified_at TEXT,verification_status TEXT
       );
       CREATE TABLE medicine_brands(
@@ -96,7 +96,7 @@ test("medicine detail includes only verified brand products", async () => {
         indications_en TEXT,adult_dose_bn TEXT,adult_dose_en TEXT,child_dose_bn TEXT,child_dose_en TEXT,
         side_effects_bn TEXT,side_effects_en TEXT,cautions_bn TEXT,cautions_en TEXT,warnings_en TEXT,
         contraindications_en TEXT,interactions_en TEXT,source_refs_json TEXT,last_verified_at TEXT,
-        verification_status TEXT,clinical_guideline_id TEXT
+        verification_status TEXT,clinical_guideline_id TEXT,image_url TEXT
       );
       ALTER TABLE medicine_brands ADD COLUMN product_details_json TEXT NOT NULL DEFAULT '{}';
       CREATE TABLE medicine_clinical_guidelines(
