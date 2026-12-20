@@ -48,7 +48,7 @@ lower(e.service_name_bn||' '||coalesce(e.service_name_en,'')||' '||e.phone_numbe
 'Dhaka',e.coverage_area,'অ্যাম্বুলেন্স',
 e.service_name_bn||' '||coalesce(e.service_name_en,'')||' '||e.phone_number||' '||coalesce(e.coverage_area,''),
 strftime('%Y-%m-%dT%H:%M:%fZ','now')
-FROM emergency_services e WHERE e.id IN ('dhk26-abdul-ahad','dhk26-al-boraq','dhk26-swarnadip','dhk26-ami','dhk26-as','dhk26-adiba','dhk26-afreen','dhk26-afrin','dhk26-flymate','dhk26-airbdl','dhk26-airdomestic','dhk26-airservicebd','dhk26-airsingapore','dhk26-airstretcher','dhk26-airambulance','dhk26-airport-rental','dhk26-alsakib','dhk26-ali','dhk26-ambufast','dhk26-dhaka24','dhk26-ambulance-limited','dhk26-sahbag','dhk26-dhakabd','dhk26-freezing','dhk26-jm','dhk26-wecare4u','dhk26-apon','dhk26-arbi','dhk26-ayan','dhk26-az','dhk26-azizur')
+FROM emergency_services e WHERE e.id IN ('dhk26-abdul-ahad','dhk26-al-boraq','dhk26-swarnadip','dhk26-ami','dhk26-as','dhk26-adiba','dhk26-afreen','dhk26-afrin','dhk26-flymate','dhk26-airbdl','dhk26-airdomestic','dhk26-airservicebd','dhk26-airsingapore','dhk26-airstretcher','dhk26-airambulance','dhk26-airport-rental','dhk26-alsakib','dhk26-ali','dhk26-ambufast','dhk26-dhaka24','dhk26-ambulance-limited','dhk26-sahbag','dhk26-dhakabd','dhk26-freezing','dhk26-jm','dhk26-wecare4u','dhk26-apon','dhk26-arbi','dhk26-ayan','dhk26-az')
 ON CONFLICT(entity_type,entity_id) DO UPDATE SET
 display_bn=excluded.display_bn,display_en=excluded.display_en,
 normalized_tokens=excluded.normalized_tokens,district=excluded.district,
