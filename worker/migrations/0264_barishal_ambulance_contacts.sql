@@ -23,6 +23,17 @@ VALUES
 ('bar26-fire-hizla','হিজলা ফায়ার স্টেশন জরুরি যোগাযোগ','Hizla Fire Station Emergency Contact','01901-023947','Hizla, Barishal','ফায়ার সার্ভিসের সরকারি প্রকাশিত স্টেশন নম্বর; উদ্ধার ও জরুরি সহায়তার জন্য, অ্যাম্বুলেন্স বুকিং লাইন নয়।','Officially published Fire Service station number for rescue/emergency assistance; not an ambulance booking line.','verified','[{"type":"government_fire_service_pdf","url":"https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-fireservice/2026/7/7a0d6be2-c891-44ed-bfdd-7637e218273f.pdf","claim":"Hizla Fire Station mobile contact."}]',NULL,'directory-import','directory-import'),
 ('bar26-fire-muladi','মুলাদী ফায়ার স্টেশন জরুরি যোগাযোগ','Muladi Fire Station Emergency Contact','01901-023949','Muladi, Barishal','ফায়ার সার্ভিসের সরকারি প্রকাশিত স্টেশন নম্বর; উদ্ধার ও জরুরি সহায়তার জন্য, অ্যাম্বুলেন্স বুকিং লাইন নয়।','Officially published Fire Service station number for rescue/emergency assistance; not an ambulance booking line.','verified','[{"type":"government_fire_service_pdf","url":"https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-fireservice/2026/7/7a0d6be2-c891-44ed-bfdd-7637e218273f.pdf","claim":"Muladi Fire Station mobile contact."}]',NULL,'directory-import','directory-import');
 
+-- Public-facing special note for institutional contacts that are not dedicated ambulance booking lines.
+UPDATE emergency_services
+SET operating_notes_bn = 'বিশেষ নোট: এটি সরাসরি অ্যাম্বুলেন্স বুকিং নম্বর হিসেবে নিশ্চিত নয়; এটি সংশ্লিষ্ট হাসপাতাল/স্বাস্থ্য কমপ্লেক্স/ফায়ার সার্ভিসের জরুরি যোগাযোগ নম্বর। অ্যাম্বুলেন্স বুকিং ও গাড়ির প্রাপ্যতা ফোনে নিশ্চিত করুন।',
+    operating_notes_en = 'Special note: This is not confirmed as a dedicated ambulance booking number; it is an emergency contact for the relevant hospital/health complex/fire station. Confirm ambulance booking and vehicle availability by phone.'
+WHERE id IN (
+  'bar26-general-hospital','bar26-sbmc-hospital','bar26-agailjhara-uhc',
+  'bar26-fire-sadar','bar26-fire-south','bar26-fire-river','bar26-fire-gaurnadi',
+  'bar26-fire-banaripara','bar26-fire-wazirpur','bar26-fire-mehendiganj',
+  'bar26-fire-babuganj','bar26-fire-bakerganj','bar26-fire-hizla','bar26-fire-muladi'
+);
+
 INSERT INTO search_index
 (entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,aliases_banglish_json,normalized_tokens,district,area,specialty_or_category,searchable_text,updated_at)
 SELECT 'emergency_service',e.id,e.service_name_bn,e.service_name_en,
