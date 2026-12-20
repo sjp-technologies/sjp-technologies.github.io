@@ -383,7 +383,7 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: |
           test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN repository secret"; exit 1; }
-          printf '%s' "$TURSO_AUTH_TOKEN" | npx --yes wrangler@4 secret put TURSO_AUTH_TOKEN --config wrangler.production.toml
+          printf '%s' "$TURSO_AUTH_TOKEN" | npx --yes wrangler@4 versions secret put TURSO_AUTH_TOKEN --config wrangler.production.toml
 
       - name: Deploy existing production Worker with isolated D1 binding
         env:
