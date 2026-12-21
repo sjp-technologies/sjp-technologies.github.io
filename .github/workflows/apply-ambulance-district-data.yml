@@ -1,16 +1,19 @@
 name: Apply Ambulance District Data Only
-"on":
+on:
   push:
     branches:
       - production/medisondhan
     paths:
       - 'worker/migrations/03??_*_ambulance_contacts.sql'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: medisondhan-ambulance-data
   cancel-in-progress: false
+
 jobs:
   apply-ambulance-data:
     runs-on: ubuntu-latest
@@ -20,31 +23,42 @@ jobs:
         with:
           ref: production/medisondhan
           fetch-depth: 2
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Detect changed ambulance migration only
+
+      - name: Detect exactly one changed ambulance migration
         id: target
         shell: bash
         run: |
-          FILE="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | grep -E '^worker/migrations/03[0-9][0-9]_[a-z0-9]+_ambulance_contacts\.sql$' | head -n 1)"
-          if [ -z "$FILE" ]; then FILE="$(git show --pretty='' --name-only "$GITHUB_SHA" | grep -E '^worker/migrations/03[0-9][0-9]_[a-z0-9]+_ambulance_contacts\.sql$' | head -n 1)"; fi
-          test -n "$FILE"
+          set -euo pipefail
+          mapfile -t FILES < <(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | grep -E '^worker/migrations/03[0-9][0-9]_[a-z0-9]+_ambulance_contacts\.sql$' || true)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            mapfile -t FILES < <(git show --pretty='' --name-only "$GITHUB_SHA" | grep -E '^worker/migrations/03[0-9][0-9]_[a-z0-9]+_ambulance_contacts\.sql$' || true)
+          fi
+          test "${#FILES[@]}" -eq 1
+          FILE="${FILES[0]}"
           PREFIX="$(grep -oE "'[a-z]{3}[0-9]{2}-" "$FILE" | head -n 1 | tr -d "'-")"
           DISTRICT="$(grep -oE "'[A-Za-z]+ district'" "$FILE" | head -n 1 | tr -d "'")"
-          test -n "$PREFIX"; test -n "$DISTRICT"
+          test -n "$PREFIX"
+          test -n "$DISTRICT"
           echo "file=$FILE" >> "$GITHUB_OUTPUT"
           echo "prefix=$PREFIX" >> "$GITHUB_OUTPUT"
           echo "district=$DISTRICT" >> "$GITHUB_OUTPUT"
+
       - name: Apply only selected ambulance SQL to Production D1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           MIGRATION_FILE: ${{ steps.target.outputs.file }}
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN"; test -n "$CLOUDFLARE_ACCOUNT_ID"
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config worker/wrangler.toml --file "$MIGRATION_FILE"
+
       - name: Verify exactly 10 ambulance records and search-index rows
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -52,6 +66,7 @@ jobs:
           ID_PREFIX: ${{ steps.target.outputs.prefix }}
           DISTRICT_NAME: ${{ steps.target.outputs.district }}
         run: |
+          set -euo pipefail
           SQL="SELECT COUNT(DISTINCT e.id) AS records, COUNT(DISTINCT s.entity_id) AS indexed FROM emergency_services e LEFT JOIN search_index s ON s.entity_type='emergency_service' AND s.entity_id=e.id WHERE e.verification_status='verified' AND e.coverage_area='$DISTRICT_NAME' AND e.id LIKE '$ID_PREFIX-%';"
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config worker/wrangler.toml --command "$SQL"
           COUNT="$(npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config worker/wrangler.toml --command "SELECT COUNT(DISTINCT e.id) AS total FROM emergency_services e JOIN search_index s ON s.entity_type='emergency_service' AND s.entity_id=e.id WHERE e.verification_status='verified' AND e.coverage_area='$DISTRICT_NAME' AND e.id LIKE '$ID_PREFIX-%';" --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const rows=j?.[0]?.results||j?.results||[];console.log(rows[0]?.total??0)})')"
