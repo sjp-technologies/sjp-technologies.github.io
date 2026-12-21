@@ -1,0 +1,51 @@
+name: Apply Ambulance District Data Only
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/migrations/03??_*_ambulance_contacts.sql"
+      - ".github/workflows/apply-ambulance-district-data.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-ambulance-data
+  cancel-in-progress: false
+
+jobs:
+  apply-ambulance-data:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout ambulance migration
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Apply only the ambulance SQL file to Production D1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --file migrations/0305_lakshmipur_ambulance_contacts.sql
+      - name: Verify Lakshmipur ambulance rows and search index in Production D1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "LAKSHMIPUR_AMBULANCE_VERIFY_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(DISTINCT e.id) AS verified_ambulance_records, COUNT(DISTINCT s.entity_id) AS indexed_records FROM emergency_services e LEFT JOIN search_index s ON s.entity_type='emergency_service' AND s.entity_id=e.id WHERE e.verification_status='verified' AND e.coverage_area='Lakshmipur district' AND e.id LIKE 'lak26-%';"
+          echo "LAKSHMIPUR_AMBULANCE_VERIFY_END"
+          COUNT="$(npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(DISTINCT e.id) AS total FROM emergency_services e JOIN search_index s ON s.entity_type='emergency_service' AND s.entity_id=e.id WHERE e.verification_status='verified' AND e.coverage_area='Lakshmipur district' AND e.id LIKE 'lak26-%';" --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const rows=j?.[0]?.results||j?.results||[];console.log(rows[0]?.total??0)})')"
+          test "$COUNT" = "10"
+          echo "Verified 10 Lakshmipur ambulance records and 10 search-index entries."
