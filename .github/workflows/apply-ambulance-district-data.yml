@@ -1,5 +1,5 @@
 name: Apply Ambulance District Data Only
-on:
+"on":
   push:
     branches:
       - production/medisondhan
