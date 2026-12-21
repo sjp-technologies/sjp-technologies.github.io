@@ -431,3 +431,6 @@ body:not(.home-page) .brand-logo img{width:100%;height:100%;object-fit:contain}
 .home-page .hero-note{color:#625f78!important}
 .home-page .copyright{color:#625f78!important}
 .home-page .app-bn{color:#8f5912!important}
+
+/* Reserve intrinsic dimensions for the dynamically inserted historical visitor counter image. */
+.home-page .visitor-strip .visitor-total img{display:block;width:100px;height:27px;max-width:100%;object-fit:contain}
