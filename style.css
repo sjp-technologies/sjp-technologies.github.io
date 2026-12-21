@@ -367,7 +367,7 @@ body.home-page{--bg:#f5f4fb!important;--panel:#fff!important;--line:#e1dced!impo
 .home-page .brand-logo{width:190px!important;height:86px!important;flex:0 0 190px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;overflow:visible!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .home-page .brand-logo img,.home-page .brand-logo .official-logo-svg{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:left center!important;padding:0!important;margin:0!important;background:transparent!important;filter:none!important}
 .home-page .nav{min-height:96px!important}
-.home-page .nav-cta,.home-page .btn-primary{background:linear-gradient(115deg,#7048d8,#258fbd)!important;color:#fff!important;box-shadow:0 8px 22px rgba(91,70,180,.18)!important}
+.home-page .nav-cta,.home-page .btn-primary{background:linear-gradient(115deg,#7048d8,#176b91)!important;color:#fff!important;box-shadow:0 8px 22px rgba(91,70,180,.18)!important}
 .home-page .btn-secondary{border:1px solid #d6d0e5!important;background:#fff!important;color:#403b58!important}
 .home-page .eyebrow,.home-page .app-label{color:#6848c8!important}
 .home-page .lead,.home-page .section-copy,.home-page .feature-card p,.home-page .info-card p,.home-page .banner p{color:#625f78!important}
