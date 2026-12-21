@@ -5,7 +5,6 @@ name: Apply Ambulance District Data Only
       - production/medisondhan
     paths:
       - 'worker/migrations/03??_*_ambulance_contacts.sql'
-      - '.github/workflows/apply-ambulance-district-data.yml'
   workflow_dispatch:
 permissions:
   contents: read
