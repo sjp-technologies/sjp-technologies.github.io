@@ -137,6 +137,18 @@
     loadScript("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1476862328082201",{crossorigin:"anonymous"});
     const counter=document.querySelector(".stats4u-counter-placeholder");
     if(counter){
+      const total=counter.closest(".visitor-total");
+      if(total){
+        const sizeCounterImages=()=>{
+          total.querySelectorAll("img").forEach(img=>{
+            if(!img.hasAttribute("width"))img.setAttribute("width","100");
+            if(!img.hasAttribute("height"))img.setAttribute("height","27");
+            img.setAttribute("decoding","async");
+          });
+        };
+        sizeCounterImages();
+        new MutationObserver(sizeCounterImages).observe(total,{childList:true,subtree:true});
+      }
       const s=document.createElement("script");
       s.src="https://www.stats4u.net/s4u.js";s.async=true;
       s.dataset.id="4237869295";s.dataset.style="902";
