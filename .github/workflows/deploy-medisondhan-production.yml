@@ -39,6 +39,9 @@ concurrency:
 
 jobs:
   deploy-production:
+    # Ambulance district migrations are handled by the isolated ambulance-only workflow.
+    # Do not run medicine, doctor, diagnostic, or general production jobs for those commits.
+    if: ${{ github.event_name != 'push' || !contains(join(github.event.commits.*.modified, ','), '_ambulance_contacts.sql') }}
     runs-on: ubuntu-latest
     defaults:
       run:
