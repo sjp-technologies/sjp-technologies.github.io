@@ -144,7 +144,7 @@ body.home-page{
 .home-page .visitor-stat a,.home-page .visitor-stat span,.home-page .visitor-stat div{max-width:100%}
 .home-page .visitor-stat iframe{max-width:100%;border:0}
 .home-page .live-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#16bd73;box-shadow:0 0 0 3px #16bd7325;animation:visitorPulse 1.5s ease-in-out infinite}
-@keyframes visitorPulse{50%{box-shadow:0 0 0 6px #16bd730c;opacity:.65}}
+@keyframes visitorPulse{50%{opacity:.65}}
 @media(max-width:700px){.home-page .visitor-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0}.home-page .visitor-stat{min-height:58px;padding:3px 1px}.home-page .visitor-stat .counter-caption{font-size:10px}.home-page .visitor-stat img{max-height:26px}}
 @media(max-width:360px){.home-page .visitor-stat .counter-caption{font-size:9px}}
 
