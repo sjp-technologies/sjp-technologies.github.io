@@ -85,8 +85,7 @@
     </div>
   </div>
 </section><footer class="site-footer"><div class="wrap footer-row"><div><strong style="color:#eff8ff;letter-spacing:1px">SJP TECHNOLOGIES</strong><div class="copyright">© <span id="year"></span> SJP TECHNOLOGIES. All rights reserved.</div></div><div class="footer-links"><a href="about.html">About</a><a href="apps.html">Apps</a><a href="resources.html">Learning Resources</a><a href="advertise.html">Advertise</a><a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></div><div>Technology · Education · Innovation</div></div></footer><script>document.getElementById('year').textContent=new Date().getFullYear();</script>
-<script>
-(() => {
+<script>(()=>{const run=()=>{
   const API = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
   let visitorId;
   try {
@@ -112,10 +111,7 @@
     }).catch(() => {});
   post("/visit").then(() => { post("/heartbeat"); updateStats(); });
   setInterval(() => { post("/heartbeat"); updateStats(); }, 30000);
-})();
-</script><script>
-(async()=>{try{const r=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/site-config",{cache:"no-store"});if(!r.ok)return;const d=await r.json(),a=d.announcement;if(a?.enabled&&a.text){document.getElementById("siteAnnouncementText").textContent=a.text;document.getElementById("siteAnnouncement").hidden=false}}catch(_){}})();
-</script><script>
+};if("requestIdleCallback" in window){requestIdleCallback(run,{timeout:1800});}else{window.addEventListener("load",()=>setTimeout(run,300),{once:true});}})();</script><script>(()=>{const run=()=>{try{const r=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/site-config",{cache:"no-store"});if(!r.ok)return;const d=await r.json(),a=d.announcement;if(a?.enabled&&a.text){document.getElementById("siteAnnouncementText").textContent=a.text;document.getElementById("siteAnnouncement").hidden=false}}catch(_){}};if("requestIdleCallback" in window){requestIdleCallback(run,{timeout:1800});}else{window.addEventListener("load",()=>setTimeout(run,300),{once:true});}})();</script><script>
 (() => {
   const api="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
   document.querySelectorAll("a[data-app-id][href]").forEach(link=>{
