@@ -426,3 +426,8 @@ body:not(.home-page) .brand-logo img{width:100%;height:100%;object-fit:contain}
 
 /* Semantic h2 titles in the first homepage section; preserve existing card typography. */
 .info-card-title{font-size:17px;margin:10px 0 5px;line-height:1.4}
+
+/* Accessibility: raise muted small-text colors to WCAG AA contrast on the light theme. */
+.home-page .hero-note{color:#625f78!important}
+.home-page .copyright{color:#625f78!important}
+.home-page .app-bn{color:#8f5912!important}
