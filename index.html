@@ -111,7 +111,7 @@
     }).catch(() => {});
   post("/visit").then(() => { post("/heartbeat"); updateStats(); });
   setInterval(() => { post("/heartbeat"); updateStats(); }, 30000);
-};if("requestIdleCallback" in window){requestIdleCallback(run,{timeout:1800});}else{window.addEventListener("load",()=>setTimeout(run,300),{once:true});}})();</script><script>(()=>{const run=async()=>{try{const r=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/site-config",{cache:"no-store"});if(!r.ok)return;const d=await r.json(),a=d.announcement;if(a?.enabled&&a.text){document.getElementById("siteAnnouncementText").textContent=a.text;document.getElementById("siteAnnouncement").hidden=false}}catch(_){}};if("requestIdleCallback" in window){requestIdleCallback(run,{timeout:1800});}else{window.addEventListener("load",()=>setTimeout(run,300),{once:true});}})();</script><script>
+};const schedule=()=>setTimeout(run,4000);if(document.readyState==="complete")schedule();else window.addEventListener("load",schedule,{once:true});})();</script><script>(()=>{const run=async()=>{try{const r=await fetch("https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/site-config",{cache:"no-store"});if(!r.ok)return;const d=await r.json(),a=d.announcement;if(a?.enabled&&a.text){document.getElementById("siteAnnouncementText").textContent=a.text;document.getElementById("siteAnnouncement").hidden=false}}catch(_){}};const schedule=()=>setTimeout(run,4000);if(document.readyState==="complete")schedule();else window.addEventListener("load",schedule,{once:true});})();</script><script>
 (() => {
   const api="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
   document.querySelectorAll("a[data-app-id][href]").forEach(link=>{
@@ -155,10 +155,7 @@
       counter.replaceWith(s);
     }
   };
-  const schedule=()=>{
-    if("requestIdleCallback" in window) requestIdleCallback(run,{timeout:2500});
-    else setTimeout(run,1200);
-  };
+  const schedule=()=>{setTimeout(run,5000);};
   if(document.readyState==="complete") schedule();
   else window.addEventListener("load",schedule,{once:true});
 })();
