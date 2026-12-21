@@ -206,6 +206,18 @@ jobs:
             echo "D1 migration failed for a non-quota reason; refusing database failover."
             exit "$status"
           fi
+      - name: Read-only verified ambulance district counts (Production D1)
+        if: ${{ env.TURSO_FAILOVER != 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "AMBULANCE_DISTRICT_COUNTS_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COALESCE(NULLIF(TRIM(s.district), ''), 'জেলা নির্ধারিত নয়') AS district, COUNT(DISTINCT e.id) AS verified_unique_records FROM emergency_services e LEFT JOIN search_index s ON s.entity_type='emergency_service' AND s.entity_id=e.id WHERE e.verification_status='verified' GROUP BY COALESCE(NULLIF(TRIM(s.district), ''), 'জেলা নির্ধারিত নয়') ORDER BY district;"
+          echo "AMBULANCE_VERIFIED_UNIQUE_TOTAL_BEGIN"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.production.toml --command "SELECT COUNT(DISTINCT id) AS verified_unique_records, COUNT(*) AS verified_rows FROM emergency_services WHERE verification_status='verified';"
+          echo "AMBULANCE_VERIFIED_UNIQUE_TOTAL_END"
+          echo "AMBULANCE_DISTRICT_COUNTS_END"
       - name: Read-only Linezolid production price-gap diagnostic
         if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
