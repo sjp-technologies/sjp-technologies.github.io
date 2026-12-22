@@ -54,3 +54,5 @@ ON CONFLICT(entity_type,entity_id) DO UPDATE SET
 -- Re-trigger after correcting the dedicated workflow paths.
 
 -- Trigger isolated Cox's Bazar Sadar publication workflow.
+
+-- Trigger final Cox's Bazar Sadar verification after SQL fixes.
