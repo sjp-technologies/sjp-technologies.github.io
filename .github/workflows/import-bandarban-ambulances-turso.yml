@@ -45,7 +45,7 @@ jobs:
           for(const table of ['emergency_services','search_index','d1_migrations']) if(!names.has(table)) throw new Error('Missing production table '+table);
           const before=await db.execute("SELECT COUNT(*) AS n FROM emergency_services WHERE id LIKE 'bdb26-%'");
           const sql=await readFile('migrations/0317_bandarban_ambulance_contacts.sql','utf8');
-          const statements=sql.split(/;\\s*(?=INSERT)/i).map(s=>s.trim()).filter(Boolean);
+          const statements=sql.split(/;\s*(?=INSERT)/i).map(s=>s.trim()).filter(Boolean);
           if(statements.length!==2) throw new Error('Expected two SQL statements, got '+statements.length);
           for(let i=0;i<statements.length;i++){ console.log('Applying Bandarban ambulance SQL statement '+(i+1)); await db.execute(statements[i]); }
           await db.execute({sql:'INSERT OR IGNORE INTO d1_migrations(name) VALUES (?)',args:['0317_bandarban_ambulance_contacts.sql']});
