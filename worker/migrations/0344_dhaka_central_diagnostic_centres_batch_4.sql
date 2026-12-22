@@ -56,3 +56,5 @@ ON CONFLICT(entity_type,entity_id) DO UPDATE SET
  searchable_text=excluded.searchable_text,updated_at=excluded.updated_at;
 
 -- Isolated publication trigger: Dhaka central diagnostic-centre batch 4 only.
+
+-- Re-run public verification after adapting to the public detail response schema.
