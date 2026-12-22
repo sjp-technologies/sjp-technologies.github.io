@@ -4,7 +4,7 @@ on:
   push:
     branches: [production/medisondhan]
     paths:
-      - "worker/migrations/03??_*_diagnostic_centres.sql"
+      - "worker/migrations/*_diagnostic_centres.sql"
 
 permissions:
   contents: read
