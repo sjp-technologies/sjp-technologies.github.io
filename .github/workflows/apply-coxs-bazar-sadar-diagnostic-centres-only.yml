@@ -4,8 +4,8 @@ on:
   push:
     branches: [production/medisondhan]
     paths:
-      - "worker/migrations/0339_coxs_bazar_sadar_diagnostic_centres.sql"
-      - ".github/workflows/apply-coxs_bazar-sadar-diagnostic-centres-only.yml"
+      - "worker/migrations/0340_coxs_bazar_sadar_diagnostic_centres.sql"
+      - ".github/workflows/apply-coxs-bazar-sadar-diagnostic-centres-only.yml"
 
 permissions:
   contents: read
@@ -55,7 +55,7 @@ jobs:
           cp migrations/0192_linezolid_price_enrichment.sql migrations-production/
           cp migrations/0193_master_data_identity_registry.sql migrations-production/
           cp migrations/0194_master_identity_counts_and_aliases.sql migrations-production/
-          test -f migrations-production/0339_coxs_bazar_sadar_diagnostic_centres.sql
+          test -f migrations-production/0340_coxs_bazar_sadar_diagnostic_centres.sql
 
       - name: Apply only pending production D1 migrations and mirror to pinned Turso
         env:
