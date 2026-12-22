@@ -103,8 +103,8 @@ jobs:
             ["dghs-facility-30149","Apollo Diagnostic Center"],
             ["dghs-facility-34259","Micro-lab Diagnostic Center"],
             ["dghs-facility-35306","Ash-Shefa Medical Services"],
-            ["dghs-facility-34642","Sylhet Central Hospital"],
-            ["dghs-facility-21852","Islami Bank Hospital Sylhet"]
+            ["dghs-facility-34642","INHALE DIAGNOSTIC CENTRE"],
+            ["dghs-facility-21852","COMFORT MEDICAL SERVICES"]
           ];
           for (const [id,name] of expected) {
             const response = await fetch(base + "/health-platform/search?q=" + encodeURIComponent(name) + "&type=facility&limit=100", {headers:{accept:"application/json"}});
