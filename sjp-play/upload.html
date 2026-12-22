@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d1b"><title>ভিডিও আপলোড — SJP Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090d1b;--panel:#111a2c;--line:#293751;--text:#f4f7ff;--muted:#9aa8bf;--lime:#c7f36b;--cyan:#62d9e8;--red:#ff718d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#263a5c 0,transparent 34%),var(--bg);color:var(--text);font-family:"DM Sans","Hind Siliguri",sans-serif}.wrap{max-width:900px;margin:auto;padding:22px 18px 70px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.brand{font-weight:800;font-size:21px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}.back{color:var(--lime);text-decoration:none;font-weight:700}.intro{margin-bottom:24px}.eyebrow{color:var(--lime);font-size:11px;letter-spacing:2px;font-weight:800}.intro h1{font-size:clamp(30px,5vw,43px);margin:8px 0}.intro p{color:var(--muted);line-height:1.7;margin:0}.notice{padding:14px 16px;border:1px solid #695b31;background:#30281780;border-radius:14px;color:#f4d69a;font-size:13px;line-height:1.6;margin:20px 0}.card{background:#111a2c;border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0}.card h2{font-size:18px;margin:0 0 18px}.drop{border:1.5px dashed #536783;border-radius:17px;min-height:170px;display:grid;place-items:center;text-align:center;padding:20px;background:#0c1425;cursor:pointer}.drop strong{display:block;font-size:16px;margin:8px}.drop span{font-size:12px;color:var(--muted)}.drop input{display:none}.fileicon{font-size:34px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:7px;margin-bottom:15px}.field label{font-size:13px;font-weight:700;color:#dce5f4}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:#0b1323;color:var(--text);border-radius:12px;padding:13px;font:inherit;outline:none}.field textarea{min-height:100px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--lime)}.check{display:flex;gap:10px;align-items:flex-start;color:#c4cfdf;font-size:13px;line-height:1.55;margin:14px 0}.check input{margin-top:3px;accent-color:var(--lime)}.btn{background:var(--lime);color:#101828;border:0;border-radius:13px;padding:14px 20px;font-weight:800;font-size:14px;width:100%;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.preview{display:none;margin-top:12px;max-width:100%;max-height:240px;border-radius:12px}.status{margin-top:14px;color:var(--cyan);font-size:13px;line-height:1.6}.queue-item{padding:13px;border:1px solid var(--line);border-radius:12px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;font-size:13px}.badge{color:#f4d69a;font-weight:800}.fine{color:var(--muted);font-size:12px;line-height:1.7;margin-top:18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.card{padding:17px}.wrap{padding:17px 14px 50px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">▶ SJP PLAY<small>CREATOR STUDIO</small></div><a class="back" href="./index.html">← হোমে ফিরুন</a></header>
+<section class="intro"><div class="eyebrow">YOUR CONTENT · YOUR STAGE</div><h1>ভিডিও আপলোড করুন</h1><p>নিজের তৈরি অথবা প্রকাশ/বিতরণের লিখিত অনুমতি থাকা ভিডিও জমা দিন। যাচাই শেষে অ্যাডমিন প্রকাশ করবেন।</p></section>
+<div class="notice">⚠️ এটি আপলোড পোর্টালের প্রাথমিক UI প্রোটোটাইপ। এই সংস্করণে ভিডিও সার্ভারে পাঠানো বা স্থায়ীভাবে সংরক্ষণ হয় না; শুধু আপনার ব্রাউজারে ডেমো জমার তথ্য থাকে। প্রকৃত আপলোড চালুর আগে নিরাপদ স্টোরেজ, লগইন, সার্ভার API ও অ্যাডমিন অনুমোদন যুক্ত করতে হবে।</div>
+<form id="uploadForm">
+<section class="card"><h2>১. ভিডিও ফাইল</h2>
+<label class="drop" for="videoFile" id="dropZone"><div><div class="fileicon">🎬</div><strong>ভিডিও নির্বাচন করুন</strong><span>MP4, WebM বা MOV · সর্বোচ্চ ৫০০ MB (ডেমো সীমা)</span><span id="fileName"></span></div><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
+<video id="videoPreview" class="preview" controls></video>
+<div class="field" style="margin-top:18px"><label for="thumb">Thumbnail (ঐচ্ছিক)</label><input id="thumb" type="file" accept="image/*"><img id="thumbPreview" class="preview" alt="Thumbnail preview"></div>
+</section>
+<section class="card"><h2>২. ভিডিওর তথ্য</h2>
+<div class="field"><label for="title">ভিডিওর শিরোনাম *</label><input id="title" maxlength="100" required placeholder="ভিডিওর নাম লিখুন"></div>
+<div class="field"><label for="description">বিবরণ *</label><textarea id="description" maxlength="1500" required placeholder="ভিডিও সম্পর্কে সংক্ষেপে লিখুন"></textarea></div>
+<div class="grid"><div class="field"><label for="category">ক্যাটাগরি *</label><select id="category" required><option value="">নির্বাচন করুন</option><option>Sports</option><option>Highlights</option><option>বাংলা নাটক</option><option>Movies</option><option>Music</option><option>Entertainment</option><option>Live Events</option></select></div><div class="field"><label for="language">ভাষা</label><select id="language"><option>বাংলা</option><option>English</option><option>অন্যান্য</option></select></div></div>
+<div class="field"><label for="visibility">জমার ধরন</label><select id="visibility"><option value="review">অ্যাডমিন যাচাইয়ের জন্য জমা</option><option value="draft">খসড়া হিসেবে রাখুন</option></select></div>
+</section>
+<section class="card"><h2>৩. অধিকার ও অনুমতি</h2>
+<label class="check"><input id="rights" type="checkbox" required><span>আমি নিশ্চিত করছি, ভিডিওটি আমার নিজের তৈরি অথবা SJP Play-তে আপলোড, প্রদর্শন ও প্রয়োজনীয় প্রচারের যথাযথ অধিকার/অনুমতি আমার আছে। তৃতীয় পক্ষের কপিরাইটযুক্ত ভিডিও অনুমতি ছাড়া জমা দিচ্ছি না। *</span></label>
+<label class="check"><input id="truth" type="checkbox" required><span>প্রদত্ত তথ্য সঠিক এবং প্রয়োজনে অধিকার/অনুমতির প্রমাণ দিতে পারব। *</span></label>
+<button class="btn" id="submitBtn" type="submit">জমার প্রিভিউ তৈরি করুন</button><div class="status" id="status" role="status"></div>
+<p class="fine">নিরাপত্তা নোট: প্রকৃত সেবায় ভিডিও স্ক্যান, ফাইল টাইপ যাচাই, আপলোড সাইজ/দৈর্ঘ্য সীমা, ব্যবহারকারী লগইন, অপব্যবহার রিপোর্ট এবং অ্যাডমিন অনুমোদন বাধ্যতামূলক থাকবে।</p>
+</section></form>
+<section class="card"><h2>এই ব্রাউজারের ডেমো জমা</h2><div id="queue"><p class="fine">এখনও কোনো ডেমো জমা নেই।</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let videoUrl=null,thumbUrl=null;
+$('videoFile').addEventListener('change',()=>{const f=$('videoFile').files[0];if(!f)return;$('fileName').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(f);$('videoPreview').src=videoUrl;$('videoPreview').style.display='block';});
+$('thumb').addEventListener('change',()=>{const f=$('thumb').files[0];if(!f)return;if(thumbUrl)URL.revokeObjectURL(thumbUrl);thumbUrl=URL.createObjectURL(f);$('thumbPreview').src=thumbUrl;$('thumbPreview').style.display='block';});
+function render(){let items=[];try{items=JSON.parse(localStorage.getItem('sjpPlayDemoSubmissions')||'[]')}catch{};const q=$('queue');q.innerHTML=items.length?'':'<p class="fine">এখনও কোনো ডেমো জমা নেই।</p>';items.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='queue-item';const a=document.createElement('span');a.textContent=x.title+' · '+x.category;const b=document.createElement('span');b.className='badge';b.textContent=x.state;d.append(a,b);q.append(d)});}
+$('uploadForm').addEventListener('submit',e=>{e.preventDefault();const f=$('videoFile').files[0];if(!f)return;if(f.size>500*1024*1024){$('status').textContent='ভিডিও ফাইল ৫০০ MB-এর বেশি। ছোট ফাইল নির্বাচন করুন।';return;}const data={title:$('title').value.trim(),category:$('category').value,state:$('visibility').value==='draft'?'ডেমো খসড়া':'ডেমো: পর্যালোচনার অপেক্ষায়',createdAt:new Date().toISOString(),fileName:f.name};let items=[];try{items=JSON.parse(localStorage.getItem('sjpPlayDemoSubmissions')||'[]')}catch{};items.push(data);try{localStorage.setItem('sjpPlayDemoSubmissions',JSON.stringify(items));}catch{};$('status').textContent='ডেমো জমার তথ্য এই ব্রাউজারে সংরক্ষিত হয়েছে। ভিডিও ফাইল সার্ভারে আপলোড হয়নি এবং অ্যাডমিনের কাছে পাঠানো হয়নি।';render();});
+render();
+</script></body></html>
