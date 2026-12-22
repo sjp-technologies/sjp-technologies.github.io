@@ -23,8 +23,9 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
         run: |
-          NODE_PATH=/tmp/dbclient/node_modules node --input-type=module <<'NODE'
-          import { createClient } from '/tmp/dbclient/node_modules/@libsql/client/lib-esm/index.js';
+          cd /tmp/dbclient
+          node --input-type=module <<'NODE'
+          import { createClient } from '@libsql/client';
           const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
           const token=process.env.TURSO_AUTH_TOKEN;
           if(!token) throw new Error('TURSO_AUTH_TOKEN missing');
