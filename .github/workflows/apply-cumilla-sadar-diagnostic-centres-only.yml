@@ -96,7 +96,7 @@ jobs:
           const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
           const expected = [
             ["dghs-facility-25495","Metropoliton Model Diagnostic Centre"],
-            ["dghs-facility-25891","Cumilla Diagnostic Centre"],
+            ["dghs-facility-25891","C.D.C Diagnostic & Consultation Center"],
             ["dghs-facility-26634","Cumilla Imaging Center"],
             ["dghs-facility-26458","Mamata Maa O Shishu Hospital"],
             ["dghs-facility-26947","Cumilla Hormone Center & General Hospital"],
