@@ -48,3 +48,5 @@ ON CONFLICT(entity_type,entity_id) DO UPDATE SET
  normalized_tokens=excluded.normalized_tokens,district=excluded.district,
  area=excluded.area,specialty_or_category=excluded.specialty_or_category,
  searchable_text=excluded.searchable_text,updated_at=excluded.updated_at;
+
+-- Trigger dedicated Feni Sadar publication workflow after its workflow file was added.
