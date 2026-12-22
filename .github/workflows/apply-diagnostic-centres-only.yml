@@ -81,30 +81,30 @@ jobs:
             exit "$status"
           fi
 
-      - name: Verify ten Barishal Sadar diagnostic records and search-index rows in D1
+      - name: Verify ten additional Barishal Sadar diagnostic records and search-index rows in D1
         if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS barishal_diagnostic_centres FROM facilities WHERE id IN ('dghs-facility-31547','dghs-facility-31580','dghs-facility-21613','dghs-facility-21614','dghs-facility-25759','dghs-facility-33596','dghs-facility-32912','dghs-facility-32907','dghs-facility-29351','dghs-facility-20842') AND facility_type='diagnostic_center' AND district='Barishal';"
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS barishal_search_index_rows FROM search_index WHERE entity_type='facility' AND entity_id IN ('dghs-facility-31547','dghs-facility-31580','dghs-facility-21613','dghs-facility-21614','dghs-facility-25759','dghs-facility-33596','dghs-facility-32912','dghs-facility-32907','dghs-facility-29351','dghs-facility-20842');"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS barishal_diagnostic_centres FROM facilities WHERE id IN ('dghs-facility-28519','dghs-facility-25739','dghs-facility-28041','dghs-facility-25415','dghs-facility-28027','dghs-facility-35140','dghs-facility-34811','dghs-facility-32511','dghs-facility-25623','dghs-facility-32909') AND facility_type='diagnostic_center' AND district='Barishal';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS barishal_search_index_rows FROM search_index WHERE entity_type='facility' AND entity_id IN ('dghs-facility-28519','dghs-facility-25739','dghs-facility-28041','dghs-facility-25415','dghs-facility-28027','dghs-facility-35140','dghs-facility-34811','dghs-facility-32511','dghs-facility-25623','dghs-facility-32909');"
 
-      - name: Verify public MediSondhan search for all ten Barishal diagnostic centres
+      - name: Verify public MediSondhan search for all ten additional Barishal diagnostic centres
         run: |
           node --input-type=module <<'NODE'
           const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
           const expected = [
-            ["dghs-facility-31547","Lifeline"],
-            ["dghs-facility-31580","Barishal Central"],
-            ["dghs-facility-21613","Save Health Hospital Institute"],
-            ["dghs-facility-21614","Jonaki X-Ray"],
-            ["dghs-facility-25759","Fair Health Diagnostic"],
-            ["dghs-facility-33596","Zamzam Hospital"],
-            ["dghs-facility-32912","DLAB Medical Services"],
-            ["dghs-facility-32907","Digital Diagnostic Lab"],
-            ["dghs-facility-29351","South Apollo Diagnostic"],
-            ["dghs-facility-20842","Rahat Anwar Diagnostic"]
+            ["dghs-facility-28519","Medinova Medical Services"],
+            ["dghs-facility-25739","Globe Diagnostic Lab"],
+            ["dghs-facility-28041","Bell View Medical Services"],
+            ["dghs-facility-25415","Popular Diagnostic Centre"],
+            ["dghs-facility-28027","Jamuna Diagnostic Lab"],
+            ["dghs-facility-35140","Modern Medical Services"],
+            ["dghs-facility-34811","Labaid Limited Diagnostics"],
+            ["dghs-facility-32511","Konica Diagnostic Centre"],
+            ["dghs-facility-25623","Barishal Central Hospital"],
+            ["dghs-facility-32909","Islami Bank Hospital Barishal"]
           ];
           for (const [id,name] of expected) {
             const response = await fetch(base + "/health-platform/search?q=" + encodeURIComponent(name) + "&type=facility&limit=100", {headers:{accept:"application/json"}});
@@ -114,6 +114,6 @@ jobs:
               throw new Error("Barishal diagnostic centre is not publicly searchable: " + id + " " + JSON.stringify(payload));
             }
           }
-          console.log("PASS: all ten Barishal Sadar diagnostic centres are publicly searchable.");
+          console.log("PASS: all ten additional Barishal Sadar diagnostic centres are publicly searchable.");
           NODE
 
