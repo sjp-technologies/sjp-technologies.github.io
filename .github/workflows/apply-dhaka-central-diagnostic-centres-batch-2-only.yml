@@ -5,7 +5,7 @@ on:
     branches: [production/medisondhan]
     paths:
       - "worker/migrations/0342_dhaka_central_diagnostic_centres_batch_2.sql"
-      - ".github/workflows/apply-dhaka-central-batch-2-diagnostic-centres-only.yml"
+      - ".github/workflows/apply-dhaka-central-diagnostic-centres-batch-2-only.yml"
 
 permissions:
   contents: read
@@ -96,7 +96,7 @@ jobs:
           node --input-type=module <<'NODE'
           const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
           const expected = [
-            ["dghs-facility-33897","BANGLাদেশ DIAGNOSTIC & MEDICAL CENTER"],
+            ["dghs-facility-33897","BANGLADESH DIAGNOSTIC & MEDICAL CENTER"],
             ["dghs-facility-38816","Dhaka Health Checkup Centre"],
             ["dghs-facility-38817","HASAN MEDICAL SERVICE LTD."],
             ["dghs-facility-38825","LIFE LINE DIAGNOSTIC SERVICES"],
