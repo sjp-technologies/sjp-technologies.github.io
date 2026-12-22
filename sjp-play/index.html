@@ -82,4 +82,5 @@ body{background:radial-gradient(ellipse at 85% -10%,#dceafa 0,transparent 36%),v
 document.querySelectorAll('.chip').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const key=btn.dataset.filter;const target=key==='all'?document.querySelector('.hero'):document.querySelector('[data-category="'+key+'"]')||document.querySelector('#discover');target.scrollIntoView({behavior:'smooth',block:'start'});}));
 document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}));
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Offline mode unavailable",err)));}</script>
 </body></html>
