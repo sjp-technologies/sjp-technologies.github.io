@@ -1,5 +1,5 @@
 -- 0336: Add ten more DGHS-registered diagnostic centres in Sylhet Sadar.
--- This batch is isolated to facilities and their public search-index rows only.
+-- This batch is isolated to facilities and their public search-index rows only; no other data categories are touched.
 INSERT INTO facilities (
  id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district,
  phone_public_json,website,services_json,verification_status,source_refs_json,
