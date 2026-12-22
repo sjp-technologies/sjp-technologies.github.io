@@ -5,6 +5,7 @@ on:
     branches: [production/medisondhan]
     paths:
       - "worker/migrations/0339_feni_sadar_diagnostic_centres.sql"
+      - ".github/workflows/apply-feni-sadar-diagnostic-centres-only.yml"
 
 permissions:
   contents: read
