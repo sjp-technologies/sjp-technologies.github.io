@@ -47,8 +47,10 @@ jobs:
           `);
           const rows=q.rows.map(r=>({district_bn:r.district_bn,district_en:r.district_en,verified:Number(r.verified_count),indexed:Number(r.indexed_count),missing_index:Number(r.missing_index_count)}));
           const total=rows.reduce((a,r)=>({verified:a.verified+r.verified,indexed:a.indexed+r.indexed,missing_index:a.missing_index+r.missing_index}),{verified:0,indexed:0,missing_index:0});
+          const unmapped=await db.execute("SELECT e.id,e.service_name_bn,e.service_name_en,e.coverage_area FROM emergency_services e LEFT JOIN search_index si ON si.entity_type='emergency_service' AND si.entity_id=e.id WHERE e.verification_status='verified' AND (si.district IS NULL OR trim(si.district)='') ORDER BY e.coverage_area,e.service_name_bn");
+          const unmappedRows=unmapped.rows.map(r=>({id:r.id,name_bn:r.service_name_bn,name_en:r.service_name_en,coverage_area:r.coverage_area}));
           const overall=await db.execute("SELECT COUNT(*) AS verified_total FROM emergency_services WHERE verification_status='verified'");
-          console.log(JSON.stringify({ok:rows.length===64,database:parsed.hostname,districts:rows.length,totalDistrictMapped:total,allVerifiedEmergencyServices:Number(overall.rows[0].verified_total),unmappedVerified:Number(overall.rows[0].verified_total)-total.verified,report:rows},null,2));
+          console.log(JSON.stringify({ok:rows.length===64,database:parsed.hostname,districts:rows.length,totalDistrictMapped:total,allVerifiedEmergencyServices:Number(overall.rows[0].verified_total),unmappedVerified:Number(overall.rows[0].verified_total)-total.verified,unmappedRecords:unmappedRows,report:rows},null,2));
           if(rows.length!==64) throw new Error('Expected 64 district rows; got '+rows.length);
           if(total.missing_index!==0) throw new Error('Verified ambulance records missing search index');
           await db.close();
