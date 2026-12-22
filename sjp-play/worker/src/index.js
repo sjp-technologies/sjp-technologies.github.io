@@ -54,6 +54,17 @@ export default {
     return json({ok:true,status,message:"ভিডিও জমা হয়েছে; অ্যাডমিন অনুমোদনের অপেক্ষায়।"},200,headers);
    }
 
+   const adminPreview = path.match(/^\\/api\\/admin\\/submissions\\/([a-f0-9-]+)\\/preview$/i);
+   if (adminPreview && request.method === "GET") {
+    if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
+    const row = await env.DB.prepare("SELECT object_key,mime_type FROM submissions WHERE id=? AND object_key IS NOT NULL").bind(adminPreview[1]).first();
+    if (!row) return new Response("Not found",{status:404,headers});
+    const object = await env.VIDEOS.get(row.object_key);
+    if (!object) return new Response("Not found",{status:404,headers});
+    const out = new Headers(headers); out.set("Content-Type",row.mime_type); out.set("Cache-Control","private, no-store");
+    return new Response(object.body,{headers:out});
+   }
+
    if (path === "/api/admin/submissions" && request.method === "GET") {
     if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
     const status = url.searchParams.get("status") || "pending_review";
