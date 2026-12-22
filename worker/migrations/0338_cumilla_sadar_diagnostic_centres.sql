@@ -1,5 +1,6 @@
 -- 0338: Add ten DGHS-registered diagnostic centres in Cumilla Adarsha Sadar only.
 -- Only facilities and their public search-index rows are changed.
+-- Cumilla CDC public-search verification uses the exact registry display name.
 INSERT INTO facilities (
  id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district,
  phone_public_json,website,services_json,verification_status,source_refs_json,
