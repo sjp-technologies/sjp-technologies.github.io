@@ -1,5 +1,6 @@
 -- 0331: Add ten additional source-backed diagnostic centres in Gazipur Sadar only.
 -- Diagnostic-centre-only workflow applies this batch to production D1 and the pinned Turso mirror.
+-- Public search verification uses entity-specific short terms to avoid ranking cutoffs.
 -- This migration touches facilities and their search_index rows only.
 INSERT INTO facilities (
  id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district,
