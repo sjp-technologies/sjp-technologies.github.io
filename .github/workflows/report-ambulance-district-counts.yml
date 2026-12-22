@@ -1,0 +1,54 @@
+name: Read-only Production ambulance district report
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/report-ambulance-district-counts.yml"
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install read-only database client
+        run: npm install --prefix /tmp/dbclient @libsql/client --no-audit --no-fund
+      - name: Query Production district-wise verified ambulance counts
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          NODE_PATH=/tmp/dbclient/node_modules node --input-type=module <<'NODE'
+          import { createClient } from '/tmp/dbclient/node_modules/@libsql/client/lib-esm/index.js';
+          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const token=process.env.TURSO_AUTH_TOKEN;
+          if(!token) throw new Error('TURSO_AUTH_TOKEN missing');
+          const parsed=new URL(url);
+          const pinned='medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          if(parsed.protocol!=='libsql:' || parsed.hostname!==pinned || parsed.port || parsed.username || parsed.password || parsed.pathname || parsed.search || parsed.hash) throw new Error('Refusing non-production database');
+          const db=createClient({url,authToken:token,intMode:'number'});
+          const q=await db.execute(`
+            SELECT g.name_bn AS district_bn,g.name_en AS district_en,
+              COUNT(DISTINCT CASE WHEN e.verification_status='verified' THEN e.id END) AS verified_count,
+              COUNT(DISTINCT CASE WHEN e.verification_status='verified' AND si.entity_id IS NOT NULL THEN e.id END) AS indexed_count,
+              COUNT(DISTINCT CASE WHEN e.verification_status='verified' AND si.entity_id IS NULL THEN e.id END) AS missing_index_count
+            FROM geography_nodes g
+            LEFT JOIN search_index si ON si.entity_type='emergency_service' AND si.district=g.name_en
+            LEFT JOIN emergency_services e ON e.id=si.entity_id
+            WHERE lower(g.node_type)='district'
+            GROUP BY g.id,g.name_bn,g.name_en
+            ORDER BY g.name_en
+          `);
+          const rows=q.rows.map(r=>({district_bn:r.district_bn,district_en:r.district_en,verified:Number(r.verified_count),indexed:Number(r.indexed_count),missing_index:Number(r.missing_index_count)}));
+          const total=rows.reduce((a,r)=>({verified:a.verified+r.verified,indexed:a.indexed+r.indexed,missing_index:a.missing_index+r.missing_index}),{verified:0,indexed:0,missing_index:0});
+          const overall=await db.execute("SELECT COUNT(*) AS verified_total FROM emergency_services WHERE verification_status='verified'");
+          console.log(JSON.stringify({ok:rows.length===64,database:parsed.hostname,districts:rows.length,totalDistrictMapped:total,allVerifiedEmergencyServices:Number(overall.rows[0].verified_total),unmappedVerified:Number(overall.rows[0].verified_total)-total.verified,report:rows},null,2));
+          if(rows.length!==64) throw new Error('Expected 64 district rows; got '+rows.length);
+          if(total.missing_index!==0) throw new Error('Verified ambulance records missing search index');
+          await db.close();
+          NODE
