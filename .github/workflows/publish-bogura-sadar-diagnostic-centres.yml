@@ -1,0 +1,77 @@
+name: Publish ten Bogura Sadar diagnostic centres
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/migrations/0321_bogura_sadar_diagnostic_centres.sql"
+      - ".github/workflows/publish-bogura-sadar-diagnostic-centres.yml"
+permissions:
+  contents: read
+concurrency:
+  group: medisondhan-bogura-sadar-diagnostic-centres
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Turso client
+        run: npm install --no-save --no-package-lock @libsql/client@^0.15.15
+      - name: Publish exactly ten Bogura Sadar diagnostic centres
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          import { readFile } from "node:fs/promises";
+          async function main() {
+            const expectedHost = "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+            const url = process.env.TURSO_DATABASE_URL || "libsql://" + expectedHost;
+            const token = process.env.TURSO_AUTH_TOKEN;
+            if (!token) throw new Error("Missing TURSO_AUTH_TOKEN");
+            const parsed = new URL(url);
+            if (parsed.protocol !== "libsql:" || parsed.hostname !== expectedHost || parsed.port || parsed.username || parsed.password || parsed.pathname || parsed.search || parsed.hash) throw new Error("Refusing non-Production Turso endpoint");
+            const migration = "0321_bogura_sadar_diagnostic_centres.sql";
+            const ids = ["bgr26-popular-u1","bgr26-popular-u2","bgr26-labaid","bgr26-ibnsina-consult","bgr26-ibnsina-hospital","bgr26-inmas","bgr26-health-city","bgr26-saic-digital","bgr26-islami-hospital","bgr26-independent-general"];
+            const db = createClient({url,authToken:token});
+            const count = async table => Number((await db.execute("SELECT COUNT(*) AS n FROM "+table)).rows[0].n);
+            try {
+              const required=["facilities","search_index","d1_migrations","doctors","medicines","medicine_brands","diagnostic_tests","emergency_services"];
+              const tables=await db.execute("SELECT name FROM sqlite_master WHERE type='table'");
+              const names=new Set(tables.rows.map(r=>String(r.name)));
+              for(const t of required) if(!names.has(t)) throw new Error("Missing Production table: "+t);
+              const protectedTables=["doctors","medicines","medicine_brands","diagnostic_tests","emergency_services"];
+              const before={}; for(const t of protectedTables) before[t]=await count(t);
+              const marks=ids.map(()=>"?").join(",");
+              const existing=await db.execute({sql:"SELECT id FROM facilities WHERE id IN ("+marks+")",args:ids});
+              if(existing.rows.length && existing.rows.length!==10) throw new Error("Partial batch already exists: "+existing.rows.length+"/10");
+              const ledger=await db.execute({sql:"SELECT name FROM d1_migrations WHERE name=?",args:[migration]});
+              if(ledger.rows.length) {
+                const v=await db.execute({sql:"SELECT COUNT(*) AS n FROM facilities WHERE id IN ("+marks+") AND facility_type='diagnostic_center' AND district='Bogura' AND verification_status='verified'",args:ids});
+                const s=await db.execute({sql:"SELECT COUNT(*) AS n FROM search_index WHERE entity_type='facility' AND entity_id IN ("+marks+")",args:ids});
+                if(Number(v.rows[0].n)!==10 || Number(s.rows[0].n)!==10) throw new Error("Ledger exists but final records/index incomplete");
+                console.log(JSON.stringify({ok:true,alreadyApplied:true,records:10,indexed:10,database:parsed.hostname}));
+                return;
+              }
+              const sql=await readFile("migrations/"+migration,"utf8");
+              if(!sql.includes("INSERT INTO facilities") || !sql.includes("INSERT INTO search_index")) throw new Error("Unexpected migration content");
+              await db.executeMultiple("BEGIN IMMEDIATE;\\n"+sql+"\\nINSERT INTO d1_migrations(name) VALUES ('"+migration+"');\\nCOMMIT;");
+              const v=await db.execute({sql:"SELECT id,name_bn,name_en FROM facilities WHERE id IN ("+marks+") AND facility_type='diagnostic_center' AND district='Bogura' AND verification_status='verified'",args:ids});
+              const s=await db.execute({sql:"SELECT entity_id FROM search_index WHERE entity_type='facility' AND entity_id IN ("+marks+")",args:ids});
+              if(v.rows.length!==10 || s.rows.length!==10) throw new Error("Post-publication verification failed: "+v.rows.length+" facilities, "+s.rows.length+" index rows");
+              const after={}; for(const t of protectedTables) after[t]=await count(t);
+              if(JSON.stringify(before)!==JSON.stringify(after)) throw new Error("Protected tables changed: "+JSON.stringify({before,after}));
+              console.log(JSON.stringify({ok:true,published:v.rows.length,indexed:s.rows.length,records:v.rows,protectedTableCountsUnchanged:true,database:parsed.hostname},null,2));
+            } finally { await db.close(); }
+          }
+          await main();
+          NODE
