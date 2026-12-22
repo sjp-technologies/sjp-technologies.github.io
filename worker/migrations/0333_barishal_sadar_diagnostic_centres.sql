@@ -1,0 +1,56 @@
+-- 0333: Add ten source-backed diagnostic centres in Barishal Sadar only.
+-- This batch touches facilities and their matching search_index rows only.
+INSERT INTO facilities (
+ id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district,
+ phone_public_json,website,services_json,verification_status,source_refs_json,
+ last_verified_at,created_by,updated_by
+) VALUES
+('dghs-facility-31547','diagnostic_center','লাইফ লাইন ডায়াগনস্টিক সেন্টার','Lifeline Diagnostic Center','অমৃত লাল দে সড়ক (হাসপাতাল রোড), বরিশাল-৮২০০','Amrita Lal Dey Road (Hospital Road), Barishal 8200','Hospital Road','Barishal','Barishal','["+8801711358356"]','','["Diagnostic testing","Pathology and laboratory services","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/31547/profile?tab=detailed-information","claim":"Facility 31547; code 10031959; registered Consultancy & Diagnostic Center in Barishal Sadar; address Amrita Lal Dey Swarak (Hospital Road); phone 01711358356; email lifelinediagnostic.barisal@gmail.com."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-31580','diagnostic_center','বরিশাল সেন্ট্রাল ডায়াগনস্টিক সেন্টার লিমিটেড','Barishal Central Diagnostic Center Ltd.','৭৮৩, শান্তি প্লাজা, সি অ্যান্ড বি রোড, বরিশাল','783, Shanti Plaza, C&B Road, Barishal','Shanti Plaza, C&B Road','Barishal','Barishal','["+8801876091002"]','','["Diagnostic testing","Pathology and laboratory services","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/31580/profile?tab=detailed-information","claim":"Facility 31580; code 10031992; registered Consultancy & Diagnostic Center in Barishal Sadar; address 783 Shanti Plaza, C&B Road; phone 01876091002; email bchmcc@gmail.com."},{"publisher":"Local business directory","source_url":"https://www.google.com/maps/search/?api=1&query=Barisal+Central+Diagnostic+Centre+Barishal","claim":"Additional public listing identifies the centre at Shanti Plaza, C&B Road, Barishal."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-21613','diagnostic_center','সেভ হেলথ হাসপাতাল ইনস্টিটিউট প্যাথলজিক্যাল ল্যাব','Save Health Hospital Institute Pathologi Lab','১৩৪, সদর রোড, বরিশাল','134, Sadar Road, Barishal','Sadar Road','Barishal','Barishal','["+8801711943061"]','','["Pathology and laboratory testing","Diagnostic testing","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/21613/profile?tab=detailed-information","claim":"Facility 21613; code 10022025; registered Consultancy & Diagnostic Center in Barishal Sadar; address 134 Sadar Road; phone 01711943061; email savehealthhospitalinstitute@gmail.com."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-21614','diagnostic_center','জোনাকী এক্স-রে অ্যান্ড প্যাথলজি','Jonaki X-Ray & Pathology','১২, সদর রোড, বরিশাল','12, Sadar Road, Barishal','Sadar Road','Barishal','Barishal','["+8801712779535"]','','["X-ray","Pathology and laboratory testing","Diagnostic testing"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/21614/profile?tab=detailed-information","claim":"Facility 21614; code 10022026; registered Consultancy & Diagnostic Center in Barishal Sadar; mailing address 12 Sadar Road; phone 01712779535; email jonakixray@gmail.com."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-25759','diagnostic_center','ফেয়ার হেলথ ডায়াগনস্টিক ল্যাব','Fair Health Diagnostic Lab','কালীবাড়ি রোড, বরিশাল','Kali Bari Road, Barishal','Kali Bari Road','Barishal','Barishal','["+8801712614016"]','','["Diagnostic testing","Pathology and laboratory services","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/25759/profile?tab=detailed-information","claim":"Facility 25759; code 10026171; registered Consultancy & Diagnostic Center in Barishal Sadar; address Kali Bari Road; phone 01712614016; email fairclinic89@gmail.com."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-33596','diagnostic_center','জমজম হাসপাতাল অ্যান্ড ডায়াগনস্টিক সেন্টার প্রাইভেট লিমিটেড','Zamzam Hospital and Diagnostic Center Pvt. Ltd.','রূপাতলী, বরিশাল','Rupatali, Barishal','Rupatali','Barishal','Barishal','["+8801718045025"]','','["Diagnostic testing","Pathology and laboratory services","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/33596/profile?tab=detailed-information","claim":"Facility 33596; code 10034008; registered Consultancy & Diagnostic Center in Barishal Sadar; address Rupatali, Barishal; phone 01718045025; email azizia25@gmail.com."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-32912','diagnostic_center','ডি-ল্যাব মেডিকেল সার্ভিসেস','DLAB Medical Services','আগরপুর রোড, বরিশাল','Agorpur Road, Barishal','Agorpur Road','Barishal','Barishal','["+8801716149551"]','','["Diagnostic testing","Pathology and laboratory services","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/32912/profile?tab=detailed-information","claim":"Facility 32912; code 10033324; registered Consultancy & Diagnostic Center in Barishal Sadar; address Agorpur Road; phone 01716149551; email dms@gmail.com."},{"publisher":"D-LAB Medical Services public listing","source_url":"https://www.google.com/maps/search/?api=1&query=D-LAB+Medical+Services+Agorpur+Road+Barishal","claim":"Independent local listing places D-LAB Medical Services at 108 Agorpur Road, Barishal."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-32907','diagnostic_center','ডিজিটাল ডায়াগনস্টিক ল্যাব','Digital Diagnostic Lab','শের-ই-বাংলা মেডিকেল কলেজ ও হাসপাতালের সামনে, বাঁধ রোড, বরিশাল','In front of Sher-E-Bangla Medical College & Hospital, Band Road, Barishal','Band Road, SBMC area','Barishal','Barishal','["+8801718832476"]','','["Diagnostic testing","Pathology and laboratory services","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/32907/profile?tab=detailed-information","claim":"Facility 32907; code 10033319; registered Consultancy & Diagnostic Center in Barishal Sadar; address in front of Sher-E-Bangla Medical College & Hospital, Band Road; phone 01718832476; email digitaldiagnosticlab@gmail.com."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-29351','diagnostic_center','সাউথ অ্যাপোলো ডায়াগনস্টিক কমপ্লেক্স প্রাইভেট লিমিটেড','South Apollo Diagnostic Complex (Pvt.) Ltd.','বাঁধ রোড, শের-ই-বাংলা মেডিকেল কলেজের পাশে, বরিশাল','Bandh Road, beside Sher-E-Bangla Medical College, Barishal','Bandh Road, SBMC area','Barishal','Barishal','["+8801711188515"]','','["Diagnostic testing","Pathology and laboratory services","Diagnostic imaging","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/29351/profile?tab=detailed-information","claim":"Facility 29351; code 10029763; registered Consultancy & Diagnostic Center in Barishal Sadar; address Bandh Road beside SBMC; phone 01711188515; email Southapollobd@yahoo.com."},{"publisher":"Pragati Life Insurance enlisted diagnostic centres","source_url":"https://www.pragatilife.com/public/storage/frontend/health_insurance/OPD%20enlisted%20hospital%20%26%20diagnostic%20center%20for%20client%2003012025.pdf","claim":"Lists South Apollo Diagnostic Complex at 135 Sadar Road, Barishal and contact 01716480256."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch'),
+('dghs-facility-20842','diagnostic_center','রাহাত আনোয়ার ডায়াগনস্টিক সেন্টার','Rahat Anwar Diagnostic Center','বাঁধ রোড, চানমারি, বরিশাল-৮২০০','Band Road, Chandmari, Barishal 8200','Chandmari','Barishal','Barishal','["+8801798501522"]','','["Diagnostic testing","Pathology and laboratory services","Medical consultation"]','verified','[{"publisher":"DGHS Facility Registry","source_url":"https://hrm.dghs.gov.bd/public/facility-registry/facilities/20842/profile?tab=detailed-information","claim":"Facility 20842; code 10021254; registered Consultancy & Diagnostic Center in Barishal Sadar; mailing address Band Road, Chandmari; phone 01798501522; email rahat.anwar.hospital@gmail.com."}]',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'source-backed-batch','source-backed-batch')
+ON CONFLICT(id) DO UPDATE SET
+ facility_type=excluded.facility_type,name_bn=excluded.name_bn,name_en=excluded.name_en,
+ address_bn=CASE WHEN excluded.address_bn<>'' THEN excluded.address_bn ELSE facilities.address_bn END,
+ address_en=CASE WHEN excluded.address_en<>'' THEN excluded.address_en ELSE facilities.address_en END,
+ area=excluded.area,city=excluded.city,district=excluded.district,
+ phone_public_json=CASE WHEN excluded.phone_public_json<>'[]' THEN excluded.phone_public_json ELSE facilities.phone_public_json END,
+ website=CASE WHEN excluded.website<>'' THEN excluded.website ELSE facilities.website END,
+ services_json=excluded.services_json,verification_status=excluded.verification_status,
+ source_refs_json=excluded.source_refs_json,last_verified_at=excluded.last_verified_at,
+ updated_by='source-backed-batch';
+
+INSERT INTO search_index (
+ entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,
+ aliases_banglish_json,normalized_tokens,district,area,specialty_or_category,
+ searchable_text,updated_at
+)
+SELECT 'facility',f.id,f.name_bn,f.name_en,'[]','[]','[]',
+ lower(coalesce(f.name_bn,'')||' '||coalesce(f.name_en,'')||' '||
+       coalesce(f.address_bn,'')||' '||coalesce(f.address_en,'')||' '||
+       coalesce(f.city,'')||' '||coalesce(f.district,'')||' '||
+       coalesce(f.area,'')||' '||coalesce(f.phone_public_json,'')),
+ f.district,f.area,'diagnostic_center',
+ coalesce(f.name_bn,'')||' '||coalesce(f.name_en,'')||' '||
+ coalesce(f.address_bn,'')||' '||coalesce(f.address_en,'')||' '||
+ coalesce(f.city,'')||' '||coalesce(f.district,'')||' '||
+ coalesce(f.area,'')||' '||coalesce(f.phone_public_json,''),
+ strftime('%Y-%m-%dT%H:%M:%fZ','now')
+FROM facilities f
+WHERE f.id IN (
+ 'dghs-facility-31547','dghs-facility-31580','dghs-facility-21613',
+ 'dghs-facility-21614','dghs-facility-25759','dghs-facility-33596',
+ 'dghs-facility-32912','dghs-facility-32907','dghs-facility-29351',
+ 'dghs-facility-20842'
+)
+ON CONFLICT(entity_type,entity_id) DO UPDATE SET
+ display_bn=excluded.display_bn,display_en=excluded.display_en,
+ normalized_tokens=excluded.normalized_tokens,district=excluded.district,
+ area=excluded.area,specialty_or_category=excluded.specialty_or_category,
+ searchable_text=excluded.searchable_text,updated_at=excluded.updated_at;
