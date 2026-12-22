@@ -50,3 +50,5 @@ ON CONFLICT(entity_type,entity_id) DO UPDATE SET
  searchable_text=excluded.searchable_text,updated_at=excluded.updated_at;
 
 -- Trigger dedicated Cox's Bazar Sadar diagnostic publication workflow.
+
+-- Re-trigger after correcting the dedicated workflow paths.
