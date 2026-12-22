@@ -86,9 +86,24 @@ export default {
    if (mediaMatch && request.method === "GET") {
     const row = await env.DB.prepare("SELECT object_key,mime_type FROM submissions WHERE id=? AND status='published'").bind(mediaMatch[1]).first();
     if (!row) return new Response("Not found",{status:404,headers});
-    const object = await env.VIDEOS.get(row.object_key);
+    const rangeHeader = request.headers.get("Range");
+    let object, status = 200;
+    if (rangeHeader) {
+      const match = rangeHeader.match(/^bytes=(\\d*)-(\\d*)$/);
+      if (!match) return new Response("Invalid range",{status:416,headers});
+      const head = await env.VIDEOS.head(row.object_key);
+      if (!head) return new Response("Not found",{status:404,headers});
+      const start = match[1] ? Number(match[1]) : Math.max(0,head.size - Number(match[2]));
+      const end = match[2] && match[1] ? Math.min(Number(match[2]),head.size-1) : head.size-1;
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start || start >= head.size) return new Response("Range not satisfiable",{status:416,headers:{"Content-Range":"bytes */"+head.size,...headers}});
+      object = await env.VIDEOS.get(row.object_key,{range:{offset:start,length:end-start+1}});
+      status = 206;
+      const out = new Headers(headers); out.set("Content-Type",row.mime_type); out.set("Accept-Ranges","bytes"); out.set("Content-Range","bytes "+start+"-"+end+"/"+head.size); out.set("Content-Length",String(end-start+1)); out.set("Cache-Control","public, max-age=3600");
+      return new Response(object.body,{status,headers:out});
+    }
+    object = await env.VIDEOS.get(row.object_key);
     if (!object) return new Response("Not found",{status:404,headers});
-    const out = new Headers(headers); out.set("Content-Type",row.mime_type); out.set("Accept-Ranges","bytes"); out.set("Cache-Control","public, max-age=3600");
+    const out = new Headers(headers); out.set("Content-Type",row.mime_type); out.set("Accept-Ranges","bytes"); out.set("Content-Length",String(object.size)); out.set("Cache-Control","public, max-age=3600");
     return new Response(object.body,{headers:out});
    }
    return json({error:"Not found"},404,headers);
