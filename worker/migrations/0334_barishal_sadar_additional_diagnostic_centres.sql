@@ -1,5 +1,6 @@
 -- 0334: Add ten additional DGHS-listed diagnostic facilities in Barishal Sadar.
 -- Diagnostic-centres-only batch: facilities + matching search_index rows only.
+-- No doctor, medicine, test, or ambulance tables are modified.
 INSERT INTO facilities (
  id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district,
  phone_public_json,website,services_json,verification_status,source_refs_json,
