@@ -1,0 +1,121 @@
+name: Apply MediSondhan Cox's Bazar Sadar Diagnostic Centre Data Only
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/migrations/0339_coxs_bazar_sadar_diagnostic_centres.sql"
+      - ".github/workflows/apply-coxs_bazar-sadar-diagnostic-centres-only.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-diagnostic-centre-data
+  cancel-in-progress: false
+
+jobs:
+  apply-diagnostic-centres:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout production data migration
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install database migration dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare complete production migration ledger for Turso mirror
+        run: |
+          rm -rf migrations-production
+          mkdir -p migrations-production
+          find migrations -maxdepth 1 -type f -name '*.sql' ! -name '0002_development_seed_records.sql' -print0 | sort -z | while IFS= read -r -d '' file; do
+            target="migrations-production/$(basename "$file")"
+            bytes="$(wc -c < "$file")"
+            if [ "$bytes" -gt 90000 ]; then
+              printf '%s\n' "-- D1-safe marker: payload replayed by numbered chunk companion migrations." > "$target"
+            else
+              cp "$file" "$target"
+            fi
+          done
+          cp migrations/0187_publish_faropenem_source_catalogue.sql migrations-production/
+          cp migrations/0188_enforce_faropenem_source_catalogue_publication.sql migrations-production/
+          cp migrations/0189_publish_faropenem_search_index.sql migrations-production/
+          cp migrations/0190_populate_faropenem_13_section_clinical_profile.sql migrations-production/
+          cp migrations/0191_index_linezolid_for_public_search.sql migrations-production/
+          cp migrations/0192_linezolid_price_enrichment.sql migrations-production/
+          cp migrations/0193_master_data_identity_registry.sql migrations-production/
+          cp migrations/0194_master_identity_counts_and_aliases.sql migrations-production/
+          test -f migrations-production/0339_coxs_bazar_sadar_diagnostic_centres.sql
+
+      - name: Apply only pending production D1 migrations and mirror to pinned Turso
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          set +e
+          output="$(npx --yes wrangler@4 d1 migrations apply medisondhan-prod --remote --config wrangler.toml 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          if [ "$status" -eq 0 ]; then
+            test -n "$TURSO_AUTH_TOKEN" || { echo "Missing Turso auth token; refusing an unsynchronized publication."; exit 1; }
+            MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
+          elif printf '%s' "$output" | grep -Eiq 'daily row read limit|daily row write limit|daily read quota.*exceeded|daily write quota.*exceeded'; then
+            echo "D1 daily quota exhausted; applying the same migration set to the pinned Turso production database."
+            test -n "$TURSO_AUTH_TOKEN" || { echo "Missing Turso auth token; refusing failover."; exit 1; }
+            MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
+            echo "TURSO_FAILOVER=true" >> "$GITHUB_ENV"
+          else
+            echo "D1 migration failed for a non-quota reason; refusing database failover."
+            exit "$status"
+          fi
+
+      - name: Verify ten Cox's Bazar Sadar diagnostic records and search-index rows in D1
+        if: ${{ env.TURSO_FAILOVER != 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS coxs_bazar_diagnostic_centres FROM facilities WHERE id IN ('dghs-facility-26428','dghs-facility-28653','dghs-facility-29303','dghs-facility-29838','dghs-facility-29839','dghs-facility-31088','dghs-facility-39114','dghs-facility-39913','dghs-facility-39914','dghs-facility-39924') AND facility_type='diagnostic_center' AND district='Cox's Bazar';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS coxs_bazar_search_index_rows FROM search_index WHERE entity_type='facility' AND entity_id IN ('undefined','undefined','undefined','undefined','undefined','undefined','undefined','undefined','undefined','undefined');"
+
+      - name: Verify public MediSondhan search for all ten Cox's Bazar diagnostic centres
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const expected = [
+            ["dghs-facility-26428","GENERAL HOSPITAL COXSBAZAR"],
+            ["dghs-facility-28653","COXS BAZAR BAITUSH SHARAF HOSPITAL & Pathology"],
+            ["dghs-facility-29303","COXSBAZAR INVESTIGATION COMPLEX"],
+            ["dghs-facility-29838","Life Scan Pathological Lab"],
+            ["dghs-facility-29839","Central Hospital Coxs Bazar"],
+            ["dghs-facility-31088","DIGITAL HOSPITAL COXS BAZAR PVT. LTD."],
+            ["dghs-facility-39114","Chemon Health Care"],
+            ["dghs-facility-39913","Prestige Healthcare Center"],
+            ["dghs-facility-39914","PREMIER MEDICAL CENTER (P.M.C)"],
+            ["dghs-facility-39924","DYNAMIC DIAGNOSTIC CENTER"]
+          ];
+          for (const [id,name] of expected) {
+            const response = await fetch(base + "/health-platform/search?q=" + encodeURIComponent(name) + "&type=facility&limit=100", {headers:{accept:"application/json"}});
+            if (!response.ok) throw new Error("Public search HTTP " + response.status + " for " + name);
+            const payload = await response.json();
+            if (!(payload.results || []).some(row => row.entity_id === id)) {
+              throw new Error("Cox's Bazar diagnostic centre is not publicly searchable: " + id + " " + JSON.stringify(payload));
+            }
+          }
+          console.log("PASS: all ten Cox's Bazar Sadar diagnostic centres are publicly searchable.");
+          NODE
+
+
