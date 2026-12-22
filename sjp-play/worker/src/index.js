@@ -54,7 +54,7 @@ export default {
     return json({ok:true,status,message:"ভিডিও জমা হয়েছে; অ্যাডমিন অনুমোদনের অপেক্ষায়।"},200,headers);
    }
 
-   const adminPreview = path.match(/^\\/api\\/admin\\/submissions\\/([a-f0-9-]+)\\/preview$/i);
+   const adminPreview = path.match(/^\/api\/admin\/submissions\/([a-f0-9-]+)\/preview$/i);
    if (adminPreview && request.method === "GET") {
     if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
     const row = await env.DB.prepare("SELECT object_key,mime_type FROM submissions WHERE id=? AND object_key IS NOT NULL").bind(adminPreview[1]).first();
@@ -100,7 +100,7 @@ export default {
     const rangeHeader = request.headers.get("Range");
     let object, status = 200;
     if (rangeHeader) {
-      const match = rangeHeader.match(/^bytes=(\\d*)-(\\d*)$/);
+      const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
       if (!match) return new Response("Invalid range",{status:416,headers});
       const head = await env.VIDEOS.head(row.object_key);
       if (!head) return new Response("Not found",{status:404,headers});
