@@ -88,7 +88,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS coxs_bazar_diagnostic_centres FROM facilities WHERE id IN ('dghs-facility-26428','dghs-facility-28653','dghs-facility-29303','dghs-facility-29838','dghs-facility-29839','dghs-facility-31088','dghs-facility-39114','dghs-facility-39913','dghs-facility-39914','dghs-facility-39924') AND facility_type='diagnostic_center' AND district='Cox's Bazar';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS coxs_bazar_diagnostic_centres FROM facilities WHERE id IN ('dghs-facility-26428','dghs-facility-28653','dghs-facility-29303','dghs-facility-29838','dghs-facility-29839','dghs-facility-31088','dghs-facility-39114','dghs-facility-39913','dghs-facility-39914','dghs-facility-39924') AND facility_type='diagnostic_center' AND district='Cox''s Bazar';"
           npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS coxs_bazar_search_index_rows FROM search_index WHERE entity_type='facility' AND entity_id IN ('undefined','undefined','undefined','undefined','undefined','undefined','undefined','undefined','undefined','undefined');"
 
       - name: Verify public MediSondhan search for all ten Cox's Bazar diagnostic centres
