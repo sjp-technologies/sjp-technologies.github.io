@@ -19,7 +19,7 @@ on:
     # Worker source-only changes use deploy-medisondhan-worker-code-only.yml.
     paths:
       - "worker/migrations/**"
-      - "!worker/migrations/03??_*_diagnostic_centres.sql"
+      - "!worker/migrations/*_diagnostic_centres.sql"
       - "migrations/**"
       - "worker/data/**"
       - "worker/scripts/import_*.py"
