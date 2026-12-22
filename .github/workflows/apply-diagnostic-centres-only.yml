@@ -54,7 +54,7 @@ jobs:
           cp migrations/0192_linezolid_price_enrichment.sql migrations-production/
           cp migrations/0193_master_data_identity_registry.sql migrations-production/
           cp migrations/0194_master_identity_counts_and_aliases.sql migrations-production/
-          test -f migrations-production/0331_gazipur_sadar_additional_diagnostic_centres.sql
+          test -f migrations-production/0333_barishal_sadar_diagnostic_centres.sql
 
       - name: Apply only pending production D1 migrations and mirror to pinned Turso
         env:
@@ -81,38 +81,39 @@ jobs:
             exit "$status"
           fi
 
-      - name: Verify the ten Gazipur diagnostic records and search-index rows in D1
+      - name: Verify ten Barishal Sadar diagnostic records and search-index rows in D1
         if: ${{ env.TURSO_FAILOVER != 'true' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS gazipur_diagnostic_centres FROM facilities WHERE id IN ('dghs-facility-31954','dghs-facility-29546','dghs-facility-32623','dghs-facility-30993','dghs-facility-30473','dghs-facility-30476','dghs-facility-30096','dghs-facility-28596','gazipur-metropolitan-diagnostic','gazipur-green-hospital-diagnostic') AND facility_type='diagnostic_center' AND district='Gazipur';"
-          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS gazipur_search_index_rows FROM search_index WHERE entity_type='facility' AND entity_id IN ('dghs-facility-31954','dghs-facility-29546','dghs-facility-32623','dghs-facility-30993','dghs-facility-30473','dghs-facility-30476','dghs-facility-30096','dghs-facility-28596','gazipur-metropolitan-diagnostic','gazipur-green-hospital-diagnostic');"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS barishal_diagnostic_centres FROM facilities WHERE id IN ('dghs-facility-31547','dghs-facility-31580','dghs-facility-21613','dghs-facility-21614','dghs-facility-25759','dghs-facility-33596','dghs-facility-32912','dghs-facility-32907','dghs-facility-29351','dghs-facility-20842') AND facility_type='diagnostic_center' AND district='Barishal';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT COUNT(*) AS barishal_search_index_rows FROM search_index WHERE entity_type='facility' AND entity_id IN ('dghs-facility-31547','dghs-facility-31580','dghs-facility-21613','dghs-facility-21614','dghs-facility-25759','dghs-facility-33596','dghs-facility-32912','dghs-facility-32907','dghs-facility-29351','dghs-facility-20842');"
 
-      - name: Verify public MediSondhan search for all ten new diagnostic centres
+      - name: Verify public MediSondhan search for all ten Barishal diagnostic centres
         run: |
           node --input-type=module <<'NODE'
           const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
           const expected = [
-            ["dghs-facility-31954","Jannat Diagnostic & Consultation Center"],
-            ["dghs-facility-29546","FUAD Diagnostic & Consultation Centre"],
-            ["dghs-facility-32623","Kashimpur Doctors Hospital"],
-            ["dghs-facility-30993","Hazi Romzan Molla Medical Center"],
-            ["dghs-facility-30473","B.K Digital Diagnostic & Consultation Centre"],
-            ["dghs-facility-30476","Al-Ehsan Hospital (Pathological Lab)"],
-            ["dghs-facility-30096","Habib General Hospital Diagnostic & Diabetic Center"],
-            ["dghs-facility-28596","Diabetic Somity Gazipur"],
-            ["gazipur-metropolitan-diagnostic","Gazipur Metropolitan Hospital & Diagnostic Centre"],
-            ["gazipur-green-hospital-diagnostic","Green"]
+            ["dghs-facility-31547","Lifeline"],
+            ["dghs-facility-31580","Barishal Central"],
+            ["dghs-facility-21613","Save Health Hospital Institute"],
+            ["dghs-facility-21614","Jonaki X-Ray"],
+            ["dghs-facility-25759","Fair Health Diagnostic"],
+            ["dghs-facility-33596","Zamzam Hospital"],
+            ["dghs-facility-32912","DLAB Medical Services"],
+            ["dghs-facility-32907","Digital Diagnostic Lab"],
+            ["dghs-facility-29351","South Apollo Diagnostic"],
+            ["dghs-facility-20842","Rahat Anwar Diagnostic"]
           ];
           for (const [id,name] of expected) {
             const response = await fetch(base + "/health-platform/search?q=" + encodeURIComponent(name) + "&type=facility&limit=100", {headers:{accept:"application/json"}});
             if (!response.ok) throw new Error("Public search HTTP " + response.status + " for " + name);
             const payload = await response.json();
             if (!(payload.results || []).some(row => row.entity_id === id)) {
-              throw new Error("New Gazipur diagnostic centre is not publicly searchable: " + id + " " + JSON.stringify(payload));
+              throw new Error("Barishal diagnostic centre is not publicly searchable: " + id + " " + JSON.stringify(payload));
             }
           }
-          console.log("PASS: all ten Gazipur diagnostic centres are publicly searchable.");
+          console.log("PASS: all ten Barishal Sadar diagnostic centres are publicly searchable.");
           NODE
+
