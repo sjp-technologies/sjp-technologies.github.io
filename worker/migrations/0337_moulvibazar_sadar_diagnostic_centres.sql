@@ -1,5 +1,6 @@
 -- 0337: Add ten DGHS-registered diagnostic centres in Moulvibazar Sadar only.
 -- Isolated to facilities and their public search-index rows. No other data categories are modified.
+-- Publication is handled by the matching dedicated Moulvibazar-only GitHub Actions workflow.
 INSERT INTO facilities (
  id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district,
  phone_public_json,website,services_json,verification_status,source_refs_json,
