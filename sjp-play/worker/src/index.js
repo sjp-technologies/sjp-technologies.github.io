@@ -1,0 +1,100 @@
+const MAX_BYTES = 90 * 1024 * 1024;
+const ALLOWED_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const json = (data, status = 200, headers = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", ...headers } });
+const now = () => new Date().toISOString();
+const id = () => crypto.randomUUID();
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function sha(value) { return b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))); }
+function cors(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x=>x.trim()).filter(Boolean);
+  const headers = { "Vary":"Origin", "Access-Control-Allow-Methods":"GET,POST,PUT,PATCH,OPTIONS", "Access-Control-Allow-Headers":"Content-Type,Authorization,X-Upload-Token", "Access-Control-Max-Age":"86400" };
+  if (allowed.includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+function admin(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  return !!env.ADMIN_TOKEN && auth === "Bearer " + env.ADMIN_TOKEN;
+}
+function safeName(name) { return (name || "video").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,120); }
+export default {
+ async fetch(request, env) {
+  const headers = cors(request, env);
+  if (request.method === "OPTIONS") return new Response(null,{status:204,headers});
+  const url = new URL(request.url), path = url.pathname;
+  try {
+   if (path === "/api/health" && request.method === "GET") return json({ok:true,service:"sjp-play-api"},200,headers);
+
+   if (path === "/api/submissions" && request.method === "POST") {
+    const body = await request.json();
+    const title = String(body.title || "").trim(), description = String(body.description || "").trim();
+    const category = String(body.category || "").trim(), language = String(body.language || "বাংলা").trim();
+    const filename = safeName(body.filename), mime = String(body.mime_type || "");
+    const size = Number(body.file_size);
+    if (!title || title.length > 100 || !description || description.length > 1500 || !category) return json({error:"শিরোনাম, বিবরণ ও ক্যাটাগরি সঠিকভাবে দিন।"},400,headers);
+    if (body.rights_confirmed !== true) return json({error:"ভিডিওর অধিকার/অনুমতি নিশ্চিত করতে হবে।"},400,headers);
+    if (!ALLOWED_TYPES.has(mime) || !Number.isSafeInteger(size) || size < 1 || size > MAX_BYTES) return json({error:"MP4, WebM বা MOV ভিডিও সর্বোচ্চ ৯০ MB হতে পারবে।"},400,headers);
+    const submissionId = id(), token = b64url(crypto.getRandomValues(new Uint8Array(32))), stamp = now();
+    await env.DB.prepare("INSERT INTO submissions (id,title,description,category,language,original_filename,mime_type,file_size,rights_confirmed,permission_evidence,upload_token_hash,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(submissionId,title,description,category,language,filename,mime,size,1,String(body.permission_evidence||"").slice(0,500),await sha(token),"uploading",stamp,stamp).run();
+    return json({id:submissionId,upload_token:token,message:"তথ্য গৃহীত। এখন ভিডিও ফাইল পাঠান।"},201,headers);
+   }
+
+   const uploadMatch = path.match(/^\/api\/submissions\/([a-f0-9-]+)\/file$/i);
+   if (uploadMatch && request.method === "PUT") {
+    const submissionId = uploadMatch[1], token = request.headers.get("X-Upload-Token") || "";
+    const row = await env.DB.prepare("SELECT * FROM submissions WHERE id=? AND status='uploading'").bind(submissionId).first();
+    if (!row || !token || await sha(token) !== row.upload_token_hash) return json({error:"আপলোড অনুমোদন পাওয়া যায়নি।"},403,headers);
+    if (Number(request.headers.get("Content-Length") || 0) > MAX_BYTES) return json({error:"ফাইল ৯০ MB সীমা অতিক্রম করেছে।"},413,headers);
+    const key = "videos/" + submissionId + "/" + row.original_filename;
+    await env.VIDEOS.put(key, request.body, { httpMetadata:{contentType:row.mime_type, cacheControl:"public, max-age=3600"}, customMetadata:{submissionId} });
+    const status = "pending_review";
+    await env.DB.prepare("UPDATE submissions SET object_key=?,status=?,upload_token_hash='',updated_at=? WHERE id=?").bind(key,status,now(),submissionId).run();
+    return json({ok:true,status,message:"ভিডিও জমা হয়েছে; অ্যাডমিন অনুমোদনের অপেক্ষায়।"},200,headers);
+   }
+
+   if (path === "/api/admin/submissions" && request.method === "GET") {
+    if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
+    const status = url.searchParams.get("status") || "pending_review";
+    const allowed = new Set(["uploading","pending_review","draft","published","rejected","all"]);
+    if (!allowed.has(status)) return json({error:"অবৈধ ফিল্টার।"},400,headers);
+    const query = status === "all" ? "SELECT id,title,description,category,language,original_filename,mime_type,file_size,status,rejection_reason,created_at,published_at FROM submissions ORDER BY created_at DESC LIMIT 200" : "SELECT id,title,description,category,language,original_filename,mime_type,file_size,status,rejection_reason,created_at,published_at FROM submissions WHERE status=? ORDER BY created_at DESC LIMIT 200";
+    const result = status === "all" ? await env.DB.prepare(query).all() : await env.DB.prepare(query).bind(status).all();
+    return json({items:result.results || []},200,headers);
+   }
+
+   const reviewMatch = path.match(/^\/api\/admin\/submissions\/([a-f0-9-]+)$/i);
+   if (reviewMatch && request.method === "PATCH") {
+    if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
+    const body = await request.json(), status = String(body.status || "");
+    if (!["published","rejected","draft","pending_review"].includes(status)) return json({error:"অবৈধ সিদ্ধান্ত।"},400,headers);
+    const row = await env.DB.prepare("SELECT id,object_key,status FROM submissions WHERE id=?").bind(reviewMatch[1]).first();
+    if (!row || !row.object_key) return json({error:"ভিডিও জমা পাওয়া যায়নি বা ফাইল অসম্পূর্ণ।"},404,headers);
+    const publishedAt = status === "published" ? now() : null;
+    await env.DB.prepare("UPDATE submissions SET status=?,rejection_reason=?,published_at=?,updated_at=? WHERE id=?")
+      .bind(status,status==="rejected"?String(body.reason||"অ্যাডমিন অনুমোদন করেননি।").slice(0,500):null,publishedAt,now(),row.id).run();
+    return json({ok:true,status},200,headers);
+   }
+
+   if (path === "/api/videos" && request.method === "GET") {
+    const result = await env.DB.prepare("SELECT id,title,description,category,language,published_at FROM submissions WHERE status='published' ORDER BY published_at DESC LIMIT 100").all();
+    return json({items:(result.results||[]).map(x=>({...x,video_url:"/media/"+x.id}))},200,headers);
+   }
+
+   const mediaMatch = path.match(/^\/media\/([a-f0-9-]+)$/i);
+   if (mediaMatch && request.method === "GET") {
+    const row = await env.DB.prepare("SELECT object_key,mime_type FROM submissions WHERE id=? AND status='published'").bind(mediaMatch[1]).first();
+    if (!row) return new Response("Not found",{status:404,headers});
+    const object = await env.VIDEOS.get(row.object_key);
+    if (!object) return new Response("Not found",{status:404,headers});
+    const out = new Headers(headers); out.set("Content-Type",row.mime_type); out.set("Accept-Ranges","bytes"); out.set("Cache-Control","public, max-age=3600");
+    return new Response(object.body,{headers:out});
+   }
+   return json({error:"Not found"},404,headers);
+  } catch (err) {
+   console.error("SJP Play API error",err);
+   return json({error:"সার্ভারে সাময়িক সমস্যা হয়েছে।"},500,headers);
+  }
+ }
+};
