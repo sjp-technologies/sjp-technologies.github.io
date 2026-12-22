@@ -51,3 +51,5 @@ ON CONFLICT(entity_type,entity_id) DO UPDATE SET
  searchable_text=excluded.searchable_text,updated_at=excluded.updated_at;
 
 -- Trigger dedicated Dhaka central diagnostic publication workflow.
+
+-- Trigger isolated Dhaka diagnostic-centre production publication.
