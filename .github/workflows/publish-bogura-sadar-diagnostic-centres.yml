@@ -64,7 +64,7 @@ jobs:
               }
               const sql=await readFile("migrations/"+migration,"utf8");
               if(!sql.includes("INSERT INTO facilities") || !sql.includes("INSERT INTO search_index")) throw new Error("Unexpected migration content");
-              await db.executeMultiple("BEGIN IMMEDIATE;\\n"+sql+"\\nINSERT INTO d1_migrations(name) VALUES ('"+migration+"');\\nCOMMIT;");
+              await db.executeMultiple("BEGIN IMMEDIATE;\n"+sql+"\nINSERT INTO d1_migrations(name) VALUES ('"+migration+"');\nCOMMIT;");
               const v=await db.execute({sql:"SELECT id,name_bn,name_en FROM facilities WHERE id IN ("+marks+") AND facility_type='diagnostic_center' AND district='Bogura' AND verification_status='verified'",args:ids});
               const s=await db.execute({sql:"SELECT entity_id FROM search_index WHERE entity_type='facility' AND entity_id IN ("+marks+")",args:ids});
               if(v.rows.length!==10 || s.rows.length!==10) throw new Error("Post-publication verification failed: "+v.rows.length+" facilities, "+s.rows.length+" index rows");
