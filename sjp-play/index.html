@@ -32,8 +32,9 @@ body{background:radial-gradient(ellipse at 85% -10%,#dceafa 0,transparent 36%),v
 <main class="app">
 <header class="topbar">
   <div class="brand"><div class="logo">▶</div><div>SJP PLAY<small>SPORTS · MOVIES · ENTERTAINMENT</small></div></div>
-  <div class="top-actions"><a class="icon-btn" href="./upload.html" style="display:flex;align-items:center;text-decoration:none;color:var(--lime);font-weight:800">＋ Upload</a><button class="icon-btn" aria-label="Search">⌕</button><button class="profile"><span class="avatar">G</span><span>Guest</span></button></div>
+  <div class="top-actions"><a class="icon-btn" href="./upload.html" style="display:flex;align-items:center;text-decoration:none;color:var(--lime);font-weight:800">＋ Upload</a><button class="icon-btn" id="searchToggle" aria-label="Search" aria-expanded="false">⌕</button><button class="profile"><span class="avatar">G</span><span>Guest</span></button></div>
 </header>
+<div id="searchPanel" hidden style="margin:-12px 0 18px"><input id="siteSearch" type="search" placeholder="খেলা, নাটক, সিনেমা খুঁজুন..." aria-label="কনটেন্ট খুঁজুন" style="width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#17243a;font:inherit;box-shadow:0 4px 16px #20334a0a"></div>
 <section class="hero">
   <div class="hero-art" aria-hidden="true">🏏</div>
   <div class="hero-copy"><div class="eyebrow">THE HOME OF ENTERTAINMENT</div><h1>সব বিনোদন<br>এক জায়গায়।</h1><p>লাইভ স্পোর্টস, সেরা হাইলাইটস, বাংলা নাটক ও সিনেমা—আপনার পছন্দের বিনোদন, এক অভিজ্ঞতায়।</p><div class="actions"><button class="primary" onclick="document.querySelector('#live').scrollIntoView({behavior:'smooth'})">▶ এখনই দেখুন</button><button class="secondary" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">এক্সপ্লোর করুন</button></div></div>
@@ -83,4 +84,7 @@ document.querySelectorAll('.chip').forEach(btn=>btn.addEventListener('click',()=
 document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}));
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Offline mode unavailable",err)));}</script>
+<script>
+(()=>{const toggle=document.getElementById("searchToggle"),panel=document.getElementById("searchPanel"),input=document.getElementById("siteSearch");if(!toggle||!panel||!input)return;toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)input.focus();else{input.value="";filter("");}});function filter(q){q=q.trim().toLocaleLowerCase();document.querySelectorAll(".poster").forEach(card=>{const match=!q||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!match;});document.querySelectorAll(".section").forEach(section=>{if(section.querySelector(".poster"))section.hidden=!!q&&!section.querySelector(".poster:not([hidden])");});const live=document.getElementById("live");if(live&&q)live.hidden=!live.textContent.toLocaleLowerCase().includes(q);else if(live)live.hidden=false;}input.addEventListener("input",()=>filter(input.value));input.addEventListener("keydown",e=>{if(e.key==="Escape"){input.value="";filter("");panel.hidden=true;toggle.setAttribute("aria-expanded","false");toggle.focus();}});})();
+</script>
 </body></html>
