@@ -4,6 +4,7 @@ on:
     branches: [production/medisondhan]
     paths:
       - "worker/migrations/0319_rangpur_sadar_diagnostic_centres.sql"
+      - ".github/workflows/publish-rangpur-sadar-diagnostic-centres.yml"
 permissions:
   contents: read
 concurrency:
