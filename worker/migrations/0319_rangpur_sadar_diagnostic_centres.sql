@@ -147,3 +147,5 @@ aliases_banglish_json=excluded.aliases_banglish_json,
 normalized_tokens=excluded.normalized_tokens,district=excluded.district,
 area=excluded.area,specialty_or_category=excluded.specialty_or_category,
 searchable_text=excluded.searchable_text,updated_at=excluded.updated_at;
+
+-- Re-trigger isolated Rangpur Sadar diagnostic-centre publication after workflow syntax correction.
