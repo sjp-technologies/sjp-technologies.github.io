@@ -1,0 +1,119 @@
+name: Apply MediSondhan Dhaka Diagnostic Centre Batch 4
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/migrations/0344_dhaka_central_diagnostic_centres_batch_4.sql"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medisondhan-dhaka-diagnostic-batch-4
+  cancel-in-progress: false
+
+jobs:
+  publish-diagnostic-centres:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - name: Checkout production data migration
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install database migration dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare complete production migration ledger for Turso mirror
+        run: |
+          rm -rf migrations-production
+          mkdir -p migrations-production
+          find migrations -maxdepth 1 -type f -name '*.sql' ! -name '0002_development_seed_records.sql' -print0 | sort -z | while IFS= read -r -d '' file; do
+            target="migrations-production/$(basename "$file")"
+            bytes="$(wc -c < "$file")"
+            if [ "$bytes" -gt 90000 ]; then
+              printf '%s\n' "-- D1-safe marker: payload replayed by numbered chunk companion migrations." > "$target"
+            else
+              cp "$file" "$target"
+            fi
+          done
+          cp migrations/0187_publish_faropenem_source_catalogue.sql migrations-production/
+          cp migrations/0188_enforce_faropenem_source_catalogue_publication.sql migrations-production/
+          cp migrations/0189_publish_faropenem_search_index.sql migrations-production/
+          cp migrations/0190_populate_faropenem_13_section_clinical_profile.sql migrations-production/
+          cp migrations/0191_index_linezolid_for_public_search.sql migrations-production/
+          cp migrations/0192_linezolid_price_enrichment.sql migrations-production/
+          cp migrations/0193_master_data_identity_registry.sql migrations-production/
+          cp migrations/0194_master_identity_counts_and_aliases.sql migrations-production/
+          test -f migrations-production/0344_dhaka_central_diagnostic_centres_batch_4.sql
+
+      - name: Apply production D1 migrations and mirror to pinned Turso
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          set +e
+          output="$(npx --yes wrangler@4 d1 migrations apply medisondhan-prod --remote --config wrangler.toml 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          if [ "$status" -eq 0 ]; then
+            test -n "$TURSO_AUTH_TOKEN" || { echo "Missing Turso auth token; refusing an unsynchronized publication."; exit 1; }
+            MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
+          elif printf '%s' "$output" | grep -Eiq 'daily row read limit|daily row write limit|daily read quota.*exceeded|daily write quota.*exceeded'; then
+            echo "D1 daily quota exhausted; applying the same migration set to pinned Turso production."
+            test -n "$TURSO_AUTH_TOKEN" || { echo "Missing Turso auth token; refusing failover."; exit 1; }
+            MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
+            echo "TURSO_FAILOVER=true" >> "$GITHUB_ENV"
+          else
+            echo "D1 migration failed for a non-quota reason; refusing database failover."
+            exit "$status"
+          fi
+
+      - name: Verify all twenty public diagnostic-centre records
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const expected = [
+            ["dghs-facility-38514","New Satata Diagnostic and Consultation Center"],
+            ["dghs-facility-38519","KGN Medicare Ltd."],
+            ["dghs-facility-38520","A I KHAN LAB LTD."],
+            ["dghs-facility-38524","ROYAL DIAGNOSTIC & MEDICAL CENTRE."],
+            ["dghs-facility-38527","YADAN MEDICAL"],
+            ["dghs-facility-38531","HR SPECIALIZED LAB"],
+            ["dghs-facility-38533","Padma Health Care"],
+            ["dghs-facility-38534","AL-TAREQ MEDICAL CENTER"],
+            ["dghs-facility-38540","The Eureka Diagnostic & Medical Services"],
+            ["dghs-facility-38542","Alif- Lam- Mim Health Services Ltd."],
+            ["dghs-facility-38543","ALLIANCE HOSPITAL LIMITED"],
+            ["dghs-facility-38544","Phoenix Medical Center"],
+            ["dghs-facility-38550","ANAS MEDICAL CENTER LIMITED"],
+            ["dghs-facility-38551","New Highcare Medical Services Consultation & Diagnostic Centre"],
+            ["dghs-facility-38556","Kidney Awareness Monitoring & Prevention Society (KAMPS)"],
+            ["dghs-facility-38560","Zam Zam Medical Center"],
+            ["dghs-facility-38563","Khoulud Medical Check-up Ltd."],
+            ["dghs-facility-38862","Islamia Diagnostic Center"],
+            ["dghs-facility-39248","Al Tawaf Medical Center"],
+            ["dghs-facility-39250","Mahtab Medical Center"]
+          ];
+          for (const [id,name] of expected) {
+            const response = await fetch(base + "/health-platform/detail?type=facility&id=" + encodeURIComponent(id), {headers:{accept:"application/json"}});
+            if (!response.ok) throw new Error("Public detail HTTP " + response.status + " for " + name + " (" + id + ")");
+            const payload = await response.json();
+            if (!(payload.record && payload.record.id === id && payload.record.verification_status === "verified")) {
+              throw new Error("Not publicly available as verified: " + id + " " + JSON.stringify(payload));
+            }
+          }
+          console.log("PASS: all twenty batch-4 diagnostic centres are publicly available as verified records.");
+          NODE
