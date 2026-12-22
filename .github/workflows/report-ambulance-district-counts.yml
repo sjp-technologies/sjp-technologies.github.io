@@ -52,3 +52,4 @@ jobs:
           if(total.missing_index!==0) throw new Error('Verified ambulance records missing search index');
           await db.close();
           NODE
+# Trigger read-only district count report.
