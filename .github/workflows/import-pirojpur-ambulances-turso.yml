@@ -1,4 +1,5 @@
 name: Import Pirojpur ambulance directory to production Turso
+# Production ambulance-only import workflow; no unrelated datasets are touched.
 on:
   push:
     branches: [production/medisondhan]
