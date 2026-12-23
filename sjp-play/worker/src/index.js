@@ -87,14 +87,20 @@ export default {
    const reviewMatch = path.match(/^\/api\/admin\/submissions\/([a-f0-9-]+)$/i);
    if (reviewMatch && request.method === "PATCH") {
     if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
-    const body = await request.json(), status = String(body.status || "");
-    if (!["published","rejected","draft","pending_review"].includes(status)) return json({error:"অবৈধ সিদ্ধান্ত।"},400,headers);
-    const row = await env.DB.prepare("SELECT id,object_key,status FROM submissions WHERE id=?").bind(reviewMatch[1]).first();
+    const body = await request.json();
+    const row = await env.DB.prepare("SELECT id,object_key,status,title,description,category,language FROM submissions WHERE id=?").bind(reviewMatch[1]).first();
     if (!row || !row.object_key) return json({error:"ভিডিও জমা পাওয়া যায়নি বা ফাইল অসম্পূর্ণ।"},404,headers);
-    const publishedAt = status === "published" ? now() : null;
-    await env.DB.prepare("UPDATE submissions SET status=?,rejection_reason=?,published_at=?,updated_at=? WHERE id=?")
-      .bind(status,status==="rejected"?String(body.reason||"অ্যাডমিন অনুমোদন করেননি।").slice(0,500):null,publishedAt,now(),row.id).run();
-    return json({ok:true,status},200,headers);
+    const status = body.status === undefined ? row.status : String(body.status);
+    if (!["published","rejected","draft","pending_review"].includes(status)) return json({error:"অবৈধ সিদ্ধান্ত।"},400,headers);
+    const title = body.title === undefined ? row.title : String(body.title).trim();
+    const description = body.description === undefined ? row.description : String(body.description).trim();
+    const category = body.category === undefined ? row.category : String(body.category).trim();
+    const language = body.language === undefined ? row.language : String(body.language).trim();
+    if (!title || title.length > 100 || !description || description.length > 1500 || !category || category.length > 60 || !language || language.length > 30) return json({error:"শিরোনাম, বিবরণ, ক্যাটাগরি বা ভাষার তথ্য সঠিক নয়।"},400,headers);
+    const publishedAt = status === "published" ? (row.status === "published" ? null : now()) : null;
+    await env.DB.prepare("UPDATE submissions SET title=?,description=?,category=?,language=?,status=?,rejection_reason=?,published_at=?,updated_at=? WHERE id=?")
+      .bind(title,description,category,language,status,status==="rejected"?String(body.reason||"অ্যাডমিন অনুমোদন করেননি।").slice(0,500):null,publishedAt,now(),row.id).run();
+    return json({ok:true,status,title,description,category,language},200,headers);
    }
 
    if (path === "/api/videos" && request.method === "GET") {
