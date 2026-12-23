@@ -72,10 +72,10 @@ $('uploadForm').addEventListener('submit',async e=>{
  try{
   const meta={title:$('title').value.trim(),description:$('description').value.trim(),category:$('category').value,language:$('language').value,filename:f.name,mime_type:f.type,file_size:f.size,rights_confirmed:$('rights').checked,submission_mode:$('visibility').value==='draft'?'draft':'review',permission_evidence:''};
   const init=await fetch(API_BASE_URL+'/api/submissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(meta)});
-  const data=await init.json();if(!init.ok)throw new Error(data.error||'জমার তথ্য গ্রহণ করা যায়নি');
+  const data=await init.json();if(!init.ok)throw new Error((data.error||'জমার তথ্য গ্রহণ করা যায়নি')+(data.diagnostic?' ['+data.diagnostic+']':''));
   $('status').textContent='ভিডিও আপলোড হচ্ছে…';
   const put=await fetch(API_BASE_URL+'/api/submissions/'+data.id+'/file',{method:'PUT',headers:{'Content-Type':f.type,'X-Upload-Token':data.upload_token},body:f});
-  const result=await put.json();if(!put.ok)throw new Error(result.error||'ভিডিও আপলোড ব্যর্থ');
+  const result=await put.json();if(!put.ok)throw new Error((result.error||'ভিডিও আপলোড ব্যর্থ')+(result.diagnostic?' ['+result.diagnostic+']':''));
   $('status').textContent='সফল! ভিডিওটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে। অনুমোদনের আগে এটি জনসাধারণ দেখতে পাবে না।';
   $('uploadForm').reset();$('videoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('thumbPreview').removeAttribute('src');$('thumbPreview').style.display='none';$('fileName').textContent='';
  }catch(err){$('status').textContent='জমা ব্যর্থ: '+err.message+'। আবার চেষ্টা করুন।';}
