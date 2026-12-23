@@ -109,6 +109,7 @@ async function b2Put(env,key,body,options={}) {
  const headers = {};
  if (options.httpMetadata?.contentType) headers["Content-Type"] = options.httpMetadata.contentType;
  if (options.httpMetadata?.cacheControl) headers["Cache-Control"] = options.httpMetadata.cacheControl;
+ if (Number.isSafeInteger(options.contentLength) && options.contentLength >= 0) headers["Content-Length"] = String(options.contentLength);
  return b2Request(env,"PUT",key,body,headers);
 }
 async function b2Get(env,key,range) {
@@ -164,7 +165,7 @@ export default {
         controller.enqueue(chunk);
       }
     }));
-    await b2Put(env,key,cappedBody,{httpMetadata:{contentType:row.mime_type,cacheControl:"public, max-age=3600"}});
+    await b2Put(env,key,cappedBody,{contentLength:Number(row.file_size),httpMetadata:{contentType:row.mime_type,cacheControl:"public, max-age=3600"}});
     if (received !== row.file_size) { await b2Delete(env,key); return json({error:"ফাইলের প্রকৃত সাইজ জমার তথ্যের সঙ্গে মেলেনি।"},400,headers); }
     const status = row.submission_mode === "draft" ? "draft" : "pending_review";
     await env.DB.prepare("UPDATE submissions SET object_key=?,status=?,upload_token_hash='',updated_at=? WHERE id=?").bind(key,status,now(),submissionId).run();
