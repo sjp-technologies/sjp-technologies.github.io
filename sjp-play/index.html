@@ -58,6 +58,11 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 .hero-photo-football{width:55%;height:55%;right:37%;top:36%;z-index:1;transform:rotate(-7deg);object-position:center}
 .hero-photo-drama{width:48%;height:47%;right:0;bottom:1%;z-index:3;transform:rotate(2deg);object-position:center}
 @media(max-width:760px){.hero-art{right:1%;top:4%;width:58%;height:52%;opacity:.58}.hero-photo{border-radius:14px}.hero-photo-cricket{width:65%;height:67%}.hero-photo-football{width:62%;height:52%;right:34%;top:42%}.hero-photo-drama{width:55%;height:45%}.hero-copy{z-index:4}}
+
+/* Jersey number accents for the sports hero imagery */
+.hero-jersey-number{position:absolute;z-index:3;display:grid;place-items:center;width:42px;height:48px;border-radius:7px 7px 12px 12px;background:linear-gradient(160deg,#fff,#dbe8df);color:#08733e;font:900 23px/1 "DM Sans",sans-serif;text-shadow:0 1px 0 #fff;box-shadow:0 3px 9px #0005;border:2px solid #fff8;transform:rotate(-5deg)}
+.cricket-number{left:12%;top:46%}.football-number{left:48%;top:28%;transform:rotate(4deg)}
+@media(max-width:760px){.hero-jersey-number{width:30px;height:35px;font-size:17px}.cricket-number{left:10%;top:45%}.football-number{left:47%;top:29%}}
 </style>
 </head>
 <body>
@@ -72,6 +77,8 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
     <img class="hero-photo hero-photo-cricket" src="https://static.wixstatic.com/media/11062b_5fbb1351ce594bf78c30927668c53957~mv2.jpeg/v1/fill/w_1100,h_760,al_c,q_85/Cricket%20Batsman.jpeg" alt="" loading="eager">
     <img class="hero-photo hero-photo-football" src="https://images.unsplash.com/photo-1556962021-9d0303621643?auto=format&fit=crop&w=900&q=85" alt="" loading="eager">
     <img class="hero-photo hero-photo-drama" src="https://cdn.sanity.io/images/0ouil1yk/production/b03032de92ae63ddbd6b608f517c820cae9377c9-1536x1024.webp?q=85&w=1000" alt="" loading="eager">
+    <span class="hero-jersey-number cricket-number">75</span>
+    <span class="hero-jersey-number football-number">10</span>
   </div>
   <div class="hero-copy"><div class="eyebrow">THE HOME OF ENTERTAINMENT</div><h1 class="hero-title"><span>সব বিনোদন</span><span class="hero-title-accent">এক জায়গায়</span></h1><p>লাইভ স্পোর্টস, সেরা হাইলাইটস, বাংলা নাটক ও সিনেমা—আপনার পছন্দের বিনোদন, এক অভিজ্ঞতায়।</p><div class="actions"><button class="primary" onclick="document.querySelector('#live').scrollIntoView({behavior:'smooth'})">▶ এখনই দেখুন</button><button class="secondary" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">এক্সপ্লোর করুন</button></div></div>
 </section>
