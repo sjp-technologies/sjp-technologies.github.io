@@ -37,10 +37,10 @@ body{background:radial-gradient(ellipse at 90% 0,#ffe0eb 0,transparent 38%),var(
 <body><main class="wrap">
 <header class="top"><div class="brand">▶ SJP PLAY<small>CREATOR STUDIO</small></div><a class="back" href="./index.html">← হোমে ফিরুন</a></header>
 <section class="intro"><div class="eyebrow">YOUR CONTENT · YOUR STAGE</div><h1>ভিডিও আপলোড করুন</h1><p>নিজের তৈরি অথবা প্রকাশ/বিতরণের লিখিত অনুমতি থাকা ভিডিও জমা দিন। যাচাই শেষে অ্যাডমিন প্রকাশ করবেন।</p></section>
-<div class="notice">⚠️ এটি আপলোড পোর্টালের প্রাথমিক UI প্রোটোটাইপ। এই সংস্করণে ভিডিও সার্ভারে পাঠানো বা স্থায়ীভাবে সংরক্ষণ হয় না; শুধু আপনার ব্রাউজারে ডেমো জমার তথ্য থাকে। প্রকৃত আপলোড চালুর আগে নিরাপদ স্টোরেজ, লগইন, সার্ভার API ও অ্যাডমিন অনুমোদন যুক্ত করতে হবে।</div>
+<div class="notice">⚠️ এই পোর্টাল থেকে ভিডিও সার্ভারে জমা হবে এবং অ্যাডমিন অনুমোদনের আগে প্রকাশিত হবে না। আপলোডের জন্য সর্বোচ্চ ৯০ MB সীমা প্রযোজ্য। API সংযোগ সম্পন্ন না হওয়া পর্যন্ত জমা গ্রহণ করা হবে না।</div>
 <form id="uploadForm">
 <section class="card"><h2>১. ভিডিও ফাইল</h2>
-<label class="drop" for="videoFile" id="dropZone"><div><div class="fileicon">🎬</div><strong>ভিডিও নির্বাচন করুন</strong><span>MP4, WebM বা MOV · সর্বোচ্চ ৫০০ MB (ডেমো সীমা)</span><span id="fileName"></span></div><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
+<label class="drop" for="videoFile" id="dropZone"><div><div class="fileicon">🎬</div><strong>ভিডিও নির্বাচন করুন</strong><span>MP4, WebM বা MOV · সর্বোচ্চ ৯০ MB</span><span id="fileName"></span></div><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
 <video id="videoPreview" class="preview" controls></video>
 <div class="field" style="margin-top:18px"><label for="thumb">Thumbnail (ঐচ্ছিক)</label><input id="thumb" type="file" accept="image/*"><img id="thumbPreview" class="preview" alt="Thumbnail preview"></div>
 </section>
@@ -53,17 +53,33 @@ body{background:radial-gradient(ellipse at 90% 0,#ffe0eb 0,transparent 38%),var(
 <section class="card"><h2>৩. অধিকার ও অনুমতি</h2>
 <label class="check"><input id="rights" type="checkbox" required><span>আমি নিশ্চিত করছি, ভিডিওটি আমার নিজের তৈরি অথবা SJP Play-তে আপলোড, প্রদর্শন ও প্রয়োজনীয় প্রচারের যথাযথ অধিকার/অনুমতি আমার আছে। তৃতীয় পক্ষের কপিরাইটযুক্ত ভিডিও অনুমতি ছাড়া জমা দিচ্ছি না। *</span></label>
 <label class="check"><input id="truth" type="checkbox" required><span>প্রদত্ত তথ্য সঠিক এবং প্রয়োজনে অধিকার/অনুমতির প্রমাণ দিতে পারব। *</span></label>
-<button class="btn" id="submitBtn" type="submit">জমার প্রিভিউ তৈরি করুন</button><div class="status" id="status" role="status"></div>
-<p class="fine">নিরাপত্তা নোট: প্রকৃত সেবায় ভিডিও স্ক্যান, ফাইল টাইপ যাচাই, আপলোড সাইজ/দৈর্ঘ্য সীমা, ব্যবহারকারী লগইন, অপব্যবহার রিপোর্ট এবং অ্যাডমিন অনুমোদন বাধ্যতামূলক থাকবে।</p>
+<button class="btn" id="submitBtn" type="submit">অ্যাডমিন পর্যালোচনার জন্য জমা দিন</button><div class="status" id="status" role="status"></div>
+<p class="fine">জমা দেওয়ার আগে <a href="./content-policy.html" target="_blank" rel="noopener">কনটেন্ট আপলোড ও কপিরাইট নীতিমালা</a> পড়ে নিন। নিরাপত্তা নোট: প্রকৃত সেবায় ভিডিও স্ক্যান, ফাইল টাইপ যাচাই, আপলোড সাইজ/দৈর্ঘ্য সীমা, ব্যবহারকারী লগইন, অপব্যবহার রিপোর্ট এবং অ্যাডমিন অনুমোদন বাধ্যতামূলক থাকবে।</p>
 </section></form>
-<section class="card"><h2>এই ব্রাউজারের ডেমো জমা</h2><div id="queue"><p class="fine">এখনও কোনো ডেমো জমা নেই।</p></div></section>
+<section class="card"><h2>জমা দেওয়ার পর</h2><p class="fine">আপলোড সম্পন্ন হলে ভিডিওটি ব্যক্তিগত অবস্থায় থাকবে। অ্যাডমিন অনুমোদন ও প্রকাশ না করা পর্যন্ত এটি SJP PLAY-তে দেখা যাবে না।</p><p class="fine">প্রযুক্তিগত কারণে আপলোড API এখনো সংযুক্ত না থাকলে ফর্ম জমা গ্রহণ করবে না।</p></section>
 </main>
 <script>
-const $=id=>document.getElementById(id);let videoUrl=null,thumbUrl=null;
+const $=id=>document.getElementById(id);
+const API_BASE_URL="https://REPLACE-WITH-YOUR-WORKER.workers.dev";
+let videoUrl=null,thumbUrl=null;
 $('videoFile').addEventListener('change',()=>{const f=$('videoFile').files[0];if(!f)return;$('fileName').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(f);$('videoPreview').src=videoUrl;$('videoPreview').style.display='block';});
 $('thumb').addEventListener('change',()=>{const f=$('thumb').files[0];if(!f)return;if(thumbUrl)URL.revokeObjectURL(thumbUrl);thumbUrl=URL.createObjectURL(f);$('thumbPreview').src=thumbUrl;$('thumbPreview').style.display='block';});
-function render(){let items=[];try{items=JSON.parse(localStorage.getItem('sjpPlayDemoSubmissions')||'[]')}catch{};const q=$('queue');q.innerHTML=items.length?'':'<p class="fine">এখনও কোনো ডেমো জমা নেই।</p>';items.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='queue-item';const a=document.createElement('span');a.textContent=x.title+' · '+x.category;const b=document.createElement('span');b.className='badge';b.textContent=x.state;d.append(a,b);q.append(d)});}
-$('uploadForm').addEventListener('submit',e=>{e.preventDefault();const f=$('videoFile').files[0];if(!f)return;if(f.size>500*1024*1024){$('status').textContent='ভিডিও ফাইল ৫০০ MB-এর বেশি। ছোট ফাইল নির্বাচন করুন।';return;}const data={title:$('title').value.trim(),category:$('category').value,state:$('visibility').value==='draft'?'ডেমো খসড়া':'ডেমো: পর্যালোচনার অপেক্ষায়',createdAt:new Date().toISOString(),fileName:f.name};let items=[];try{items=JSON.parse(localStorage.getItem('sjpPlayDemoSubmissions')||'[]')}catch{};items.push(data);try{localStorage.setItem('sjpPlayDemoSubmissions',JSON.stringify(items));}catch{};$('status').textContent='ডেমো জমার তথ্য এই ব্রাউজারে সংরক্ষিত হয়েছে। ভিডিও ফাইল সার্ভারে আপলোড হয়নি এবং অ্যাডমিনের কাছে পাঠানো হয়নি।';render();});
-render();
+$('uploadForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=$('videoFile').files[0];if(!f)return;
+ if(API_BASE_URL.includes('REPLACE-WITH')){$('status').textContent='ভিডিও আপলোড API এখনো সংযুক্ত হয়নি। Worker deploy ও API URL কনফিগার করার পর জমা চালু হবে।';return;}
+ if(f.size>90*1024*1024){$('status').textContent='ফাইল সর্বোচ্চ ৯০ MB হতে পারবে।';return;}
+ const btn=$('submitBtn');btn.disabled=true;$('status').textContent='জমার তথ্য পাঠানো হচ্ছে…';
+ try{
+  const meta={title:$('title').value.trim(),description:$('description').value.trim(),category:$('category').value,language:$('language').value,filename:f.name,mime_type:f.type,file_size:f.size,rights_confirmed:$('rights').checked,submission_mode:$('visibility').value==='draft'?'draft':'review',permission_evidence:''};
+  const init=await fetch(API_BASE_URL+'/api/submissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(meta)});
+  const data=await init.json();if(!init.ok)throw new Error(data.error||'জমার তথ্য গ্রহণ করা যায়নি');
+  $('status').textContent='ভিডিও আপলোড হচ্ছে…';
+  const put=await fetch(API_BASE_URL+'/api/submissions/'+data.id+'/file',{method:'PUT',headers:{'Content-Type':f.type,'X-Upload-Token':data.upload_token},body:f});
+  const result=await put.json();if(!put.ok)throw new Error(result.error||'ভিডিও আপলোড ব্যর্থ');
+  $('status').textContent='সফল! ভিডিওটি অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে। অনুমোদনের আগে এটি জনসাধারণ দেখতে পাবে না।';
+  $('uploadForm').reset();$('videoPreview').removeAttribute('src');$('videoPreview').style.display='none';$('thumbPreview').removeAttribute('src');$('thumbPreview').style.display='none';$('fileName').textContent='';
+ }catch(err){$('status').textContent='জমা ব্যর্থ: '+err.message+'। আবার চেষ্টা করুন।';}
+ finally{btn.disabled=false;}
+});
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Offline mode unavailable",err)));}</script>
 </body></html>

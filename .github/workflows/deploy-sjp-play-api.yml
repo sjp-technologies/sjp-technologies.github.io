@@ -1,0 +1,30 @@
+name: Deploy SJP Play API
+# Re-deploy after adding the private B2 diagnostic endpoint
+
+on:
+  push:
+    branches:
+      - sjp-play-backend-prototype
+    paths:
+      - "sjp-play/worker/**"
+      - ".github/workflows/deploy-sjp-play-api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy isolated SJP Play Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Deploy sjp-play-api
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: "3ba6ec78075d481f633b0df181904ce8"
+          workingDirectory: "sjp-play/worker"
+          command: deploy
