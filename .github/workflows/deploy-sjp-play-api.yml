@@ -1,5 +1,5 @@
 name: Deploy SJP Play API
-# Deploy isolated SJP Play API and admin interface route
+# Deploy isolated SJP Play API, admin route, and validated B2 endpoint
 
 on:
   push:
