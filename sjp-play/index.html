@@ -51,6 +51,13 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 .hero-title span:first-child{color:#fff;text-shadow:0 2px 0 #a9164b,0 4px 0 #790d35,0 7px 14px #21000f80}
 @media(max-width:760px){.hero-title{font-size:clamp(40px,10vw,54px);line-height:1.16;letter-spacing:-.7px}}
 
+/* Cinematic entertainment collage — sports + Bangla drama/film production */
+.hero-art{position:absolute;right:4%;top:7%;width:min(47%,590px);height:86%;opacity:1;filter:none;transform:none;display:block;pointer-events:none}
+.hero-photo{position:absolute;object-fit:cover;border:2px solid #ffffff55;border-radius:22px;box-shadow:0 22px 55px #08000b99;transition:transform .35s ease}
+.hero-photo-cricket{width:57%;height:69%;right:3%;top:4%;z-index:2;transform:rotate(5deg);object-position:center}
+.hero-photo-football{width:55%;height:55%;right:37%;top:36%;z-index:1;transform:rotate(-7deg);object-position:center}
+.hero-photo-drama{width:48%;height:47%;right:0;bottom:1%;z-index:3;transform:rotate(2deg);object-position:center}
+@media(max-width:760px){.hero-art{right:1%;top:4%;width:58%;height:52%;opacity:.58}.hero-photo{border-radius:14px}.hero-photo-cricket{width:65%;height:67%}.hero-photo-football{width:62%;height:52%;right:34%;top:42%}.hero-photo-drama{width:55%;height:45%}.hero-copy{z-index:4}}
 </style>
 </head>
 <body>
@@ -147,10 +154,3 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
 })();
 </script>
 </body></html>
-/* Cinematic entertainment collage — sports + Bangla drama/film production */
-.hero-art{position:absolute;right:4%;top:7%;width:min(47%,590px);height:86%;opacity:1;filter:none;transform:none;display:block;pointer-events:none}
-.hero-photo{position:absolute;object-fit:cover;border:2px solid #ffffff55;border-radius:22px;box-shadow:0 22px 55px #08000b99;transition:transform .35s ease}
-.hero-photo-cricket{width:57%;height:69%;right:3%;top:4%;z-index:2;transform:rotate(5deg);object-position:center}
-.hero-photo-football{width:55%;height:55%;right:37%;top:36%;z-index:1;transform:rotate(-7deg);object-position:center}
-.hero-photo-drama{width:48%;height:47%;right:0;bottom:1%;z-index:3;transform:rotate(2deg);object-position:center}
-@media(max-width:760px){.hero-art{right:1%;top:4%;width:58%;height:52%;opacity:.58}.hero-photo{border-radius:14px}.hero-photo-cricket{width:65%;height:67%}.hero-photo-football{width:62%;height:52%;right:34%;top:42%}.hero-photo-drama{width:55%;height:45%}.hero-copy{z-index:4}}
