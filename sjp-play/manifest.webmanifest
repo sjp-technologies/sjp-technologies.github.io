@@ -1,0 +1,19 @@
+{
+  "name": "SJP Play",
+  "short_name": "SJP Play",
+  "description": "বাংলাদেশের জন্য স্পোর্টস, হাইলাইটস ও বিনোদনের প্ল্যাটফর্ম",
+  "lang": "bn",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f8",
+  "theme_color": "#e60046",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
