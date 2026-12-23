@@ -58,6 +58,35 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 .hero-photo-football{width:55%;height:55%;right:37%;top:36%;z-index:1;transform:rotate(-7deg);object-position:center}
 .hero-photo-drama{width:48%;height:47%;right:0;bottom:1%;z-index:3;transform:rotate(2deg);object-position:center}
 @media(max-width:760px){.hero-art{right:1%;top:4%;width:58%;height:52%;opacity:.58}.hero-photo{border-radius:14px}.hero-photo-cricket{width:65%;height:67%}.hero-photo-football{width:62%;height:52%;right:34%;top:42%}.hero-photo-drama{width:55%;height:45%}.hero-copy{z-index:4}}
+
+/* Full-title vivid 3D Bengali lettering */
+.hero-title{
+  font-family:"Hind Siliguri","DM Sans",sans-serif;
+  font-weight:700;
+  font-size:clamp(43px,6.3vw,70px);
+  line-height:1.14;
+  letter-spacing:-1.1px;
+  margin:13px 0 15px;
+  isolation:isolate;
+  filter:drop-shadow(0 5px 5px #3b001b88) drop-shadow(0 12px 18px #52002155);
+}
+.hero-title span{
+  display:block;
+  width:max-content;
+  max-width:100%;
+  padding:0 .10em .12em 0;
+  color:transparent;
+  -webkit-background-clip:text;
+  background-clip:text;
+  background-image:linear-gradient(105deg,#fffdfd 0%,#ffd4e4 17%,#ff75ad 34%,#ffdf83 51%,#fff8d9 64%,#ff70a8 82%,#ffe5f0 100%);
+  -webkit-text-stroke:.55px #fff4f8;
+  text-shadow:0 1px 0 #d52a68,0 2px 0 #b51a56,0 3px 0 #941044,0 4px 0 #760b35,0 6px 0 #590728,0 8px 12px #21000fba,0 15px 24px #21000f80;
+}
+.hero-title .hero-title-accent{width:max-content;max-width:100%}
+@media(max-width:760px){
+ .hero-title{font-size:clamp(40px,10vw,54px);line-height:1.17;letter-spacing:-.7px}
+}
+
 </style>
 </head>
 <body>
