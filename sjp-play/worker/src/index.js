@@ -20,6 +20,51 @@ function admin(request, env) {
 }
 function safeName(name) { return (name || "video").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,120); }
 
+async function ensureSubmissionSchema(env) {
+  // Repair older D1 installations safely before accepting a new submission.
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS submissions (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT '', language TEXT NOT NULL DEFAULT 'বাংলা',
+    original_filename TEXT NOT NULL DEFAULT 'video', mime_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+    file_size INTEGER NOT NULL DEFAULT 0, object_key TEXT, thumbnail_key TEXT,
+    view_count INTEGER NOT NULL DEFAULT 0, rights_confirmed INTEGER NOT NULL DEFAULT 0,
+    permission_evidence TEXT, upload_token_hash TEXT NOT NULL DEFAULT '',
+    submission_mode TEXT NOT NULL DEFAULT 'review', status TEXT NOT NULL DEFAULT 'pending_review',
+    rejection_reason TEXT, created_at TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '',
+    published_at TEXT
+  )`).run();
+  const info = await env.DB.prepare("PRAGMA table_info(submissions)").all();
+  const existing = new Set((info.results || []).map(column => column.name));
+  const required = {
+    title: "TEXT NOT NULL DEFAULT ''",
+    description: "TEXT NOT NULL DEFAULT ''",
+    category: "TEXT NOT NULL DEFAULT ''",
+    language: "TEXT NOT NULL DEFAULT 'বাংলা'",
+    original_filename: "TEXT NOT NULL DEFAULT 'video'",
+    mime_type: "TEXT NOT NULL DEFAULT 'application/octet-stream'",
+    file_size: "INTEGER NOT NULL DEFAULT 0",
+    object_key: "TEXT",
+    thumbnail_key: "TEXT",
+    view_count: "INTEGER NOT NULL DEFAULT 0",
+    rights_confirmed: "INTEGER NOT NULL DEFAULT 0",
+    permission_evidence: "TEXT",
+    upload_token_hash: "TEXT NOT NULL DEFAULT ''",
+    submission_mode: "TEXT NOT NULL DEFAULT 'review'",
+    status: "TEXT NOT NULL DEFAULT 'pending_review'",
+    rejection_reason: "TEXT",
+    created_at: "TEXT NOT NULL DEFAULT ''",
+    updated_at: "TEXT NOT NULL DEFAULT ''",
+    published_at: "TEXT"
+  };
+  for (const [name, definition] of Object.entries(required)) {
+    if (!existing.has(name)) {
+      await env.DB.prepare("ALTER TABLE submissions ADD COLUMN " + name + " " + definition).run();
+    }
+  }
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_submissions_status_created ON submissions(status, created_at DESC)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_submissions_published ON submissions(published_at DESC)").run();
+}
+
 function hex(bytes) { return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
 async function hmac(key, value) {
  const k = await crypto.subtle.importKey("raw", key, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
@@ -89,6 +134,7 @@ export default {
    if (path === "/api/health" && request.method === "GET") return json({ok:true,service:"sjp-play-api"},200,headers);
 
    if (path === "/api/submissions" && request.method === "POST") {
+    await ensureSubmissionSchema(env);
     const body = await request.json();
     const title = String(body.title || "").trim(), description = String(body.description || "").trim();
     const category = String(body.category || "").trim(), language = String(body.language || "বাংলা").trim();
