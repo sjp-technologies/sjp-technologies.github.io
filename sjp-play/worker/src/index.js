@@ -307,9 +307,12 @@ export default {
    }
    return json({error:"Not found"},404,headers);
   } catch (err) {
-   console.error("SJP Play API error",err);
-   if (String(err && err.message || "").includes("UPLOAD_TOO_LARGE_OR_MISMATCH")) return json({error:"ফাইল ৯০ MB সীমা অতিক্রম করেছে বা সাইজ মেলেনি।"},413,headers);
-   return json({error:"সার্ভারে সাময়িক সমস্যা হয়েছে।"},500,headers);
+   const message = String(err && err.message || "UNKNOWN").slice(0,240);
+   console.error("SJP Play API error", message, err && err.stack);
+   if (message.includes("UPLOAD_TOO_LARGE_OR_MISMATCH")) return json({error:"ফাইল ৯০ MB সীমা অতিক্রম করেছে বা সাইজ মেলেনি।"},413,headers);
+   // Return a bounded diagnostic code so the upload page can distinguish D1, stream and B2 failures.
+   const diagnostic = message.replace(/(AWS4-HMAC-SHA256 Credential=)[^/ ]+/g,"$1[redacted]").replace(/(Signature=)[a-f0-9]+/ig,"$1[redacted]");
+   return json({error:"সার্ভারে সাময়িক সমস্যা হয়েছে।",diagnostic},500,headers);
   }
  }
 };
