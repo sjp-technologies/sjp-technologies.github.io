@@ -30,14 +30,14 @@ export default {
     const body = await request.json();
     const title = String(body.title || "").trim(), description = String(body.description || "").trim();
     const category = String(body.category || "").trim(), language = String(body.language || "বাংলা").trim();
-    const filename = safeName(body.filename), mime = String(body.mime_type || "");
+    const filename = safeName(body.filename), mime = String(body.mime_type || ""), mode = body.submission_mode === "draft" ? "draft" : "review";
     const size = Number(body.file_size);
     if (!title || title.length > 100 || !description || description.length > 1500 || !category) return json({error:"শিরোনাম, বিবরণ ও ক্যাটাগরি সঠিকভাবে দিন।"},400,headers);
     if (body.rights_confirmed !== true) return json({error:"ভিডিওর অধিকার/অনুমতি নিশ্চিত করতে হবে।"},400,headers);
     if (!ALLOWED_TYPES.has(mime) || !Number.isSafeInteger(size) || size < 1 || size > MAX_BYTES) return json({error:"MP4, WebM বা MOV ভিডিও সর্বোচ্চ ৯০ MB হতে পারবে।"},400,headers);
     const submissionId = id(), token = b64url(crypto.getRandomValues(new Uint8Array(32))), stamp = now();
-    await env.DB.prepare("INSERT INTO submissions (id,title,description,category,language,original_filename,mime_type,file_size,rights_confirmed,permission_evidence,upload_token_hash,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-      .bind(submissionId,title,description,category,language,filename,mime,size,1,String(body.permission_evidence||"").slice(0,500),await sha(token),"uploading",stamp,stamp).run();
+    await env.DB.prepare("INSERT INTO submissions (id,title,description,category,language,original_filename,mime_type,file_size,rights_confirmed,permission_evidence,upload_token_hash,submission_mode,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(submissionId,title,description,category,language,filename,mime,size,1,String(body.permission_evidence||"").slice(0,500),await sha(token),mode,"uploading",stamp,stamp).run();
     return json({id:submissionId,upload_token:token,message:"তথ্য গৃহীত। এখন ভিডিও ফাইল পাঠান।"},201,headers);
    }
 
@@ -58,9 +58,9 @@ export default {
     }));
     await env.VIDEOS.put(key, cappedBody, { httpMetadata:{contentType:row.mime_type, cacheControl:"public, max-age=3600"}, customMetadata:{submissionId} });
     if (received !== row.file_size) { await env.VIDEOS.delete(key); return json({error:"ফাইলের প্রকৃত সাইজ জমার তথ্যের সঙ্গে মেলেনি।"},400,headers); }
-    const status = "pending_review";
+    const status = row.submission_mode === "draft" ? "draft" : "pending_review";
     await env.DB.prepare("UPDATE submissions SET object_key=?,status=?,upload_token_hash='',updated_at=? WHERE id=?").bind(key,status,now(),submissionId).run();
-    return json({ok:true,status,message:"ভিডিও জমা হয়েছে; অ্যাডমিন অনুমোদনের অপেক্ষায়।"},200,headers);
+    return json({ok:true,status,message:status === "draft" ? "ভিডিও খসড়া হিসেবে সংরক্ষিত হয়েছে।" : "ভিডিও জমা হয়েছে; অ্যাডমিন অনুমোদনের অপেক্ষায়।"},200,headers);
    }
 
    const adminPreview = path.match(/^\/api\/admin\/submissions\/([a-f0-9-]+)\/preview$/i);
