@@ -143,6 +143,27 @@ export default {
     return new Response(object.body,{headers:out});
    }
 
+   if (path === "/api/admin/storage-test" && request.method === "POST") {
+    if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
+    const key = "diagnostics/test-" + id() + ".txt";
+    const payload = "SJP-PLAY-B2-TEST-" + id();
+    let stage = "upload";
+    try {
+      await b2Put(env,key,payload,{httpMetadata:{contentType:"text/plain; charset=utf-8",cacheControl:"no-store"}});
+      stage = "download";
+      const object = await b2Get(env,key);
+      const received = await new Response(object.body).text();
+      if (received !== payload) throw new Error("B2_READBACK_MISMATCH");
+      stage = "delete";
+      await b2Delete(env,key);
+      return json({ok:true,storage:"backblaze-b2",upload:true,download:true,delete:true,bytes:new TextEncoder().encode(payload).length},200,headers);
+    } catch (err) {
+      console.error("SJP Play B2 diagnostic failed",stage,err);
+      try { await b2Delete(env,key); } catch (_) {}
+      return json({ok:false,storage:"backblaze-b2",stage,error:String(err && err.message || "UNKNOWN").slice(0,400)},502,headers);
+    }
+   }
+
    if (path === "/api/admin/submissions" && request.method === "GET") {
     if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
     const status = url.searchParams.get("status") || "pending_review";
