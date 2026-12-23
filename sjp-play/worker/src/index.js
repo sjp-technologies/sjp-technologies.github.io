@@ -109,7 +109,7 @@ async function b2Put(env,key,body,options={}) {
  const headers = {};
  if (options.httpMetadata?.contentType) headers["Content-Type"] = options.httpMetadata.contentType;
  if (options.httpMetadata?.cacheControl) headers["Cache-Control"] = options.httpMetadata.cacheControl;
- if (Number.isSafeInteger(options.contentLength) && options.contentLength >= 0) headers["Content-Length"] = String(options.contentLength);
+ // Pass a fixed-size ArrayBuffer/typed array so the Workers runtime supplies Content-Length.
  return b2Request(env,"PUT",key,body,headers);
 }
 async function b2Get(env,key,range) {
@@ -157,16 +157,13 @@ export default {
     if (!row || !token || await sha(token) !== row.upload_token_hash) return json({error:"আপলোড অনুমোদন পাওয়া যায়নি।"},403,headers);
     if (Number(request.headers.get("Content-Length") || 0) > MAX_BYTES) return json({error:"ফাইল ৯০ MB সীমা অতিক্রম করেছে।"},413,headers);
     const key = "videos/" + submissionId + "/" + row.original_filename;
-    let received = 0;
-    const cappedBody = request.body.pipeThrough(new TransformStream({
-      transform(chunk, controller) {
-        received += chunk.byteLength;
-        if (received > MAX_BYTES || received > row.file_size) throw new Error("UPLOAD_TOO_LARGE_OR_MISMATCH");
-        controller.enqueue(chunk);
-      }
-    }));
-    await b2Put(env,key,cappedBody,{contentLength:Number(row.file_size),httpMetadata:{contentType:row.mime_type,cacheControl:"public, max-age=3600"}});
-    if (received !== row.file_size) { await b2Delete(env,key); return json({error:"ফাইলের প্রকৃত সাইজ জমার তথ্যের সঙ্গে মেলেনি।"},400,headers); }
+    // Backblaze S3 PutObject requires a fixed Content-Length. Buffer the bounded
+    // upload into an ArrayBuffer; Workers then sets the exact length on fetch.
+    const fileBytes = await request.arrayBuffer();
+    if (fileBytes.byteLength > MAX_BYTES || fileBytes.byteLength !== Number(row.file_size)) {
+      return json({error:"ফাইলের প্রকৃত সাইজ জমার তথ্যের সঙ্গে মেলেনি।"},400,headers);
+    }
+    await b2Put(env,key,fileBytes,{contentLength:fileBytes.byteLength,httpMetadata:{contentType:row.mime_type,cacheControl:"public, max-age=3600"}});
     const status = row.submission_mode === "draft" ? "draft" : "pending_review";
     await env.DB.prepare("UPDATE submissions SET object_key=?,status=?,upload_token_hash='',updated_at=? WHERE id=?").bind(key,status,now(),submissionId).run();
     return json({ok:true,status,message:status === "draft" ? "ভিডিও খসড়া হিসেবে সংরক্ষিত হয়েছে।" : "ভিডিও জমা হয়েছে; অ্যাডমিন অনুমোদনের অপেক্ষায়।"},200,headers);
