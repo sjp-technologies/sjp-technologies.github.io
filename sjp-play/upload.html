@@ -60,7 +60,7 @@ body{background:radial-gradient(ellipse at 90% 0,#ffe0eb 0,transparent 38%),var(
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const API_BASE_URL="https://REPLACE-WITH-YOUR-WORKER.workers.dev";
+const API_BASE_URL="https://sjp-play-api.shahjalalpramanik-bpl.workers.dev";
 let videoUrl=null,thumbUrl=null;
 $('videoFile').addEventListener('change',()=>{const f=$('videoFile').files[0];if(!f)return;$('fileName').textContent=f.name+' · '+(f.size/1024/1024).toFixed(1)+' MB';if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(f);$('videoPreview').src=videoUrl;$('videoPreview').style.display='block';});
 $('thumb').addEventListener('change',()=>{const f=$('thumb').files[0];if(!f)return;if(thumbUrl)URL.revokeObjectURL(thumbUrl);thumbUrl=URL.createObjectURL(f);$('thumbPreview').src=thumbUrl;$('thumbPreview').style.display='block';});
