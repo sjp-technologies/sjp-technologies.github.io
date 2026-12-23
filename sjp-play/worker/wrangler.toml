@@ -10,3 +10,6 @@ database_id = "f45a68e0-de8c-4a5e-b7f1-24d8fe588af2"
 [vars]
 ALLOWED_ORIGIN = "https://sjp-technologies.github.io"
 MAX_UPLOAD_BYTES = "94371840"
+B2_BUCKET_NAME = "sjp-play-videos"
+B2_REGION = "us-east-005"
+B2_ENDPOINT = "https://s3.us-east-005.backblazeb2.com"
