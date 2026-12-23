@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   rights_confirmed INTEGER NOT NULL DEFAULT 0,
   permission_evidence TEXT,
   upload_token_hash TEXT NOT NULL,
+  submission_mode TEXT NOT NULL DEFAULT 'review' CHECK(submission_mode IN ('review','draft')),
   status TEXT NOT NULL CHECK(status IN ('uploading','pending_review','draft','published','rejected')),
   rejection_reason TEXT,
   created_at TEXT NOT NULL,
