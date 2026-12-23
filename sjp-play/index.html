@@ -59,11 +59,10 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 <nav class="chips" aria-label="Categories"><button class="chip active" data-filter="all">For You</button><button class="chip" data-filter="sports">🏆 Sports</button><button class="chip" data-filter="highlights">Highlights</button><button class="chip" data-filter="natok">বাংলা নাটক</button><button class="chip" data-filter="movies">Movies</button><button class="chip" data-filter="music">Music</button><button class="chip" data-filter="events">Live Events</button></nav>
 <section class="section" id="live" data-category="sports">
   <div class="section-head"><div><div class="eyebrow">HAPPENING NOW</div><h2>🔴 লাইভ ম্যাচ</h2></div><a class="see-all" href="#live">সব ম্যাচ দেখুন ↗</a></div>
-  <div class="live-strip">
-    <article class="match"><div class="match-top"><span>INTERNATIONAL CRICKET</span><span class="live-dot">● LIVE</span></div><div class="teams"><div class="team"><div class="crest">🇧🇩</div>বাংলাদেশ</div><div class="vs">VS</div><div class="team"><div class="crest">🇮🇳</div>ভারত</div></div><div class="match-foot"><span>লাইভ সোর্স অনুমোদনের অপেক্ষায়</span><span>ক্রিকেট</span></div></article>
-    <article class="match"><div class="match-top"><span>CLUB FOOTBALL</span><span style="color:var(--gold)">UPCOMING</span></div><div class="teams"><div class="team"><div class="crest">🔴</div>লিভারপুল</div><div class="vs">VS</div><div class="team"><div class="crest">🔵</div>চেলসি</div></div><div class="match-foot"><span>ফিক্সচার ডেটা যুক্ত হবে</span><span>ফুটবল</span></div></article>
-    <article class="match"><div class="match-top"><span>FEATURED SPORT</span><span style="color:var(--cyan)">SCHEDULE</span></div><div class="teams"><div class="team"><div class="crest">🎾</div>টেনিস</div><div class="vs">•</div><div class="team"><div class="crest">🏸</div>ব্যাডমিন্টন</div></div><div class="match-foot"><span>অনুমোদিত কনটেন্ট যুক্ত হবে</span><span>আরও খেলা</span></div></article>
+  <div class="live-strip" id="sportsMatches" aria-live="polite">
+    <article class="match"><div class="match-top"><span>SPORTS DATA</span><span style="color:var(--cyan)">CONNECTING</span></div><p style="color:var(--muted)">লাইভ স্কোর ও ম্যাচের তথ্য আনা হচ্ছে…</p></article>
   </div>
+  <div class="notice" style="text-align:left"><a href="https://sportscore.com/" rel="dofollow" target="_blank" style="color:var(--lime);text-decoration:none;font-weight:700">Powered by SportScore</a> · স্কোর ও ম্যাচের তথ্য স্বয়ংক্রিয়ভাবে আপডেট হয়। সম্প্রচার ভিডিও কেবল অনুমোদিত উৎস থেকে দেখানো হবে।</div>
 </section>
 <section class="section" id="discover" data-category="highlights">
   <div class="section-head"><div><div class="eyebrow">DON'T MISS THE MOMENT</div><h2>সেরা হাইলাইটস</h2></div><a class="see-all" href="#discover">সব দেখুন ↗</a></div>
@@ -107,5 +106,59 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
 </script>
 <script>
 (()=>{const API="https://sjp-play-api.shahjalalpramanik-bpl.workers.dev";const root=document.getElementById("publishedList");if(!root)return;if(API.includes("REPLACE-WITH")){root.textContent="ভিডিও সার্ভার সংযুক্ত হলে এখানে অ্যাডমিন-অনুমোদিত ভিডিও দেখা যাবে।";return;}fetch(API+"/api/videos",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("ভিডিও লোড করা যায়নি");return r.json()}).then(data=>{root.replaceChildren();const items=data.items||[];if(!items.length){root.textContent="এখনো কোনো ভিডিও প্রকাশিত হয়নি।";return;}for(const item of items){const card=document.createElement("a");card.className="poster";card.href="./watch.html?id="+encodeURIComponent(item.id);card.style.textDecoration="none";card.style.color="inherit";const art=document.createElement("div");art.className="poster-art";if(item.thumbnail_url){const img=document.createElement("img");img.src=API+item.thumbnail_url;img.alt="";img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:14px";art.append(img);}else{const icon=document.createElement("span");icon.textContent="▶";art.append(icon);}const tag=document.createElement("b");tag.className="tag";tag.textContent=item.category||"VIDEO";art.append(tag);const title=document.createElement("div");title.className="poster-title";title.textContent=item.title;const meta=document.createElement("p");meta.className="poster-meta";meta.textContent=(item.language||"বাংলা")+" · 👁 "+(item.view_count||0)+" · SJP PLAY";card.append(art,title,meta);root.append(card);}}).catch(()=>{root.textContent="এই মুহূর্তে ভিডিও তালিকা পাওয়া যাচ্ছে না।";});})();
+</script>
+
+<script>
+(()=> {
+ const root=document.getElementById('sportsMatches'); if(!root)return;
+ const feeds=[{sport:'cricket',label:'ক্রিকেট',icon:'🏏'},{sport:'football',label:'ফুটবল',icon:'⚽'}];
+ const pick=(...xs)=>xs.find(x=>x!==undefined&&x!==null&&String(x).trim()!=='');
+ const teamName=(m,side)=>pick(m?.[side]?.name,m?.[side+'Team']?.name,m?.[side+'_team']?.name,m?.[side+'TeamName'],m?.[side+'_team_name'],m?.teams?.[side]?.name);
+ const scoreText=(m,side)=>{const v=pick(m?.score?.[side],m?.scores?.[side],m?.[side]?.score,m?.[side+'Score'],m?.[side+'_score']);return typeof v==='object'&&v!==null?pick(v.display,v.runs,v.total,JSON.stringify(v)):v;};
+ const text=(v,fallback='—')=>String(pick(v,fallback));
+ function card(m,sport){
+  const home=text(teamName(m,'home')||m?.homeTeamName||m?.team1?.name,'TBD');
+  const away=text(teamName(m,'away')||m?.awayTeamName||m?.team2?.name,'TBD');
+  const status=text(pick(m.status?.description,m.status?.name,m.status,m.state,m.statusText),'SCHEDULED');
+  const live=/live|in.?play|1st|2nd|innings|break/i.test(status);
+  const score=pick(m.score?.display,m.score?.summary,m.scoreText,m.result);
+  const h=scoreText(m,'home'),a=scoreText(m,'away');
+  const title=text(pick(m.competition?.name,m.league?.name,m.tournament?.name,m.series?.name,m.competition,m.league),sport.label.toUpperCase());
+  const el=document.createElement('article');el.className='match';
+  const top=document.createElement('div');top.className='match-top';
+  const comp=document.createElement('span');comp.textContent=title;
+  const state=document.createElement('span');state.className=live?'live-dot':'';state.style.color=live?'#ff718d':'var(--gold)';state.textContent=(live?'● LIVE · ':'')+status.toUpperCase();
+  top.append(comp,state);
+  const teams=document.createElement('div');teams.className='teams';
+  for(const [name,side] of [[home,'home'],[away,'away']]){
+   const t=document.createElement('div');t.className='team';
+   const crest=document.createElement('div');crest.className='crest';crest.textContent=sport.icon;
+   const label=document.createElement('span');label.textContent=name;
+   const sc=document.createElement('b');sc.style.display='block';sc.style.color='var(--lime)';sc.textContent=text(scoreText(m,side),'');
+   t.append(crest,label,sc);teams.append(t);
+   if(side==='home'){const vs=document.createElement('div');vs.className='vs';vs.textContent='VS';teams.append(vs);}
+  }
+  const foot=document.createElement('div');foot.className='match-foot';
+  const when=document.createElement('span');when.textContent=text(pick(m.startTime,m.start_time,m.date,m.utcDate,m.dateTime),'সময় পাওয়া যায়নি');
+  const detail=document.createElement('span');detail.textContent=text(score,sport.label);
+  foot.append(when,detail);el.append(top,teams,foot);return el;
+ }
+ async function load(){
+  try{
+   const results=await Promise.all(feeds.map(async f=>{
+    const r=await fetch('https://sportscore.com/api/widget/matches/?sport='+f.sport+'&limit=10',{cache:'no-store'});
+    if(!r.ok)throw new Error(f.sport+' feed HTTP '+r.status);
+    const d=await r.json();return {feed:f,items:Array.isArray(d.matches)?d.matches:(Array.isArray(d.data)?d.data:[])};
+   }));
+   const all=results.flatMap(x=>x.items.map(m=>({m,sport:x.feed})));
+   root.replaceChildren();
+   if(!all.length){const p=document.createElement('p');p.className='match';p.textContent='এই মুহূর্তে কোনো ম্যাচের তথ্য পাওয়া যায়নি।';root.append(p);return;}
+   all.sort((a,b)=>Number(/live|in.?play/i.test(String(a.m.status||'')))-Number(/live|in.?play/i.test(String(b.m.status||''))));
+   all.reverse();
+   all.slice(0,9).forEach(x=>root.append(card(x.m,x.sport)));
+  }catch(e){root.replaceChildren();const p=document.createElement('p');p.className='match';p.textContent='লাইভ স্কোর সাময়িকভাবে পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।';root.append(p);console.warn('SJP Play sports feed:',e);}
+ }
+ load();setInterval(load,60000);
+})();
 </script>
 </body></html>
