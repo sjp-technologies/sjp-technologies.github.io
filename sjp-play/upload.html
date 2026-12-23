@@ -70,7 +70,7 @@ $('uploadForm').addEventListener('submit',async e=>{
  if(f.size>90*1024*1024){$('status').textContent='ফাইল সর্বোচ্চ ৯০ MB হতে পারবে।';return;}
  const btn=$('submitBtn');btn.disabled=true;$('status').textContent='জমার তথ্য পাঠানো হচ্ছে…';
  try{
-  const meta={title:$('title').value.trim(),description:$('description').value.trim(),category:$('category').value,language:$('language').value,filename:f.name,mime_type:f.type,file_size:f.size,rights_confirmed:$('rights').checked,permission_evidence:''};
+  const meta={title:$('title').value.trim(),description:$('description').value.trim(),category:$('category').value,language:$('language').value,filename:f.name,mime_type:f.type,file_size:f.size,rights_confirmed:$('rights').checked,submission_mode:$('visibility').value==='draft'?'draft':'review',permission_evidence:''};
   const init=await fetch(API_BASE_URL+'/api/submissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(meta)});
   const data=await init.json();if(!init.ok)throw new Error(data.error||'জমার তথ্য গ্রহণ করা যায়নি');
   $('status').textContent='ভিডিও আপলোড হচ্ছে…';
