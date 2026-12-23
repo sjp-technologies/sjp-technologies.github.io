@@ -61,8 +61,12 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 </header>
 <div id="searchPanel" hidden style="margin:-12px 0 18px"><input id="siteSearch" type="search" placeholder="খেলা, নাটক, সিনেমা খুঁজুন..." aria-label="কনটেন্ট খুঁজুন" style="width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#17243a;font:inherit;box-shadow:0 4px 16px #20334a0a"></div>
 <section class="hero">
-  <div class="hero-art" aria-hidden="true">🏏</div>
-  <div class="hero-copy"><div class="eyebrow">THE HOME OF ENTERTAINMENT</div><h1 class="hero-title"><span>সব বিনোদন</span><span class="hero-title-accent">এক জায়গায়।</span></h1><p>লাইভ স্পোর্টস, সেরা হাইলাইটস, বাংলা নাটক ও সিনেমা—আপনার পছন্দের বিনোদন, এক অভিজ্ঞতায়।</p><div class="actions"><button class="primary" onclick="document.querySelector('#live').scrollIntoView({behavior:'smooth'})">▶ এখনই দেখুন</button><button class="secondary" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">এক্সপ্লোর করুন</button></div></div>
+  <div class="hero-art" aria-hidden="true">
+    <img class="hero-photo hero-photo-cricket" src="https://static.wixstatic.com/media/11062b_5fbb1351ce594bf78c30927668c53957~mv2.jpeg/v1/fill/w_1100,h_760,al_c,q_85/Cricket%20Batsman.jpeg" alt="" loading="eager">
+    <img class="hero-photo hero-photo-football" src="https://images.unsplash.com/photo-1556962021-9d0303621643?auto=format&fit=crop&w=900&q=85" alt="" loading="eager">
+    <img class="hero-photo hero-photo-drama" src="https://cdn.sanity.io/images/0ouil1yk/production/b03032de92ae63ddbd6b608f517c820cae9377c9-1536x1024.webp?q=85&w=1000" alt="" loading="eager">
+  </div>
+  <div class="hero-copy"><div class="eyebrow">THE HOME OF ENTERTAINMENT</div><h1 class="hero-title"><span>সব বিনোদন</span><span class="hero-title-accent">এক জায়গায়</span></h1><p>লাইভ স্পোর্টস, সেরা হাইলাইটস, বাংলা নাটক ও সিনেমা—আপনার পছন্দের বিনোদন, এক অভিজ্ঞতায়।</p><div class="actions"><button class="primary" onclick="document.querySelector('#live').scrollIntoView({behavior:'smooth'})">▶ এখনই দেখুন</button><button class="secondary" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">এক্সপ্লোর করুন</button></div></div>
 </section>
 <nav class="chips" aria-label="Categories"><button class="chip active" data-filter="all">For You</button><button class="chip" data-filter="sports">🏆 Sports</button><button class="chip" data-filter="highlights">Highlights</button><button class="chip" data-filter="natok">বাংলা নাটক</button><button class="chip" data-filter="movies">Movies</button><button class="chip" data-filter="music">Music</button><button class="chip" data-filter="events">Live Events</button></nav>
 <section class="section" id="live" data-category="sports">
@@ -143,3 +147,10 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
 })();
 </script>
 </body></html>
+/* Cinematic entertainment collage — sports + Bangla drama/film production */
+.hero-art{position:absolute;right:4%;top:7%;width:min(47%,590px);height:86%;opacity:1;filter:none;transform:none;display:block;pointer-events:none}
+.hero-photo{position:absolute;object-fit:cover;border:2px solid #ffffff55;border-radius:22px;box-shadow:0 22px 55px #08000b99;transition:transform .35s ease}
+.hero-photo-cricket{width:57%;height:69%;right:3%;top:4%;z-index:2;transform:rotate(5deg);object-position:center}
+.hero-photo-football{width:55%;height:55%;right:37%;top:36%;z-index:1;transform:rotate(-7deg);object-position:center}
+.hero-photo-drama{width:48%;height:47%;right:0;bottom:1%;z-index:3;transform:rotate(2deg);object-position:center}
+@media(max-width:760px){.hero-art{right:1%;top:4%;width:58%;height:52%;opacity:.58}.hero-photo{border-radius:14px}.hero-photo-cricket{width:65%;height:67%}.hero-photo-football{width:62%;height:52%;right:34%;top:42%}.hero-photo-drama{width:55%;height:45%}.hero-copy{z-index:4}}
