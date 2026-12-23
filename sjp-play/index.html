@@ -43,6 +43,14 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 .wide-card{background:linear-gradient(105deg,#fff,#fff0f5);border-color:var(--line);box-shadow:0 5px 18px #6a17300a}
 .see-all{color:#d6004d}.bottom-nav{background:#ffffffed;border-color:var(--line);box-shadow:0 -5px 20px #6a17300a}.nav-item{color:#887986}.nav-item.active{color:#e60046}
 @media(prefers-reduced-motion:no-preference){.primary,.secondary,.chip,.poster-art,.match{transition:transform .18s ease,box-shadow .18s ease}.primary:hover,.chip:hover{box-shadow:0 7px 20px #e6004620}}
+
+/* Premium Bengali hero typography — preserve the SJP red/magenta brand palette */
+.hero-title{font-family:"Hind Siliguri","DM Sans",sans-serif;font-weight:700;font-size:clamp(43px,6.3vw,70px);line-height:1.13;letter-spacing:-1.1px;margin:13px 0 15px;isolation:isolate}
+.hero-title span{display:block}
+.hero-title-accent{width:max-content;max-width:100%;padding:0 .10em .10em 0;background:linear-gradient(100deg,#fff7fb 0%,#ffd0e1 35%,#fff 58%,#ff9cbe 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.35px #fff0f5;text-shadow:0 1px 0 #b51b55,0 2px 0 #a9164b,0 3px 0 #90113f,0 4px 0 #790d35,0 6px 9px #21000f9c,0 13px 22px #21000f70;filter:drop-shadow(0 3px 8px #ff7aa866)}
+.hero-title span:first-child{color:#fff;text-shadow:0 2px 0 #a9164b,0 4px 0 #790d35,0 7px 14px #21000f80}
+@media(max-width:760px){.hero-title{font-size:clamp(40px,10vw,54px);line-height:1.16;letter-spacing:-.7px}}
+
 </style>
 </head>
 <body>
@@ -54,7 +62,7 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 <div id="searchPanel" hidden style="margin:-12px 0 18px"><input id="siteSearch" type="search" placeholder="খেলা, নাটক, সিনেমা খুঁজুন..." aria-label="কনটেন্ট খুঁজুন" style="width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#17243a;font:inherit;box-shadow:0 4px 16px #20334a0a"></div>
 <section class="hero">
   <div class="hero-art" aria-hidden="true">🏏</div>
-  <div class="hero-copy"><div class="eyebrow">THE HOME OF ENTERTAINMENT</div><h1>সব বিনোদন<br>এক জায়গায়।</h1><p>লাইভ স্পোর্টস, সেরা হাইলাইটস, বাংলা নাটক ও সিনেমা—আপনার পছন্দের বিনোদন, এক অভিজ্ঞতায়।</p><div class="actions"><button class="primary" onclick="document.querySelector('#live').scrollIntoView({behavior:'smooth'})">▶ এখনই দেখুন</button><button class="secondary" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">এক্সপ্লোর করুন</button></div></div>
+  <div class="hero-copy"><div class="eyebrow">THE HOME OF ENTERTAINMENT</div><h1 class="hero-title"><span>সব বিনোদন</span><span class="hero-title-accent">এক জায়গায়।</span></h1><p>লাইভ স্পোর্টস, সেরা হাইলাইটস, বাংলা নাটক ও সিনেমা—আপনার পছন্দের বিনোদন, এক অভিজ্ঞতায়।</p><div class="actions"><button class="primary" onclick="document.querySelector('#live').scrollIntoView({behavior:'smooth'})">▶ এখনই দেখুন</button><button class="secondary" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">এক্সপ্লোর করুন</button></div></div>
 </section>
 <nav class="chips" aria-label="Categories"><button class="chip active" data-filter="all">For You</button><button class="chip" data-filter="sports">🏆 Sports</button><button class="chip" data-filter="highlights">Highlights</button><button class="chip" data-filter="natok">বাংলা নাটক</button><button class="chip" data-filter="movies">Movies</button><button class="chip" data-filter="music">Music</button><button class="chip" data-filter="events">Live Events</button></nav>
 <section class="section" id="live" data-category="sports">
