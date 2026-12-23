@@ -63,6 +63,21 @@ export default {
     return json({ok:true,status,message:status === "draft" ? "ভিডিও খসড়া হিসেবে সংরক্ষিত হয়েছে।" : "ভিডিও জমা হয়েছে; অ্যাডমিন অনুমোদনের অপেক্ষায়।"},200,headers);
    }
 
+   const adminThumb = path.match(/^\/api\/admin\/submissions\/([a-f0-9-]+)\/thumbnail$/i);
+   if (adminThumb && request.method === "PUT") {
+    if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
+    const mime = request.headers.get("Content-Type") || "";
+    const allowed = new Set(["image/jpeg","image/png","image/webp"]);
+    const length = Number(request.headers.get("Content-Length") || 0);
+    if (!allowed.has(mime) || !Number.isSafeInteger(length) || length < 1 || length > 2*1024*1024) return json({error:"JPG, PNG বা WebP থাম্বনেইল সর্বোচ্চ ২ MB হতে পারবে।"},400,headers);
+    const row = await env.DB.prepare("SELECT id,status FROM submissions WHERE id=?").bind(adminThumb[1]).first();
+    if (!row) return json({error:"ভিডিও পাওয়া যায়নি।"},404,headers);
+    const key = "thumbnails/" + row.id + "/" + id();
+    await env.VIDEOS.put(key,request.body,{httpMetadata:{contentType:mime,cacheControl:"public, max-age=3600"}});
+    await env.DB.prepare("UPDATE submissions SET thumbnail_key=?,updated_at=? WHERE id=?").bind(key,now(),row.id).run();
+    return json({ok:true,message:"থাম্বনেইল সংরক্ষিত হয়েছে।"},200,headers);
+   }
+
    const adminPreview = path.match(/^\/api\/admin\/submissions\/([a-f0-9-]+)\/preview$/i);
    if (adminPreview && request.method === "GET") {
     if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
@@ -79,7 +94,7 @@ export default {
     const status = url.searchParams.get("status") || "pending_review";
     const allowed = new Set(["uploading","pending_review","draft","published","rejected","all"]);
     if (!allowed.has(status)) return json({error:"অবৈধ ফিল্টার।"},400,headers);
-    const query = status === "all" ? "SELECT id,title,description,category,language,original_filename,mime_type,file_size,status,rejection_reason,created_at,published_at FROM submissions ORDER BY created_at DESC LIMIT 200" : "SELECT id,title,description,category,language,original_filename,mime_type,file_size,status,rejection_reason,created_at,published_at FROM submissions WHERE status=? ORDER BY created_at DESC LIMIT 200";
+    const query = status === "all" ? "SELECT id,title,description,category,language,original_filename,mime_type,file_size,status,rejection_reason,created_at,published_at,thumbnail_key,view_count FROM submissions ORDER BY created_at DESC LIMIT 200" : "SELECT id,title,description,category,language,original_filename,mime_type,file_size,status,rejection_reason,created_at,published_at FROM submissions WHERE status=? ORDER BY created_at DESC LIMIT 200";
     const result = status === "all" ? await env.DB.prepare(query).all() : await env.DB.prepare(query).bind(status).all();
     return json({items:result.results || []},200,headers);
    }
@@ -103,9 +118,37 @@ export default {
     return json({ok:true,status,title,description,category,language},200,headers);
    }
 
+   const deleteMatch = path.match(/^\/api\/admin\/submissions\/([a-f0-9-]+)$/i);
+   if (deleteMatch && request.method === "DELETE") {
+    if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
+    const row = await env.DB.prepare("SELECT object_key,thumbnail_key FROM submissions WHERE id=?").bind(deleteMatch[1]).first();
+    if (!row) return json({error:"ভিডিও পাওয়া যায়নি।"},404,headers);
+    if (row.object_key) await env.VIDEOS.delete(row.object_key);
+    if (row.thumbnail_key) await env.VIDEOS.delete(row.thumbnail_key);
+    await env.DB.prepare("DELETE FROM submissions WHERE id=?").bind(deleteMatch[1]).run();
+    return json({ok:true,message:"ভিডিও ও থাম্বনেইল মুছে ফেলা হয়েছে।"},200,headers);
+   }
+
    if (path === "/api/videos" && request.method === "GET") {
-    const result = await env.DB.prepare("SELECT id,title,description,category,language,published_at FROM submissions WHERE status='published' ORDER BY published_at DESC LIMIT 100").all();
-    return json({items:(result.results||[]).map(x=>({...x,video_url:"/media/"+x.id}))},200,headers);
+    const result = await env.DB.prepare("SELECT id,title,description,category,language,published_at,thumbnail_key,view_count FROM submissions WHERE status='published' ORDER BY published_at DESC LIMIT 100").all();
+    return json({items:(result.results||[]).map(x=>({...x,video_url:"/media/"+x.id,thumbnail_url:x.thumbnail_key?"/thumbnails/"+x.id:null}))},200,headers);
+   }
+
+   const viewMatch = path.match(/^\/api\/videos\/([a-f0-9-]+)\/view$/i);
+   if (viewMatch && request.method === "POST") {
+    const result = await env.DB.prepare("UPDATE submissions SET view_count=view_count+1 WHERE id=? AND status='published'").bind(viewMatch[1]).run();
+    if (!result.meta || result.meta.changes !== 1) return json({error:"ভিডিও পাওয়া যায়নি।"},404,headers);
+    return json({ok:true},200,headers);
+   }
+
+   const thumbPublic = path.match(/^\/thumbnails\/([a-f0-9-]+)$/i);
+   if (thumbPublic && request.method === "GET") {
+    const row = await env.DB.prepare("SELECT thumbnail_key FROM submissions WHERE id=? AND status='published' AND thumbnail_key IS NOT NULL").bind(thumbPublic[1]).first();
+    if (!row) return new Response("Not found",{status:404,headers});
+    const object = await env.VIDEOS.get(row.thumbnail_key);
+    if (!object) return new Response("Not found",{status:404,headers});
+    const out = new Headers(headers); out.set("Content-Type",object.httpMetadata?.contentType || "image/jpeg"); out.set("Cache-Control","public, max-age=3600"); out.set("X-Content-Type-Options","nosniff");
+    return new Response(object.body,{headers:out});
    }
 
    const mediaMatch = path.match(/^\/media\/([a-f0-9-]+)$/i);
