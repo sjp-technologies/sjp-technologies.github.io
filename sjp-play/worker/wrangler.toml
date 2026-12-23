@@ -5,7 +5,7 @@ compatibility_date = "2026-12-23"
 [[d1_databases]]
 binding = "DB"
 database_name = "sjp-play-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "f45a68e0-de8c-4a5e-b7f1-24d8fe588af2"
 
 [[r2_buckets]]
 binding = "VIDEOS"
