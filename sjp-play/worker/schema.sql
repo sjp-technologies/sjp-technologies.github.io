@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   file_size INTEGER NOT NULL,
   object_key TEXT,
   thumbnail_key TEXT,
+  view_count INTEGER NOT NULL DEFAULT 0,
   rights_confirmed INTEGER NOT NULL DEFAULT 0,
   permission_evidence TEXT,
   upload_token_hash TEXT NOT NULL,
