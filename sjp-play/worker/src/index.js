@@ -27,10 +27,13 @@ async function hmac(key, value) {
 }
 function awsEncode(value) { return encodeURIComponent(value).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase()); }
 async function b2Request(env, method, key, body=null, extraHeaders={}) {
- const endpoint = new URL(env.B2_ENDPOINT);
- const region = env.B2_REGION || "us-east-005";
- const bucket = env.B2_BUCKET_NAME;
- if (!env.B2_KEY_ID || !env.B2_APPLICATION_KEY || !bucket || !env.B2_ENDPOINT) throw new Error("B2_CONFIGURATION_MISSING");
+ const region = String(env.B2_REGION || "us-east-005").trim();
+ const bucket = String(env.B2_BUCKET_NAME || "").trim();
+ const endpointValue = String(env.B2_ENDPOINT || ("https://s3." + region + ".backblazeb2.com")).trim();
+ if (!env.B2_KEY_ID || !env.B2_APPLICATION_KEY || !bucket) throw new Error("B2_CONFIGURATION_MISSING: check B2_KEY_ID, B2_APPLICATION_KEY and B2_BUCKET_NAME Worker secrets/vars");
+ let endpoint;
+ try { endpoint = new URL(endpointValue); } catch (_) { throw new Error("B2_ENDPOINT_INVALID: set B2_ENDPOINT to a valid HTTPS Backblaze S3 endpoint"); }
+ if (endpoint.protocol !== "https:") throw new Error("B2_ENDPOINT_INVALID: HTTPS is required");
  const path = "/" + awsEncode(bucket) + "/" + key.split("/").map(awsEncode).join("/");
  const url = new URL(endpoint.origin + path);
  const date = new Date().toISOString().replace(/[:-]|\.\d{3}/g,"");
