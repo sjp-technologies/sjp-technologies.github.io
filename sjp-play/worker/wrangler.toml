@@ -7,10 +7,6 @@ binding = "DB"
 database_name = "sjp-play-db"
 database_id = "f45a68e0-de8c-4a5e-b7f1-24d8fe588af2"
 
-[[r2_buckets]]
-binding = "VIDEOS"
-bucket_name = "sjp-play-videos"
-
 [vars]
 ALLOWED_ORIGIN = "https://sjp-technologies.github.io"
 MAX_UPLOAD_BYTES = "94371840"
