@@ -1,5 +1,5 @@
 name: Deploy SJP Play API
-# Re-deploy after adding the private B2 diagnostic endpoint
+# Deploy isolated SJP Play API and admin interface route
 
 on:
   push:
