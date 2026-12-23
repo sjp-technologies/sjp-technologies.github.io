@@ -32,11 +32,10 @@ async function b2Request(env, method, key, body=null, extraHeaders={}) {
  if (!env.B2_KEY_ID || !env.B2_APPLICATION_KEY || !bucket || !env.B2_ENDPOINT) throw new Error("B2_CONFIGURATION_MISSING");
  const path = "/" + awsEncode(bucket) + "/" + key.split("/").map(awsEncode).join("/");
  const url = new URL(endpoint.origin + path);
- const date = new Date().toISOString().replace(/[:-]|.\d{3}/g,"");
+ const date = new Date().toISOString().replace(/[:-]|\.\d{3}/g,"");
  const day = date.slice(0,8);
  const payloadHash = method === "PUT" ? "UNSIGNED-PAYLOAD" : hex(await crypto.subtle.digest("SHA-256", new Uint8Array()));
  const headers = new Headers(extraHeaders);
- headers.set("host", url.host);
  headers.set("x-amz-content-sha256", payloadHash);
  headers.set("x-amz-date", date);
  const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
