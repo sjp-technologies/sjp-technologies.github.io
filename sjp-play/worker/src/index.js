@@ -18,6 +18,61 @@ function admin(request, env) {
   return !!env.ADMIN_TOKEN && auth === "Bearer " + env.ADMIN_TOKEN;
 }
 function safeName(name) { return (name || "video").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,120); }
+
+function hex(bytes) { return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+async function hmac(key, value) {
+ const k = await crypto.subtle.importKey("raw", key, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+ return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(value)));
+}
+function awsEncode(value) { return encodeURIComponent(value).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase()); }
+async function b2Request(env, method, key, body=null, extraHeaders={}) {
+ const endpoint = new URL(env.B2_ENDPOINT);
+ const region = env.B2_REGION || "us-east-005";
+ const bucket = env.B2_BUCKET_NAME;
+ if (!env.B2_KEY_ID || !env.B2_APPLICATION_KEY || !bucket || !env.B2_ENDPOINT) throw new Error("B2_CONFIGURATION_MISSING");
+ const path = "/" + awsEncode(bucket) + "/" + key.split("/").map(awsEncode).join("/");
+ const url = new URL(endpoint.origin + path);
+ const date = new Date().toISOString().replace(/[:-]|.\d{3}/g,"");
+ const day = date.slice(0,8);
+ const payloadHash = method === "PUT" ? "UNSIGNED-PAYLOAD" : hex(await crypto.subtle.digest("SHA-256", new Uint8Array()));
+ const headers = new Headers(extraHeaders);
+ headers.set("host", url.host);
+ headers.set("x-amz-content-sha256", payloadHash);
+ headers.set("x-amz-date", date);
+ const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+ const canonicalHeaders = "host:" + url.host + "\n" + "x-amz-content-sha256:" + payloadHash + "\n" + "x-amz-date:" + date + "\n";
+ const canonicalRequest = [method, url.pathname, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
+ const scope = day + "/" + region + "/s3/aws4_request";
+ const toSign = ["AWS4-HMAC-SHA256",date,scope,hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(canonicalRequest)))].join("\n");
+ const secret = new TextEncoder().encode("AWS4" + env.B2_APPLICATION_KEY);
+ const kDate = await hmac(secret,day), kRegion = await hmac(kDate,region), kService = await hmac(kRegion,"s3"), kSigning = await hmac(kService,"aws4_request");
+ const signature = hex(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw",kSigning,{name:"HMAC",hash:"SHA-256"},false,["sign"]), new TextEncoder().encode(toSign)));
+ headers.set("Authorization","AWS4-HMAC-SHA256 Credential="+env.B2_KEY_ID+"/"+scope+", SignedHeaders="+signedHeaders+", Signature="+signature);
+ const init = {method,headers};
+ if (body !== null) init.body = body;
+ const response = await fetch(url.toString(),init);
+ if (!response.ok) {
+   const detail = await response.text().catch(()=> "");
+   throw new Error("B2_"+method+"_FAILED_"+response.status+":"+detail.slice(0,300));
+ }
+ return response;
+}
+async function b2Put(env,key,body,options={}) {
+ const headers = {};
+ if (options.httpMetadata?.contentType) headers["Content-Type"] = options.httpMetadata.contentType;
+ if (options.httpMetadata?.cacheControl) headers["Cache-Control"] = options.httpMetadata.cacheControl;
+ return b2Request(env,"PUT",key,body,headers);
+}
+async function b2Get(env,key,range) {
+ const headers = range ? {Range:range} : {};
+ const response = await b2Request(env,"GET",key,null,headers);
+ return {body:response.body,size:Number(response.headers.get("Content-Length")||0),httpMetadata:{contentType:response.headers.get("Content-Type")||"application/octet-stream"},headers:response.headers};
+}
+async function b2Head(env,key) {
+ const response = await b2Request(env,"HEAD",key);
+ return {size:Number(response.headers.get("Content-Length")||0),httpMetadata:{contentType:response.headers.get("Content-Type")||"application/octet-stream"}};
+}
+async function b2Delete(env,key) { return b2Request(env,"DELETE",key); }
 export default {
  async fetch(request, env) {
   const headers = cors(request, env);
@@ -56,8 +111,8 @@ export default {
         controller.enqueue(chunk);
       }
     }));
-    await env.VIDEOS.put(key, cappedBody, { httpMetadata:{contentType:row.mime_type, cacheControl:"public, max-age=3600"}, customMetadata:{submissionId} });
-    if (received !== row.file_size) { await env.VIDEOS.delete(key); return json({error:"ফাইলের প্রকৃত সাইজ জমার তথ্যের সঙ্গে মেলেনি।"},400,headers); }
+    await b2Put(env,key,cappedBody,{httpMetadata:{contentType:row.mime_type,cacheControl:"public, max-age=3600"}});
+    if (received !== row.file_size) { await b2Delete(env,key); return json({error:"ফাইলের প্রকৃত সাইজ জমার তথ্যের সঙ্গে মেলেনি।"},400,headers); }
     const status = row.submission_mode === "draft" ? "draft" : "pending_review";
     await env.DB.prepare("UPDATE submissions SET object_key=?,status=?,upload_token_hash='',updated_at=? WHERE id=?").bind(key,status,now(),submissionId).run();
     return json({ok:true,status,message:status === "draft" ? "ভিডিও খসড়া হিসেবে সংরক্ষিত হয়েছে।" : "ভিডিও জমা হয়েছে; অ্যাডমিন অনুমোদনের অপেক্ষায়।"},200,headers);
@@ -73,7 +128,7 @@ export default {
     const row = await env.DB.prepare("SELECT id,status FROM submissions WHERE id=?").bind(adminThumb[1]).first();
     if (!row) return json({error:"ভিডিও পাওয়া যায়নি।"},404,headers);
     const key = "thumbnails/" + row.id + "/" + id();
-    await env.VIDEOS.put(key,request.body,{httpMetadata:{contentType:mime,cacheControl:"public, max-age=3600"}});
+    await b2Put(env,key,request.body,{httpMetadata:{contentType:mime,cacheControl:"public, max-age=3600"}});
     await env.DB.prepare("UPDATE submissions SET thumbnail_key=?,updated_at=? WHERE id=?").bind(key,now(),row.id).run();
     return json({ok:true,message:"থাম্বনেইল সংরক্ষিত হয়েছে।"},200,headers);
    }
@@ -83,7 +138,7 @@ export default {
     if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
     const row = await env.DB.prepare("SELECT object_key,mime_type FROM submissions WHERE id=? AND object_key IS NOT NULL").bind(adminPreview[1]).first();
     if (!row) return new Response("Not found",{status:404,headers});
-    const object = await env.VIDEOS.get(row.object_key);
+    const object = await b2Get(env,row.object_key);
     if (!object) return new Response("Not found",{status:404,headers});
     const out = new Headers(headers); out.set("Content-Type",row.mime_type); out.set("Cache-Control","private, no-store");
     return new Response(object.body,{headers:out});
@@ -123,8 +178,8 @@ export default {
     if (!admin(request,env)) return json({error:"অ্যাডমিন অনুমতি প্রয়োজন।"},401,headers);
     const row = await env.DB.prepare("SELECT object_key,thumbnail_key FROM submissions WHERE id=?").bind(deleteMatch[1]).first();
     if (!row) return json({error:"ভিডিও পাওয়া যায়নি।"},404,headers);
-    if (row.object_key) await env.VIDEOS.delete(row.object_key);
-    if (row.thumbnail_key) await env.VIDEOS.delete(row.thumbnail_key);
+    if (row.object_key) await b2Delete(env,row.object_key);
+    if (row.thumbnail_key) await b2Delete(env,row.thumbnail_key);
     await env.DB.prepare("DELETE FROM submissions WHERE id=?").bind(deleteMatch[1]).run();
     return json({ok:true,message:"ভিডিও ও থাম্বনেইল মুছে ফেলা হয়েছে।"},200,headers);
    }
@@ -145,7 +200,7 @@ export default {
    if (thumbPublic && request.method === "GET") {
     const row = await env.DB.prepare("SELECT thumbnail_key FROM submissions WHERE id=? AND status='published' AND thumbnail_key IS NOT NULL").bind(thumbPublic[1]).first();
     if (!row) return new Response("Not found",{status:404,headers});
-    const object = await env.VIDEOS.get(row.thumbnail_key);
+    const object = await b2Get(env,row.thumbnail_key);
     if (!object) return new Response("Not found",{status:404,headers});
     const out = new Headers(headers); out.set("Content-Type",object.httpMetadata?.contentType || "image/jpeg"); out.set("Cache-Control","public, max-age=3600"); out.set("X-Content-Type-Options","nosniff");
     return new Response(object.body,{headers:out});
@@ -160,17 +215,17 @@ export default {
     if (rangeHeader) {
       const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
       if (!match) return new Response("Invalid range",{status:416,headers});
-      const head = await env.VIDEOS.head(row.object_key);
+      const head = await b2Head(env,row.object_key);
       if (!head) return new Response("Not found",{status:404,headers});
       const start = match[1] ? Number(match[1]) : Math.max(0,head.size - Number(match[2]));
       const end = match[2] && match[1] ? Math.min(Number(match[2]),head.size-1) : head.size-1;
       if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start || start >= head.size) return new Response("Range not satisfiable",{status:416,headers:{"Content-Range":"bytes */"+head.size,...headers}});
-      object = await env.VIDEOS.get(row.object_key,{range:{offset:start,length:end-start+1}});
+      object = await b2Get(env,row.object_key,"bytes="+start+"-"+end);
       status = 206;
       const out = new Headers(headers); out.set("Content-Type",row.mime_type); out.set("Accept-Ranges","bytes"); out.set("Content-Range","bytes "+start+"-"+end+"/"+head.size); out.set("Content-Length",String(end-start+1)); out.set("Cache-Control","public, max-age=3600");
       return new Response(object.body,{status,headers:out});
     }
-    object = await env.VIDEOS.get(row.object_key);
+    object = await b2Get(env,row.object_key);
     if (!object) return new Response("Not found",{status:404,headers});
     const out = new Headers(headers); out.set("Content-Type",row.mime_type); out.set("Accept-Ranges","bytes"); out.set("Content-Length",String(object.size)); out.set("Cache-Control","public, max-age=3600");
     return new Response(object.body,{headers:out});
