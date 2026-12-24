@@ -377,7 +377,8 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
          const nested=inn.score&&typeof inn.score==='object'?inn.score:(inn.total&&typeof inn.total==='object'?inn.total:{});
          const bat=typeof scFindPlayers==='function'?scFindPlayers(inn,'bat'):[];
          const extras=inn.extras&&typeof inn.extras==='object'?inn.extras:{};
-         const extraTotal=Number(extras.total??extras.extra_runs??inn.extra_runs??inn.extras_total);
+         const extraRaw=inn.extras!==undefined&&inn.extras!==null&&typeof inn.extras!=='object'?inn.extras:(extras.total??extras.extra_runs??inn.extra_runs??inn.extras_total);
+         const extraTotal=Number(extraRaw);
          const batRuns=bat.length?bat.reduce((sum,p)=>sum+(Number(p?.runs??p?.score??p?.individual_batter_score)||0),0):NaN;
          const explicitRuns=inn.runs??inn.total_runs??inn.total_run??inn.score_runs??nested.runs??nested.total_runs??(typeof inn.score!=='object'?inn.score:undefined)??(typeof inn.total!=='object'?inn.total:undefined);
          const totalRuns=explicitRuns!==undefined&&explicitRuns!==null&&explicitRuns!==''?clean(explicitRuns):(Number.isFinite(batRuns)&&Number.isFinite(extraTotal)?String(batRuns+extraTotal):'');
@@ -422,14 +423,17 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  const scInningsTotals=inn=>{
    const nested=inn?.score&&typeof inn.score==='object'?inn.score:(inn?.total&&typeof inn.total==='object'?inn.total:{});
    const bat=scFindPlayers(inn,'bat'),ex=inn?.extras&&typeof inn.extras==='object'?inn.extras:{};
-   const exRaw=ex.total??ex.extra_runs??inn?.extra_runs??inn?.extras_total;
+   const exRaw=inn?.extras!==undefined&&inn?.extras!==null&&typeof inn.extras!=='object'?inn.extras:(ex.total??ex.extra_runs??inn?.extra_runs??inn?.extras_total);
    const batRuns=bat.length?bat.reduce((sum,p)=>sum+(Number(p?.runs??p?.score??p?.individual_batter_score)||0),0):NaN;
    const explicit=inn?.runs??inn?.total_runs??inn?.total_run??inn?.score_runs??nested.runs??nested.total_runs??(typeof inn?.score!=='object'?inn?.score:undefined)??(typeof inn?.total!=='object'?inn?.total:undefined);
    const runs=explicit!==undefined&&explicit!==null&&explicit!==''?String(explicit):(Number.isFinite(batRuns)&&exRaw!==undefined&&Number.isFinite(Number(exRaw))?String(batRuns+Number(exRaw)):'');
    const falls=scArr(inn?.fall_of_wickets,inn?.fallOfWickets,inn?.wickets_fall);
    const explicitW=inn?.wickets??inn?.total_wickets??inn?.wicket??nested.wickets??nested.total_wickets;
-   const wickets=explicitW!==undefined&&explicitW!==null&&explicitW!==''?String(explicitW):(falls.length?String(falls.length):'');
-   const overs=scVal(inn,'overs','over','overs_faced','over_text')||scVal(nested,'overs','over');
+   const bat=scFindPlayers(inn,'bat');
+   const dismissalCount=bat.filter(p=>{const v=p?.dismissal??p?.dismissal_text??p?.how_out??p?.out??p?.is_out;return v!==undefined&&v!==null&&v!==false&&v!==''&&v!=='not out'&&v!=='Not out'&&v!=='not_out'&&v!==0}).length;
+   const wickets=explicitW!==undefined&&explicitW!==null&&explicitW!==''?String(explicitW):(falls.length?String(falls.length):(dismissalCount?String(dismissalCount):''));
+   let overs=scVal(inn,'overs','over','overs_faced','over_text')||scVal(nested,'overs','over');
+   if(!overs){const bowl=scFindPlayers(inn,'bowl');if(bowl.length){let balls=0,valid=true;for(const p of bowl){const raw=scVal(p,'overs','overs_bowled','number_of_overs');if(!raw){valid=false;break}const m=raw.match(/^(\\d+)(?:\\.(\\d))?$/);if(!m){valid=false;break}const extra=Number(m[2]||0);if(extra>5){valid=false;break}balls+=Number(m[1])*6+extra}if(valid&&balls)overs=Math.floor(balls/6)+(balls%6?'.'+(balls%6):'')}} 
    return {runs,wickets,overs};
  };
  function scRender(m,d){const r=scRoot(d),scoreMatch=detailMerge(m,d),home=team(m,'home'),away=team(m,'away'),status=pick(r?.status_name,r?.status?.description,r?.status?.name,r?.status_type,m?.status_name,m?.status_type,'ম্যাচের তথ্য');scTitle.textContent=home+' বনাম '+away;scMeta.textContent=[comp(m),pick(r?.venue?.name,r?.venue_name,r?.ground,r?.stadium),kickoff(m),status].filter(Boolean).join(' · ');scSummary.replaceChildren();[['home',home],['away',away]].forEach(([side,name])=>{const row=scAdd(scSummary,'div','score-summary-row',''),box=scAdd(row,'div','score-team',''),logo=scVal(scTeam(m,side),'logo','image','image_url','crest');if(logo){const im=document.createElement('img');im.src=logo;im.alt='';im.loading='lazy';box.append(im)}scAdd(box,'span','',name);scAdd(row,'strong','score-total',score(scoreMatch,side,'cricket')||'স্কোর পাওয়া যায়নি')});scAdd(scSummary,'div','score-status',status);
