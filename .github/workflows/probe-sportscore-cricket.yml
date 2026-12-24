@@ -35,3 +35,5 @@ jobs:
               print('DETAIL ROOT KEYS:',list(detail) if isinstance(detail,dict) else type(detail).__name__)
               print('DETAIL JSON:',json.dumps(detail,ensure_ascii=False)[:18000])
           PY
+
+# Trigger diagnostic run after workflow creation.
