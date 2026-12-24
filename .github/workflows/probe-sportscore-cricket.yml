@@ -29,7 +29,7 @@ jobs:
           chosen=next((m for m in rows if str(m.get('status','')).lower() in ('live','in progress','in_play','inplay')),rows[0] if rows else None)
           if chosen:
               mid=chosen.get('id') or chosen.get('match_id')
-              slug=chosen.get('slug')
+              slug=chosen.get('slug') or (chosen.get('url','').rstrip('/').split('/')[-1])
               q=('id='+str(mid)) if mid else ('slug='+str(slug))
               detail=get(base+'match/?sport=cricket&'+q)
               print('DETAIL ROOT KEYS:',list(detail) if isinstance(detail,dict) else type(detail).__name__)
@@ -37,3 +37,5 @@ jobs:
           PY
 
 # Trigger diagnostic run after workflow creation.
+
+# Retry with the actual slug from the match URL.
