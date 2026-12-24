@@ -164,6 +164,16 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 .video-meta{font-size:12px;color:var(--muted);margin:0 4px 4px}
 @media(max-width:680px){.video-grid{grid-template-columns:1fr;gap:12px}.video-card{padding:8px}.video-title{font-size:14px}}
 
+
+/* Featured first-party channel */
+.owned-channel{position:relative;display:flex;align-items:center;gap:22px;overflow:hidden;padding:24px;border:1px solid #f2b8cb;border-radius:22px;background:linear-gradient(115deg,#fff 0%,#fff0f5 58%,#ffe0eb 100%);box-shadow:0 10px 30px #8a164015}
+.owned-channel:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-55px;top:-110px;background:radial-gradient(circle,#e6004620,transparent 70%);pointer-events:none}
+.owned-channel-mark{flex:0 0 82px;height:82px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#e60046,#f12b83);color:#fff;font-size:25px;font-weight:900;letter-spacing:-1px;box-shadow:0 9px 22px #e6004635}
+.owned-channel-copy{position:relative;z-index:1;min-width:0}.owned-channel h2{font-size:clamp(21px,3vw,28px);margin:5px 0;color:#351324}.owned-channel p{max-width:650px;color:#6f5360;line-height:1.6;margin:0 0 15px;font-size:13px}
+.owned-channel-actions{display:flex;gap:10px;flex-wrap:wrap}.owned-channel-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.owned-channel .secondary{background:#fff;color:#8d1643;border:1px solid #efb8cc}
+.owned-channel-ribbon{position:absolute;right:17px;bottom:14px;color:#a52b55;font-size:9px;font-weight:900;letter-spacing:1.5px}
+@media(max-width:680px){.owned-channel{align-items:flex-start;gap:13px;padding:17px}.owned-channel-mark{flex-basis:56px;height:56px;border-radius:17px;font-size:18px}.owned-channel-actions{display:grid;grid-template-columns:1fr}.owned-channel-actions a{width:100%;font-size:12px}.owned-channel-ribbon{right:12px;bottom:7px;font-size:8px}}
 </style>
 </head>
 <body>
@@ -178,6 +188,21 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
   <div class="hero-copy"><div class="eyebrow">THE HOME OF ENTERTAINMENT</div><h1 class="hero-title"><span>সব বিনোদন</span><span class="hero-title-accent">এক জায়গায়</span></h1><p>লাইভ স্পোর্টস, সেরা হাইলাইটস, বাংলা নাটক ও সিনেমা—আপনার পছন্দের বিনোদন, এক অভিজ্ঞতায়।</p><div class="actions"><button class="primary" onclick="document.querySelector('#live').scrollIntoView({behavior:'smooth'})">▶ এখনই দেখুন</button><button class="secondary" onclick="document.querySelector('#discover').scrollIntoView({behavior:'smooth'})">এক্সপ্লোর করুন</button></div></div>
 </section>
 <nav class="chips" aria-label="Categories"><button class="chip active" data-filter="all">For You</button><button class="chip" data-filter="sports">🏆 Sports</button><button class="chip" data-filter="highlights">Highlights</button><button class="chip" data-filter="natok">বাংলা নাটক</button><button class="chip" data-filter="movies">Movies</button><button class="chip" data-filter="music">Music</button><button class="chip" data-filter="events">Live Events</button></nav>
+<section class="section" id="obiramChannel" aria-label="SJP-এর নিজস্ব YouTube চ্যানেল">
+  <div class="owned-channel">
+    <div class="owned-channel-mark">OB</div>
+    <div class="owned-channel-copy">
+      <div class="eyebrow">OUR OWN CHANNEL · FEATURED</div>
+      <h2>Obiram Bangla News 24</h2>
+      <p>SJP পরিবারের নিজস্ব YouTube চ্যানেল। আমাদের সংবাদ, ভিডিও ও নতুন প্রকাশনা সরাসরি মূল চ্যানেল থেকেই দেখুন।</p>
+      <div class="owned-channel-actions">
+        <a class="primary" href="https://www.youtube.com/@obirambanglanews24" target="_blank" rel="noopener noreferrer">▶ নিজের চ্যানেলের ভিডিও দেখুন</a>
+        <a class="secondary" href="./upload.html">＋ SJP PLAY-তে ভিডিও জমা দিন</a>
+      </div>
+    </div>
+    <div class="owned-channel-ribbon">SJP OWN CHANNEL</div>
+  </div>
+</section>
 <section class="section" id="live" data-category="sports">
   <div class="section-head"><div><div class="eyebrow">HAPPENING NOW</div><h2>🔴 লাইভ ম্যাচ</h2></div><a class="see-all" href="#live">সব ম্যাচ দেখুন ↗</a></div>
   <div class="chips" id="sportsCategoryTabs" aria-label="Sports categories" style="padding:4px 0 14px">
