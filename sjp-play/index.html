@@ -373,20 +373,9 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
        const teamId=String(teamObj?.id??teamObj?.team?.id??'');
        const teamName=clean(teamObj?.name??teamObj?.team?.name??teamObj?.short_name??'').toLowerCase();
        const inn=innings.find(x=>{const id=String(x?.team?.id??x?.team_id??x?.participant_id??x?.teamId??'');const name=clean(x?.team?.name??x?.team_name??'').toLowerCase();return (teamId&&id===teamId)||(teamName&&name===teamName)})||innings[idx];
-       if(inn){
-         const nested=inn.score&&typeof inn.score==='object'?inn.score:(inn.total&&typeof inn.total==='object'?inn.total:{});
-         const bat=typeof scFindPlayers==='function'?scFindPlayers(inn,'bat'):[];
-         const extras=inn.extras&&typeof inn.extras==='object'?inn.extras:{};
-         const extraRaw=inn.extras!==undefined&&inn.extras!==null&&typeof inn.extras!=='object'?inn.extras:(extras.total??extras.extra_runs??inn.extra_runs??inn.extras_total);
-         const extraTotal=Number(extraRaw);
-         const batRuns=bat.length?bat.reduce((sum,p)=>sum+(Number(p?.runs??p?.score??p?.individual_batter_score)||0),0):NaN;
-         const explicitRuns=inn.runs??inn.total_runs??inn.total_run??inn.score_runs??nested.runs??nested.total_runs??(typeof inn.score!=='object'?inn.score:undefined)??(typeof inn.total!=='object'?inn.total:undefined);
-         const totalRuns=explicitRuns!==undefined&&explicitRuns!==null&&explicitRuns!==''?clean(explicitRuns):(Number.isFinite(batRuns)&&Number.isFinite(extraTotal)?String(batRuns+extraTotal):'');
-         const falls=Array.isArray(inn.fall_of_wickets)?inn.fall_of_wickets:Array.isArray(inn.fallOfWickets)?inn.fallOfWickets:Array.isArray(inn.wickets_fall)?inn.wickets_fall:[];
-         const explicitW=inn.wickets??inn.total_wickets??inn.wicket??nested.wickets??nested.total_wickets;
-         const totalW=explicitW!==undefined&&explicitW!==null&&explicitW!==''?clean(explicitW):(falls.length?String(falls.length):'');
-         const totalO=clean(inn.overs??inn.over??inn.overs_faced??inn.over_text??nested.overs??nested.over);
-         if(totalRuns)return totalRuns+(totalW?'/'+totalW:'')+(totalO?' ('+totalO+' ov)':'');
+       if(inn&&typeof scInningsTotals==='function'){
+         const totals=scInningsTotals(inn);
+         if(totals.runs)return totals.runs+(totals.wickets?'/'+totals.wickets:'')+(totals.overs?' ('+totals.overs+' ov)':'');
        }
        if(direct)return direct+(overText?' ('+overText+' ov)':'');
      }else{
@@ -438,7 +427,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  };
  function scRender(m,d){const r=scRoot(d),scoreMatch=detailMerge(m,d),home=team(m,'home'),away=team(m,'away'),status=pick(r?.status_name,r?.status?.description,r?.status?.name,r?.status_type,m?.status_name,m?.status_type,'ম্যাচের তথ্য');scTitle.textContent=home+' বনাম '+away;scMeta.textContent=[comp(m),pick(r?.venue?.name,r?.venue_name,r?.ground,r?.stadium),kickoff(m),status].filter(Boolean).join(' · ');scSummary.replaceChildren();[['home',home],['away',away]].forEach(([side,name])=>{const row=scAdd(scSummary,'div','score-summary-row',''),box=scAdd(row,'div','score-team',''),logo=scVal(scTeam(m,side),'logo','image','image_url','crest');if(logo){const im=document.createElement('img');im.src=logo;im.alt='';im.loading='lazy';box.append(im)}scAdd(box,'span','',name);scAdd(row,'strong','score-total',score(scoreMatch,side,'cricket')||'স্কোর পাওয়া যায়নি')});scAdd(scSummary,'div','score-status',status);
  const inns=scGetInnings(d);scInningsEl();function scInningsEl(){scInnings.replaceChildren()}if(!inns.length){const b=scSection(scInnings,'পূর্ণাঙ্গ ইনিংস স্কোরকার্ড');scAdd(b,'div','score-empty','এই ম্যাচের বিস্তারিত ব্যাটিং-বোলিং ডেটা ফিডে পাওয়া যায়নি। অনুপস্থিত পরিসংখ্যান অনুমান করে দেখানো হচ্ছে না।')}
- inns.forEach((inn,i)=>{const tn=scVal(inn?.team,'name','short_name')||scVal(inn,'team_name','name')||'ইনিংস '+(i+1),tot=scInningsTotals(inn),runs=tot.runs,wk=tot.wickets,ov=tot.overs,b=scSection(scInnings,tn+' · '+[runs?(runs+(wk?'/'+wk:'')):'',ov?ov+' ওভার':''].filter(Boolean).join(' · '));
+ inns.forEach((inn,i)=>{const tn=scVal(inn?.team,'name','short_name')||scVal(inn,'team_name','name')||team(m,i===0?'home':'away')||'ইনিংস '+(i+1),tot=scInningsTotals(inn),runs=tot.runs,wk=tot.wickets,ov=tot.overs,b=scSection(scInnings,tn+' · '+[runs?(runs+(wk?'/'+wk:'')):'',ov?ov+' ওভার':''].filter(Boolean).join(' · '));
  const bat=scFindPlayers(inn,'bat');if(bat.length){scAdd(b,'h3','','ব্যাটিং');scTable(b,['ব্যাটসম্যান','রান','বল','৪','৬','SR'],bat.map(p=>[scLabel(p),scVal(p,'runs','score','individual_batter_score'),scVal(p,'balls','balls_faced'),scVal(p,'fours','4s','number_of_boundaries_4'),scVal(p,'sixes','6s','number_of_boundaries_6'),scVal(p,'strike_rate','striking_rate','sr')]))}else scAdd(b,'p','score-muted','ব্যাটিং তালিকা ফিডে নেই।');
  const bowl=scFindPlayers(inn,'bowl');if(bowl.length){scAdd(b,'h3','','বোলিং');scTable(b,['বোলার','ওভার','M','রান','উইকেট','ইকোনমি'],bowl.map(p=>[scLabel(p),scVal(p,'overs','overs_bowled','number_of_overs'),scVal(p,'maidens','maiden_overs','maiden_over','M'),scVal(p,'runs','runs_conceded','runs_conceded_by_the_bowler'),scVal(p,'wickets','wickets_taken','wickets_taken_by_the_bowler'),scVal(p,'economy','economy_rate','econ')]))}else scAdd(b,'p','score-muted','বোলিং তালিকা ফিডে নেই।');
  const ex=inn?.extras;if(ex&&typeof ex==='object'){const bits=['total','byes','leg_byes','wides','no_balls','penalty'].filter(k=>ex[k]!==undefined).map(k=>k+': '+ex[k]);if(bits.length)scAdd(b,'p','score-muted','অতিরিক্ত: '+bits.join(' · '))}else if(scVal(inn,'extras','extra_runs'))scAdd(b,'p','score-muted','অতিরিক্ত: '+scVal(inn,'extras','extra_runs'));
