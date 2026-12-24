@@ -322,27 +322,29 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
    const item=list[idx];return direct||pick(item?.name,item?.short_name,item?.shortName,item?.acronym,item?.team?.name,item?.team?.short_name);
  };
  const score=(m,side,sport)=>{
-   const home=side==='home',idx=home?0:1,word=home?'home':'away',teamObj=m?.['team'+(home?'1':'2')],list=Array.isArray(m?.teams)?m.teams:Array.isArray(m?.participants)?m.participants:Array.isArray(m?.competitors)?m.competitors:[],item=list[idx];
-   const participant=(Array.isArray(m?.participants)?m.participants:[]).find(p=>p?.counter===(home?1:2)||p?.side===side)||item;
+   const word=side==='home'?'home':'away';
+   // SportScore's documented match-list contract exposes home_score / away_score directly.
+   const direct=m?.[word+'_score']??m?.[word+'Score']??m?.score?.[side]??m?.scores?.[side]??m?.[word]?.score;
+   if(direct!==undefined&&direct!==null&&typeof direct!=='object'&&clean(direct))return clean(direct);
+   const idx=side==='home'?0:1,list=Array.isArray(m?.participants)?m.participants:Array.isArray(m?.teams)?m.teams:[];
+   const participant=list.find(p=>p?.counter===(side==='home'?1:2)||p?.side===side)||list[idx];
    const results=Array.isArray(participant?.results)?participant.results:[];
    const val=id=>{const r=results.find(x=>Number(x?.id)===id);return clean(r?.display??r?.value??r?.score??r?.result);};
-   if(sport==='cricket'){
-     const runs=val(570),wickets=val(571),overs=val(201);
-     if(runs){const innings=wickets?'/'+wickets:'';return runs+innings+(overs?' ('+overs+' ov)':'');}
-   }
-   const direct=m?.[word+'_score']??m?.[word+'Score']??m?.score?.[side]??m?.scores?.[side]??m?.[side]?.score??teamObj?.score??teamObj?.runs??item?.score??item?.runs;
-   if(direct!==undefined&&direct!==null&&typeof direct!=='object'&&clean(direct))return clean(direct);
-   const generic=val(2);return generic||'';
+   if(sport==='cricket'){const runs=val(570),wickets=val(571),overs=val(201);if(runs)return runs+(wickets?'/'+wickets:'')+(overs?' ('+overs+' ov)':'');}
+   return val(2);
  };
+ const matchStatus=m=>pick(m?.status_type,m?.status?.type,typeof m?.status==='string'?m.status:'',m?.state).toLowerCase();
+ const isLive=m=>['live','in_progress','in play','in-play'].includes(matchStatus(m));
+ const isFinished=m=>['finished','complete','completed','ended','ft'].includes(matchStatus(m));
  const popular=/(ipl|indian premier league|big bash|bbl|psl|pakistan super league|bpl|bangladesh premier league|lanka premier|lpl|sa20|cpl|caribbean premier|ilt20|the hundred|wpl|wbb|champions league|europa league|conference league|premier league|la liga|serie a|bundesliga|ligue 1|mls|copa|world cup|asia cup)/i;
  const bd=/(bangladesh|bpl|federation cup|independence cup|championship league)/i;
  const intl=/(international|world cup|icc|asia cup|euro|copa america|afcon|friendly|qualifier|test|odi|t20i)/i;
  function category(x){const n=comp(x.m),country=pick(x.m?.competition?.country?.name,x.m?.league?.country?.name,x.m?.country?.name,x.m?.country),teams=[team(x.m,'home'),team(x.m,'away')].join(' ');if(bd.test(n+' '+country+' '+teams))return 'bangladesh';if(popular.test(n))return 'popular';if(x.sport.sport==='cricket'&&intl.test(n))return 'international';if(x.sport.sport==='football'&&intl.test(n+' '+teams))return 'international';return x.sport.sport;}
- function kickoff(m){const raw=pick(m.start_date,m.startDate,m.startTime,m.start_time,m.date,m.utcDate,m.dateTime,m.kickoff,m.start_at,m.timestamp);if(!raw){const live=m.status_type==='live'||m.status?.type==='live';return live?pick(m.status_name,m.status?.name,'লাইভ চলছে'):'সময় পাওয়া যায়নি';}let d;if(typeof raw==='number')d=new Date(raw<1e12?raw*1000:raw);else d=new Date(raw);if(Number.isNaN(d.getTime()))return raw;return new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).format(d);}
+ function kickoff(m){const raw=pick(m.time,m.start_date,m.startDate,m.startTime,m.start_time,m.date,m.utcDate,m.dateTime,m.kickoff,m.start_at,m.timestamp);if(!raw){const live=isLive(m);return live?pick(m.status_name,m.status?.name,'লাইভ চলছে'):'সময় পাওয়া যায়নি';}let d;if(typeof raw==='number')d=new Date(raw<1e12?raw*1000:raw);else d=new Date(raw);if(Number.isNaN(d.getTime()))return raw;return new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).format(d);}
  function card(m,s){
    const names=[team(m,'home'),team(m,'away')];if(!names[0]||!names[1])return null;
    const raw=m.status,status=pick(m.status_name,m.status_type,raw?.description,raw?.name,raw?.type,typeof raw==='string'?raw:'',m.state,m.statusText,'SCHEDULED');
-   const live=m.status_type==='live'||m.status?.type==='live',done=m.status_type==='finished'||m.status?.type==='finished';
+   const live=isLive(m),done=isFinished(m);
    const el=document.createElement('article');el.className='match';
    const top=document.createElement('div');top.className='match-top';const league=document.createElement('span');league.textContent=comp(m)||s.label;
    const state=document.createElement('span');state.className=live?'live-dot':'';state.textContent=(live?'● LIVE · ':'')+(live?'চলমান':done?'শেষ':'আসন্ন');top.append(league,state);
@@ -355,7 +357,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  function render(key){tabs.querySelectorAll('.chip').forEach(b=>b.classList.toggle('active',b.dataset.sportsCategory===key));const rows=all.filter(x=>category(x)===key);host.replaceChildren();const strip=document.createElement('div');strip.className='live-strip';let shown=0;rows.slice(0,50).forEach(x=>{const el=card(x.m,x.sport);if(el&&shown<30){strip.append(el);shown++;}});
    if(!shown){const p=document.createElement('p');p.className='match';p.textContent='এই মুহূর্তে নির্ভরযোগ্যভাবে দেখানোর মতো সম্পূর্ণ ম্যাচের তথ্য পাওয়া যায়নি। দল ও সময় নিশ্চিত না হলে অসম্পূর্ণ ম্যাচ দেখানো হবে না।';strip.append(p);}host.append(strip);}
  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-sports-category]');if(b)render(b.dataset.sportsCategory);});
- async function load(){const results=await Promise.allSettled(feeds.map(async f=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch('https://sportscore.com/api/widget/matches/?sport='+f.sport+'&limit=50',{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();const items=Array.isArray(d.matches)?d.matches:Array.isArray(d.data)?d.data:Array.isArray(d.events)?d.events:[];return {feed:f,items};}finally{clearTimeout(timer);}}));const good=results.filter(x=>x.status==='fulfilled').map(x=>x.value);all=good.flatMap(x=>x.items.map(m=>({m,sport:x.feed})));all.sort((a,b)=>Number(b.m.status_type==='live'||b.m.status?.type==='live')-Number(a.m.status_type==='live'||a.m.status?.type==='live'));if(good.length){render(tabs.querySelector('.chip.active')?.dataset.sportsCategory||'popular');if(!all.length)console.warn('SJP Play sports feed: providers returned no matches');}else{host.textContent='লাইভ স্কোর সার্ভার থেকে সাড়া পাওয়া যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।';console.warn('SJP Play sports feeds failed:',results.map(x=>x.reason));}}
+ async function load(){const results=await Promise.allSettled(feeds.map(async f=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch('https://sportscore.com/api/widget/matches/?sport='+f.sport+'&limit=50',{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();const items=Array.isArray(d.matches)?d.matches:Array.isArray(d.data)?d.data:Array.isArray(d.events)?d.events:[];return {feed:f,items};}finally{clearTimeout(timer);}}));const good=results.filter(x=>x.status==='fulfilled').map(x=>x.value);all=good.flatMap(x=>x.items.map(m=>({m,sport:x.feed})));all.sort((a,b)=>Number(isLive(b.m))-Number(isLive(a.m)));if(good.length){render(tabs.querySelector('.chip.active')?.dataset.sportsCategory||'popular');if(!all.length)console.warn('SJP Play sports feed: providers returned no matches');}else{host.textContent='লাইভ স্কোর সার্ভার থেকে সাড়া পাওয়া যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।';console.warn('SJP Play sports feeds failed:',results.map(x=>x.reason));}}
  load();setInterval(load,60000);
 })();
 </script>
