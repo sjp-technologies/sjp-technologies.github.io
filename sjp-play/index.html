@@ -321,12 +321,12 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
    const list=Array.isArray(m?.teams)?m.teams:Array.isArray(m?.participants)?m.participants:Array.isArray(m?.competitors)?m.competitors:[];
    const item=list[idx];return direct||pick(item?.name,item?.short_name,item?.shortName,item?.acronym,item?.team?.name,item?.team?.short_name);
  };
- const score=(m,side)=>{
+ const score=(m,side,sport)=>{
    const home=side==='home',idx=home?0:1,word=home?'home':'away',teamObj=m?.['team'+(home?'1':'2')],list=Array.isArray(m?.teams)?m.teams:Array.isArray(m?.participants)?m.participants:Array.isArray(m?.competitors)?m.competitors:[],item=list[idx];
    const participant=(Array.isArray(m?.participants)?m.participants:[]).find(p=>p?.counter===(home?1:2)||p?.side===side)||item;
    const results=Array.isArray(participant?.results)?participant.results:[];
    const val=id=>{const r=results.find(x=>Number(x?.id)===id);return clean(r?.display??r?.value??r?.score??r?.result);};
-   if(m?.sport==='cricket'||m?.sport_name==='cricket'||m?.sport_slug==='cricket'){
+   if(sport==='cricket'){
      const runs=val(570),wickets=val(571),overs=val(201);
      if(runs){const innings=wickets?'/'+wickets:'';return runs+innings+(overs?' ('+overs+' ov)':'');}
    }
@@ -348,7 +348,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
    const state=document.createElement('span');state.className=live?'live-dot':'';state.textContent=(live?'● LIVE · ':'')+(live?'চলমান':done?'শেষ':'আসন্ন');top.append(league,state);
    const teams=document.createElement('div');teams.className='teams';
    names.forEach((n,i)=>{const t=document.createElement('div');t.className='team';const crest=document.createElement('div');crest.className='crest';crest.textContent=s.icon;const label=document.createElement('span');label.textContent=n;t.append(crest,label);
-     const scv=score(m,i?'away':'home');if(scv){const sc=document.createElement('b');sc.style.cssText='display:block;color:var(--lime)';sc.textContent=scv;t.append(sc);}
+     const scv=score(m,i?'away':'home',s.sport);if(scv){const sc=document.createElement('b');sc.style.cssText='display:block;color:var(--lime)';sc.textContent=scv;t.append(sc);}
      teams.append(t);if(!i){const vs=document.createElement('div');vs.className='vs';vs.textContent='VS';teams.append(vs);}});
    const foot=document.createElement('div');foot.className='match-foot';const when=document.createElement('span');when.textContent=kickoff(m);const sport=document.createElement('span');sport.textContent=s.label;foot.append(when,sport);el.append(top,teams,foot);return el;
  }
