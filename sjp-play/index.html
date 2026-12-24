@@ -418,7 +418,6 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
    const runs=explicit!==undefined&&explicit!==null&&explicit!==''?String(explicit):(Number.isFinite(batRuns)&&exRaw!==undefined&&Number.isFinite(Number(exRaw))?String(batRuns+Number(exRaw)):'');
    const falls=scArr(inn?.fall_of_wickets,inn?.fallOfWickets,inn?.wickets_fall);
    const explicitW=inn?.wickets??inn?.total_wickets??inn?.wicket??nested.wickets??nested.total_wickets;
-   const bat=scFindPlayers(inn,'bat');
    const dismissalCount=bat.filter(p=>{const v=p?.dismissal??p?.dismissal_text??p?.how_out??p?.out??p?.is_out;return v!==undefined&&v!==null&&v!==false&&v!==''&&v!=='not out'&&v!=='Not out'&&v!=='not_out'&&v!==0}).length;
    const wickets=explicitW!==undefined&&explicitW!==null&&explicitW!==''?String(explicitW):(falls.length?String(falls.length):(dismissalCount?String(dismissalCount):''));
    let overs=scVal(inn,'overs','over','overs_faced','over_text')||scVal(nested,'overs','over');
