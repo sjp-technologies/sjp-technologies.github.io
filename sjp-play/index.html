@@ -174,6 +174,30 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
 .owned-channel .secondary{background:#fff;color:#8d1643;border:1px solid #efb8cc}
 .owned-channel-ribbon{position:absolute;right:17px;bottom:14px;color:#a52b55;font-size:9px;font-weight:900;letter-spacing:1.5px}
 @media(max-width:680px){.owned-channel{align-items:flex-start;gap:13px;padding:17px}.owned-channel-mark{flex-basis:56px;height:56px;border-radius:17px;font-size:18px}.owned-channel-actions{display:grid;grid-template-columns:1fr}.owned-channel-actions a{width:100%;font-size:12px}.owned-channel-ribbon{right:12px;bottom:7px;font-size:8px}}
+
+/* Clear entertainment department cards and horizontal video shelves */
+#discover,.section[data-category="music"],.section[data-category="natok"],.section[data-category="movies"]{margin-top:46px}
+#discover>.section-head,.section[data-category="music"]>.section-head,.section[data-category="natok"]>.section-head,.section[data-category="movies"]>.section-head{
+  min-height:82px;padding:16px 20px;margin-bottom:18px;border:1px solid #f0cbd9;border-radius:18px;
+  background:linear-gradient(110deg,#fff 0%,#fff1f6 100%);box-shadow:0 7px 22px #6a17300b;
+}
+#discover>.section-head h2,.section[data-category="music"]>.section-head h2,.section[data-category="natok"]>.section-head h2,.section[data-category="movies"]>.section-head h2{
+  font-family:"Hind Siliguri","DM Sans",sans-serif;font-size:clamp(24px,3vw,30px);font-weight:700;letter-spacing:0;margin-top:4px;color:#321b2b
+}
+#discover>.section-head .eyebrow,.section[data-category="music"]>.section-head .eyebrow,.section[data-category="natok"]>.section-head .eyebrow,.section[data-category="movies"]>.section-head .eyebrow{font-size:11px;letter-spacing:2px}
+#discover .video-grid,.section[data-category="music"] .video-grid,.section[data-category="natok"] .video-grid,.section[data-category="movies"] .video-grid{
+  display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);grid-template-columns:none;
+  gap:16px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 16px;scroll-snap-type:x mandatory;
+  overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#e6a5bd #f9eaf0;
+}
+#discover .video-card,.section[data-category="music"] .video-card,.section[data-category="natok"] .video-card,.section[data-category="movies"] .video-card{scroll-snap-align:start}
+@media(max-width:760px){
+ #discover,.section[data-category="music"],.section[data-category="natok"],.section[data-category="movies"]{margin-top:38px}
+ #discover>.section-head,.section[data-category="music"]>.section-head,.section[data-category="natok"]>.section-head,.section[data-category="movies"]>.section-head{min-height:76px;padding:13px 15px;margin-bottom:15px}
+ #discover>.section-head h2,.section[data-category="music"]>.section-head h2,.section[data-category="natok"]>.section-head h2,.section[data-category="movies"]>.section-head h2{font-size:25px}
+ #discover .video-grid,.section[data-category="music"] .video-grid,.section[data-category="natok"] .video-grid,.section[data-category="movies"] .video-grid{grid-auto-columns:minmax(0,82%);grid-auto-columns:82%;gap:13px;padding-bottom:14px}
+}
+
 </style>
 </head>
 <body>
