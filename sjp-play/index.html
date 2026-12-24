@@ -442,19 +442,20 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  const matchSlug=m=>clean(m?.slug??m?.match_slug??m?.matchSlug??m?.url_slug??m?.match?.slug??m?.event?.slug??m?.fixture?.slug??m?.url?.split('/').filter(Boolean).pop()??m?.match_url?.split('/').filter(Boolean).pop());
  const makeMatchSlug=m=>[team(m,'home'),team(m,'away')].map(x=>clean(x).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).filter(Boolean).join('-vs-');
  async function enrichLiveMatches(rows){
-   const targets=rows.filter(x=>isLive(x.m)&&(!score(x.m,'home',x.sport.sport)||!score(x.m,'away',x.sport.sport))&&matchId(x.m));
+   const targets=rows.filter(x=>isLive(x.m)&&(!score(x.m,'home',x.sport.sport)||!score(x.m,'away',x.sport.sport))&&(matchId(x.m)||matchSlug(x.m)||makeMatchSlug(x.m)));
    for(const item of targets){
-     const id=matchId(item.m),key=item.sport.sport+':'+id,saved=scoreStore[key];
+     const id=matchId(item.m),slug=matchSlug(item.m)||makeMatchSlug(item.m),key=item.sport.sport+':'+(id||slug),saved=scoreStore[key];
      if(saved&&Date.now()-saved.at<6*60*60*1000)item.m=detailMerge(item.m,saved.data);
    }
    let cursor=0;
    await Promise.all(Array.from({length:Math.min(3,targets.length)},async()=>{
      while(cursor<targets.length){
-       const item=targets[cursor++],id=matchId(item.m),key=item.sport.sport+':'+id;
+       const item=targets[cursor++],id=matchId(item.m),slug=matchSlug(item.m)||makeMatchSlug(item.m),key=item.sport.sport+':'+(id||slug);
        try{
          const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);
          try{
-           const res=await fetch('https://sportscore.com/api/widget/match/?sport='+encodeURIComponent(item.sport.sport)+'&id='+encodeURIComponent(id),{cache:'no-store',signal:ctl.signal,headers:{Accept:'application/json'}});
+           const lookup=id?'id='+encodeURIComponent(id):'slug='+encodeURIComponent(slug);
+           const res=await fetch('https://sportscore.com/api/widget/match/?sport='+encodeURIComponent(item.sport.sport)+'&'+lookup,{cache:'no-store',signal:ctl.signal,headers:{Accept:'application/json'}});
            if(res.ok){
              const data=await res.json(),merged=detailMerge(item.m,data);
              if(score(merged,'home',item.sport.sport)||score(merged,'away',item.sport.sport)){
@@ -462,7 +463,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
              }
            }
          }finally{clearTimeout(timer);}
-       }catch(err){console.warn('SJP Play match detail unavailable; retaining last score if cached:',id,err);}
+       }catch(err){console.warn('SJP Play match detail unavailable; retaining last score if cached:',id||slug,err);}
      }
    }));
  }
