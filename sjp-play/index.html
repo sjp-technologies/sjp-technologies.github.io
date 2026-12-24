@@ -198,6 +198,26 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
  #discover .video-grid,.section[data-category="music"] .video-grid,.section[data-category="natok"] .video-grid,.section[data-category="movies"] .video-grid{grid-auto-columns:minmax(0,82%);grid-auto-columns:82%;gap:13px;padding-bottom:14px}
 }
 
+
+/* Live match scorecards: horizontal swipe shelf instead of a tall vertical list */
+#live .live-strip{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(280px, calc((100% - 26px)/3));
+  grid-template-columns:none;
+  gap:13px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:2px 3px 14px;
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+#live .live-strip>.match{width:100%;min-width:0;scroll-snap-align:start}
+@media(max-width:760px){
+  #live .live-strip{grid-auto-columns:minmax(260px,84%);gap:11px}
+}
 </style>
 </head>
 <body>
