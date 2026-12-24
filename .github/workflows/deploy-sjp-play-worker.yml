@@ -143,6 +143,15 @@ jobs:
               }
             }
             const first = videos.items.find(v => v.title === expected[0].title);
+            const fullMedia = await fetch(base + "/media/" + first.id);
+            const fullMediaInfo = {
+              status: fullMedia.status,
+              content_type: fullMedia.headers.get("content-type"),
+              content_length: fullMedia.headers.get("content-length")
+            };
+            if (!fullMedia.ok) fullMediaInfo.body = (await fullMedia.text().catch(() => "")).slice(0, 500);
+            else await fullMedia.body?.cancel();
+            console.log("Full media GET diagnostic:", JSON.stringify(fullMediaInfo));
             const media = await fetch(base + "/media/" + first.id, { headers: { Range: "bytes=0-1" } });
             if (media.status !== 206 || !media.headers.get("content-range")?.startsWith("bytes 0-1/")) {
               const mediaInfo = {
