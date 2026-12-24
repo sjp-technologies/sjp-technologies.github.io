@@ -365,9 +365,9 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
        const currentOver=read(results,1220,['1220','current_over']),currentBall=read(results,1213,['1213','current_ball']);
        const overText=overs||(currentOver?(currentBall?currentOver+'.'+currentBall:currentOver):'');
        if(runs)return runs+(wickets?'/'+wickets:'')+(overText?' ('+overText+' ov)':'');
-       const innings=Array.isArray(src?.scorecard?.innings)?src.scorecard.innings:Array.isArray(src?.innings)?src.innings:[];
-       const inn=innings.find(x=>x?.team?.id===participant?.id||x?.team_id===participant?.id)||innings[idx];
-       if(inn){const r=clean(inn.runs??inn.score),w=clean(inn.wickets),o=clean(inn.overs??inn.over);if(r)return r+(w?'/'+w:'')+(o?' ('+o+' ov)':'');}
+       const innings=typeof scGetInnings==='function'?scGetInnings(src):(Array.isArray(src?.scorecard?.innings)?src.scorecard.innings:Array.isArray(src?.innings)?src.innings:[]);
+       const inn=innings.find(x=>String(x?.team?.id??x?.team_id??x?.participant_id??'')===String(participant?.id??''))||innings[idx];
+       if(inn){const r=clean(inn.runs??inn.total_runs??inn.total_run??inn.score??inn.total),w=clean(inn.wickets??inn.total_wickets??inn.wicket),o=clean(inn.overs??inn.over??inn.overs_faced??inn.over_text);if(r)return r+(w?'/'+w:'')+(o?' ('+o+' ov)':'');}
        if(direct)return direct+(overText?' ('+overText+' ov)':'');
      }else{
        if(direct)return direct;
@@ -442,7 +442,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  const matchSlug=m=>clean(m?.slug??m?.match_slug??m?.matchSlug??m?.url_slug??m?.match?.slug??m?.event?.slug??m?.fixture?.slug??m?.url?.split('/').filter(Boolean).pop()??m?.match_url?.split('/').filter(Boolean).pop());
  const makeMatchSlug=m=>[team(m,'home'),team(m,'away')].map(x=>clean(x).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).filter(Boolean).join('-vs-');
  async function enrichLiveMatches(rows){
-   const targets=rows.filter(x=>isLive(x.m)&&(!score(x.m,'home',x.sport.sport)||!score(x.m,'away',x.sport.sport))&&(matchId(x.m)||matchSlug(x.m)||makeMatchSlug(x.m)));
+   const targets=rows.filter(x=>x.sport.sport==='cricket'&&(!score(x.m,'home','cricket')||!score(x.m,'away','cricket'))&&(matchId(x.m)||matchSlug(x.m)||makeMatchSlug(x.m)));
    for(const item of targets){
      const id=matchId(item.m),slug=matchSlug(item.m)||makeMatchSlug(item.m),key=item.sport.sport+':'+(id||slug),saved=scoreStore[key];
      if(saved&&Date.now()-saved.at<6*60*60*1000)item.m=detailMerge(item.m,saved.data);
