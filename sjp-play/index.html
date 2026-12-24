@@ -326,21 +326,32 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
    const scalar=v=>v!==undefined&&v!==null&&typeof v!=='object'?clean(v):'';
    const sources=[m,m?._detail,m?._detail?.data,m?._detail?.match,m?.data,m?.match].filter(x=>x&&typeof x==='object');
    for(const src of sources){
-     const direct=scalar(src?.[word+'_score'])||scalar(src?.[word+'Score'])||scalar(src?.score?.[side])||scalar(src?.scores?.[side])||scalar(src?.[word]?.score);
-     if(direct)return direct;
      const list=Array.isArray(src?.participants)?src.participants:Array.isArray(src?.teams)?src.teams:Array.isArray(src?.competitors)?src.competitors:[];
      const participant=list.find(p=>Number(p?.counter)===(idx+1)||p?.side===side)||list[idx];
-     const results=Array.isArray(participant?.results)?participant.results:[];
-     const val=id=>{const r=results.find(x=>Number(x?.id)===id)||participant?.results?.[id]||participant?.results?.[String(id)];const v=r&&typeof r==='object'?(r.display??r.value??r.score??r.result??r.name):r;return clean(v);};
+     const entries=(obj)=>Array.isArray(obj)?obj:Object.values(obj||{});
+     const read=(collection,id,keys=[])=>{
+       const hit=entries(collection).find(x=>Number(x?.id??x?.stat_id??x?.result_id)===id);
+       if(hit!==undefined){const v=typeof hit==='object'?(hit.display??hit.value??hit.score??hit.result??hit.name):hit;if(clean(v))return clean(v);}
+       for(const key of keys){const v=collection?.[key];if(v!==undefined&&v!==null&&typeof v!=='object'&&clean(v))return clean(v);}
+       return '';
+     };
+     const results=participant?.results,stats=participant?.stats;
+     const direct=scalar(src?.[word+'_score'])||scalar(src?.[word+'Score'])||scalar(src?.score?.[side])||scalar(src?.scores?.[side])||scalar(src?.[word]?.score);
      if(sport==='cricket'){
-       const runs=val(570),wickets=val(571),overs=val(201),currentOver=val(1220),currentBall=val(1213);
+       const runs=read(results,570,['570','first_inning_runs'])||read(stats,569,['runs','569'])||direct;
+       const wickets=read(results,200,['200','wickets'])||read(results,571,['571','first_inning_wickets'])||read(stats,579,['number_of_wickets','wickets','579']);
+       const overs=read(results,201,['201','overs'])||read(stats,576,['number_of_overs','overs','576']);
+       const currentOver=read(results,1220,['1220','current_over']),currentBall=read(results,1213,['1213','current_ball']);
        const overText=overs||(currentOver?(currentBall?currentOver+'.'+currentBall:currentOver):'');
        if(runs)return runs+(wickets?'/'+wickets:'')+(overText?' ('+overText+' ov)':'');
        const innings=Array.isArray(src?.scorecard?.innings)?src.scorecard.innings:Array.isArray(src?.innings)?src.innings:[];
        const inn=innings.find(x=>x?.team?.id===participant?.id||x?.team_id===participant?.id)||innings[idx];
        if(inn){const r=clean(inn.runs??inn.score),w=clean(inn.wickets),o=clean(inn.overs??inn.over);if(r)return r+(w?'/'+w:'')+(o?' ('+o+' ov)':'');}
+       if(direct)return direct+(overText?' ('+overText+' ov)':'');
+     }else{
+       if(direct)return direct;
+       const generic=read(results,2,['2','result']);if(generic)return generic;
      }
-     const generic=val(2);if(generic)return generic;
    }
    return '';
  };
