@@ -19,8 +19,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       WORKER_SCRIPT: sjp-play-api
       EXPECTED_D1_ID: f45a68e0-de8c-4a5e-b7f1-24d8fe588af2
     steps:
@@ -140,8 +140,9 @@ jobs:
               throw new Error("Published video media range verification failed.");
             }
             await media.body?.cancel();
-            const thumb = first.thumbnail_url ? await fetch(base + first.thumbnail_url, { method: "HEAD" }) : null;
+            const thumb = first.thumbnail_url ? await fetch(base + first.thumbnail_url, { method: "GET" }) : null;
             if (thumb && !thumb.ok) throw new Error("Published video thumbnail verification failed.");
+            if (thumb) await thumb.body?.cancel();
             console.log("PASS: Worker health and CORS");
             console.log("PASS: upload OPTIONS preflight");
             console.log("PASS: both existing published videos and original view counts");
