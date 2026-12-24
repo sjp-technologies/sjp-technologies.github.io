@@ -119,8 +119,16 @@ jobs:
                 "Access-Control-Request-Headers": "content-type"
               }
             });
-            if (preflight.status !== 204 || preflight.headers.get("access-control-allow-origin") !== origin) {
-              throw new Error("Upload CORS preflight verification failed.");
+            const preflightInfo = {
+              status: preflight.status,
+              allow_origin: preflight.headers.get("access-control-allow-origin"),
+              allow_methods: preflight.headers.get("access-control-allow-methods"),
+              allow_headers: preflight.headers.get("access-control-allow-headers"),
+              content_type: preflight.headers.get("content-type")
+            };
+            console.log("Upload preflight response:", JSON.stringify(preflightInfo));
+            if (preflight.status !== 204 || preflightInfo.allow_origin !== origin) {
+              throw new Error("Upload CORS preflight verification failed: " + JSON.stringify(preflightInfo));
             }
             const videosResponse = await fetch(base + "/api/videos", { headers: { Origin: origin } });
             const videos = await videosResponse.json();
