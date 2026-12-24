@@ -409,7 +409,7 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
    try{
      const m=selected;
      const id=matchId(m);
-     const slug=clean(m?.slug??m?.match_slug??m?.matchSlug??m?.url_slug??m?.match?.slug);
+     const slug=matchSlug(m)||makeMatchSlug(m);
      if(!id&&!slug){showError('এই ম্যাচের ID বা slug ডেটা ফিডে নেই; বিস্তারিত স্কোরকার্ড পাওয়া যাচ্ছে না।');return;}
      if(!refresh){scSummary.innerHTML='<div class="score-empty">ম্যাচের তথ্য আনা হচ্ছে…</div>';scInnings.replaceChildren();}
      // Independent watchdog: the loading UI must never remain indefinitely,
@@ -436,7 +436,9 @@ document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click'
  } function scClose(){scModal.classList.remove('open');scModal.setAttribute('aria-hidden','true');document.body.style.overflow='';scSelected=null;if(scTimer)clearInterval(scTimer);scTimer=null}function scOpen(m){scSelected=m;scModal.classList.add('open');scModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';scFetch();if(scTimer)clearInterval(scTimer);if(isLive(m))scTimer=setInterval(()=>scFetch(true),60000)}
  document.getElementById('scoreBackBtn').addEventListener('click',scClose);scModal.addEventListener('click',e=>{if(e.target===scModal)scClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scModal.classList.contains('open'))scClose()});
 
- const matchId=m=>clean(m?.id??m?.match_id??m?.matchId);
+ const matchId=m=>clean(m?.id??m?.match_id??m?.matchId??m?.match?.id??m?.event?.id??m?.fixture?.id??m?.match_info?.id??m?.event_id??m?.fixture_id);
+ const matchSlug=m=>clean(m?.slug??m?.match_slug??m?.matchSlug??m?.url_slug??m?.match?.slug??m?.event?.slug??m?.fixture?.slug??m?.url?.split('/').filter(Boolean).pop()??m?.match_url?.split('/').filter(Boolean).pop());
+ const makeMatchSlug=m=>[team(m,'home'),team(m,'away')].map(x=>clean(x).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).filter(Boolean).join('-vs-');
  async function enrichLiveMatches(rows){
    const targets=rows.filter(x=>isLive(x.m)&&(!score(x.m,'home',x.sport.sport)||!score(x.m,'away',x.sport.sport))&&matchId(x.m));
    for(const item of targets){
