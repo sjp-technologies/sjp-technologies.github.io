@@ -1,0 +1,150 @@
+name: Deploy SJP Play Worker (isolated)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "sjp-play/worker/src/index.js"
+      - ".github/workflows/deploy-sjp-play-worker.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-sjp-play-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WORKER_SCRIPT: sjp-play-api
+      EXPECTED_D1_ID: f45a68e0-de8c-4a5e-b7f1-24d8fe588af2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Upload only SJP Play Worker while preserving existing bindings
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const worker = process.env.WORKER_SCRIPT;
+          const expectedD1 = process.env.EXPECTED_D1_ID;
+          const base = "https://api.cloudflare.com/client/v4/accounts/" + account;
+          const auth = { authorization: "Bearer " + token, accept: "application/json" };
+          async function api(url, options = {}) {
+            const response = await fetch(url, { ...options, headers: { ...auth, ...(options.headers || {}) } });
+            const body = await response.json().catch(() => ({}));
+            if (!response.ok || body.success === false) {
+              throw new Error("Cloudflare API error HTTP " + response.status + ": " + JSON.stringify(body.errors || body));
+            }
+            return body.result ?? body;
+          }
+          (async () => {
+            if (worker !== "sjp-play-api") throw new Error("Safety guard: worker name mismatch.");
+            const settings = await api(base + "/workers/scripts/" + worker + "/settings");
+            const currentBindings = settings.bindings || [];
+            const db = currentBindings.find(b => b.type === "d1" && b.name === "DB");
+            if (!db || (db.database_id || db.id) !== expectedD1) {
+              throw new Error("Safety guard: existing SJP Play DB binding is absent or does not match the approved D1 UUID.");
+            }
+            const requiredSecrets = ["ADMIN_TOKEN", "B2_KEY_ID", "B2_APPLICATION_KEY"];
+            for (const name of requiredSecrets) {
+              if (!currentBindings.some(b => b.type === "secret_text" && b.name === name)) {
+                throw new Error("Safety guard: required existing secret binding is missing: " + name);
+              }
+            }
+            const requiredVars = ["ALLOWED_ORIGIN", "B2_BUCKET_NAME", "B2_ENDPOINT", "B2_REGION", "MAX_UPLOAD_BYTES"];
+            const plainBindings = currentBindings.filter(b => b.type === "plain_text");
+            for (const name of requiredVars) {
+              if (!plainBindings.some(b => b.name === name && typeof b.text === "string")) {
+                throw new Error("Safety guard: required existing plain-text binding missing or unreadable: " + name);
+              }
+            }
+            const d1Info = await api(base + "/d1/database/" + expectedD1);
+            if ((d1Info.uuid || d1Info.id) !== expectedD1 || !d1Info.name) {
+              throw new Error("Safety guard: exact existing SJP Play D1 database could not be verified.");
+            }
+            const sourcePath = path.join(process.cwd(), "sjp-play/worker/src/index.js");
+            const source = fs.readFileSync(sourcePath);
+            if (!source.includes(Buffer.from('origin === "https://sjpentertainment.github.io"'))) {
+              throw new Error("Safety guard: SJP Entertainment CORS allowlist change is absent from source.");
+            }
+            const bindings = plainBindings.map(b => ({ type: "plain_text", name: b.name, text: b.text }));
+            bindings.push({ type: "d1", name: "DB", id: expectedD1 });
+            const metadata = {
+              main_module: "index.js",
+              compatibility_date: settings.compatibility_date || "2026-12-23",
+              compatibility_flags: settings.compatibility_flags || [],
+              bindings,
+              keep_bindings: ["secret_text"]
+            };
+            for (const key of ["usage_model", "placement", "logpush", "tail_consumers", "limits", "observability"]) {
+              if (settings[key] !== undefined) metadata[key] = settings[key];
+            }
+            const form = new FormData();
+            form.set("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }), "metadata.json");
+            form.set("index.js", new Blob([source], { type: "application/javascript+module" }), "index.js");
+            const uploaded = await api(base + "/workers/scripts/" + worker, { method: "PUT", body: form });
+            console.log("Deployed target:", worker);
+            console.log("Preserved D1:", d1Info.name, expectedD1);
+            console.log("Preserved secret bindings:", requiredSecrets.join(", "));
+            console.log("Preserved plain-text bindings:", requiredVars.join(", "));
+            console.log("Upload API accepted:", Boolean(uploaded));
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+      - name: Verify Worker health, CORS preflight, published videos, and media range
+        run: |
+          node <<'NODE'
+          const base = "https://sjp-play-api.shahjalalpramanik-bpl.workers.dev";
+          const origin = "https://sjpentertainment.github.io";
+          (async () => {
+            const health = await fetch(base + "/api/health", { headers: { Origin: origin } });
+            const healthData = await health.json();
+            if (!health.ok || healthData.service !== "sjp-play-api" || health.headers.get("access-control-allow-origin") !== origin) {
+              throw new Error("Health/CORS verification failed.");
+            }
+            const preflight = await fetch(base + "/api/submissions", {
+              method: "OPTIONS",
+              headers: {
+                Origin: origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type"
+              }
+            });
+            if (preflight.status !== 204 || preflight.headers.get("access-control-allow-origin") !== origin) {
+              throw new Error("Upload CORS preflight verification failed.");
+            }
+            const videosResponse = await fetch(base + "/api/videos", { headers: { Origin: origin } });
+            const videos = await videosResponse.json();
+            if (!videosResponse.ok || !Array.isArray(videos.items)) throw new Error("Published video API verification failed.");
+            const expected = [
+              { title: "বাংলাদেশের ৪ গোল", view_count: 3 },
+              { title: "ফারহান আলী ওয়াহিদের অসাধারণ ড্রিবলিং", view_count: 2 }
+            ];
+            for (const item of expected) {
+              if (!videos.items.some(v => v.title === item.title && Number(v.view_count) === item.view_count)) {
+                throw new Error("Published video record/view-count verification failed: " + item.title);
+              }
+            }
+            const first = videos.items.find(v => v.title === expected[0].title);
+            const media = await fetch(base + "/media/" + first.id, { headers: { Range: "bytes=0-1" } });
+            if (media.status !== 206 || !media.headers.get("content-range")?.startsWith("bytes 0-1/")) {
+              throw new Error("Published video media range verification failed.");
+            }
+            await media.body?.cancel();
+            const thumb = first.thumbnail_url ? await fetch(base + first.thumbnail_url, { method: "HEAD" }) : null;
+            if (thumb && !thumb.ok) throw new Error("Published video thumbnail verification failed.");
+            console.log("PASS: Worker health and CORS");
+            console.log("PASS: upload OPTIONS preflight");
+            console.log("PASS: both existing published videos and original view counts");
+            console.log("PASS: video byte-range streaming and thumbnail endpoint");
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
