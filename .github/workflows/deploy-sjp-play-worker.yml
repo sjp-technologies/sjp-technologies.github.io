@@ -145,7 +145,13 @@ jobs:
             const first = videos.items.find(v => v.title === expected[0].title);
             const media = await fetch(base + "/media/" + first.id, { headers: { Range: "bytes=0-1" } });
             if (media.status !== 206 || !media.headers.get("content-range")?.startsWith("bytes 0-1/")) {
-              throw new Error("Published video media range verification failed.");
+              const mediaInfo = {
+                status: media.status,
+                content_range: media.headers.get("content-range"),
+                content_type: media.headers.get("content-type"),
+                body: (await media.text().catch(() => "")).slice(0, 500)
+              };
+              throw new Error("Published video media range verification failed: " + JSON.stringify(mediaInfo));
             }
             await media.body?.cancel();
             const thumb = first.thumbnail_url ? await fetch(base + first.thumbnail_url, { method: "GET" }) : null;
