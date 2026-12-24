@@ -10,8 +10,9 @@ async function sha(value) { return b64url(await crypto.subtle.digest("SHA-256", 
 function cors(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x=>x.trim()).filter(Boolean);
-  const headers = { "Vary":"Origin", "Access-Control-Allow-Methods":"GET,POST,PUT,PATCH,OPTIONS", "Access-Control-Allow-Headers":"Content-Type,Authorization,X-Upload-Token", "Access-Control-Max-Age":"86400" };
-  if (allowed.includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  const headers = { "Vary":"Origin", "Access-Control-Allow-Methods":"GET,POST,PUT,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers":"Content-Type,Authorization,X-Upload-Token", "Access-Control-Max-Age":"86400" };
+  // Keep the original site origin(s) and explicitly allow the new standalone Pages site.
+  if (allowed.includes(origin) || origin === "https://sjpentertainment.github.io") headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
 function admin(request, env) {
