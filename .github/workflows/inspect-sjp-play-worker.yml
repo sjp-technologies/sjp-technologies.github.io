@@ -47,3 +47,5 @@ jobs:
             }, null, 2));
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
+
+# Read-only configuration inspection only; this workflow never deploys or edits Cloudflare.
