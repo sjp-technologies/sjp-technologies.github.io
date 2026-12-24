@@ -154,6 +154,16 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
   .hero-copy{max-width:100%}
 }
 
+
+/* Official video embeds */
+.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.video-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 6px 22px #6a173010}
+.video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#160d17}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-title{font-weight:800;font-size:15px;margin:12px 4px 3px;color:var(--text)}
+.video-meta{font-size:12px;color:var(--muted);margin:0 4px 4px}
+@media(max-width:680px){.video-grid{grid-template-columns:1fr;gap:12px}.video-card{padding:8px}.video-title{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -182,26 +192,24 @@ body{background:radial-gradient(ellipse at 88% -8%,#ffe0eb 0,transparent 38%),va
   <div class="notice" style="text-align:left"><a href="https://sportscore.com/" rel="dofollow" target="_blank" style="color:var(--lime);text-decoration:none;font-weight:700">Powered by SportScore</a> · এখানে কেবল ডেটা ফিডে পাওয়া ম্যাচ দেখানো হবে। কোনো প্রতিযোগিতার কভারেজ নিশ্চিত না হলে সেটিকে সমর্থিত বলা হবে না।</div>
 </section>
 <section class="section" id="discover" data-category="highlights">
-  <div class="section-head"><div><div class="eyebrow">DON'T MISS THE MOMENT</div><h2>সেরা হাইলাইটস</h2></div><a class="see-all" href="#discover">সব দেখুন ↗</a></div>
-  <div class="content-grid">
-    <article class="poster"><div class="poster-art"><span>⚽</span><b class="tag">HIGHLIGHTS</b></div><div class="poster-title">ম্যাচের সেরা মুহূর্ত</div><p class="poster-meta">ফুটবল · অফিসিয়াল ভিডিও যুক্ত হবে</p></article>
-    <article class="poster"><div class="poster-art"><span>🏏</span><b class="tag">TOP MOMENTS</b></div><div class="poster-title">আজকের ক্রিকেট মুহূর্ত</div><p class="poster-meta">ক্রিকেট · অফিসিয়াল ভিডিও যুক্ত হবে</p></article>
-    <article class="poster"><div class="poster-art"><span>🏆</span><b class="tag">RECAP</b></div><div class="poster-title">টুর্নামেন্ট রিক্যাপ</div><p class="poster-meta">স্পোর্টস · অফিসিয়াল ভিডিও যুক্ত হবে</p></article>
-    <article class="poster"><div class="poster-art"><span>🎾</span><b class="tag">BEST OF</b></div><div class="poster-title">সপ্তাহের সেরা খেলা</div><p class="poster-meta">মাল্টি-স্পোর্টস · শিগগিরই</p></article>
+  <div class="section-head"><div><div class="eyebrow">OFFICIAL SPORTS VIDEOS</div><h2>সেরা হাইলাইটস</h2></div><a class="see-all" href="https://www.icc-cricket.com/videos/categories/match-highlights" target="_blank" rel="noopener">ICC-এর সব হাইলাইটস ↗</a></div>
+  <div class="video-grid">
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/_cV8QcKp3GU" title="FIFA official football match highlights" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="video-title">FIFA World Cup — ম্যাচ হাইলাইটস</div><p class="video-meta">FIFA-এর অফিসিয়াল ভিডিও</p></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUt2JXOLNxqry7B_4rRZME3Q" title="ICC official cricket videos and highlights" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="video-title">ক্রিকেট হাইলাইটস ও সেরা মুহূর্ত</div><p class="video-meta">ICC-এর অফিসিয়াল ভিডিও প্লেলিস্ট</p></article>
   </div>
 </section>
 <section class="section" data-category="natok">
-  <div class="section-head"><div><div class="eyebrow">BANGLA STORIES</div><h2>জনপ্রিয় বাংলা নাটক</h2></div><a class="see-all" href="#discover">আরও দেখুন ↗</a></div>
-  <div class="content-grid">
-    <article class="poster"><div class="poster-art"><span>🎭</span><b class="tag">DRAMA</b></div><div class="poster-title">নতুন নাটক</div><p class="poster-meta">বাংলা · অফিসিয়াল চ্যানেল</p></article>
-    <article class="poster"><div class="poster-art"><span>❤️</span><b class="tag">ROMANCE</b></div><div class="poster-title">রোমান্টিক গল্প</div><p class="poster-meta">নাটক · অনুমোদিত ভিডিও</p></article>
-    <article class="poster"><div class="poster-art"><span>😄</span><b class="tag">COMEDY</b></div><div class="poster-title">কমেডি ও বিনোদন</div><p class="poster-meta">হাসির কনটেন্ট</p></article>
-    <article class="poster"><div class="poster-art"><span>🎬</span><b class="tag">TELEFILM</b></div><div class="poster-title">টেলিফিল্ম</div><p class="poster-meta">নির্বাচিত গল্প</p></article>
+  <div class="section-head"><div><div class="eyebrow">BANGLA STORIES</div><h2>জনপ্রিয় বাংলা নাটক</h2></div><a class="see-all" href="https://www.youtube.com/@CMVentertainment" target="_blank" rel="noopener">CMV-এর সব নাটক ↗</a></div>
+  <div class="video-grid">
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UU9FHe3sU-2xmFyEOOHWGbxA" title="CMV Entertainment official Bangla natok playlist" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="video-title">নতুন বাংলা নাটক</div><p class="video-meta">CMV Entertainment · অফিসিয়াল চ্যানেল</p></article>
   </div>
 </section>
 <section class="section" data-category="movies">
-  <div class="section-head"><div><div class="eyebrow">BIG SCREEN, SMALL SCREEN</div><h2>সিনেমা ও বিশেষ আয়োজন</h2></div><a class="see-all" href="#discover">সব দেখুন ↗</a></div>
-  <div class="wide-card"><div><div class="eyebrow">COMING TO SJP PLAY</div><strong style="font-size:18px">আপনার পছন্দের গল্প, আপনার স্ক্রিনে</strong><p>শুধু অনুমোদিত ও প্রকাশ্য এমবেড-যোগ্য কনটেন্ট এখানে দেখানো হবে।</p></div><div class="wide-icon">🍿</div></div>
+  <div class="section-head"><div><div class="eyebrow">OFFICIAL BANGLA CINEMA</div><h2>বাংলা সিনেমা</h2></div><a class="see-all" href="https://www.youtube.com/@GSeriesBanglaMovies" target="_blank" rel="noopener">G Series-এর সব সিনেমা ↗</a></div>
+  <div class="video-grid">
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/jgbDxAqTvCw" title="Tin Bahadur official full Bangla movie by G Series" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="video-title">তিন বাহাদুর | Tin Bahadur</div><p class="video-meta">G Series Bangla Movies · পূর্ণদৈর্ঘ্য সিনেমা</p></article>
+    <article class="video-card"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/-vsqfPQUanI" title="Shomrat official full Bangla movie by G Series" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="video-title">সম্রাট | Shomrat</div><p class="video-meta">G Series Bangla Movies · পূর্ণদৈর্ঘ্য সিনেমা</p></article>
+  </div>
 </section>
 <section class="section" id="publishedVideos"><div class="section-head"><div><div class="eyebrow">WATCH ON SJP PLAY</div><h2>সাম্প্রতিক প্রকাশিত ভিডিও</h2></div></div><div id="publishedList" class="content-grid"><p class="poster-meta">প্রকাশিত ভিডিও লোড হচ্ছে…</p></div></section>
 <p class="notice">SJP Play প্রিভিউ · এখানে প্রদর্শিত ম্যাচ ও কনটেন্ট কার্ডগুলো ডিজাইন ডেমো; এগুলো বাস্তব লাইভ সম্প্রচার নয়। প্রকাশের আগে প্রতিটি ভিডিওর সম্প্রচার/এমবেড অনুমতি যাচাই করা হবে।</p>
