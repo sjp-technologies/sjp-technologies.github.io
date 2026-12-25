@@ -79,5 +79,14 @@ jobs:
           fs.writeFileSync('/tmp/medisondhan-production-report.json', JSON.stringify(output,null,2));
           console.log('PRODUCTION_D1_READ_ONLY_REPORT_BEGIN');
           console.log(JSON.stringify(output,null,2));
+          const doctorColumns = await query("PRAGMA table_info(doctors)");
+          const doctorColumnNames = doctorColumns.map(c => c.name);
+          const pendingRows = await query("SELECT * FROM doctors WHERE verification_status='pending_review' ORDER BY id");
+          const privatePattern = /(phone|mobile|email|token|password|secret|address|dob|birth|nid|national|passport|private|internal|note)/i;
+          const safeDoctorColumns = doctorColumnNames.filter(name => !privatePattern.test(name));
+          const pendingDoctors = pendingRows.map(row => Object.fromEntries(safeDoctorColumns.map(name => [name,row[name] ?? null])));
+          console.log('PENDING_DOCTORS_LIST_BEGIN');
+          console.log(JSON.stringify({count:pendingDoctors.length,columns:safeDoctorColumns,doctors:pendingDoctors},null,2));
+          console.log('PENDING_DOCTORS_LIST_END');
           console.log('PRODUCTION_D1_READ_ONLY_REPORT_END');
           NODE
