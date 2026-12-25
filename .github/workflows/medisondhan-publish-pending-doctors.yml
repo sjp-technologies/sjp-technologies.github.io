@@ -49,14 +49,14 @@ jobs:
             if(first?.success===false) throw new Error(JSON.stringify(first.errors||first));
             return first?.results||[];
           }
-          const before=await query("SELECT id,name_bn,district,verification_status,profile_image,chamber_locations_json,institution FROM doctors WHERE verification_status='pending_review' ORDER BY district,id");
+          const before=await query("SELECT id,name_bn,verification_status,profile_image,chamber_locations_json,institution FROM doctors WHERE verification_status='pending_review' ORDER BY id");
           if(before.length!==43) throw new Error(`Safety stop: expected 43 pending doctors, found ${before.length}`);
           const pendingWithImages=before.filter(x=>String(x.profile_image||'').trim()).length;
           const pendingWithChambers=before.filter(x=>{try{return JSON.parse(x.chamber_locations_json||'[]').length>0}catch{return false}}).length;
           const now=new Date().toISOString();
           const stamp=now.replaceAll("'","''");
           const image='https://medisondhan.github.io/assets/doctor-placeholder.svg';
-          const update=await query(`UPDATE doctors SET verification_status='verified', bmdc_check_status='not_checked', profile_image=CASE WHEN TRIM(COALESCE(profile_image,''))='' THEN '${image}' ELSE profile_image END, last_verified_at='${stamp}', updated_at='${stamp}', updated_by='owner', data_version=COALESCE(data_version,0)+1 WHERE verification_status='pending_review' RETURNING id,name_bn,district,verification_status,profile_image,chamber_locations_json,institution`);
+          const update=await query(`UPDATE doctors SET verification_status='verified', bmdc_check_status='not_checked', profile_image=CASE WHEN TRIM(COALESCE(profile_image,''))='' THEN '${image}' ELSE profile_image END, last_verified_at='${stamp}', updated_at='${stamp}', updated_by='owner', data_version=COALESCE(data_version,0)+1 WHERE verification_status='pending_review' RETURNING id,name_bn,verification_status,profile_image,chamber_locations_json,institution`);
           if(update.length!==43) throw new Error(`Update count mismatch: ${update.length}`);
           for(const row of update){
             await query(`INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES('owner','ADMIN_CONTENT_PUBLISH','doctors','${String(row.id).replaceAll("'","''")}',NULL,'${JSON.stringify({verification_status:'verified',bmdc_check_status:'not_checked',publication_batch:'43-doctor-publication'}).replaceAll("'","''")}')`);
@@ -64,7 +64,7 @@ jobs:
           const after=await query("SELECT verification_status,COUNT(*) AS total FROM doctors GROUP BY verification_status ORDER BY verification_status");
           const remaining=await query("SELECT COUNT(*) AS total FROM doctors WHERE verification_status='pending_review'");
           const visible=await query("SELECT COUNT(*) AS total FROM search_index si JOIN doctors d ON d.id=si.entity_id WHERE si.entity_type='doctor' AND d.verification_status='verified'");
-          const result={database:'medisondhan-prod',updated:update.length,pending_with_existing_portrait:pendingWithImages,pending_with_existing_chamber_entries:pendingWithChambers,placeholder_portraits_added:update.filter(x=>x.profile_image===image).length,remaining_pending:Number(remaining[0]?.total||0),doctor_search_index_verified_count:Number(visible[0]?.total||0),status_summary:after,records:update.map(x=>({id:x.id,name_bn:x.name_bn,district:x.district,profile_image:x.profile_image,chamber_entries:(()=>{try{return JSON.parse(x.chamber_locations_json||'[]').length}catch{return 0}})(),workplace:x.institution}))};
+          const result={database:'medisondhan-prod',updated:update.length,pending_with_existing_portrait:pendingWithImages,pending_with_existing_chamber_entries:pendingWithChambers,placeholder_portraits_added:update.filter(x=>x.profile_image===image).length,remaining_pending:Number(remaining[0]?.total||0),doctor_search_index_verified_count:Number(visible[0]?.total||0),status_summary:after,records:update.map(x=>({id:x.id,name_bn:x.name_bn,profile_image:x.profile_image,chamber_entries:(()=>{try{return JSON.parse(x.chamber_locations_json||'[]').length}catch{return 0}})(),workplace:x.institution}))};
           console.log('MEDISONDHAN_DOCTOR_PUBLICATION_RESULT_BEGIN');
           console.log(JSON.stringify(result,null,2));
           console.log('MEDISONDHAN_DOCTOR_PUBLICATION_RESULT_END');
