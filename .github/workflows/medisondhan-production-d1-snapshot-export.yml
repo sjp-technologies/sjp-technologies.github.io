@@ -79,6 +79,11 @@ jobs:
           fs.writeFileSync('/tmp/medisondhan-production-report.json', JSON.stringify(output,null,2));
           console.log('PRODUCTION_D1_READ_ONLY_REPORT_BEGIN');
           console.log(JSON.stringify(output,null,2));
+          const statusSummary = await query("SELECT COALESCE(NULLIF(TRIM(verification_status), ''), '[NULL/EMPTY]') AS status, COUNT(*) AS total FROM doctors GROUP BY COALESCE(NULLIF(TRIM(verification_status), ''), '[NULL/EMPTY]') ORDER BY status");
+          const allDoctorStatuses = await query("SELECT id, name, verification_status FROM doctors ORDER BY id");
+          console.log('DOCTOR_STATUS_AUDIT_BEGIN');
+          console.log(JSON.stringify({total_doctors:allDoctorStatuses.length,status_summary:statusSummary,doctors:allDoctorStatuses},null,2));
+          console.log('DOCTOR_STATUS_AUDIT_END');
           const doctorColumns = await query("PRAGMA table_info(doctors)");
           const doctorColumnNames = doctorColumns.map(c => c.name);
           const pendingRows = await query("SELECT * FROM doctors WHERE verification_status='pending_review' ORDER BY id");
