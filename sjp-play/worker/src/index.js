@@ -263,14 +263,19 @@ export default {
     if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({error:"অবৈধ visitor ID"},400,headers);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS site_visitors (visitor_id TEXT PRIMARY KEY, first_seen_at TEXT NOT NULL, last_seen_at TEXT NOT NULL)").run();
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS site_daily_visitors (visit_day TEXT NOT NULL, visitor_id TEXT NOT NULL, PRIMARY KEY (visit_day, visitor_id))").run();
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS site_page_views (id INTEGER PRIMARY KEY AUTOINCREMENT, visit_day TEXT NOT NULL, visitor_id TEXT NOT NULL, viewed_at TEXT NOT NULL)").run();
     const stamp = now();
     const visitDay = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
     await env.DB.prepare("INSERT OR IGNORE INTO site_visitors (visitor_id,first_seen_at,last_seen_at) VALUES (?,?,?)").bind(visitorId,stamp,stamp).run();
     await env.DB.prepare("UPDATE site_visitors SET last_seen_at=? WHERE visitor_id=?").bind(stamp,visitorId).run();
     await env.DB.prepare("INSERT OR IGNORE INTO site_daily_visitors (visit_day,visitor_id) VALUES (?,?)").bind(visitDay,visitorId).run();
-    const total = await env.DB.prepare("SELECT COUNT(*) AS count FROM site_visitors").first();
-    const today = await env.DB.prepare("SELECT COUNT(*) AS count FROM site_daily_visitors WHERE visit_day=?").bind(visitDay).first();
-    return json({ok:true,totalVisitors:Number(total?.count||0),todayVisitors:Number(today?.count||0),visitDay},200,headers);
+    // Every page load counts, including repeat visits from the same browser.
+    await env.DB.prepare("INSERT INTO site_page_views (visit_day,visitor_id,viewed_at) VALUES (?,?,?)").bind(visitDay,visitorId,stamp).run();
+    const totalVisits = await env.DB.prepare("SELECT COUNT(*) AS count FROM site_page_views").first();
+    const todayVisits = await env.DB.prepare("SELECT COUNT(*) AS count FROM site_page_views WHERE visit_day=?").bind(visitDay).first();
+    const uniqueVisitors = await env.DB.prepare("SELECT COUNT(*) AS count FROM site_visitors").first();
+    const todayUniqueVisitors = await env.DB.prepare("SELECT COUNT(*) AS count FROM site_daily_visitors WHERE visit_day=?").bind(visitDay).first();
+    return json({ok:true,totalVisits:Number(totalVisits?.count||0),todayVisits:Number(todayVisits?.count||0),uniqueVisitors:Number(uniqueVisitors?.count||0),todayUniqueVisitors:Number(todayUniqueVisitors?.count||0),totalVisitors:Number(uniqueVisitors?.count||0),todayVisitors:Number(todayUniqueVisitors?.count||0),visitDay},200,headers);
    }
 
    if (path === "/api/videos" && request.method === "GET") {
