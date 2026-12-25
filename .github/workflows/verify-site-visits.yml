@@ -10,17 +10,16 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: POST visitor and verify idempotent daily count
+      - name: Verify every repeat page visit increments visit counts
         env:
           API: https://sjp-play-api.shahjalalpramanik-bpl.workers.dev
           ORIGIN: https://sjpentertainment.github.io
-          TEST_ID: 00000000-0000-4000-8000-${{ github.run_id }}
         run: |
           set -euo pipefail
+          TEST_ID=$(cat /proc/sys/kernel/random/uuid)
           payload=$(printf '{"visitorId":"%s"}' "$TEST_ID")
           first=$(curl --fail-with-body -sS -X POST "$API/api/site-visits" -H "Origin: $ORIGIN" -H "Content-Type: application/json" --data "$payload")
           echo "First response: $first"
-          node -e 'const x=JSON.parse(process.argv[1]); if(!x.ok || !Number.isInteger(x.totalVisitors) || !Number.isInteger(x.todayVisitors)) process.exit(1)' "$first"
           second=$(curl --fail-with-body -sS -X POST "$API/api/site-visits" -H "Origin: $ORIGIN" -H "Content-Type: application/json" --data "$payload")
           echo "Second response: $second"
-          node -e 'const a=JSON.parse(process.argv[1]),b=JSON.parse(process.argv[2]); if(!b.ok || a.totalVisitors!==b.totalVisitors || a.todayVisitors!==b.todayVisitors) process.exit(1); console.log("PASS: visitor endpoint responds and repeat visit is counted only once today.")' "$first" "$second"
+          node -e 'const a=JSON.parse(process.argv[1]),b=JSON.parse(process.argv[2]); if(!a.ok||!b.ok||!Number.isInteger(a.totalVisits)||!Number.isInteger(a.todayVisits)||b.totalVisits!==a.totalVisits+1||b.todayVisits!==a.todayVisits+1||b.uniqueVisitors!==a.uniqueVisitors||b.todayUniqueVisitors!==a.todayUniqueVisitors) process.exit(1); console.log("PASS: every POST increments total/today visits; unique visitor counts remain distinct.")' "$first" "$second"
