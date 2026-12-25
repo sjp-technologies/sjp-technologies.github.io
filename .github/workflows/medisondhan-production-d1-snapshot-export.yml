@@ -93,5 +93,15 @@ jobs:
           console.log('PENDING_DOCTORS_LIST_BEGIN');
           console.log(JSON.stringify({count:pendingDoctors.length,columns:safeDoctorColumns,doctors:pendingDoctors},null,2));
           console.log('PENDING_DOCTORS_LIST_END');
+          const auditColumns = await query("PRAGMA table_info(audit_logs)");
+          const auditRows = await query("SELECT id, action, entity_type, entity_id, before_snapshot, after_snapshot, created_at FROM audit_logs WHERE LOWER(COALESCE(entity_type,'')) LIKE '%doctor%' OR LOWER(COALESCE(action,'')) LIKE '%doctor%' OR LOWER(COALESCE(action,'')) LIKE '%verif%' ORDER BY id DESC LIMIT 500");
+          const doctorAuditRows = auditRows.filter(row => {
+            const snapshots = String(row.before_snapshot || '') + ' ' + String(row.after_snapshot || '');
+            return row.entity_type === 'doctor' || row.entity_type === 'doctors' || /pending_review|verified|rejected/.test(snapshots);
+          });
+          console.log('DOCTOR_AUDIT_HISTORY_BEGIN');
+          console.log(JSON.stringify({audit_columns:auditColumns.map(c=>c.name), matching_rows:doctorAuditRows.length, rows:doctorAuditRows},null,2));
+          console.log('DOCTOR_AUDIT_HISTORY_END');
+
           console.log('PRODUCTION_D1_READ_ONLY_REPORT_END');
           NODE
