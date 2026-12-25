@@ -1,6 +1,7 @@
 name: MediSondhan Production D1 read-only snapshot export
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
