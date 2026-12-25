@@ -257,6 +257,22 @@ export default {
     return json({ok:true,message:"ভিডিও ও থাম্বনেইল মুছে ফেলা হয়েছে।"},200,headers);
    }
 
+   if (path === "/api/site-visits" && request.method === "POST") {
+    const body = await request.json().catch(() => null);
+    const visitorId = String(body?.visitorId || "");
+    if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return json({error:"অবৈধ visitor ID"},400,headers);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS site_visitors (visitor_id TEXT PRIMARY KEY, first_seen_at TEXT NOT NULL, last_seen_at TEXT NOT NULL)").run();
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS site_daily_visitors (visit_day TEXT NOT NULL, visitor_id TEXT NOT NULL, PRIMARY KEY (visit_day, visitor_id))").run();
+    const stamp = now();
+    const visitDay = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    await env.DB.prepare("INSERT OR IGNORE INTO site_visitors (visitor_id,first_seen_at,last_seen_at) VALUES (?,?,?)").bind(visitorId,stamp,stamp).run();
+    await env.DB.prepare("UPDATE site_visitors SET last_seen_at=? WHERE visitor_id=?").bind(stamp,visitorId).run();
+    await env.DB.prepare("INSERT OR IGNORE INTO site_daily_visitors (visit_day,visitor_id) VALUES (?,?)").bind(visitDay,visitorId).run();
+    const total = await env.DB.prepare("SELECT COUNT(*) AS count FROM site_visitors").first();
+    const today = await env.DB.prepare("SELECT COUNT(*) AS count FROM site_daily_visitors WHERE visit_day=?").bind(visitDay).first();
+    return json({ok:true,totalVisitors:Number(total?.count||0),todayVisitors:Number(today?.count||0),visitDay},200,headers);
+   }
+
    if (path === "/api/videos" && request.method === "GET") {
     const result = await env.DB.prepare("SELECT id,title,description,category,language,published_at,thumbnail_key,view_count FROM submissions WHERE status='published' ORDER BY published_at DESC LIMIT 100").all();
     return json({items:(result.results||[]).map(x=>({...x,video_url:"/media/"+x.id,thumbnail_url:x.thumbnail_key?"/thumbnails/"+x.id:null}))},200,headers);
