@@ -1,0 +1,58 @@
+name: Update researched MediSondhan chamber details
+on:
+  push:
+    branches: [production/medisondhan]
+    paths: [.github/workflows/update-researched-chambers.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Save researched chambers with source references and audit trail
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {createClient} from '@libsql/client';
+          const updates=[{"id":"cmc-faculty-md-abdus-sattar","name":"Prof. Dr. Md. Abdus Sattar","chamber":[{"facility_name":"Popular Diagnostic Center, Chattogram","address":"20/B, K.B. Fazlul Kader Road, Panchlaish, Chattogram","room":null,"days":"Saturday–Thursday","hours":"2:00 PM–5:30 PM; Friday closed","appointment_phone":"09666787810"}],"refs":[{"title":"Prof. Dr. M. A. Sattar — Medicine Specialist, Chattogram","publisher":"Bangladesh Health Alliance","source_url":"https://bangladeshhealthalliance.com/medicine-specialist-doctors-in-chittagong/","accessed_at":"2026-12-26"}]},{"id":"cmc-faculty-md-rashed-mir-jada","name":"Prof. Dr. Mohammad Rashed Mir Jada","chamber":[{"facility_name":"Lancet Diagnostic Center, Chattogram","address":"106/B, K.B. Fazlul Kader Road, Panchlaish, Chattogram","room":null,"days":"Saturday–Thursday","hours":"5:00 PM–10:00 PM; Friday closed","appointment_phone":"01552674425"},{"facility_name":"Popular Diagnostic Center, Chattogram","address":"20/B, K.B. Fazlul Kader Road, Panchlaish, Chattogram","room":null,"days":"Saturday–Thursday","hours":"3:00 PM–5:00 PM; Friday closed","appointment_phone":"09666787810"}],"refs":[{"title":"Dr. Rashed Mirzada — Medicine Specialist, Chattogram","publisher":"DrCTG","source_url":"https://drctg.com/doctors/dr-rashed-mirzada-medicine-specialist-chittagong/bn/","accessed_at":"2026-12-26"},{"title":"Lancet Diagnostic Center, Chittagong — doctor listing","publisher":"Dr PAD","source_url":"https://drpad.com.bd/clinic/lancet-diagnostic-center-chittagong/","accessed_at":"2026-12-26"}]},{"id":"cmc-faculty-muhammad-habib-hassan","name":"Prof. Dr. Muhammad Habib Hassan","chamber":[{"facility_name":"Ibn Sina Diagnostic & Consultation Center, Chattogram","address":"H#12/A, Road#02, Katalganj R/A, Panchlaish, Chattogram","room":"501, 4th Floor","days":"Friday only","hours":"সময়সূচি ফোনে নিশ্চিত করুন (প্রকাশিত উৎসে সময়ের অসঙ্গতি রয়েছে)","appointment_phone":"01886610115-6; 09610009622"}],"refs":[{"title":"Professor Dr. Muhammad Habib Hassan — doctor schedule","publisher":"The Ibn Sina Trust","source_url":"https://ibnsinatrust.com/view_departmentwiseDoctor.php?id=514","accessed_at":"2026-12-26"}]},{"id":"cmc-surgery-ahamed-faruque","name":"Dr. Ahamed Faruque","chamber":[{"facility_name":"Shajinaz Hospital Limited","address":"Shajinaz Tower, Arefin Nagar, Bayezid Link Road, Bayezid Bostami, Chattogram","room":null,"days":"Sunday and Thursday","hours":"6:00 PM–8:00 PM","appointment_phone":"01886338811; 09677888444"}],"refs":[{"title":"Shajinaz Hospital Limited — Dr. Ahamed Faruk chamber notice","publisher":"FindHealthClinics","source_url":"https://www.findhealthclinics.org/BD/Chittagong/105872239209972/Shajinaz-Hospital-Limited","accessed_at":"2026-12-26"}]},{"id":"cmc-surgery-md-abdur-rab","name":"Prof. Dr. Md. Abdur Rab","chamber":[{"facility_name":"Delta Health Care Chittagong Limited","address":"28, Katalganj, Panchlaish, Chattogram","room":"311","days":"Saturday–Thursday","hours":"7:00 PM–9:00 PM","appointment_phone":"01841906090"}],"refs":[{"title":"Prof. Dr. Md Abdur Rab — Delta Health Care doctor profile","publisher":"Delta Health Care Chittagong Limited","source_url":"https://deltahcctg.com/doctor-single.html?id=14","accessed_at":"2026-12-26"}]},{"id":"cmc-surgery-md-salim","name":"Prof. Dr. Md. Salim","chamber":[{"facility_name":"Lancet Diagnostic Center, Chattogram","address":"106/B, K.B. Fazlul Kader Road, Panchlaish, Chattogram","room":null,"days":"Sunday–Thursday","hours":"5:00 PM–9:00 PM; Friday and Saturday closed","appointment_phone":"01552674425"}],"refs":[{"title":"Dr. Mohammad Salim — General Surgeon, Chattogram","publisher":"Doctor Bangladesh","source_url":"https://doctorbangladesh.bd/doctors/dr-mohammad-salim-general-surgeon-chittagong/","accessed_at":"2026-12-26"}]},{"id":"cmc-surgery-mohammad-ahsanul-abedin","name":"Dr. Mohammad Ahsanul Abedin","chamber":[{"facility_name":"CSCR Hospital, Chattogram","address":"1675/A, O.R. Nizam Road, Panchlaish, Chattogram","room":"400, Block B","days":"Saturday–Thursday","hours":"6:00 PM–9:00 PM; Friday closed","appointment_phone":"01814055221"}],"refs":[{"title":"Dr. Md. Ahsanul Abedin — chamber details","publisher":"DaktarList","source_url":"https://daktarlist.com/doctor/dr-mohammad-ahsanul-abedin","accessed_at":"2026-12-26"},{"title":"Dr. Md. Ahsanul Abedin — chamber and appointment","publisher":"Where in Doctor","source_url":"https://www.whereindoctor.com/2018/08/general-surgery-specialist-doctor-list_21.html","accessed_at":"2026-12-26"}]},{"id":"cmc-surgery-mohammad-masud-karim","name":"Prof. Dr. Mohammad Masud Karim","chamber":[{"facility_name":"Chevron Clinical Laboratory, Chattogram","address":"Panchlaish, Chattogram","room":null,"days":"Saturday–Thursday","hours":"5:30 PM–8:00 PM; Friday closed","appointment_phone":"01755666969"}],"refs":[{"title":"Prof. Dr. Mohammad Masud Karim — chamber, time and serial","publisher":"GainiDoctor","source_url":"https://gainidoctor.com/doctor/dr-mohammad-masud-karim-chattogram/","accessed_at":"2026-12-26"}]},{"id":"cmc-surgery-mohammed-jahangir-kabir-bhuiyan","name":"Prof. Dr. Mohammed Jahangir Kabir Bhuiyan","chamber":[{"facility_name":"Medical Center Hospital","address":"953, O.R. Nizam Road, GEC Mor, Panchlaish, Chattogram","room":null,"days":"Saturday–Wednesday","hours":"5:00 PM–8:00 PM; Thursday and Friday closed","appointment_phone":"01605149501"}],"refs":[{"title":"Associate Professor Dr. Md. Jahangir Kabir Bhuiya — chamber details","publisher":"DoctorTalika","source_url":"https://doctortalika.com/doctor/associate-professor-dr-md-jahangir-kabir-bhuiya","accessed_at":"2026-12-26"}]},{"id":"rpmc-md-shariful-islam","name":"Dr. Md. Shariful Islam (Nantu)","chamber":[{"facility_name":"Kasir Uddin Memorial Medical College & Hospital","address":"Engineer Para, Dhap, Rangpur Sadar, Rangpur","room":null,"days":"প্রকাশিত নয়","hours":"চেম্বারের সময় প্রকাশিত নয়; যাওয়ার আগে হাসপাতাল/সিরিয়াল ডেস্কে নিশ্চিত করুন","appointment_phone":null},{"facility_name":"Unique Digital Diagnostic Center","address":"Rangpur Sadar, Rangpur","room":null,"days":"প্রকাশিত নয়","hours":"চেম্বারের সময় প্রকাশিত নয়; যাওয়ার আগে কেন্দ্রের সঙ্গে নিশ্চিত করুন","appointment_phone":null}],"refs":[{"title":"Dr. Md. Shariful Islam (Nantu) — verified doctor profile and chamber list","publisher":"MediKing","source_url":"https://medikingbd.com/doctors/dr-md-shariful-islam-nantu","accessed_at":"2026-12-26"},{"title":"Kasir Uddin Memorial Medical College & Hospital — doctor list","publisher":"Uposhorgo","source_url":"https://uposhorgo.com/en/hospital/902-kasir-uddin-memorial-medical-college-and-hospital","accessed_at":"2026-12-26"},{"title":"Unique Digital Diagnostic Center — DGHS facility registry","publisher":"DGHS","source_url":"https://hris.mohfw.gov.bd/public/facility-registry","accessed_at":"2026-12-26"}]}];
+          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const db=createClient({url,authToken:process.env.TURSO_AUTH_TOKEN,intMode:'number'});
+          const now=new Date().toISOString();
+          try{
+            const ids=updates.map(x=>x.id);
+            const placeholders=ids.map(()=>'?').join(',');
+            const current=(await db.execute({sql:"SELECT id,name_bn,verification_status,chamber_locations_json,source_refs_json FROM doctors WHERE id IN ("+placeholders+")",args:ids})).rows;
+            if(current.length!==updates.length) throw new Error('Safety stop: expected '+updates.length+' doctors, found '+current.length);
+            const byId=new Map(current.map(x=>[x.id,x]));
+            const batch=[];
+            for(const item of updates){
+              const row=byId.get(item.id);
+              if(row.verification_status!=='verified') throw new Error('Safety stop: doctor not publicly verified '+item.id);
+              let old=[];try{old=JSON.parse(row.chamber_locations_json||'[]')}catch{}
+              if(old.length && old.some(c=>c.facility_name && c.facility_name!=='পাওয়া যায় নি')) throw new Error('Safety stop: existing chamber data must not be overwritten for '+item.id);
+              let refs=[];try{refs=JSON.parse(row.source_refs_json||'[]')}catch{}
+              const nextRefs=[...refs,...item.refs].filter((v,i,a)=>a.findIndex(z=>z.source_url===v.source_url)===i);
+              const before=JSON.stringify({chamber_locations_json:row.chamber_locations_json,source_refs_json:row.source_refs_json});
+              const after=JSON.stringify({chamber_locations_json:JSON.stringify(item.chamber),source_refs_json:JSON.stringify(nextRefs)});
+              batch.push({sql:"UPDATE doctors SET chamber_locations_json=?,source_refs_json=?,updated_at=?,updated_by='owner',data_version=data_version+1 WHERE id=? AND verification_status='verified'",args:[JSON.stringify(item.chamber),JSON.stringify(nextRefs),now,item.id]});
+              batch.push({sql:"INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)",args:['owner','UPDATE_RESEARCHED_DOCTOR_CHAMBER_DETAILS','doctors',item.id,before,after]});
+            }
+            await db.batch(batch,'write');
+            const saved=(await db.execute({sql:"SELECT id,name_bn,chamber_locations_json FROM doctors WHERE id IN ("+placeholders+")",args:ids})).rows;
+            if(saved.length!==updates.length || saved.some(x=>!JSON.parse(x.chamber_locations_json||'[]').length)) throw new Error('Post-write verification failed');
+            console.log(JSON.stringify({ok:true,updated:saved.length,ids:saved.map(x=>x.id),auditEntries:saved.length,sourceRefsAdded:updates.reduce((n,x)=>n+x.refs.length,0)}));
+          }finally{await db.close();}
+          NODE
