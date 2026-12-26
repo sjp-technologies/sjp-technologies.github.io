@@ -6,6 +6,7 @@ on:
       - "worker/migrations/0237_restore_mahfuj_ul_anwar_search_index.sql"
       - "worker/migrations/0238_set_consultant_for_missing_doctor_designations.sql"
       - "worker/migrations/0239_restore_source_backed_doctor_designations.sql"
+      - "worker/migrations/0346_remove_three_obsolete_rangpur_doctors.sql"
       - ".github/workflows/apply-medisondhan-doctor-migrations-turso.yml"
 permissions:
   contents: read
@@ -49,7 +50,8 @@ jobs:
           const files=[
             'migrations/0237_restore_mahfuj_ul_anwar_search_index.sql',
             'migrations/0238_set_consultant_for_missing_doctor_designations.sql',
-            'migrations/0239_restore_source_backed_doctor_designations.sql'
+            'migrations/0239_restore_source_backed_doctor_designations.sql',
+            'migrations/0346_remove_three_obsolete_rangpur_doctors.sql'
           ];
           const tables=await db.execute("SELECT name FROM sqlite_master WHERE type='table'");
           const names=new Set(tables.rows.map(r=>String(r.name)));
