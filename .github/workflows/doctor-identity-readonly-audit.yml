@@ -1,0 +1,69 @@
+name: MediSondhan Read-only Doctor Identity Audit
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/doctor-identity-readonly-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Wrangler and Turso client
+        run: npm install --no-save wrangler@4 @libsql/client
+      - name: Read-only Production D1 identity audit
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          echo "=== D1 DATABASE / DOCTOR STATUS COUNTS ==="
+          npx wrangler d1 execute medisondhan-prod --remote --command "SELECT verification_status,COUNT(*) AS records FROM doctors GROUP BY verification_status ORDER BY verification_status;"
+          echo "=== D1 MASTER IDENTITY COUNTS ==="
+          npx wrangler d1 execute medisondhan-prod --remote --command "SELECT entity_type,COUNT(*) AS records FROM master_data_identity GROUP BY entity_type ORDER BY entity_type;"
+          echo "=== D1 ALIAS COUNTS ==="
+          npx wrangler d1 execute medisondhan-prod --remote --command "SELECT entity_type,COUNT(*) AS aliases FROM master_data_identity_aliases GROUP BY entity_type ORDER BY entity_type;"
+          echo "=== D1 DOCTOR DUPLICATE CANDIDATE GROUPS ==="
+          npx wrangler d1 execute medisondhan-prod --remote --command "SELECT entity_type,canonical_key,matching_records,entity_ids,names FROM master_data_identity_duplicate_candidates WHERE entity_type='doctor' ORDER BY matching_records DESC,canonical_key;"
+          echo "=== D1 DOCTOR SOURCE / INDEX COVERAGE ==="
+          npx wrangler d1 execute medisondhan-prod --remote --command "SELECT d.verification_status,COUNT(*) AS doctor_rows,COUNT(DISTINCT i.entity_id) AS identity_rows,COUNT(DISTINCT s.entity_id) AS indexed_rows FROM doctors d LEFT JOIN master_data_identity i ON i.entity_type='doctor' AND i.entity_id=d.id LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id GROUP BY d.verification_status ORDER BY d.verification_status;"
+          echo "=== D1 SAME-NAME SOURCE RECORD DETAILS ==="
+          npx wrangler d1 execute medisondhan-prod --remote --command "SELECT i.canonical_key,d.id,d.name_bn,d.name_en,d.verification_status,d.bmdc_registration_number,d.registration_number_normalized,d.specialty,d.degrees_en,d.institution,d.geography_node_id,CASE WHEN s.entity_id IS NULL THEN 0 ELSE 1 END AS in_search_index FROM master_data_identity i JOIN doctors d ON d.id=i.entity_id LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id WHERE i.entity_type='doctor' AND i.canonical_key IN (SELECT canonical_key FROM master_data_identity_duplicate_candidates WHERE entity_type='doctor') ORDER BY i.canonical_key,d.verification_status,d.id;"
+      - name: Read-only Production Turso identity audit
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { createClient } from '@libsql/client';
+          const url = process.env.TURSO_DATABASE_URL || 'libsql://medisondhon-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          if (!process.env.TURSO_AUTH_TOKEN) throw new Error('TURSO_AUTH_TOKEN is missing');
+          const db = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
+          async function report(title, sql) {
+            console.log('=== TURSO ' + title + ' ===');
+            const result = await db.execute(sql);
+            console.log(JSON.stringify(result.rows, (_, v) => typeof v === 'bigint' ? Number(v) : v));
+          }
+          await report('DOCTOR STATUS COUNTS', "SELECT verification_status,COUNT(*) AS records FROM doctors GROUP BY verification_status ORDER BY verification_status");
+          await report('MASTER IDENTITY COUNTS', "SELECT entity_type,COUNT(*) AS records FROM master_data_identity GROUP BY entity_type ORDER BY entity_type");
+          await report('ALIAS COUNTS', "SELECT entity_type,COUNT(*) AS aliases FROM master_data_identity_aliases GROUP BY entity_type ORDER BY entity_type");
+          await report('DOCTOR DUPLICATE CANDIDATE GROUPS', "SELECT entity_type,canonical_key,matching_records,entity_ids,names FROM master_data_identity_duplicate_candidates WHERE entity_type='doctor' ORDER BY matching_records DESC,canonical_key");
+          await report('DOCTOR SOURCE / INDEX COVERAGE', "SELECT d.verification_status,COUNT(*) AS doctor_rows,COUNT(DISTINCT i.entity_id) AS identity_rows,COUNT(DISTINCT s.entity_id) AS indexed_rows FROM doctors d LEFT JOIN master_data_identity i ON i.entity_type='doctor' AND i.entity_id=d.id LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id GROUP BY d.verification_status ORDER BY d.verification_status");
+          await report('SAME-NAME SOURCE RECORD DETAILS', "SELECT i.canonical_key,d.id,d.name_bn,d.name_en,d.verification_status,d.bmdc_registration_number,d.registration_number_normalized,d.specialty,d.degrees_en,d.institution,d.geography_node_id,CASE WHEN s.entity_id IS NULL THEN 0 ELSE 1 END AS in_search_index FROM master_data_identity i JOIN doctors d ON d.id=i.entity_id LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id WHERE i.entity_type='doctor' AND i.canonical_key IN (SELECT canonical_key FROM master_data_identity_duplicate_candidates WHERE entity_type='doctor') ORDER BY i.canonical_key,d.verification_status,d.id");
+          await db.close();
+          NODE
