@@ -94,3 +94,5 @@ SELECT
   + (SELECT COUNT(*) FROM search_index WHERE entity_type='doctor' AND entity_id IN (SELECT doctor_id FROM _rangpur_doctors_to_remove))
   + (SELECT COUNT(*) FROM master_data_identity_aliases WHERE entity_type='doctor' AND entity_id IN (SELECT doctor_id FROM _rangpur_doctors_to_remove))
   + (SELECT COUNT(*) FROM master_data_identity WHERE entity_type='doctor' AND entity_id IN (SELECT doctor_id FROM _rangpur_doctors_to_remove));
+
+-- Applied to the pinned production Turso failover through the owner-approved doctor migration workflow.
