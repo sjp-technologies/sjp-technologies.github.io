@@ -1,0 +1,42 @@
+name: Verify MediSondhan doctor records
+on:
+  push:
+    branches: [production/medisondhan]
+    paths: [.github/workflows/verify-anisul-profile.yml]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund @libsql/client
+      - name: Read production Turso doctor and removal state
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {createClient} from '@libsql/client';
+          const url=process.env.TURSO_DATABASE_URL||'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const db=createClient({url,authToken:process.env.TURSO_AUTH_TOKEN});
+          const tables=(await db.execute("SELECT name FROM sqlite_master WHERE type='table'")).rows.map(x=>x.name);
+          const names=['অধ্যাপক ডা. মোঃ আনিসুল হোসেন','মোঃ আনিসুল হোসেন'];
+          const cols=(await db.execute('PRAGMA table_info(doctors)')).rows.map(x=>x.name);
+          const pick=cols.filter(x=>['id','name_bn','name_en','bmdc_number','degrees_bn','degrees_en','specialty','specialty_bn','designation_bn','designation_en','institution','department','workplace_name_bn','workplace_name_en','address_bn','address_en','district','upazila','area','city','chamber_locations_json','phone','phone_number','updated_at','verification_status'].includes(x));
+          const q=`SELECT ${pick.join(',')} FROM doctors WHERE name_bn LIKE ? OR name_en LIKE ? OR bmdc_number=?`;
+          const doctor=(await db.execute({sql:q,args:['%আনিসুল%হোসেন%','%Anisul%Hossain%','24616']})).rows;
+          const chamberTables=[];
+          for(const t of tables.filter(x=>/chamber|doctor.*location|clinic/i.test(x))){
+            const c=(await db.execute('PRAGMA table_info("'+t.replaceAll('"','""')+'")')).rows.map(x=>x.name);
+            chamberTables.push({table:t,columns:c});
+          }
+          const removals={};
+          for(const [label,pattern] of [['mostafizur','%মোস্তাফিজুর%রহমান%আকন্দ%'],['sayada','%সায়াদা%সিরাজ%'],['mahmudul','%م%']]){
+            removals[label]=(await db.execute({sql:'SELECT id,name_bn,name_en FROM doctors WHERE name_bn LIKE ? OR name_en LIKE ?',args:[pattern,pattern]})).rows;
+          }
+          console.log(JSON.stringify({database:new URL(url).hostname,doctorColumns:pick,doctor,chamberTables,removals},null,2));
+          await db.close();
+          NODE
