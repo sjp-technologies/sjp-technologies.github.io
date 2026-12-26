@@ -32,13 +32,28 @@ jobs:
           const api='https://sjp-website-api.shahjalalpramanik-bpl.workers.dev';
           try {
             const counts=(await db.execute("SELECT verification_status,COUNT(*) AS n FROM doctors GROUP BY verification_status ORDER BY verification_status")).rows;
-            const audits=(await db.execute("SELECT COUNT(*) AS n FROM audit_logs WHERE action='PUBLISH_DOCTOR_PUBLIC_PROFILE_WITHOUT_BMDC'")).rows[0].n;
-            const rows=(await db.execute("SELECT id,name_bn,profile_image,bmdc_check_status,chamber_locations_json FROM doctors WHERE updated_by='owner' AND verification_status='verified' ORDER BY updated_at DESC LIMIT 50")).rows;
-            const sample=rows[0];
-            const response=sample?await fetch(api+'/health-platform/detail?type=doctor&id='+encodeURIComponent(sample.id),{headers:{'Cache-Control':'no-cache'}}):null;
-            const body=response?await response.text():'no-sample';
-            console.log(JSON.stringify({counts,auditPublications:audits,recentOwnerVerified:rows.length,sample:sample?{id:sample.id,name_bn:sample.name_bn,profile_image:sample.profile_image,bmdc_check_status:sample.bmdc_check_status,chamber:sample.chamber_locations_json}:null,publicDetailStatus:response?.status,publicDetailBody:body.slice(0,2000)}));
-            if(audits!==43) throw new Error('Expected 43 publication audit records, found '+audits);
-            if(rows.length<43) throw new Error('Expected at least 43 owner-verified doctor rows');
+            const audits=(await db.execute("SELECT entity_id FROM audit_logs WHERE action='PUBLISH_DOCTOR_PUBLIC_PROFILE_WITHOUT_BMDC' AND entity_type='doctors' ORDER BY entity_id")).rows;
+            if(audits.length!==43) throw new Error('Expected 43 publication audit records, found '+audits.length);
+            const ids=audits.map(x=>x.entity_id);
+            const marks=ids.map(()=>'?').join(',');
+            const rows=(await db.execute({sql:"SELECT id,name_bn,profile_image,bmdc_check_status,chamber_locations_json FROM doctors WHERE id IN ("+marks+")",args:ids})).rows;
+            if(rows.length!==43 || rows.some(x=>x.bmdc_check_status!=='not_checked')) throw new Error('Published doctor row/BMDC audit mismatch');
+            const missingChamber=rows.filter(x=>{try{const c=JSON.parse(x.chamber_locations_json||'[]');return !c.length || c.every(v=>v.facility_name==='পাওয়া যায় নি') }catch{return true}});
+            const placeholders=rows.filter(x=>x.profile_image==='https://medisondhan.github.io/assets/doctor-placeholder.svg').length;
+            const checks=await Promise.all(ids.map(async id=>{
+              const response=await fetch(api+'/health-platform/detail?type=doctor&id='+encodeURIComponent(id),{headers:{'Cache-Control':'no-cache'}});
+              if(!response.ok) return {id,status:response.status};
+              const payload=await response.json();
+              if(payload.ok!==true || payload.record?.id!==id) return {id,status:'invalid-payload'};
+              return null;
+            }));
+            const failed=checks.filter(Boolean);
+            if(failed.length) throw new Error('Public API detail verification failed: '+JSON.stringify(failed));
+            const search=await fetch(api+'/health-platform/search?q='+encodeURIComponent(rows[0].name_bn)+'&type=doctor&limit=20',{headers:{'Cache-Control':'no-cache'}});
+            const searchBody=await search.json();
+            if(!search.ok || searchBody.ok!==true || !(searchBody.results||[]).some(x=>x.entity_id===rows[0].id)) throw new Error('Public doctor search index did not return the published sample');
+            console.log(JSON.stringify({ok:true,doctorStatusCounts:counts,auditPublications:audits.length,publicDetailChecks:checks.length,publicSearchCheck:true,placeholderImages:placeholders,doctorsWithoutConfirmedChamber:missingChamber.length,bmdcCheckStatus:'not_checked'}));
           } finally {await db.close();}
           NODE
+
+# Verify every doctor public detail and search result after publication.
