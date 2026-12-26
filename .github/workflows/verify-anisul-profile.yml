@@ -23,20 +23,26 @@ jobs:
           const url=process.env.TURSO_DATABASE_URL||'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
           const db=createClient({url,authToken:process.env.TURSO_AUTH_TOKEN});
           const tables=(await db.execute("SELECT name FROM sqlite_master WHERE type='table'")).rows.map(x=>x.name);
-          const names=['অধ্যাপক ডা. মোঃ আনিসুল হোসেন','মোঃ আনিসুল হোসেন'];
           const cols=(await db.execute('PRAGMA table_info(doctors)')).rows.map(x=>x.name);
-          const pick=cols.filter(x=>['id','name_bn','name_en','bmdc_number','degrees_bn','degrees_en','specialty','specialty_bn','designation_bn','designation_en','institution','department','workplace_name_bn','workplace_name_en','address_bn','address_en','district','upazila','area','city','chamber_locations_json','phone','phone_number','updated_at','verification_status'].includes(x));
-          const q=`SELECT ${pick.join(',')} FROM doctors WHERE name_bn LIKE ? OR name_en LIKE ? OR bmdc_number=?`;
-          const doctor=(await db.execute({sql:q,args:['%আনিসুল%হোসেন%','%Anisul%Hossain%','24616']})).rows;
+          const nameCols=['name_bn','name_en'].filter(x=>cols.includes(x));
+          const where=nameCols.map(x=>x+" LIKE ?").join(' OR ');
+          const doctor=(await db.execute({sql:'SELECT * FROM doctors WHERE ('+where+') LIMIT 20',args:nameCols.map(x=>x==='name_bn'?'%আনিসুল%হোসেন%':'%Anisul%Hossain%')})).rows;
           const chamberTables=[];
           for(const t of tables.filter(x=>/chamber|doctor.*location|clinic/i.test(x))){
             const c=(await db.execute('PRAGMA table_info("'+t.replaceAll('"','""')+'")')).rows.map(x=>x.name);
             chamberTables.push({table:t,columns:c});
           }
           const removals={};
-          for(const [label,pattern] of [['mostafizur','%মোস্তাফিজুর%রহমান%আকন্দ%'],['sayada','%সায়াদা%সিরাজ%'],['mahmudul','%م%']]){
-            removals[label]=(await db.execute({sql:'SELECT id,name_bn,name_en FROM doctors WHERE name_bn LIKE ? OR name_en LIKE ?',args:[pattern,pattern]})).rows;
+          const checks=[
+            ['mostafizur','%মোস্তাফিজুর%রহমান%আকন্দ%','%Mostafizur%Rahman%Akand%'],
+            ['sayada','%সায়াদা%সিরাজ%','%Sayada%Siraj%'],
+            ['mahmudul','%মাহমুদুল%বারী%','%Mahmudul%Bari%']
+          ];
+          for(const [label,bn,en] of checks){
+            removals[label]=(await db.execute({sql:'SELECT id,name_bn,name_en FROM doctors WHERE name_bn LIKE ? OR name_en LIKE ?',args:[bn,en]})).rows;
           }
-          console.log(JSON.stringify({database:new URL(url).hostname,doctorColumns:pick,doctor,chamberTables,removals},null,2));
+          const doctorIds=doctor.map(x=>x.id).filter(Boolean);
+          const searchRows=doctorIds.length?(await db.execute({sql:'SELECT entity_id FROM search_index WHERE entity_type=? AND entity_id IN ('+doctorIds.map(()=>'?').join(',')+')',args:['doctor',...doctorIds]})).rows:[];
+          console.log(JSON.stringify({database:new URL(url).hostname,doctorColumns:cols,doctor,chamberTables,removals,doctorSearchRows:searchRows},null,2));
           await db.close();
           NODE
