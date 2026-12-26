@@ -55,12 +55,33 @@ jobs:
           import { createClient } from '@libsql/client';
           const url = process.env.TURSO_DATABASE_URL || 'libsql://medisondhon-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
           if (!process.env.TURSO_AUTH_TOKEN) throw new Error('TURSO_AUTH_TOKEN is missing');
-          const db = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
+          const db = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN, intMode: 'number' });
+          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+          async function executeWithRetry(sql, label) {
+            let lastError;
+            const delays = [0, 2000, 5000, 10000, 20000, 30000];
+            for (let attempt = 0; attempt < delays.length; attempt++) {
+              if (delays[attempt]) await sleep(delays[attempt]);
+              try {
+                const result = await db.execute(sql);
+                if (attempt) console.log(label + ' recovered on retry ' + attempt);
+                return result;
+              } catch (error) {
+                lastError = error;
+                const message = String(error?.message || error);
+                const retryable = /HTTP status 502|HTTP status 503|HTTP status 504|SERVER_ERROR|fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(message);
+                console.error(label + ' attempt ' + (attempt + 1) + '/' + delays.length + ' failed: ' + message);
+                if (!retryable || attempt === delays.length - 1) break;
+              }
+            }
+            throw lastError;
+          }
           async function report(title, sql) {
             console.log('=== TURSO ' + title + ' ===');
-            const result = await db.execute(sql);
+            const result = await executeWithRetry(sql, title);
             console.log(JSON.stringify(result.rows, (_, v) => typeof v === 'bigint' ? Number(v) : v));
           }
+          console.log('Turso target host: ' + new URL(url.replace(/^libsql:/, 'https:')).hostname);
           await report('DOCTOR STATUS COUNTS', "SELECT verification_status,COUNT(*) AS records FROM doctors GROUP BY verification_status ORDER BY verification_status");
           await report('MASTER IDENTITY COUNTS', "SELECT entity_type,COUNT(*) AS records FROM master_data_identity GROUP BY entity_type ORDER BY entity_type");
           await report('ALIAS COUNTS', "SELECT entity_type,COUNT(*) AS aliases FROM master_data_identity_aliases GROUP BY entity_type ORDER BY entity_type");
@@ -68,5 +89,5 @@ jobs:
           await report('USER-REPORTED DOCTOR NAME LOOKUP', "SELECT d.id,d.name_bn,d.name_en,d.verification_status,d.specialty,d.degrees_en,d.institution,d.geography_node_id,i.canonical_key,i.entity_id AS identity_id,CASE WHEN s.entity_id IS NULL THEN 0 ELSE 1 END AS in_search_index FROM doctors d LEFT JOIN master_data_identity i ON i.entity_type='doctor' AND i.entity_id=d.id LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id WHERE (COALESCE(d.name_bn,'') LIKE '%রাশেদ%মীরজাদা%' OR COALESCE(d.name_en,'') LIKE '%Rashed%Mirza%' OR COALESCE(d.name_en,'') LIKE '%Rashid%Mirza%' OR COALESCE(d.name_bn,'') LIKE '%কাওসারুল%মতিন%' OR COALESCE(d.name_en,'') LIKE '%Kawsarul%Matin%' OR COALESCE(d.name_en,'') LIKE '%Kausarul%Matin%') ORDER BY d.name_bn,d.id");
           await report('DOCTOR SOURCE / INDEX COVERAGE', "SELECT d.verification_status,COUNT(*) AS doctor_rows,COUNT(DISTINCT i.entity_id) AS identity_rows,COUNT(DISTINCT s.entity_id) AS indexed_rows FROM doctors d LEFT JOIN master_data_identity i ON i.entity_type='doctor' AND i.entity_id=d.id LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id GROUP BY d.verification_status ORDER BY d.verification_status");
           await report('SAME-NAME SOURCE RECORD DETAILS', "SELECT i.canonical_key,d.id,d.name_bn,d.name_en,d.verification_status,d.bmdc_registration_number,d.registration_number_normalized,d.specialty,d.degrees_en,d.institution,d.geography_node_id,CASE WHEN s.entity_id IS NULL THEN 0 ELSE 1 END AS in_search_index FROM master_data_identity i JOIN doctors d ON d.id=i.entity_id LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id WHERE i.entity_type='doctor' AND i.canonical_key IN (SELECT canonical_key FROM master_data_identity_duplicate_candidates WHERE entity_type='doctor') ORDER BY i.canonical_key,d.verification_status,d.id");
-          await db.close();
+
           NODE
