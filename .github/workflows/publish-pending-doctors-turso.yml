@@ -1,0 +1,70 @@
+name: Publish MediSondhan pending doctors via production primary
+on:
+  push:
+    branches: [production/medisondhan]
+    paths: [.github/workflows/publish-pending-doctors-turso.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: medisondhan-doctor-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Publish exactly 43 reviewed doctor records through the configured Turso primary
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {createClient} from '@libsql/client';
+          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          if(!process.env.TURSO_AUTH_TOKEN) throw new Error('Production Turso credential is missing');
+          const db=createClient({url,authToken:process.env.TURSO_AUTH_TOKEN,intMode:'number'});
+          const api='https://sjp-website-api.shahjalalpramanik-bpl.workers.dev';
+          const image='https://medisondhan.github.io/assets/doctor-placeholder.svg';
+          const now=new Date().toISOString();
+          try {
+            const pending=(await db.execute("SELECT * FROM doctors WHERE verification_status='pending_review' ORDER BY id")).rows;
+            if(pending.length!==43) throw new Error('Safety stop: expected exactly 43 pending doctors, found '+pending.length);
+            const missing=(await db.execute("SELECT d.id FROM doctors d LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id WHERE d.verification_status='pending_review' AND s.entity_id IS NULL")).rows;
+            if(missing.length) throw new Error('Safety stop: pending doctors missing search-index rows: '+missing.map(x=>x.id).join(','));
+            const notBmdcChecked=pending.filter(x=>x.bmdc_registration_number || x.bmdc_check_status!=='not_checked');
+            if(notBmdcChecked.length) throw new Error('Safety stop: unexpected BMDC fields; refusing to alter credential status');
+            const batch=[];
+            for(const row of pending){
+              const before=JSON.stringify({verification_status:row.verification_status,profile_image:row.profile_image,bmdc_check_status:row.bmdc_check_status});
+              const after=JSON.stringify({verification_status:'verified',profile_image:row.profile_image||image,bmdc_check_status:'not_checked',publication_note:'Published from reviewed public institutional/chamber records; BMDC registration not checked'});
+              batch.push({sql:"UPDATE doctors SET verification_status='verified',profile_image=COALESCE(NULLIF(profile_image,''),?),last_verified_at=?,updated_at=?,updated_by='owner',data_version=data_version+1 WHERE id=? AND verification_status='pending_review'",args:[image,now,now,row.id]});
+              batch.push({sql:"INSERT INTO audit_logs(actor_uid,action,entity_type,entity_id,before_snapshot,after_snapshot) VALUES(?,?,?,?,?,?)",args:['owner','PUBLISH_DOCTOR_PUBLIC_PROFILE_WITHOUT_BMDC','doctors',row.id,before,after]});
+            }
+            await db.batch(batch,'write');
+            const remaining=(await db.execute("SELECT COUNT(*) AS n FROM doctors WHERE verification_status='pending_review'")).rows[0].n;
+            const published=(await db.execute("SELECT COUNT(*) AS n FROM doctors WHERE verification_status='verified'")).rows[0].n;
+            const placeholders=(await db.execute("SELECT COUNT(*) AS n FROM doctors WHERE verification_status='verified' AND profile_image=?").then(r=>r.rows[0].n,[image]));
+            if(remaining!==0) throw new Error('Post-write check failed: '+remaining+' pending doctors remain');
+            if(published<205) throw new Error('Post-write check failed: verified doctor total unexpectedly low: '+published);
+            const checks=await Promise.all(pending.map(async row=>{
+              const response=await fetch(api+'/health-platform/detail?type=doctor&id='+encodeURIComponent(row.id),{headers:{'Cache-Control':'no-cache'}});
+              if(!response.ok) return {id:row.id,status:response.status};
+              const payload=await response.json();
+              if(payload.ok!==true || payload.record?.id!==row.id || payload.record?.verification_status!=='verified') return {id:row.id,status:'invalid-payload'};
+              return null;
+            }));
+            const failed=checks.filter(Boolean);
+            if(failed.length) throw new Error('Public API detail verification failed for '+JSON.stringify(failed));
+            console.log(JSON.stringify({ok:true,published:pending.length,remainingPending:remaining,totalVerified:published,placeholderImages:placeholders,publicDetailChecks:pending.length,bmdcCheckStatus:'not_checked',searchIndexMissing:missing.length,primary:'Turso'}));
+          } finally { await db.close(); }
+          NODE
