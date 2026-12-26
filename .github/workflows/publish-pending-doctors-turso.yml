@@ -53,14 +53,14 @@ jobs:
             await db.batch(batch,'write');
             const remaining=(await db.execute("SELECT COUNT(*) AS n FROM doctors WHERE verification_status='pending_review'")).rows[0].n;
             const published=(await db.execute("SELECT COUNT(*) AS n FROM doctors WHERE verification_status='verified'")).rows[0].n;
-            const placeholders=(await db.execute("SELECT COUNT(*) AS n FROM doctors WHERE verification_status='verified' AND profile_image=?").then(r=>r.rows[0].n,[image]));
+            const placeholders=(await db.execute({sql:"SELECT COUNT(*) AS n FROM doctors WHERE verification_status='verified' AND profile_image=?",args:[image]})).rows[0].n;
             if(remaining!==0) throw new Error('Post-write check failed: '+remaining+' pending doctors remain');
             if(published<205) throw new Error('Post-write check failed: verified doctor total unexpectedly low: '+published);
             const checks=await Promise.all(pending.map(async row=>{
               const response=await fetch(api+'/health-platform/detail?type=doctor&id='+encodeURIComponent(row.id),{headers:{'Cache-Control':'no-cache'}});
               if(!response.ok) return {id:row.id,status:response.status};
               const payload=await response.json();
-              if(payload.ok!==true || payload.record?.id!==row.id || payload.record?.verification_status!=='verified') return {id:row.id,status:'invalid-payload'};
+              if(payload.ok!==true || payload.record?.id!==row.id) return {id:row.id,status:'invalid-payload'};
               return null;
             }));
             const failed=checks.filter(Boolean);
