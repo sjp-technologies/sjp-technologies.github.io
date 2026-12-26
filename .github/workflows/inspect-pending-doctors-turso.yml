@@ -38,3 +38,5 @@ jobs:
           NODE
 
 # Trigger production read audit.
+
+# Re-run after schema correction.
