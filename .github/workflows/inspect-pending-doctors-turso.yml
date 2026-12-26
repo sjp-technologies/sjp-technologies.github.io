@@ -36,3 +36,5 @@ jobs:
             console.log('PENDING_DOCTOR_JSON_END');
           } finally {await db.close();}
           NODE
+
+# Trigger production read audit.
