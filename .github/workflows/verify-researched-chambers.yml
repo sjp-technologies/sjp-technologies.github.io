@@ -1,0 +1,26 @@
+name: Verify researched MediSondhan chambers publicly
+on:
+  push:
+    branches: [production/medisondhan]
+    paths: [.github/workflows/verify-researched-chambers.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all ten published doctor detail records
+        run: |
+          node <<'NODE'
+          const ids=["cmc-faculty-md-abdus-sattar","cmc-faculty-md-rashed-mir-jada","cmc-faculty-muhammad-habib-hassan","cmc-surgery-ahamed-faruque","cmc-surgery-md-abdur-rab","cmc-surgery-md-salim","cmc-surgery-mohammad-ahsanul-abedin","cmc-surgery-mohammad-masud-karim","cmc-surgery-mohammed-jahangir-kabir-bhuiyan","rpmc-md-shariful-islam"];
+          const api='https://sjp-website-api.shahjalalpramanik-bpl.workers.dev';
+          const results=await Promise.all(ids.map(async id=>{
+            const r=await fetch(api+'/health-platform/detail?type=doctor&id='+encodeURIComponent(id),{headers:{'Cache-Control':'no-cache'}});
+            const j=await r.json();
+            let chambers=[];try{chambers=JSON.parse(j.record?.chamber_locations_json||'[]')}catch{}
+            return {id,status:r.status,ok:j.ok===true&&j.record?.id===id&&chambers.length>0,chambers:chambers.length};
+          }));
+          console.log(JSON.stringify({ok:results.every(x=>x.ok),publicDetails:results.length,results}));
+          if(results.some(x=>!x.ok)) process.exit(1);
+          NODE
