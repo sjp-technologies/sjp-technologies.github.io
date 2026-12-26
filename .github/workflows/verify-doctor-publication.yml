@@ -1,0 +1,44 @@
+name: Verify MediSondhan doctor publication
+on:
+  push:
+    branches: [production/medisondhan]
+    paths: [.github/workflows/verify-doctor-publication.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Verify primary database and public API
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {createClient} from '@libsql/client';
+          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const db=createClient({url,authToken:process.env.TURSO_AUTH_TOKEN,intMode:'number'});
+          const api='https://sjp-website-api.shahjalalpramanik-bpl.workers.dev';
+          try {
+            const counts=(await db.execute("SELECT verification_status,COUNT(*) AS n FROM doctors GROUP BY verification_status ORDER BY verification_status")).rows;
+            const audits=(await db.execute("SELECT COUNT(*) AS n FROM audit_logs WHERE action='PUBLISH_DOCTOR_PUBLIC_PROFILE_WITHOUT_BMDC'")).rows[0].n;
+            const rows=(await db.execute("SELECT id,name_bn,profile_image,bmdc_check_status,chamber_locations_json FROM doctors WHERE updated_by='owner' AND verification_status='verified' ORDER BY updated_at DESC LIMIT 50")).rows;
+            const sample=rows[0];
+            const response=sample?await fetch(api+'/health-platform/detail?type=doctor&id='+encodeURIComponent(sample.id),{headers:{'Cache-Control':'no-cache'}}):null;
+            const body=response?await response.text():'no-sample';
+            console.log(JSON.stringify({counts,auditPublications:audits,recentOwnerVerified:rows.length,sample:sample?{id:sample.id,name_bn:sample.name_bn,profile_image:sample.profile_image,bmdc_check_status:sample.bmdc_check_status,chamber:sample.chamber_locations_json}:null,publicDetailStatus:response?.status,publicDetailBody:body.slice(0,2000)}));
+            if(audits!==43) throw new Error('Expected 43 publication audit records, found '+audits);
+            if(rows.length<43) throw new Error('Expected at least 43 owner-verified doctor rows');
+          } finally {await db.close();}
+          NODE
