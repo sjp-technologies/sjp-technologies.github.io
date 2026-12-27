@@ -1,2 +1,44 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>মেধার লড়াই APK Download</title><meta name="description" content="মেধার লড়াই অ্যান্ড্রয়েড অ্যাপের APK ডাউনলোড পেজ। নিরাপদ ডাউনলোড নির্দেশনা ও অ্যাপের তথ্য দেখুন।"><link rel="canonical" href="https://sjp-technologies.github.io/download/"><meta property="og:type" content="website"><meta property="og:site_name" content="SJP TECHNOLOGIES"><meta property="og:title" content="মেধার লড়াই APK Download"><meta property="og:description" content="মেধার লড়াই অ্যান্ড্রয়েড অ্যাপের APK ডাউনলোড পেজ। নিরাপদ ডাউনলোড নির্দেশনা ও অ্যাপের তথ্য দেখুন।"><meta property="og:url" content="https://sjp-technologies.github.io/download/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="মেধার লড়াই APK Download"><meta name="twitter:description" content="মেধার লড়াই অ্যান্ড্রয়েড অ্যাপের APK ডাউনলোড পেজ। নিরাপদ ডাউনলোড নির্দেশনা ও অ্যাপের তথ্য দেখুন।"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sjp-technologies.github.io/#organization","name":"SJP TECHNOLOGIES","url":"https://sjp-technologies.github.io/","logo":"https://sjp-technologies.github.io/assets/sjp-blue-corporate.webp","description":"শিক্ষা, জ্ঞানচর্চা, স্বাস্থ্যতথ্য ও দৈনন্দিন জীবনের জন্য ব্যবহারিক ডিজিটাল উদ্যোগ।"},{"@type":"WebPage","@id":"https://sjp-technologies.github.io/download/#webpage","url":"https://sjp-technologies.github.io/download/","name":"মেধার লড়াই APK Download","description":"মেধার লড়াই অ্যান্ড্রয়েড অ্যাপের APK ডাউনলোড পেজ। নিরাপদ ডাউনলোড নির্দেশনা ও অ্যাপের তথ্য দেখুন।","isPartOf":{"@id":"https://sjp-technologies.github.io/#website"},"publisher":{"@id":"https://sjp-technologies.github.io/#organization"},"inLanguage":"bn-BD"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"হোম","item":"https://sjp-technologies.github.io/"},{"@type":"ListItem","position":2,"name":"মেধার লড়াই APK Download","item":"https://sjp-technologies.github.io/download/"}]}]}</script></head><body><h1>মেধার লড়াই</h1><p>Android অ্যাপ ডাউনলোড</p><p><a href="/download/medhar-lorai.apk" download>মেধার লড়াই APK ডাউনলোড করুন</a></p></body></html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SJP Apps · নিরাপদ ডাউনলোড</title>
+<meta name="description" content="SJP Technologies-এর Android অ্যাপের সর্বশেষ সংস্করণ ডাউনলোড করুন।">
+<meta name="robots" content="noindex,follow">
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#17324a;background:#f3f7fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px}
+main{width:min(100%,520px);padding:28px;border:1px solid #d8e4ee;border-radius:20px;background:#fff;box-shadow:0 12px 36px #183b5a12}
+h1{margin:0 0 10px;font-size:24px}p{line-height:1.7;color:#536879}
+a{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:10px;background:#087f83;color:#fff;text-decoration:none;font-weight:700}
+#status{font-weight:700;color:#087f83}
+</style></head><body><main>
+<h1 id="title">অ্যাপ ডাউনলোড প্রস্তুত হচ্ছে</h1>
+<p id="status">সর্বশেষ সংস্করণ যাচাই করা হচ্ছে…</p>
+<p id="detail">অনুগ্রহ করে এই পেজটি বন্ধ করবেন না।</p>
+<a id="manual" href="https://sjp-technologies.github.io/apps.html" hidden>অ্যাপ তালিকা দেখুন</a>
+</main><script>
+(async()=>{
+ const params=new URLSearchParams(location.search);
+ const requested=params.get("app")||"medhar";
+ const keys={medhar:"medhar_lorai",medisondhan:"medisondhan","medisondhan-debug":"medisondhan", "sjp-mobile":"sjp_entertainment_mobile","sjp-tv":"sjp_entertainment_tv"};
+ const key=keys[requested];
+ const status=document.getElementById("status"),detail=document.getElementById("detail"),title=document.getElementById("title"),manual=document.getElementById("manual");
+ try{
+  if(!key) throw new Error("অ্যাপের পরিচয় পাওয়া যায়নি।");
+  const response=await fetch("/app-updates/manifest.json?ts="+Date.now(),{cache:"no-store"});
+  if(!response.ok) throw new Error("আপডেট সার্ভার থেকে তথ্য পাওয়া যায়নি।");
+  const manifest=await response.json(),app=manifest.apps&&manifest.apps[key];
+  if(!app) throw new Error("এই অ্যাপের ডাউনলোড তথ্য পাওয়া যায়নি।");
+  const target=app.releaseAssetUrl;
+  if(!target||!target.startsWith("https://github.com/")||!target.includes("/releases/download/")) throw new Error("সর্বশেষ APK-এর বৈধ লিংক পাওয়া যায়নি।");
+  title.textContent=app.name+" · "+(app.latestVersionName||"সর্বশেষ সংস্করণ");
+  status.textContent="সর্বশেষ APK পাওয়া গেছে। ডাউনলোড শুরু হচ্ছে…";
+  detail.textContent=app.releaseNotes||"আপনার অ্যাপের সর্বশেষ সংস্করণ ডাউনলোড হচ্ছে।";
+  manual.href=target;manual.hidden=false;manual.textContent="ডাউনলোড শুরু না হলে এখানে চাপুন";
+  setTimeout(()=>location.replace(target),500);
+ }catch(error){
+  status.textContent="ডাউনলোড লিংক তৈরি করা যায়নি";
+  detail.textContent=error.message+" কিছুক্ষণ পর আবার চেষ্টা করুন।";
+  manual.hidden=false;
+ }
+})();
+</script></body></html>
