@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sync SJP app update manifest from the latest signed GitHub Releases."""
-import json, os, re, urllib.request
+import fnmatch, json, os, re, urllib.request
 from datetime import datetime, timezone
 
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -62,7 +62,7 @@ for key, config in APPS.items():
         raise RuntimeError(f"Latest release for {key} is not a stable release")
     version_code, version_name = read_android_version(config["repo"], release["tag_name"], config["gradle"])
     asset = next((item for item in release.get("assets", [])
-                  if item.get("name") == config["asset"] and item.get("state") == "uploaded"), None)
+                  if fnmatch.fnmatch(item.get("name", ""), config["asset"]) and item.get("state") == "uploaded"), None)
     if not asset:
         raise RuntimeError(f"Required APK asset {config['asset']} missing for {key}")
 
