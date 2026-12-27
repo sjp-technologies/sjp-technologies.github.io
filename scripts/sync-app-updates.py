@@ -56,6 +56,7 @@ manifest_path = "app-updates/manifest.json"
 with open(manifest_path, encoding="utf-8") as handle:
     manifest = json.load(handle)
 
+changed = False
 for key, config in APPS.items():
     release = json.loads(get(f"https://api.github.com/repos/{config['repo']}/releases/latest"))
     if release.get("draft") or release.get("prerelease"):
@@ -67,7 +68,7 @@ for key, config in APPS.items():
         raise RuntimeError(f"Required APK asset {config['asset']} missing for {key}")
 
     previous = manifest["apps"].get(key, {})
-    manifest["apps"][key] = {
+    updated_app = {
         **previous,
         "applicationId": config["ids"][0],
         "applicationIds": config["ids"],
@@ -83,10 +84,15 @@ for key, config in APPS.items():
         "releaseTag": release["tag_name"],
         "releaseNotes": (release.get("body") or f"{previous.get('name', key)} · {version_name}").strip()
     }
+    if updated_app != previous:
+        manifest["apps"][key] = updated_app
+        changed = True
 
-manifest["updatedAt"] = datetime.now(timezone.utc).isoformat()
-with open(manifest_path, "w", encoding="utf-8") as handle:
-    json.dump(manifest, handle, ensure_ascii=False, indent=2)
-    handle.write("\n")
-
-print("Synced latest signed releases for: " + ", ".join(APPS))
+if changed:
+    manifest["updatedAt"] = datetime.now(timezone.utc).isoformat()
+    with open(manifest_path, "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    print("Updated central app manifest.")
+else:
+    print("Central app manifest already matches the latest releases.")
