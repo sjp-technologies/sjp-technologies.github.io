@@ -88,7 +88,7 @@ for key, config in APPS.items():
         "latestVersionName": version_name,
         "currentVersionCode": version_code,
         "latestVersionCode": version_code,
-        "minimumSupportedVersionCode": int(previous.get("minimumSupportedVersionCode", 0)),
+        "minimumSupportedVersionCode": version_code if previous.get("forceUpdate", False) else int(previous.get("minimumSupportedVersionCode", 0)),
         "updateAvailable": False,
         "apkUrl": f"https://sjp-technologies.github.io/download/?app={config['redirect']}",
         "releaseAssetUrl": asset["browser_download_url"],
