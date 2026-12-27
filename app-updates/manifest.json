@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "service": "SJP Technologies App Update Service",
-  "updatedAt": "2026-12-27T00:00:00Z",
+  "updatedAt": "2026-12-27T08:00:00Z",
   "notification": {
     "enabled": false,
     "provider": "firebase-cloud-messaging",
@@ -33,7 +33,7 @@
       "minimumSupportedVersionCode": 1,
       "updateAvailable": false,
       "forceUpdate": false,
-      "apkUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/latest/download/app-release.apk",
+      "apkUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/latest/download/MediSondhan-Android-1.0.1.apk",
       "releasePageUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/latest",
       "redirectUrl": "https://medisondhan.github.io/",
       "releaseNotes": "MediSondhan-এর সর্বশেষ প্রকাশিত Android সংস্করণ।"
