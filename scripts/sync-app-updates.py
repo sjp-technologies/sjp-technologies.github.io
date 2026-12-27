@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sync SJP app update manifest from the latest signed GitHub Releases."""
-import fnmatch, json, os, re, urllib.request
+import fnmatch, json, os, re, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -41,8 +41,20 @@ APPS = {
 
 def get(url):
     req = urllib.request.Request(url, headers=API_HEADERS)
-    with urllib.request.urlopen(req, timeout=30) as response:
-        return response.read().decode("utf-8")
+    last_error = None
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as response:
+                return response.read().decode("utf-8")
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as error:
+            last_error = error
+            status = getattr(error, "code", None)
+            if status not in (None, 429, 500, 502, 503, 504) and not isinstance(error, urllib.error.URLError):
+                raise
+            if attempt == 5:
+                break
+            time.sleep(min(2 ** attempt, 20))
+    raise RuntimeError(f"Could not fetch {url} after retries: {last_error}")
 
 def read_android_version(repo, tag, gradle_path):
     source = get(f"https://raw.githubusercontent.com/{repo}/{tag}/{gradle_path}")
