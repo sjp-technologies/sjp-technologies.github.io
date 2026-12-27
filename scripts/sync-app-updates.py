@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Sync SJP app update manifest from the latest signed GitHub Releases."""
+# Release publication is polled every 15 minutes; this script is also push-triggered.
 import fnmatch, json, os, re, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 
