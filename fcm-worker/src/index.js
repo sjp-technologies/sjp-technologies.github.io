@@ -53,7 +53,8 @@ export default {
     let body;
     try { body = await request.json(); } catch { return reply({ error: "Invalid JSON" }, 400); }
     const app = String(body.app || "");
-    const topics = APPS[app];
+    const configuredTopics = APPS[app];
+    const topics = Array.isArray(configuredTopics) ? configuredTopics : (configuredTopics ? [configuredTopics] : null);
     const title = String(body.title || "").trim();
     const message = String(body.body || "").trim();
     if (!topics) return reply({ error: "Unknown app. Allowed: " + Object.keys(APPS).join(", ") }, 400);
