@@ -1,4 +1,4 @@
-name: Sync Android app update manifest
+name: Sync Central App Updates
 
 on:
   workflow_dispatch:
@@ -7,28 +7,36 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/sync-app-updates.mjs"
+      - "scripts/sync-app-updates.py"
       - ".github/workflows/sync-app-updates.yml"
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-central-app-updates
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Sync latest released APK metadata
-        run: node scripts/sync-app-updates.mjs
-      - name: Commit updated manifest
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync latest signed releases into manifest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/sync-app-updates.py
+      - name: Commit manifest if changed
         run: |
-          if git diff --quiet -- app-updates/manifest.json; then
-            echo "No manifest changes."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app-updates/manifest.json
-          git commit -m "SYNC: refresh Android app update manifest"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync latest Android app releases"
+            git push
+          else
+            echo "Manifest is already current."
+          fi
