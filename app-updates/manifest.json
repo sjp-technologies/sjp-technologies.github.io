@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "service": "SJP Technologies App Update Service",
-  "updatedAt": "2026-12-27T08:00:00Z",
+  "updatedAt": "2026-12-27T08:30:00Z",
   "notification": {
     "enabled": false,
     "provider": "firebase-cloud-messaging",
-    "note": "FCM credentials and device registration are not configured yet."
+    "note": "FCM project credentials, google-services.json and server-side service-account credentials are not configured. Push notifications are not active."
   },
   "apps": {
     "medhar_lorai": {
       "name": "মেধার লড়াই",
       "applicationId": "com.medhar.lorai",
-      "currentVersionName": "3.3.3",
-      "latestVersionName": "3.3.3",
-      "currentVersionCode": 27,
-      "latestVersionCode": 27,
+      "currentVersionName": "3.3.4",
+      "latestVersionName": "3.3.4",
+      "currentVersionCode": 28,
+      "latestVersionCode": 28,
       "minimumSupportedVersionCode": 27,
       "updateAvailable": false,
       "forceUpdate": false,
-      "apkUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/latest/download/medhar-lorai-3.3.3.apk",
+      "apkUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/latest/download/medhar-lorai-3.3.4.apk",
       "releasePageUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/latest",
       "redirectUrl": "https://sjp-technologies.github.io/battle-of-brains.html",
       "releaseNotes": "মেধার লড়াইয়ের সর্বশেষ প্রকাশিত সংস্করণ।"
@@ -26,21 +26,21 @@
     "medisondhan": {
       "name": "MediSondhan",
       "applicationId": "com.sjptechnologies.medisondhan",
-      "currentVersionName": "1.0.0",
-      "latestVersionName": "1.0.0",
-      "currentVersionCode": 1,
-      "latestVersionCode": 1,
+      "currentVersionName": "1.0.2",
+      "latestVersionName": "1.0.2",
+      "currentVersionCode": 2,
+      "latestVersionCode": 2,
       "minimumSupportedVersionCode": 1,
       "updateAvailable": false,
       "forceUpdate": false,
-      "apkUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/latest/download/MediSondhan-Android-1.0.1.apk",
+      "apkUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/latest/download/app-release.apk",
       "releasePageUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/latest",
       "redirectUrl": "https://medisondhan.github.io/",
       "releaseNotes": "MediSondhan-এর সর্বশেষ প্রকাশিত Android সংস্করণ।"
     },
     "sjp_entertainment_mobile": {
       "name": "SJP Entertainment",
-      "applicationId": "com.sjp.entertainment.mobile",
+      "applicationId": "com.sjp.entertainment.mobile.debug",
       "currentVersionName": "1.0.0",
       "latestVersionName": "1.0.0",
       "currentVersionCode": 1,
@@ -55,7 +55,7 @@
     },
     "sjp_entertainment_tv": {
       "name": "SJP Entertainment TV",
-      "applicationId": "com.sjp.entertainment.tv",
+      "applicationId": "com.sjp.entertainment.tv.debug",
       "currentVersionName": "1.0.0",
       "latestVersionName": "1.0.0",
       "currentVersionCode": 1,
