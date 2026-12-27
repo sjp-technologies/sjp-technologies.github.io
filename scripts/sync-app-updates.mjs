@@ -53,7 +53,7 @@ for (const item of apps) {
     getJson(`https://api.github.com/repos/${item.repo}/releases/latest`),
     getText(item.gradle)
   ]);
-  const versionCode = Number(match(gradle, /versionCode\s*=\s*(\\d+)/, "versionCode"));
+  const versionCode = Number(match(gradle, /versionCode\s*=\s*(\d+)/, "versionCode"));
   const versionName = match(gradle, /versionName\s*=\s*"([^"]+)"/, "versionName");
   const asset = item.fixedAsset
     ? release.assets.find(a => a.name === item.fixedAsset)
