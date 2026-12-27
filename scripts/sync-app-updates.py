@@ -46,8 +46,8 @@ def get(url):
 
 def read_android_version(repo, tag, gradle_path):
     source = get(f"https://raw.githubusercontent.com/{repo}/{tag}/{gradle_path}")
-    code = re.search(r"versionCode\\s*=\\s*(\\d+)", source)
-    name = re.search(r'versionName\\s*=\\s*"([^"]+)"', source)
+    code = re.search(r"versionCode\s*=\s*(\d+)", source)
+    name = re.search(r'versionName\s*=\s*"([^"]+)"', source)
     if not code or not name:
         raise RuntimeError(f"Android version not found in {repo}@{tag}")
     return int(code.group(1)), name.group(1)
@@ -87,6 +87,6 @@ for key, config in APPS.items():
 manifest["updatedAt"] = datetime.now(timezone.utc).isoformat()
 with open(manifest_path, "w", encoding="utf-8") as handle:
     json.dump(manifest, handle, ensure_ascii=False, indent=2)
-    handle.write("\\n")
+    handle.write("\n")
 
 print("Synced latest signed releases for: " + ", ".join(APPS))
