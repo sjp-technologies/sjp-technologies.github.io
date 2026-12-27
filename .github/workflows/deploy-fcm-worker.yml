@@ -1,0 +1,28 @@
+name: Deploy SJP Firebase Push API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "fcm-worker/**"
+      - ".github/workflows/deploy-fcm-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-sjp-fcm-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: "fcm-worker"
+          command: deploy
