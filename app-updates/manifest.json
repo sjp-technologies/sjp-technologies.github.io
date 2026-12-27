@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "service": "SJP Technologies App Update Service",
-  "updatedAt": "2026-12-27T20:04:51.399331+00:00",
+  "updatedAt": "2026-12-27T20:09:02.053983+00:00",
   "notification": {
     "enabled": true,
     "provider": "firebase-cloud-messaging",
@@ -52,44 +52,44 @@
     "sjp_entertainment_mobile": {
       "name": "SJP Entertainment",
       "applicationId": "com.sjp.entertainment.mobile",
-      "currentVersionName": "1.0.0",
-      "latestVersionName": "1.0.0",
-      "currentVersionCode": 1,
-      "latestVersionCode": 1,
-      "minimumSupportedVersionCode": 1,
+      "currentVersionName": "1.0.1",
+      "latestVersionName": "1.0.1",
+      "currentVersionCode": 2,
+      "latestVersionCode": 2,
+      "minimumSupportedVersionCode": 2,
       "updateAvailable": false,
       "forceUpdate": true,
       "apkUrl": "https://sjp-technologies.github.io/download/?app=sjp-mobile",
-      "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.24/sjp-entertainment-mobile.apk",
-      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.24",
+      "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.25/sjp-entertainment-mobile.apk",
+      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.25",
       "redirectUrl": "https://sjpentertainment.github.io/",
       "releaseNotes": "Signed Mobile and Android TV Release APKs. APK signatures verified by apksigner.",
       "applicationIds": [
         "com.sjp.entertainment.mobile",
         "com.sjp.entertainment.mobile.debug"
       ],
-      "releaseTag": "signed-app-v1.0.24"
+      "releaseTag": "signed-app-v1.0.25"
     },
     "sjp_entertainment_tv": {
       "name": "SJP Entertainment TV",
       "applicationId": "com.sjp.entertainment.tv",
-      "currentVersionName": "1.0.0",
-      "latestVersionName": "1.0.0",
-      "currentVersionCode": 1,
-      "latestVersionCode": 1,
-      "minimumSupportedVersionCode": 1,
+      "currentVersionName": "1.0.1",
+      "latestVersionName": "1.0.1",
+      "currentVersionCode": 2,
+      "latestVersionCode": 2,
+      "minimumSupportedVersionCode": 2,
       "updateAvailable": false,
       "forceUpdate": true,
       "apkUrl": "https://sjp-technologies.github.io/download/?app=sjp-tv",
-      "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.24/sjp-entertainment-android-tv.apk",
-      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.24",
+      "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.25/sjp-entertainment-android-tv.apk",
+      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.25",
       "redirectUrl": "https://sjpentertainment.github.io/",
       "releaseNotes": "Signed Mobile and Android TV Release APKs. APK signatures verified by apksigner.",
       "applicationIds": [
         "com.sjp.entertainment.tv",
         "com.sjp.entertainment.tv.debug"
       ],
-      "releaseTag": "signed-app-v1.0.24"
+      "releaseTag": "signed-app-v1.0.25"
     }
   }
 }
