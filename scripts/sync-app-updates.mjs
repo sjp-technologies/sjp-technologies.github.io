@@ -56,7 +56,9 @@ for (const item of apps) {
   const versionCode = Number(match(gradle, /versionCode\s*=\s*(\d+)/, "versionCode"));
   const versionName = match(gradle, /versionName\s*=\s*"([^"]+)"/, "versionName");
   if (item.key === "medisondhan" && !release.tag_name.endsWith(`v${versionName}`)) {
-    throw new Error(`MediSondhan release tag ${release.tag_name} does not match Gradle version ${versionName}`);\n  }\n  const asset = item.fixedAsset
+    throw new Error(`MediSondhan release tag ${release.tag_name} does not match Gradle version ${versionName}`);
+  }
+  const asset = item.fixedAsset
     ? release.assets.find(a => a.name === item.fixedAsset)
     : release.assets.find(a => a.name === `${item.apk}${versionName}.apk`);
   if (!asset) throw new Error(`No APK asset found in latest release ${release.tag_name} for ${item.key}`);
