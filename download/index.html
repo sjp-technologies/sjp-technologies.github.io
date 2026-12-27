@@ -19,7 +19,7 @@ a{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:10px;back
 (async()=>{
  const params=new URLSearchParams(location.search);
  const requested=params.get("app")||"medhar";
- const keys={medhar:"medhar_lorai",medisondhan:"medisondhan","medisondhan-debug":"medisondhan", "sjp-mobile":"sjp_entertainment_mobile","sjp-tv":"sjp_entertainment_tv"};
+ const keys={medhar:"medhar_lorai",medisondhan:"medisondhan", "sjp-mobile":"sjp_entertainment_mobile","sjp-tv":"sjp_entertainment_tv"};
  const key=keys[requested];
  const status=document.getElementById("status"),detail=document.getElementById("detail"),title=document.getElementById("title"),manual=document.getElementById("manual");
  try{
