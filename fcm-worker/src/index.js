@@ -3,8 +3,8 @@ const APPS = {
   medhar: "app_com_medhar_lorai",
   medisondhan: "app_com_sjptechnologies_medisondhan",
   medisondhan_debug: "app_com_sjptechnologies_medisondhan_debug",
-  sjp_entertainment_mobile: "app_com_sjp_entertainment_mobile_debug",
-  sjp_entertainment_tv: "app_com_sjp_entertainment_tv_debug"
+  sjp_entertainment_mobile: ["app_com_sjp_entertainment_mobile", "app_com_sjp_entertainment_mobile_debug"],
+  sjp_entertainment_tv: ["app_com_sjp_entertainment_tv", "app_com_sjp_entertainment_tv_debug"]
 };
 let tokenCache = { token: "", expiresAt: 0 };
 function b64url(bytes) {
@@ -53,28 +53,32 @@ export default {
     let body;
     try { body = await request.json(); } catch { return reply({ error: "Invalid JSON" }, 400); }
     const app = String(body.app || "");
-    const topic = APPS[app];
+    const topics = APPS[app];
     const title = String(body.title || "").trim();
     const message = String(body.body || "").trim();
-    if (!topic) return reply({ error: "Unknown app. Allowed: " + Object.keys(APPS).join(", ") }, 400);
+    if (!topics) return reply({ error: "Unknown app. Allowed: " + Object.keys(APPS).join(", ") }, 400);
     if (!title || title.length > 100 || !message || message.length > 500) return reply({ error: "Title (1-100) and body (1-500) are required" }, 400);
     try {
       const account = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
       if (account.project_id !== "medhar-lorai" || !account.client_email || !account.private_key) return reply({ error: "Service account must belong to Firebase project medhar-lorai" }, 400);
       const bearer = await accessToken(account);
-      const response = await fetch("https://fcm.googleapis.com/v1/projects/medhar-lorai/messages:send", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + bearer, "Content-Type": "application/json" },
-        body: JSON.stringify({ message: {
-          topic,
-          notification: { title, body: message },
-          data: { title, body: message, app },
-          android: { priority: "HIGH", notification: { channel_id: "sjp_app_updates", sound: "default" } }
-        }})
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) return reply({ error: "FCM send failed", status: response.status, details: result.error?.message || result }, 502);
-      return reply({ ok: true, app, topic, messageName: result.name || null });
+      const results = await Promise.all(topics.map(async topic => {
+        const response = await fetch("https://fcm.googleapis.com/v1/projects/medhar-lorai/messages:send", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + bearer, "Content-Type": "application/json" },
+          body: JSON.stringify({ message: {
+            topic,
+            notification: { title, body: message },
+            data: { title, body: message, app },
+            android: { priority: "HIGH", notification: { channel_id: "sjp_app_updates", sound: "default" } }
+          }})
+        });
+        const result = await response.json().catch(() => ({}));
+        return { topic, ok: response.ok, status: response.status, messageName: result.name || null, error: result.error?.message || null };
+      }));
+      const failed = results.filter(item => !item.ok);
+      if (failed.length) return reply({ error: "Some FCM topics failed", app, results }, 502);
+      return reply({ ok: true, app, results });
     } catch (error) {
       return reply({ error: "Notification send failed", details: String(error.message || error) }, 502);
     }
