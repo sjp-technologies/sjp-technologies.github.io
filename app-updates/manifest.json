@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "service": "SJP Technologies App Update Service",
-  "updatedAt": "2026-12-27T07:34:13.689Z",
+  "updatedAt": "2026-12-27T14:49:00.331Z",
   "notification": {
     "enabled": false,
     "provider": "firebase-cloud-messaging",
@@ -48,8 +48,8 @@
       "minimumSupportedVersionCode": 1,
       "updateAvailable": false,
       "forceUpdate": false,
-      "apkUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/app-v1.0.7/sjp-entertainment-mobile.apk",
-      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/app-v1.0.7",
+      "apkUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/app-v1.0.16/sjp-entertainment-mobile.apk",
+      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/app-v1.0.16",
       "redirectUrl": "https://sjpentertainment.github.io/",
       "releaseNotes": "Android Mobile and Android TV debug APK builds. Direct downloads are available below."
     },
@@ -63,8 +63,8 @@
       "minimumSupportedVersionCode": 1,
       "updateAvailable": false,
       "forceUpdate": false,
-      "apkUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/app-v1.0.7/sjp-entertainment-android-tv.apk",
-      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/app-v1.0.7",
+      "apkUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/app-v1.0.16/sjp-entertainment-android-tv.apk",
+      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/app-v1.0.16",
       "redirectUrl": "https://sjpentertainment.github.io/",
       "releaseNotes": "Android Mobile and Android TV debug APK builds. Direct downloads are available below."
     }
