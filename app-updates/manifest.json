@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "service": "SJP Technologies App Update Service",
+  "updatedAt": "2026-12-27T00:00:00Z",
+  "notification": {
+    "enabled": false,
+    "provider": "firebase-cloud-messaging",
+    "note": "FCM credentials and device registration are not configured yet."
+  },
+  "apps": {
+    "medhar_lorai": {
+      "name": "মেধার লড়াই",
+      "applicationId": "com.medhar.lorai",
+      "currentVersionName": "3.3.3",
+      "latestVersionName": "3.3.3",
+      "currentVersionCode": 27,
+      "latestVersionCode": 27,
+      "minimumSupportedVersionCode": 27,
+      "updateAvailable": false,
+      "forceUpdate": false,
+      "apkUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/latest/download/medhar-lorai-3.3.3.apk",
+      "releasePageUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/latest",
+      "redirectUrl": "https://sjp-technologies.github.io/battle-of-brains.html",
+      "releaseNotes": "মেধার লড়াইয়ের সর্বশেষ প্রকাশিত সংস্করণ।"
+    },
+    "medisondhan": {
+      "name": "MediSondhan",
+      "applicationId": "com.sjptechnologies.medisondhan",
+      "currentVersionName": "1.0.0",
+      "latestVersionName": "1.0.0",
+      "currentVersionCode": 1,
+      "latestVersionCode": 1,
+      "minimumSupportedVersionCode": 1,
+      "updateAvailable": false,
+      "forceUpdate": false,
+      "apkUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/latest/download/app-release.apk",
+      "releasePageUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/latest",
+      "redirectUrl": "https://medisondhan.github.io/",
+      "releaseNotes": "MediSondhan-এর সর্বশেষ প্রকাশিত Android সংস্করণ।"
+    },
+    "sjp_entertainment_mobile": {
+      "name": "SJP Entertainment",
+      "applicationId": "com.sjp.entertainment.mobile",
+      "currentVersionName": "1.0.0",
+      "latestVersionName": "1.0.0",
+      "currentVersionCode": 1,
+      "latestVersionCode": 1,
+      "minimumSupportedVersionCode": 1,
+      "updateAvailable": false,
+      "forceUpdate": false,
+      "apkUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/latest/download/sjp-entertainment-mobile.apk",
+      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/latest",
+      "redirectUrl": "https://sjpentertainment.github.io/",
+      "releaseNotes": "SJP Entertainment Mobile-এর সর্বশেষ প্রকাশিত সংস্করণ।"
+    },
+    "sjp_entertainment_tv": {
+      "name": "SJP Entertainment TV",
+      "applicationId": "com.sjp.entertainment.tv",
+      "currentVersionName": "1.0.0",
+      "latestVersionName": "1.0.0",
+      "currentVersionCode": 1,
+      "latestVersionCode": 1,
+      "minimumSupportedVersionCode": 1,
+      "updateAvailable": false,
+      "forceUpdate": false,
+      "apkUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/latest/download/sjp-entertainment-android-tv.apk",
+      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/latest",
+      "redirectUrl": "https://sjpentertainment.github.io/",
+      "releaseNotes": "SJP Entertainment TV-এর সর্বশেষ প্রকাশিত সংস্করণ।"
+    }
+  }
+}
