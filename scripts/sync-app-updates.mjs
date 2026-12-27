@@ -53,8 +53,8 @@ for (const item of apps) {
     getJson(`https://api.github.com/repos/${item.repo}/releases/latest`),
     getText(item.gradle)
   ]);
-  const versionCode = Number(match(gradle, /versionCode\\s*=\\s*(\\d+)/, "versionCode"));
-  const versionName = match(gradle, /versionName\\s*=\\s*"([^"]+)"/, "versionName");
+  const versionCode = Number(match(gradle, /versionCode\s*=\s*(\\d+)/, "versionCode"));
+  const versionName = match(gradle, /versionName\s*=\s*"([^"]+)"/, "versionName");
   const asset = item.fixedAsset
     ? release.assets.find(a => a.name === item.fixedAsset)
     : release.assets.find(a => a.name.startsWith(item.apk) && a.name.endsWith(".apk"));
@@ -76,7 +76,7 @@ for (const item of apps) {
 }
 if (changed) {
   manifest.updatedAt = new Date().toISOString();
-  await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\\n");
+  await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
   console.log("Update manifest refreshed from latest published APK releases.");
 } else {
   console.log("Update manifest already matches all latest published APK releases.");
