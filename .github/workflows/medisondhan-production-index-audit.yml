@@ -40,6 +40,8 @@ jobs:
           npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT id FROM doctors WHERE verification_status='verified' ORDER BY name_en,id LIMIT 100;"
           echo "=== D1 COUNT QUERY PLAN ==="
           npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM search_index WHERE entity_type='doctor' AND district='Chattogram';"
+          echo "=== D1 INDEXED DISTRICT ROW-READ PROBE ==="
+          npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT entity_id FROM search_index WHERE entity_type='doctor' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') ORDER BY display_bn,entity_id LIMIT 100;"
       - name: Audit Production Turso indexes and query plans
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
@@ -58,7 +60,8 @@ jobs:
             ['SEARCH_INDEX_EXACT_NAME',"EXPLAIN QUERY PLAN SELECT entity_type,entity_id FROM search_index WHERE entity_type='doctor' AND display_en='Example' LIMIT 20"],
             ['FACILITY_DISTRICT',"EXPLAIN QUERY PLAN SELECT id FROM facilities WHERE verification_status='verified' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') LIMIT 100"],
             ['DOCTOR_STATUS',"EXPLAIN QUERY PLAN SELECT id FROM doctors WHERE verification_status='verified' ORDER BY name_en,id LIMIT 100"],
-            ['SEARCH_INDEX_COUNT',"EXPLAIN QUERY PLAN SELECT COUNT(*) FROM search_index WHERE entity_type='doctor' AND district='Chattogram'"]
+            ['SEARCH_INDEX_COUNT',"EXPLAIN QUERY PLAN SELECT COUNT(*) FROM search_index WHERE entity_type='doctor' AND district='Chattogram'"],
+            ['SEARCH_INDEX_DISTRICT_ROWS',"SELECT entity_id FROM search_index WHERE entity_type='doctor' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') ORDER BY display_bn,entity_id LIMIT 100"]
           ];
           try{
             console.log('=== TURSO INDEX INVENTORY ===');
@@ -67,7 +70,7 @@ jobs:
             for(const [name,sql] of queries){
               console.log('=== TURSO '+name+' PLAN ===');
               const result=await db.execute(sql);
-              console.log(JSON.stringify(result.rows));
+              console.log(JSON.stringify({rows:result.rows,rowsRead:result.rowsRead??null,rowsWritten:result.rowsWritten??null,rowsReturned:result.rows.length}));
             }
           }finally{await db.close()}
           NODE
