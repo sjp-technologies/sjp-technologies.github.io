@@ -1,0 +1,65 @@
+name: Read-only audit of five MediSondhan doctor duplicate pairs
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - ".github/workflows/audit-five-doctor-duplicates-turso.yml"
+permissions:
+  contents: read
+concurrency:
+  group: medisondhan-doctor-duplicate-readonly-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install database client
+        run: npm install --no-audit --no-fund
+      - name: Read matching doctor rows and references (no writes)
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from '@libsql/client';
+          const url=process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const token=process.env.TURSO_AUTH_TOKEN;
+          if(!token) throw new Error('TURSO_AUTH_TOKEN missing');
+          const u=new URL(url);
+          if(u.protocol!=='libsql:' || u.hostname!=='medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io' || u.port || u.username || u.password || u.pathname || u.search || u.hash) throw new Error('Refusing non-production database host');
+          const db=createClient({url,authToken:token});
+          const cols=await db.execute('PRAGMA table_info(doctors)');
+          const available=new Set(cols.rows.map(x=>String(x.name)));
+          const wanted=['id','name_bn','name_en','degrees_bn','degrees_en','designation','designation_en','designation_bn','institution','specialties_json','workplace_ids_json','chamber_locations_json','appointment_phone_public','verification_status','profile_image','data_version'];
+          const selected=wanted.filter(x=>available.has(x));
+          const pairs=[
+            ['53+167','Masud Karim',['%Masud%Karim%','%মাসুদ%করিম%']],
+            ['57+88','Mohammad Yunus',['%Mohammad%Yunus%','%মোহাম্মদ%ইউনুস%']],
+            ['58+95','Habib Hassan',['%Habib%Hassan%','%হাবিব%হাসান%']],
+            ['87+94','Rezaul Karim',['%Rezaul%Karim%','%রেজাউল%করিম%']],
+            ['55+92','Jashim Uddin',['%Jashim%Uddin%','%জসিম%উদ্দিন%']]
+          ];
+          for(const [key,label,patterns] of pairs){
+            const clauses=patterns.map(()=>'(name_en LIKE ? OR name_bn LIKE ?)').join(' OR ');
+            const args=patterns.flatMap(p=>[p,p]);
+            const rows=await db.execute({sql:'SELECT '+selected.join(',')+' FROM doctors WHERE '+clauses,args});
+            console.log('PAIR '+key+' '+label+' MATCHED='+rows.rows.length);
+            for(const row of rows.rows) console.log(JSON.stringify(row));
+            for(const table of ['search_index','master_data_identity','master_data_identity_aliases','admin_content_state']){
+              const t=await db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name=?",[table]);
+              if(!t.rows.length) continue;
+              const refs=await db.execute({sql:'SELECT * FROM '+table+' WHERE entity_type=? AND entity_id IN (SELECT id FROM doctors WHERE '+clauses+')',args:['doctor',...args]});
+              console.log('REF '+key+' '+table+' '+JSON.stringify(refs.rows));
+            }
+          }
+          await db.close();
+          NODE
