@@ -829,9 +829,21 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       if(!hasPriceMax) sql=sql.replace("CASE WHEN si.entity_type='diagnostic_test' THEN (SELECT price_max_amount FROM diagnostic_tests t WHERE t.id=si.entity_id) ELSE NULL END AS test_price_max_amount", "NULL AS test_price_max_amount");
       const countSql="SELECT COUNT(*) AS total FROM search_index si WHERE ("+verifiedClause+") AND ("+match+" OR (si.entity_type='medicine' AND EXISTS (SELECT 1 FROM medicine_brands mb WHERE mb.medicine_id=si.entity_id AND mb.verification_status='verified' AND "+brandMatch+")))"+typeClause+districtClause+localityClause+facilityTypeClause;
       const countArgs=[];for(const token of tokens)countArgs.push(token);for(const token of tokens)countArgs.push(token);if(type)countArgs.push(type);if(district)countArgs.push(district);if(locality){countArgs.push(locality);countArgs.push(locality)}if(facilityType)countArgs.push(facilityType);
-      const totalRow=await db.prepare(countSql).bind(...countArgs).first();
-      const total=Number(totalRow?.total||0);
-      const result=await db.prepare(sql).bind(...args,limit,offset).all();
+      // Exact totals require a second full match scan. Keep the legacy response by
+      // default, but allow clients to request read-efficient pagination with
+      // include_total=0; one look-ahead row is enough to determine hasMore.
+      const includeTotal=url.searchParams.get("include_total")!=="0";
+      let total=null;
+      if(includeTotal){
+        const totalRow=await db.prepare(countSql).bind(...countArgs).first();
+        total=Number(totalRow?.total||0);
+      }
+      const fetchLimit=includeTotal?limit:limit+1;
+      const result=await db.prepare(sql).bind(...args,fetchLimit,offset).all();
+      const fetchedRows=result.results||[];
+      const hasMoreWithoutTotal=!includeTotal&&fetchedRows.length>limit;
+      if(hasMoreWithoutTotal)fetchedRows.length=limit;
+      result.results=fetchedRows;
       // Resolve doctor workplaces with the same facility-ID + institution fallback
       // rules as /health-platform/detail. Do this in two batched reads, not N+1 queries.
       const searchRows=result.results||[];
@@ -892,7 +904,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         }
       }
       const results=(result.results||[]).map(row=>{const workplace=doctorWorkplaceMap.get(String(row.entity_id));if(row.entity_type==='doctor'&&workplace){row.workplace_names_en=workplace.en;row.workplace_names_bn=workplace.bn;}const parse=(value,fallback=[])=>{try{const v=JSON.parse(value||"null");return v??fallback}catch{return fallback}};const alternatives=parse(row.alternatives_json).slice(0,12);const chambers=parse(row.chambers_json);const specialties=parse(row.specialties_json);const facilityPhones=parse(row.facility_phones_json);const facilityServices=parse(row.facility_services_json);const facilityHours=parse(row.facility_hours_json,null);const {alternatives_json,chambers_json,specialties_json,facility_phones_json,facility_services_json,facility_hours_json,...item}=row;const summary={name_bn:item.display_bn,name_en:item.display_en,category:item.specialty_or_category||null,designation:item.designation_bn||item.designation_en||null,degrees:item.degrees_bn||item.degrees_en||null,generic:item.generic_name_bn||item.generic_name_en||null,strength:alternatives[0]?.strength||null,dosage_form:alternatives[0]?.dosage_form||null,manufacturer:alternatives[0]?.manufacturer_name_bn||alternatives[0]?.manufacturer_name_en||null,location:(item.entity_type==="doctor"&&doctorWorkplaceMap.get(String(item.entity_id))?.location)||[item.area,item.district].filter(Boolean).join(" · ")||null};const details={};if(item.entity_type==="doctor"){details.designation=item.designation_bn||item.designation_en||null;details.degrees=item.degrees_bn||item.degrees_en||null;details.specialties=specialties;details.workplaces={bn:item.workplace_names_bn,en:item.workplace_names_en,location:doctorWorkplaceMap.get(String(item.entity_id))?.location||null,coordinates:doctorWorkplaceMap.get(String(item.entity_id))?.coordinates||null};details.chambers=chambers;details.appointment_phone_public=item.appointment_phone_public||null;details.profile_image=item.profile_image||null;}else if(item.entity_type==="medicine"){details.generic={bn:item.generic_name_bn,en:item.generic_name_en};details.information_bn=item.medicine_information_bn||null;details.warnings_bn=item.medicine_warnings_bn||null;details.brands=alternatives;}else if(item.entity_type==="facility"){details.address={bn:item.address_bn,en:item.address_en};details.phones=facilityPhones;details.website=item.facility_website||null;details.services=facilityServices;details.opening_hours=facilityHours;details.coordinates=item.latitude!=null&&item.longitude!=null?{latitude:item.latitude,longitude:item.longitude}:null;}else if(item.entity_type==="diagnostic_test"){details.description={bn:item.test_description_bn,en:item.test_description_en};details.preparation={bn:item.test_preparation_bn,en:item.test_preparation_en};details.clinical_purpose_bn=item.clinical_purpose_bn||null;details.sample_type_bn=item.sample_type_bn||null;details.result_context_bn=item.result_context_bn||null;details.reference_range_bn=item.reference_range_bn||null;details.price=item.test_price_min_amount==null&&item.test_price_max_amount==null&&item.test_price_amount==null?null:{amount:item.test_price_amount??null,min:item.test_price_min_amount??null,max:item.test_price_max_amount??null,currency:item.test_currency||"BDT",source:item.test_price_source||null,checked_at:item.test_price_checked_at||null};details.report_time_bn=item.report_time_bn||null;}else if(item.entity_type==="emergency_service"){details.phone_number=item.emergency_phone_number||null;details.coverage_area=item.emergency_coverage_area||null;details.operating_notes_bn=item.emergency_notes_bn||null;}return {...item,area:locality||item.area,summary,details,alternatives,chambers,specialties,facilityPhones,facilityServices};});
-      return json(stripPublicSourceAttribution({ok:true,query:raw,count:results.length,total,offset,limit,hasMore:offset+results.length<total,results}),200,request);
+      return json(stripPublicSourceAttribution({ok:true,query:raw,count:results.length,total,offset,limit,hasMore:includeTotal?offset+results.length<total:hasMoreWithoutTotal,results}),200,request);
     }catch(e){console.error("MediSondhan search SQL failed",String(e?.message||e).slice(0,300));return json({error:"Search service temporarily unavailable"},502,request)}
   }
   if(url.pathname==="/admin/medicine-registry/import"&&request.method==="POST"){
