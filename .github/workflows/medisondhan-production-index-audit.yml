@@ -31,13 +31,13 @@ jobs:
           echo "=== D1 INDEX INVENTORY ==="
           npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT tbl_name AS table_name,name AS index_name,sql FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_autoindex_%' ORDER BY tbl_name,name;"
           echo "=== D1 SEARCH INDEX PLAN ==="
-          npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT entity_type,entity_id,display_bn,display_en FROM search_index WHERE entity_type='doctor' AND district='Chattogram' ORDER BY display_bn LIMIT 100;"
+          npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT entity_type,entity_id,display_bn,display_en FROM search_index WHERE entity_type='doctor' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') ORDER BY display_bn LIMIT 100;"
           echo "=== D1 SEARCH INDEX EXACT NAME PLAN ==="
           npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT entity_type,entity_id FROM search_index WHERE entity_type='doctor' AND display_en='Example' LIMIT 20;"
           echo "=== D1 FACILITY DISTRICT PLAN ==="
-          npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT id FROM facilities WHERE district='Chattogram' AND verification_status='verified' LIMIT 100;"
+          npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT id FROM facilities WHERE verification_status='verified' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') LIMIT 100;"
           echo "=== D1 DOCTOR STATUS PLAN ==="
-          npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT id FROM doctors WHERE verification_status='verified' ORDER BY name_en LIMIT 100;"
+          npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT id FROM doctors WHERE verification_status='verified' ORDER BY name_en,id LIMIT 100;"
           echo "=== D1 COUNT QUERY PLAN ==="
           npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM search_index WHERE entity_type='doctor' AND district='Chattogram';"
       - name: Audit Production Turso indexes and query plans
@@ -54,10 +54,10 @@ jobs:
           if(host!=='medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io') throw new Error('Refusing non-production Turso target: '+host);
           const db=createClient({url,authToken:process.env.TURSO_AUTH_TOKEN,intMode:'number'});
           const queries=[
-            ['SEARCH_INDEX_DISTRICT',"EXPLAIN QUERY PLAN SELECT entity_type,entity_id,display_bn,display_en FROM search_index WHERE entity_type='doctor' AND district='Chattogram' ORDER BY display_bn LIMIT 100"],
+            ['SEARCH_INDEX_DISTRICT',"EXPLAIN QUERY PLAN SELECT entity_type,entity_id,display_bn,display_en FROM search_index WHERE entity_type='doctor' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') ORDER BY display_bn LIMIT 100"],
             ['SEARCH_INDEX_EXACT_NAME',"EXPLAIN QUERY PLAN SELECT entity_type,entity_id FROM search_index WHERE entity_type='doctor' AND display_en='Example' LIMIT 20"],
-            ['FACILITY_DISTRICT',"EXPLAIN QUERY PLAN SELECT id FROM facilities WHERE district='Chattogram' AND verification_status='verified' LIMIT 100"],
-            ['DOCTOR_STATUS',"EXPLAIN QUERY PLAN SELECT id FROM doctors WHERE verification_status='verified' ORDER BY name_en LIMIT 100"],
+            ['FACILITY_DISTRICT',"EXPLAIN QUERY PLAN SELECT id FROM facilities WHERE verification_status='verified' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') LIMIT 100"],
+            ['DOCTOR_STATUS',"EXPLAIN QUERY PLAN SELECT id FROM doctors WHERE verification_status='verified' ORDER BY name_en,id LIMIT 100"],
             ['SEARCH_INDEX_COUNT',"EXPLAIN QUERY PLAN SELECT COUNT(*) FROM search_index WHERE entity_type='doctor' AND district='Chattogram'"]
           ];
           try{
