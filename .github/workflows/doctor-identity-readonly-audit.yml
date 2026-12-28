@@ -91,3 +91,5 @@ jobs:
           await report('SAME-NAME SOURCE RECORD DETAILS', "SELECT i.canonical_key,d.id,d.name_bn,d.name_en,d.verification_status,d.bmdc_registration_number,d.registration_number_normalized,d.specialty,d.degrees_en,d.institution,d.geography_node_id,CASE WHEN s.entity_id IS NULL THEN 0 ELSE 1 END AS in_search_index FROM master_data_identity i JOIN doctors d ON d.id=i.entity_id LEFT JOIN search_index s ON s.entity_type='doctor' AND s.entity_id=d.id WHERE i.entity_type='doctor' AND i.canonical_key IN (SELECT canonical_key FROM master_data_identity_duplicate_candidates WHERE entity_type='doctor') ORDER BY i.canonical_key,d.verification_status,d.id");
 
           NODE
+
+# Trigger read-only audit through the production branch push path.
