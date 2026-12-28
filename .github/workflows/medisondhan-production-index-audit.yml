@@ -71,3 +71,5 @@ jobs:
             }
           }finally{await db.close()}
           NODE
+
+# Trigger audit on this workflow update; all database operations remain read-only.
