@@ -22,21 +22,21 @@ APPS = {
         "gradle": "android/app/build.gradle.kts",
         "asset": "app-release.apk",
         "redirect": "medisondhan",
-        "ids": ["com.sjptechnologies.medisondhan", "com.sjptechnologies.medisondhan.debug"]
+        "ids": ["com.sjptechnologies.medisondhan"]
     },
     "sjp_entertainment_mobile": {
         "repo": "sjpentertainment/sjpentertainment.github.io",
         "gradle": "android/app/build.gradle.kts",
         "asset": "sjp-entertainment-mobile.apk",
         "redirect": "sjp-mobile",
-        "ids": ["com.sjp.entertainment.mobile", "com.sjp.entertainment.mobile.debug"]
+        "ids": ["com.sjp.entertainment.mobile"]
     },
     "sjp_entertainment_tv": {
         "repo": "sjpentertainment/sjpentertainment.github.io",
         "gradle": "android/app/build.gradle.kts",
         "asset": "sjp-entertainment-android-tv.apk",
         "redirect": "sjp-tv",
-        "ids": ["com.sjp.entertainment.tv", "com.sjp.entertainment.tv.debug"]
+        "ids": ["com.sjp.entertainment.tv"]
     }
 }
 
