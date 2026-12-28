@@ -820,8 +820,8 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     // medicine alternatives projection; generic match placeholders follow them.
     args.push(raw,raw);
     for(const token of tokens)args.push(token);
-    if(includeBrandSearch)for(const token of tokens)args.push(token);
     for(const token of tokens)args.push(token);
+    if(includeBrandSearch)for(const token of tokens)args.push(token);
     if(type)args.push(type);
     if(district)args.push(district);if(locality){args.push(locality);args.push(locality)}if(facilityType)args.push(facilityType);args.push(raw,raw,raw,raw);
     const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"100",10)||100));
