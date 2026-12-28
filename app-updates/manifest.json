@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "service": "SJP Technologies App Update Service",
-  "updatedAt": "2026-12-28T04:18:41.586Z",
+  "updatedAt": "2026-12-28T10:58:43.761700+00:00",
   "notification": {
     "enabled": true,
     "provider": "firebase-cloud-messaging",
@@ -18,11 +18,11 @@
       "minimumSupportedVersionCode": 30,
       "updateAvailable": false,
       "forceUpdate": true,
-      "apkUrl": "https://sjp-technologies.github.io/battle-of-brains.html",
+      "apkUrl": "https://sjp-technologies.github.io/download/?app=medhar",
       "releaseAssetUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/download/app-v3.3.6/medhar-lorai-3.3.6.apk",
       "releasePageUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/tag/app-v3.3.6",
       "redirectUrl": "https://sjp-technologies.github.io/battle-of-brains.html",
-      "releaseNotes": "মেধার লড়াইয়ের নতুন সংস্করণ এসেছে। নতুন সুবিধা পেতে আমাদের ওয়েবসাইটে গিয়ে আপডেট করুন।",
+      "releaseNotes": "Signed Android release APK for মেধার লড়াই (Battle of Brains), version 3.3.6 (versionCode 30). Package: com.medhar.lorai.",
       "applicationIds": [
         "com.medhar.lorai"
       ],
@@ -38,11 +38,11 @@
       "minimumSupportedVersionCode": 3,
       "updateAvailable": false,
       "forceUpdate": true,
-      "apkUrl": "https://medisondhan.github.io/",
+      "apkUrl": "https://sjp-technologies.github.io/download/?app=medisondhan",
       "releaseAssetUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/download/medisondhan-android-v1.0.4/app-release.apk",
       "releasePageUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/tag/medisondhan-android-v1.0.4",
       "redirectUrl": "https://medisondhan.github.io/",
-      "releaseNotes": "MediSondhan-এর নতুন সংস্করণ এসেছে। নতুন সুবিধা পেতে আমাদের ওয়েবসাইটে গিয়ে আপডেট করুন।",
+      "releaseNotes": "Signed production release of MediSondhan Android. Health information continues to load from the shared live MediSondhan platform.",
       "applicationIds": [
         "com.sjptechnologies.medisondhan"
       ],
@@ -58,11 +58,11 @@
       "minimumSupportedVersionCode": 3,
       "updateAvailable": false,
       "forceUpdate": true,
-      "apkUrl": "https://sjpentertainment.github.io/",
+      "apkUrl": "https://sjp-technologies.github.io/download/?app=sjp-mobile",
       "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.27/sjp-entertainment-mobile.apk",
       "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.27",
       "redirectUrl": "https://sjpentertainment.github.io/",
-      "releaseNotes": "SJP Entertainment-এর নতুন সংস্করণ এসেছে। নতুন সুবিধা পেতে আমাদের ওয়েবসাইটে গিয়ে আপডেট করুন।",
+      "releaseNotes": "Signed Mobile and Android TV Release APKs. APK signatures verified by apksigner.",
       "applicationIds": [
         "com.sjp.entertainment.mobile"
       ],
@@ -78,11 +78,11 @@
       "minimumSupportedVersionCode": 3,
       "updateAvailable": false,
       "forceUpdate": true,
-      "apkUrl": "https://sjpentertainment.github.io/",
+      "apkUrl": "https://sjp-technologies.github.io/download/?app=sjp-tv",
       "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.27/sjp-entertainment-android-tv.apk",
       "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.27",
       "redirectUrl": "https://sjpentertainment.github.io/",
-      "releaseNotes": "SJP Entertainment-এর নতুন সংস্করণ এসেছে। নতুন সুবিধা পেতে আমাদের ওয়েবসাইটে গিয়ে আপডেট করুন।",
+      "releaseNotes": "Signed Mobile and Android TV Release APKs. APK signatures verified by apksigner.",
       "applicationIds": [
         "com.sjp.entertainment.tv"
       ],
