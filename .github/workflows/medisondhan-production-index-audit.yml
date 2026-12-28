@@ -30,6 +30,8 @@ jobs:
           set -euo pipefail
           echo "=== D1 INDEX INVENTORY ==="
           npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT tbl_name AS table_name,name AS index_name,sql FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_autoindex_%' ORDER BY tbl_name,name;"
+          echo "=== D1 QUERY INDEX MIGRATION LEDGER ==="
+          npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "SELECT name FROM d1_migrations WHERE name='0195_production_query_plan_indexes.sql';"
           echo "=== D1 SEARCH INDEX PLAN ==="
           npx wrangler d1 execute medisondhan-prod --remote --config wrangler.toml --command "EXPLAIN QUERY PLAN SELECT entity_type,entity_id,display_bn,display_en FROM search_index WHERE entity_type='doctor' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') ORDER BY display_bn LIMIT 100;"
           echo "=== D1 SEARCH INDEX EXACT NAME PLAN ==="
@@ -57,6 +59,7 @@ jobs:
           const db=createClient({url,authToken:process.env.TURSO_AUTH_TOKEN,intMode:'number'});
           const queries=[
             ['SEARCH_INDEX_DISTRICT',"EXPLAIN QUERY PLAN SELECT entity_type,entity_id,display_bn,display_en FROM search_index WHERE entity_type='doctor' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') ORDER BY display_bn LIMIT 100"],
+            ['QUERY_INDEX_MIGRATION_LEDGER',"SELECT name FROM d1_migrations WHERE name='0195_production_query_plan_indexes.sql'"],
             ['SEARCH_INDEX_EXACT_NAME',"EXPLAIN QUERY PLAN SELECT entity_type,entity_id FROM search_index WHERE entity_type='doctor' AND display_en='Example' LIMIT 20"],
             ['FACILITY_DISTRICT',"EXPLAIN QUERY PLAN SELECT id FROM facilities WHERE verification_status='verified' AND LOWER(COALESCE(district,''))=LOWER('Chattogram') LIMIT 100"],
             ['DOCTOR_STATUS',"EXPLAIN QUERY PLAN SELECT id FROM doctors WHERE verification_status='verified' ORDER BY name_en,id LIMIT 100"],
