@@ -36,6 +36,7 @@ jobs:
           git add app-updates/manifest.json
           if ! git diff --cached --quiet; then
             git commit -m "Sync latest Android app releases"
+            git pull --rebase origin main
             git push
           else
             echo "Manifest is already current."
