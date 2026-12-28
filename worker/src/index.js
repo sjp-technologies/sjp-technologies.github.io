@@ -75,6 +75,22 @@ async function validMediAdminToken(request,db,env) {
     return !!row&&Date.parse(row.expires_at)>Date.now();
   }catch{return false}
 }
+// Apply the additive 0195 query-plan indexes through the hybrid write journal.
+ // This keeps D1 and Turso identical even when direct D1 migration API access is
+ // temporarily unavailable; the migration ledger is committed atomically too.
+async function ensureProductionQueryPlanIndexes(db) {
+  const migrationName = "0195_production_query_plan_indexes.sql";
+  const applied = await db.prepare("SELECT name FROM d1_migrations WHERE name=?").bind(migrationName).first();
+  if (applied?.name) return false;
+  await db.batch([
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_search_type_district_norm_display ON search_index(entity_type, LOWER(COALESCE(district,'')), display_bn, entity_id)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_doctors_verified_name_en ON doctors(verification_status, name_en, id)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS idx_facilities_verified_district_norm_type ON facilities(verification_status, LOWER(COALESCE(district,'')), facility_type, id)"),
+    db.prepare("INSERT OR IGNORE INTO d1_migrations(name) VALUES(?)").bind(migrationName)
+  ]);
+  return true;
+}
+
 let verificationSettingsSchemaReady = false;
 let ssoSessionsSchemaReady = false;
 async function verificationAccessEnabled(db) {
@@ -211,6 +227,7 @@ export default {
   const db=createHybridDatabase(env);
   ctx.waitUntil((async()=>{
    try {
+    await ensureProductionQueryPlanIndexes(db);
     await db.reconcile({maxEvents:100});
     await db.prune();
    } catch(error) {
