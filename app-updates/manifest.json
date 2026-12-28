@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "service": "SJP Technologies App Update Service",
-  "updatedAt": "2026-12-28T03:00:27.964492+00:00",
+  "updatedAt": "2026-12-28T03:04:18.952Z",
   "notification": {
     "enabled": true,
     "provider": "firebase-cloud-messaging",
@@ -11,42 +11,42 @@
     "medhar_lorai": {
       "name": "মেধার লড়াই",
       "applicationId": "com.medhar.lorai",
-      "currentVersionName": "3.3.4",
-      "latestVersionName": "3.3.4",
-      "currentVersionCode": 28,
-      "latestVersionCode": 28,
-      "minimumSupportedVersionCode": 28,
+      "currentVersionName": "3.3.5",
+      "latestVersionName": "3.3.5",
+      "currentVersionCode": 29,
+      "latestVersionCode": 29,
+      "minimumSupportedVersionCode": 29,
       "updateAvailable": false,
       "forceUpdate": true,
       "apkUrl": "https://sjp-technologies.github.io/download/?app=medhar",
-      "releaseAssetUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/download/app-v3.3.4/medhar-lorai-3.3.4.apk",
-      "releasePageUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/tag/app-v3.3.4",
+      "releaseAssetUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/download/app-v3.3.5/medhar-lorai-3.3.5.apk",
+      "releasePageUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/tag/app-v3.3.5",
       "redirectUrl": "https://sjp-technologies.github.io/battle-of-brains.html",
       "releaseNotes": "Signed Android release APK for মেধার লড়াই (Battle of Brains), version 3.3.4 (versionCode 28). Package: com.medhar.lorai.",
       "applicationIds": [
         "com.medhar.lorai"
       ],
-      "releaseTag": "app-v3.3.4"
+      "releaseTag": "app-v3.3.5"
     },
     "medisondhan": {
       "name": "MediSondhan",
       "applicationId": "com.sjptechnologies.medisondhan",
-      "currentVersionName": "1.0.2",
-      "latestVersionName": "1.0.2",
-      "currentVersionCode": 2,
-      "latestVersionCode": 2,
-      "minimumSupportedVersionCode": 2,
+      "currentVersionName": "1.0.4",
+      "latestVersionName": "1.0.4",
+      "currentVersionCode": 3,
+      "latestVersionCode": 3,
+      "minimumSupportedVersionCode": 3,
       "updateAvailable": false,
       "forceUpdate": true,
       "apkUrl": "https://sjp-technologies.github.io/download/?app=medisondhan",
-      "releaseAssetUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/download/medisondhan-android-v1.0.3/app-release.apk",
-      "releasePageUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/tag/medisondhan-android-v1.0.3",
+      "releaseAssetUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/download/medisondhan-android-v1.0.4/app-release.apk",
+      "releasePageUrl": "https://github.com/medisondhan/medisondhan.github.io/releases/tag/medisondhan-android-v1.0.4",
       "redirectUrl": "https://medisondhan.github.io/",
       "releaseNotes": "Signed production release of MediSondhan Android. Health information continues to load from the shared live MediSondhan platform.",
       "applicationIds": [
         "com.sjptechnologies.medisondhan"
       ],
-      "releaseTag": "medisondhan-android-v1.0.3"
+      "releaseTag": "medisondhan-android-v1.0.4"
     },
     "sjp_entertainment_mobile": {
       "name": "SJP Entertainment",
@@ -59,14 +59,14 @@
       "updateAvailable": false,
       "forceUpdate": true,
       "apkUrl": "https://sjp-technologies.github.io/download/?app=sjp-mobile",
-      "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.26/sjp-entertainment-mobile.apk",
-      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.26",
+      "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.27/sjp-entertainment-mobile.apk",
+      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.27",
       "redirectUrl": "https://sjpentertainment.github.io/",
       "releaseNotes": "Signed Mobile and Android TV Release APKs. APK signatures verified by apksigner.",
       "applicationIds": [
         "com.sjp.entertainment.mobile"
       ],
-      "releaseTag": "signed-app-v1.0.26"
+      "releaseTag": "signed-app-v1.0.27"
     },
     "sjp_entertainment_tv": {
       "name": "SJP Entertainment TV",
@@ -79,14 +79,14 @@
       "updateAvailable": false,
       "forceUpdate": true,
       "apkUrl": "https://sjp-technologies.github.io/download/?app=sjp-tv",
-      "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.26/sjp-entertainment-android-tv.apk",
-      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.26",
+      "releaseAssetUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/download/signed-app-v1.0.27/sjp-entertainment-android-tv.apk",
+      "releasePageUrl": "https://github.com/sjpentertainment/sjpentertainment.github.io/releases/tag/signed-app-v1.0.27",
       "redirectUrl": "https://sjpentertainment.github.io/",
       "releaseNotes": "Signed Mobile and Android TV Release APKs. APK signatures verified by apksigner.",
       "applicationIds": [
         "com.sjp.entertainment.tv"
       ],
-      "releaseTag": "signed-app-v1.0.26"
+      "releaseTag": "signed-app-v1.0.27"
     }
   }
 }
