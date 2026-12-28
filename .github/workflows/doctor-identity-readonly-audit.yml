@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE'
           import { createClient } from '@libsql/client';
-          const url = process.env.TURSO_DATABASE_URL || 'libsql://medisondhon-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
+          const url = process.env.TURSO_DATABASE_URL || 'libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io';
           if (!process.env.TURSO_AUTH_TOKEN) throw new Error('TURSO_AUTH_TOKEN is missing');
           const db = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN, intMode: 'number' });
           const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
