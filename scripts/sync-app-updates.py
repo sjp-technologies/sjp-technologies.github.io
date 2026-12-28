@@ -71,9 +71,14 @@ with open(manifest_path, encoding="utf-8") as handle:
 
 changed = False
 for key, config in APPS.items():
-    release = json.loads(get(f"https://api.github.com/repos/{config['repo']}/releases/latest"))
-    if release.get("draft") or release.get("prerelease"):
-        raise RuntimeError(f"Latest release for {key} is not a stable release")
+    releases = json.loads(get(f"https://api.github.com/repos/{config['repo']}/releases?per_page=30"))
+    release = next((item for item in releases
+                    if not item.get("draft") and not item.get("prerelease")
+                    and any(fnmatch.fnmatch(asset.get("name", ""), config["asset"])
+                            and asset.get("state") == "uploaded"
+                            for asset in item.get("assets", []))), None)
+    if not release:
+        raise RuntimeError(f"No stable release with required APK asset found for {key}")
     version_code, version_name = read_android_version(config["repo"], release["tag_name"], config["gradle"])
     asset = next((item for item in release.get("assets", [])
                   if fnmatch.fnmatch(item.get("name", ""), config["asset"]) and item.get("state") == "uploaded"), None)
