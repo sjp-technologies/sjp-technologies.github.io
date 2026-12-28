@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "service": "SJP Technologies App Update Service",
-  "updatedAt": "2026-12-27T20:09:02.053983+00:00",
+  "updatedAt": "2026-12-28T02:59:24.480Z",
   "notification": {
     "enabled": true,
     "provider": "firebase-cloud-messaging",
@@ -44,8 +44,7 @@
       "redirectUrl": "https://medisondhan.github.io/",
       "releaseNotes": "Signed production release of MediSondhan Android. Health information continues to load from the shared live MediSondhan platform.",
       "applicationIds": [
-        "com.sjptechnologies.medisondhan",
-        "com.sjptechnologies.medisondhan.debug"
+        "com.sjptechnologies.medisondhan"
       ],
       "releaseTag": "medisondhan-android-v1.0.3"
     },
@@ -65,8 +64,7 @@
       "redirectUrl": "https://sjpentertainment.github.io/",
       "releaseNotes": "Signed Mobile and Android TV Release APKs. APK signatures verified by apksigner.",
       "applicationIds": [
-        "com.sjp.entertainment.mobile",
-        "com.sjp.entertainment.mobile.debug"
+        "com.sjp.entertainment.mobile"
       ],
       "releaseTag": "signed-app-v1.0.25"
     },
@@ -86,8 +84,7 @@
       "redirectUrl": "https://sjpentertainment.github.io/",
       "releaseNotes": "Signed Mobile and Android TV Release APKs. APK signatures verified by apksigner.",
       "applicationIds": [
-        "com.sjp.entertainment.tv",
-        "com.sjp.entertainment.tv.debug"
+        "com.sjp.entertainment.tv"
       ],
       "releaseTag": "signed-app-v1.0.25"
     }
