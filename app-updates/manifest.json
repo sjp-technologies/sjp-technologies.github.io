@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "service": "SJP Technologies App Update Service",
-  "updatedAt": "2026-12-28T03:04:18.952Z",
+  "updatedAt": "2026-12-28T03:55:53.078Z",
   "notification": {
     "enabled": true,
     "provider": "firebase-cloud-messaging",
@@ -11,22 +11,22 @@
     "medhar_lorai": {
       "name": "মেধার লড়াই",
       "applicationId": "com.medhar.lorai",
-      "currentVersionName": "3.3.5",
-      "latestVersionName": "3.3.5",
-      "currentVersionCode": 29,
-      "latestVersionCode": 29,
-      "minimumSupportedVersionCode": 29,
+      "currentVersionName": "3.3.6",
+      "latestVersionName": "3.3.6",
+      "currentVersionCode": 30,
+      "latestVersionCode": 30,
+      "minimumSupportedVersionCode": 30,
       "updateAvailable": false,
       "forceUpdate": true,
       "apkUrl": "https://sjp-technologies.github.io/download/?app=medhar",
-      "releaseAssetUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/download/app-v3.3.5/medhar-lorai-3.3.5.apk",
-      "releasePageUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/tag/app-v3.3.5",
+      "releaseAssetUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/download/app-v3.3.6/medhar-lorai-3.3.6.apk",
+      "releasePageUrl": "https://github.com/shahjalalpramanikbpl/medhar-lorai/releases/tag/app-v3.3.6",
       "redirectUrl": "https://sjp-technologies.github.io/battle-of-brains.html",
-      "releaseNotes": "Signed Android release APK for মেধার লড়াই (Battle of Brains), version 3.3.4 (versionCode 28). Package: com.medhar.lorai.",
+      "releaseNotes": "Signed Android release APK for মেধার লড়াই (Battle of Brains), version 3.3.6 (versionCode 30). Includes three new technology quiz questions. Package: com.medhar.lorai.",
       "applicationIds": [
         "com.medhar.lorai"
       ],
-      "releaseTag": "app-v3.3.5"
+      "releaseTag": "app-v3.3.6"
     },
     "medisondhan": {
       "name": "MediSondhan",
