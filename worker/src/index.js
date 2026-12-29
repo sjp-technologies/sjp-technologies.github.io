@@ -798,6 +798,46 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       return json({ok:true,type,district,localities:(rows.results||[]).map(x=>({id:x.locality,name_bn:x.locality,name_en:x.locality}))},200,request);
     }catch(error){console.error("MediSondhan locality lookup failed",String(error?.message||error).slice(0,300));return json({ok:false,error:"Locality list temporarily unavailable"},502,request)}
   }
+  if(url.pathname==="/health-platform/ai-search"&&request.method==="POST"){
+    const origin=request.headers.get("Origin")||"";
+    if(!SITE_ORIGINS.has(origin))return json({ok:false,error:"Forbidden origin"},403,request);
+    if(!db||!env.MEDISONDHAN_JOURNAL)return json({ok:false,error:"Search service unavailable"},503,request);
+    if(!env.GEMINI_API_KEY)return json({ok:false,error:"AI search is not configured yet"},503,request);
+    let body;try{body=await request.json()}catch{return json({ok:false,error:"Invalid JSON"},400,request)}
+    const message=String(body.message||"").trim().slice(0,300);
+    if(message.length<2)return json({ok:false,error:"কমপক্ষে ২ অক্ষরের প্রশ্ন লিখুন।"},400,request);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+    const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(ip+"|medisondhan-ai")));
+    const clientKey=[...digest].map(b=>b.toString(16).padStart(2,"0")).join("");
+    const limiterId=env.VISITOR_STORE.idFromName("medisondhan-ai-rate-limit");
+    const limitResponse=await env.VISITOR_STORE.get(limiterId).fetch(new Request(new URL("/ai-rate-limit",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey})}));
+    const limit=await limitResponse.json();
+    if(!limitResponse.ok)return json({ok:false,error:"অনেক বেশি প্রশ্ন করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"},429,request);
+    try{
+      const searchUrl=new URL("/health-platform/search",request.url);
+      searchUrl.searchParams.set("q",message.slice(0,100));
+      searchUrl.searchParams.set("limit","8");
+      searchUrl.searchParams.set("include_total","0");
+      const searchResponse=await this.fetch(new Request(searchUrl.toString(),{method:"GET",headers:{Origin:origin}}),env,ctx);
+      const searchData=await searchResponse.json();
+      if(!searchResponse.ok||!searchData.ok)return json({ok:false,error:"ডেটাবেজ অনুসন্ধান সাময়িকভাবে করা যাচ্ছে না।"},502,request);
+      const records=(searchData.results||[]).slice(0,8);
+      if(!records.length)return json({ok:true,answer:"দুঃখিত, আপনার প্রশ্নের সঙ্গে মেলে এমন কোনো যাচাইকৃত তথ্য MediSondhan ডেটাবেজে পাওয়া যায়নি। নাম বা এলাকার বানান পরিবর্তন করে আবার চেষ্টা করুন।",count:0,results:[]},200,request);
+      const context=records.map(x=>({type:x.entity_type,name_bn:x.display_bn,name_en:x.display_en,summary:x.summary,details:x.details,area:x.area,district:x.district})); 
+      const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),18000);
+      let gemini;
+      try{
+        gemini=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(env.GEMINI_API_KEY),{
+          method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,
+          body:JSON.stringify({systemInstruction:{parts:[{text:"তুমি MediSondhan-এর ডেটাবেজ-ভিত্তিক স্বাস্থ্যতথ্য সহকারী। কেবল নিচে দেওয়া VERIFIED_DATABASE_RECORDS থেকে তথ্য বলবে। কোনো নাম, ঠিকানা, ফোন, চিকিৎসক, প্রতিষ্ঠান, মূল্য বা তথ্য অনুমান/উদ্ভাবন করবে না। রেকর্ডে তথ্য না থাকলে স্পষ্ট বলবে তথ্যটি ডেটাবেজে নেই। উত্তর ব্যবহারকারীর ভাষায়, সংক্ষিপ্ত ও পরিষ্কারভাবে দেবে। রোগ নির্ণয়, প্রেসক্রিপশন বা ব্যক্তিগত ওষুধের ডোজ দেবে না; চিকিৎসকের পরামর্শ নিতে বলবে। জরুরি অবস্থায় নিকটস্থ হাসপাতালের জরুরি বিভাগে যেতে বলবে। জরুরি যোগাযোগ নম্বর মানেই অ্যাম্বুলেন্স বুকিং নম্বর নয়—রেকর্ডে যেমন আছে তেমন সতর্কতা রাখবে।"}]},contents:[{role:"user",parts:[{text:"USER_QUESTION:\n"+message+"\n\nVERIFIED_DATABASE_RECORDS:\n"+JSON.stringify(context)}]}],generationConfig:{temperature:0.1,maxOutputTokens:700}});
+      }finally{clearTimeout(timeout)}
+      if(!gemini.ok){console.error("Gemini AI search upstream status",gemini.status);return json({ok:false,error:"AI উত্তর তৈরি করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।"},502,request)}
+      const payload=await gemini.json();
+      const answer=payload.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("\n").trim();
+      if(!answer)return json({ok:false,error:"AI থেকে উত্তর পাওয়া যায়নি।"},502,request);
+      return json({ok:true,answer,count:records.length,results:records.map(x=>({type:x.entity_type,name_bn:x.display_bn,name_en:x.display_en,area:x.area,district:x.district}))},200,request);
+    }catch(error){console.error("MediSondhan AI search failed",String(error?.message||error).slice(0,250));return json({ok:false,error:"অনুসন্ধান সাময়িকভাবে ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"},502,request)}
+  }
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
     if(!db || !env.MEDISONDHAN_JOURNAL)return json({error:"MediSondhan database or durable write journal binding missing"},503,request);
     const raw=String(url.searchParams.get("q")||"").trim();
@@ -1559,6 +1599,20 @@ export class VisitorStore {
       const blocked=failures>=5?now+900000:0;
       this.ctx.storage.sql.exec("INSERT INTO admin_login_attempts(client_key,failures,window_started_at,blocked_until) VALUES(?,?,?,?) ON CONFLICT(client_key) DO UPDATE SET failures=excluded.failures,window_started_at=excluded.window_started_at,blocked_until=excluded.blocked_until",clientKey,failures,started,blocked);
       return json({ok:true,allowed:blocked===0,failures,retryAfterSeconds:blocked?900:0},blocked?429:200);
+    }
+
+    if(url.pathname==="/ai-rate-limit"&&request.method==="POST"){
+      let body;try{body=await request.json()}catch{return json({error:"Invalid JSON"},400)}
+      const clientKey=String(body.clientKey||"");
+      if(!/^[a-f0-9]{64}$/.test(clientKey))return json({error:"Invalid AI rate-limit key"},400);
+      this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS ai_rate_limits (client_key TEXT PRIMARY KEY, window_started_at INTEGER NOT NULL, requests INTEGER NOT NULL DEFAULT 0)");
+      this.ctx.storage.sql.exec("DELETE FROM ai_rate_limits WHERE window_started_at<?",now-86400000);
+      const row=this.ctx.storage.sql.exec("SELECT window_started_at,requests FROM ai_rate_limits WHERE client_key=?",clientKey).toArray()[0];
+      if(row&&now-Number(row.window_started_at)<900000&&Number(row.requests)>=12)return json({ok:false,error:"Rate limit exceeded"},429);
+      const started=row&&now-Number(row.window_started_at)<900000?Number(row.window_started_at):now;
+      const count=row&&started===Number(row.window_started_at)?Number(row.requests)+1:1;
+      this.ctx.storage.sql.exec("INSERT INTO ai_rate_limits(client_key,window_started_at,requests) VALUES(?,?,?) ON CONFLICT(client_key) DO UPDATE SET window_started_at=excluded.window_started_at,requests=excluded.requests",clientKey,started,count);
+      return json({ok:true,requests:count});
     }
 
     if(url.pathname==="/feedback-rate-limit"&&request.method==="POST"){
