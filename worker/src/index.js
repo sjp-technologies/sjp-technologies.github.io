@@ -804,7 +804,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       // been individually mapped to a locality. This keeps all district pickers usable.
       let geoRows={results:[]};
       if(geo?.id){
-        geoRows=await db.prepare("WITH RECURSIVE descendants(id,node_type,name_bn,name_en) AS (SELECT id,node_type,name_bn,name_en FROM geography_nodes WHERE parent_id=? UNION ALL SELECT g.id,g.node_type,g.name_bn,g.name_en FROM geography_nodes g JOIN descendants p ON g.parent_id=p.id) SELECT DISTINCT name_bn AS locality,name_en FROM descendants WHERE node_type IN ('upazila','city_corporation','thana','area','union') AND verification_status='verified' ORDER BY name_bn COLLATE NOCASE").bind(geo.id).all();
+        geoRows=await db.prepare("WITH RECURSIVE descendants(id,node_type,name_bn,name_en) AS (SELECT id,node_type,name_bn,name_en FROM geography_nodes WHERE parent_id=? UNION ALL SELECT g.id,g.node_type,g.name_bn,g.name_en FROM geography_nodes g JOIN descendants p ON g.parent_id=p.id) SELECT DISTINCT name_bn AS locality,name_en FROM descendants WHERE node_type IN ('upazila','city_corporation','thana','area','union') ORDER BY name_bn COLLATE NOCASE").bind(geo.id).all();
       }
       const merged=new Map();
       for(const row of [...(rows.results||[]),...(geoRows.results||[])]){
