@@ -365,10 +365,14 @@ jobs:
             for (const district of districts) {
               for (const [type, extra] of [["doctor",""],["facility","&facility_type=diagnostic_center"]]) {
                 const url = base + "/health-platform/locations?type=" + type + "&district=" + encodeURIComponent(district.name_en) + extra;
-                const response = await fetch(url, { headers });
-                let payload;
-                try { payload = await response.json(); } catch { payload = null; }
-                const count = Array.isArray(payload?.localities) ? payload.localities.length : 0;
+                let response, payload, count = 0;
+                for (let attempt = 1; attempt <= 3; attempt++) {
+                  response = await fetch(url, { headers });
+                  try { payload = await response.json(); } catch { payload = null; }
+                  count = Array.isArray(payload?.localities) ? payload.localities.length : 0;
+                  if (response.ok && payload?.ok === true && count > 0) break;
+                  if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 400 * attempt));
+                }
                 console.log("LOCALITY_CHECK " + type + " " + district.name_en + " HTTP=" + response.status + " count=" + count);
                 if (!response.ok || payload?.ok !== true || count === 0) failures.push(type + " " + district.name_en + ": HTTP " + response.status + ", count " + count);
               }
