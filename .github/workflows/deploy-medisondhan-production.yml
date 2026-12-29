@@ -143,6 +143,21 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Validate facility JSON before Production deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find data -type f -name '*.json' \( -path '*/facilities/*' -o -path '*/facility/*' -o -path '*/diagnostics/*' -o -iname '*facility*.json' -o -iname '*hospital*.json' -o -iname '*diagnostic*.json' \) -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No facility JSON files found; no facility JSON validation is required for this deployment."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "::group::Validating ${file}"
+            node ../scripts/validate_facilities.js "${file}"
+            echo "::endgroup::"
+          done
+
       - name: Install Worker dependencies
         run: npm install --no-audit --no-fund
 
