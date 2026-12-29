@@ -939,7 +939,11 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       // Migration 0118 is required before D1 can become primary; the price-range
       // fields are therefore schema-stable. Avoid a sqlite_master read per search.
       const countSql="SELECT COUNT(*) AS total FROM search_index si WHERE ("+verifiedClause+") AND "+searchPredicate+typeClause+districtClause+localityClause+facilityTypeClause;
-      const countArgs=[];for(const token of tokens)countArgs.push(token);if(includeBrandSearch)for(const token of tokens)countArgs.push(token);if(type)countArgs.push(type);if(district){countArgs.push(district);countArgs.push(district);countArgs.push(district)}if(locality){countArgs.push(locality);countArgs.push(locality);if(type==='doctor')countArgs.push(locality)}if(facilityType)countArgs.push(facilityType);
+      const countArgs=[];
+      if(!(isMedicineSpecialtyQuery&&type==="doctor")){
+        for(const token of tokens)countArgs.push(token);
+        if(includeBrandSearch)for(const token of tokens)countArgs.push(token);
+      }if(type)countArgs.push(type);if(district){countArgs.push(district);countArgs.push(district);countArgs.push(district)}if(locality){countArgs.push(locality);countArgs.push(locality);if(type==='doctor')countArgs.push(locality)}if(facilityType)countArgs.push(facilityType);
       // Exact totals require a second full match scan. Keep the legacy response by
       // default, but allow clients to request read-efficient pagination with
       // include_total=0; one look-ahead row is enough to determine hasMore.
