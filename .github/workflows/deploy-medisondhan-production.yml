@@ -158,6 +158,21 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Validate diagnostic test JSON before Production deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find data -type f -name '*.json' \\( -path '*/tests/*' -o -path '*/diagnostic_tests/*' -o -path '*/diagnostic-tests/*' -o -iname '*test*.json' \\) -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No diagnostic test JSON files found; no diagnostic test JSON validation is required for this deployment."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "::group::Validating ${file}"
+            node ../scripts/validate_tests.js "${file}"
+            echo "::endgroup::"
+          done
+
       - name: Validate ambulance JSON before Production deployment
         shell: bash
         run: |
