@@ -5,11 +5,13 @@ on:
     paths:
       - '**.json'
       - 'scripts/validate_*.js'
+      - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
   pull_request:
     paths:
       - '**.json'
       - 'scripts/validate_*.js'
+      - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
 
 permissions:
@@ -17,6 +19,7 @@ permissions:
 
 jobs:
   validate-all:
+    name: Validate All MediSondhan JSON Data
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
