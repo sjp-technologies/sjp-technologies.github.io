@@ -132,7 +132,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' files < <(find data -type f -name '*.json' \\( -path '*/medicines/*' -o -path '*/medicine/*' -o -iname '*medicine*.json' \\) -print0)
+          mapfile -d '' files < <(find data -type f -name '*.json' \( -path '*/medicines/*' -o -path '*/medicine/*' -o -iname '*medicine*.json' \) -print0)
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No medicine JSON files found; no medicine JSON validation is required for this deployment."
             exit 0
