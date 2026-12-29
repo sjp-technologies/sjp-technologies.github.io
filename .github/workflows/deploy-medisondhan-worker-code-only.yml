@@ -386,9 +386,25 @@ jobs:
                 else console.log("DOCTOR_SEARCH_PASS " + id + " " + query);
               }
             }
-            const filtered = await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent("আবু কামরান") + "&district=Dhaka&locality=" + encodeURIComponent("দয়াগঞ্জ") + "&limit=30", { headers });
-            const filteredPayload = await filtered.json();
-            if (!filtered.ok || !(filteredPayload.results || []).some(x => x.entity_id === "dhaka-doctor-batch-20261229-08")) failures.push("Abu Kamran locality-filtered search failed");
+            const dhakaLocationsResponse = await fetch(base + "/health-platform/locations?type=doctor&district=Dhaka", { headers });
+            const dhakaLocationsPayload = await dhakaLocationsResponse.json();
+            const dayaganj = (dhakaLocationsPayload.localities || []).find(x => String(x.name_bn || "").includes("দয়াগঞ্জ") || String(x.name_en || "").toLowerCase().includes("dayaganj"));
+            const districtOnly = await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent("আবু কামরান") + "&district=Dhaka&limit=30", { headers });
+            const districtOnlyPayload = await districtOnly.json();
+            const localityOnly = dayaganj ? await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent("আবু কামরান") + "&locality=" + encodeURIComponent(dayaganj.id) + "&limit=30", { headers }) : null;
+            const localityOnlyPayload = localityOnly ? await localityOnly.json() : null;
+            const filtered = dayaganj ? await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent("আবু কামরান") + "&district=Dhaka&locality=" + encodeURIComponent(dayaganj.id) + "&limit=30", { headers }) : null;
+            const filteredPayload = filtered ? await filtered.json() : null;
+            const hasAbu = payload => (payload?.results || []).some(x => x.entity_id === "dhaka-doctor-batch-20261229-08");
+            console.log("ABU_FILTER_DIAGNOSTIC " + JSON.stringify({
+              localityOption: dayaganj || null,
+              districtOnly: {http:districtOnly.status,found:hasAbu(districtOnlyPayload),error:districtOnlyPayload.error},
+              localityOnly: localityOnly ? {http:localityOnly.status,found:hasAbu(localityOnlyPayload),error:localityOnlyPayload.error} : null,
+              both: filtered ? {http:filtered.status,found:hasAbu(filteredPayload),error:filteredPayload.error} : null
+            }));
+            if (!districtOnly.ok || !hasAbu(districtOnlyPayload)) failures.push("Abu Kamran district-only search failed");
+            if (!dayaganj || !localityOnly?.ok || !hasAbu(localityOnlyPayload)) failures.push("Abu Kamran locality-only search failed");
+            if (!filtered?.ok || !hasAbu(filteredPayload)) failures.push("Abu Kamran district+locality filtered search failed");
             const detailResponse = await fetch(base + "/health-platform/detail?type=doctor&id=dhaka-doctor-batch-20261229-08", { headers });
             const detailPayload = await detailResponse.json();
             const chamber = detailPayload.record?.chamber_locations?.[0] || detailPayload.record?.chamber_locations_json?.[0];
