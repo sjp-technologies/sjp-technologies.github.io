@@ -1,0 +1,49 @@
+name: Validate MediSondhan Doctor JSON
+
+on:
+  push:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/data/doctors/**/*.json"
+      - "worker/data/*doctor*.json"
+      - "worker/scripts/validate_doctors.js"
+      - ".github/workflows/validate-doctor-json.yml"
+  pull_request:
+    branches: [production/medisondhan]
+    paths:
+      - "worker/data/doctors/**/*.json"
+      - "worker/data/*doctor*.json"
+      - "worker/scripts/validate_doctors.js"
+      - ".github/workflows/validate-doctor-json.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-doctor-json:
+    name: Validate Doctor JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate every doctor JSON file
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find worker/data -type f -name '*.json' \\( -path '*/doctors/*' -o -iname '*doctor*.json' \\) -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No doctor JSON files found under worker/data; validation is ready and will run when doctor JSON files are added."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "::group::Validating ${file}"
+            node worker/scripts/validate_doctors.js "${file}"
+            echo "::endgroup::"
+          done
