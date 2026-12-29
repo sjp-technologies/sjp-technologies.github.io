@@ -1,0 +1,43 @@
+name: Validate Doctor JSON Data
+
+on:
+  push:
+    paths:
+      - '**.json'
+      - 'scripts/validate_doctors.js'
+      - '.github/workflows/validate-doctors.yml'
+  pull_request:
+    paths:
+      - '**.json'
+      - 'scripts/validate_doctors.js'
+      - '.github/workflows/validate-doctors.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-json:
+    name: Validate Doctor JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Doctor JSON Validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f -name '*doctors*.json' -not -path './.git/*' -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No *doctors*.json files found; nothing to validate."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "Checking $file..."
+            node scripts/validate_doctors.js "$file"
+          done
