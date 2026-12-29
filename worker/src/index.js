@@ -923,9 +923,13 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     // Exact brand matches and brand ordering placeholders are retained for the
     // medicine alternatives projection; generic match placeholders follow them.
     args.push(raw,raw);
+    // The medicine alternatives projection still has brand-priority placeholders.
     for(const token of tokens)args.push(token);
-    for(const token of tokens)args.push(token);
-    if(includeBrandSearch)for(const token of tokens)args.push(token);
+    // Normal full-text matching and brand matching are omitted for strict doctor-medicine searches.
+    if(!(isMedicineSpecialtyQuery&&type==="doctor")){
+      for(const token of tokens)args.push(token);
+      if(includeBrandSearch)for(const token of tokens)args.push(token);
+    }
     if(type)args.push(type);
     if(district){args.push(district);args.push(district);args.push(district)}if(locality){args.push(locality);args.push(locality);if(type==='doctor')args.push(locality)}if(facilityType)args.push(facilityType);args.push(raw,raw,raw,raw);
     const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"100",10)||100));
