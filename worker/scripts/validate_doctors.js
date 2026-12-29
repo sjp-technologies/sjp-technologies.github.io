@@ -85,7 +85,7 @@ function validateDoctorsFile(filePath) {
       }
     }
 
-    if (doc.name_en && !/^[A-Za-z.\\s()-]+$/.test(doc.name_en)) {
+    if (doc.name_en && !/^[A-Za-z.\s()-]+$/.test(doc.name_en)) {
       console.warn(`⚠️ ইংরেজি নামে অপ্রত্যাশিত অক্ষর (${doc.name_en}): ${label}`);
       warningCount++;
     }
@@ -111,7 +111,7 @@ function validateDoctorsFile(filePath) {
     }
   });
 
-  console.log('\\n--- যাচাইকরণ সারাংশ ---');
+  console.log('\n--- যাচাইকরণ সারাংশ ---');
   console.log(`মোট রেকর্ড: ${doctors.length}`);
   console.log(`ত্রুটি (Errors): ${errorCount}`);
   console.log(`সতর্কতা (Warnings): ${warningCount}`);
