@@ -786,23 +786,33 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     if(!["doctor","facility"].includes(type)||!district)return json({ok:false,error:"type and district are required"},400,request);
     if(facilityType&&!(type==="facility"&&facilityType==="diagnostic_center"))return json({ok:false,error:"Invalid facility type"},400,request);
     try{
-      // The UI sends English district names, while some older search-index rows
-      // store the Bengali district name (e.g. Dhaka vs ঢাকা). Match both forms.
-      const geo=await db.prepare("SELECT name_bn,name_en FROM geography_nodes WHERE node_type='district' AND (LOWER(TRIM(name_en))=LOWER(TRIM(?)) OR LOWER(TRIM(name_bn))=LOWER(TRIM(?))) LIMIT 1").bind(district,district).first();
+      const geo=await db.prepare("SELECT id,name_bn,name_en FROM geography_nodes WHERE node_type='district' AND (LOWER(TRIM(name_en))=LOWER(TRIM(?)) OR LOWER(TRIM(name_bn))=LOWER(TRIM(?))) LIMIT 1").bind(district,district).first();
       const districtValues=[...new Set([district,geo?.name_bn,geo?.name_en].filter(Boolean).map(x=>String(x).trim()).filter(Boolean))];
       const marks=districtValues.map(()=>"?").join(",");
       let sql,args;
       if(type==="facility"){
-        sql="SELECT DISTINCT COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en) AS locality FROM facilities f LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana') WHERE LOWER(TRIM(COALESCE(f.district,''))) IN ("+marks+") AND f.verification_status='verified' AND ((TRIM(COALESCE(f.area,''))<>'' AND LOWER(TRIM(COALESCE(f.area,'')))<>LOWER(TRIM(COALESCE(f.upazila,'')))) OR gn.id IS NOT NULL)"+(facilityType?" AND f.facility_type=?":"")+" ORDER BY locality COLLATE NOCASE";
+        sql="SELECT DISTINCT COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en) AS locality FROM facilities f LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana','upazila','union') WHERE LOWER(TRIM(COALESCE(f.district,''))) IN ("+marks+") AND f.verification_status='verified' AND ((TRIM(COALESCE(f.area,''))<>'' AND LOWER(TRIM(COALESCE(f.area,'')))<>LOWER(TRIM(COALESCE(f.upazila,'')))) OR gn.id IS NOT NULL)"+(facilityType?" AND f.facility_type=?":"")+" ORDER BY locality COLLATE NOCASE";
         args=facilityType?[...districtValues,facilityType]:[...districtValues];
       }else{
         const facilityDistrict="LOWER(TRIM(COALESCE(f.district,''))) IN ("+marks+")";
         const indexDistrict="LOWER(TRIM(COALESCE(si.district,''))) IN ("+marks+")";
-        sql="SELECT DISTINCT locality FROM (SELECT COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en) AS locality FROM doctors d JOIN json_each(d.workplace_ids_json) w JOIN facilities f ON f.id=w.value LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana') WHERE "+facilityDistrict+" AND d.verification_status='verified' AND f.verification_status='verified' AND ((TRIM(COALESCE(f.area,''))<>'' AND LOWER(TRIM(COALESCE(f.area,'')))<>LOWER(TRIM(COALESCE(f.upazila,'')))) OR gn.id IS NOT NULL) UNION SELECT gn.name_en AS locality FROM doctors d JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id JOIN geography_nodes gn ON gn.id=d.geography_node_id WHERE "+indexDistrict+" AND d.verification_status='verified' AND gn.node_type IN ('area','thana') UNION SELECT TRIM(si.area) AS locality FROM doctors d JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id WHERE "+indexDistrict+" AND d.verification_status='verified' AND TRIM(COALESCE(si.area,''))<>'') WHERE TRIM(COALESCE(locality,''))<>'' ORDER BY locality COLLATE NOCASE";
+        sql="SELECT DISTINCT locality FROM (SELECT COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en) AS locality FROM doctors d JOIN json_each(d.workplace_ids_json) w JOIN facilities f ON f.id=w.value LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana','upazila','union') WHERE "+facilityDistrict+" AND d.verification_status='verified' AND f.verification_status='verified' AND ((TRIM(COALESCE(f.area,''))<>'' AND LOWER(TRIM(COALESCE(f.area,'')))<>LOWER(TRIM(COALESCE(f.upazila,'')))) OR gn.id IS NOT NULL) UNION SELECT gn.name_en AS locality FROM doctors d JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id JOIN geography_nodes gn ON gn.id=d.geography_node_id WHERE "+indexDistrict+" AND d.verification_status='verified' AND gn.node_type IN ('area','thana','upazila','union') UNION SELECT TRIM(si.area) AS locality FROM doctors d JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id WHERE "+indexDistrict+" AND d.verification_status='verified' AND TRIM(COALESCE(si.area,''))<>'') WHERE TRIM(COALESCE(locality,''))<>'' ORDER BY locality COLLATE NOCASE";
         args=[...districtValues,...districtValues,...districtValues];
       }
       const rows=await db.prepare(sql).bind(...args).all();
-      return json({ok:true,type,district,localities:(rows.results||[]).map(x=>({id:x.locality,name_bn:x.locality,name_en:x.locality}))},200,request);
+      // Geography hierarchy is the canonical fallback when records have not yet
+      // been individually mapped to a locality. This keeps all district pickers usable.
+      let geoRows={results:[]};
+      if(geo?.id){
+        geoRows=await db.prepare("WITH RECURSIVE descendants(id,node_type,name_bn,name_en) AS (SELECT id,node_type,name_bn,name_en FROM geography_nodes WHERE parent_id=? UNION ALL SELECT g.id,g.node_type,g.name_bn,g.name_en FROM geography_nodes g JOIN descendants p ON g.parent_id=p.id) SELECT DISTINCT name_bn AS locality,name_en FROM descendants WHERE node_type IN ('upazila','city_corporation','thana','area','union') AND verification_status='verified' ORDER BY name_bn COLLATE NOCASE").bind(geo.id).all();
+      }
+      const merged=new Map();
+      for(const row of [...(rows.results||[]),...(geoRows.results||[])]){
+        const name=String(row.locality||"").trim();
+        if(name&&!merged.has(name.toLocaleLowerCase()))merged.set(name.toLocaleLowerCase(),{id:name,name_bn:name,name_en:row.name_en||name});
+      }
+      const localities=[...merged.values()].sort((a,b)=>a.name_bn.localeCompare(b.name_bn,"bn"));
+      return json({ok:true,type,district,localities},200,request);
     }catch(error){console.error("MediSondhan locality lookup failed",String(error?.message||error).slice(0,300));return json({ok:false,error:"Locality list temporarily unavailable"},502,request)}
   }
   if(url.pathname==="/health-platform/ai-search"&&request.method==="POST"){
@@ -885,7 +895,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     const brandPriority=tokens.map(()=>"INSTR("+brandSearchable0+", LOWER(?)) > 0").join(" OR ");
     const exactBrandPriority="(LOWER(COALESCE(mb0.brand_name_en,''))=LOWER(?) OR LOWER(COALESCE(mb0.brand_name_bn,''))=LOWER(?))";
     const typeClause=type?" AND si.entity_type = ?":"";
-    const districtClause=district?" AND LOWER(COALESCE(si.district,'')) = LOWER(?)":"";const localityClause=locality?(type==="doctor"?" AND (EXISTS (SELECT 1 FROM doctors d JOIN json_each(d.workplace_ids_json) w JOIN facilities f ON f.id=w.value LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana') WHERE d.id=si.entity_id AND LOWER(COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en,''))=LOWER(?)) OR EXISTS (SELECT 1 FROM doctors d JOIN geography_nodes gn ON gn.id=d.geography_node_id WHERE d.id=si.entity_id AND gn.node_type IN ('area','thana') AND LOWER(gn.name_en)=LOWER(?)))":" AND (EXISTS (SELECT 1 FROM facilities f LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana') WHERE f.id=si.entity_id AND LOWER(COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en,''))=LOWER(?)) OR EXISTS (SELECT 1 FROM facilities f JOIN geography_nodes gn ON gn.id=f.geography_node_id WHERE f.id=si.entity_id AND gn.node_type IN ('area','thana') AND LOWER(gn.name_en)=LOWER(?)))"):"";const facilityTypeClause=facilityType?" AND EXISTS (SELECT 1 FROM facilities ff WHERE ff.id=si.entity_id AND ff.facility_type=?)":"";
+    const districtClause=district?" AND LOWER(COALESCE(si.district,'')) = LOWER(?)":"";const localityClause=locality?(type==="doctor"?" AND (EXISTS (SELECT 1 FROM doctors d JOIN json_each(d.workplace_ids_json) w JOIN facilities f ON f.id=w.value LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana') WHERE d.id=si.entity_id AND LOWER(COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en,''))=LOWER(?)) OR EXISTS (SELECT 1 FROM doctors d JOIN geography_nodes gn ON gn.id=d.geography_node_id WHERE d.id=si.entity_id AND gn.node_type IN ('area','thana','upazila','union') AND LOWER(gn.name_en)=LOWER(?)) OR LOWER(COALESCE(si.area,''))=LOWER(?))":" AND (EXISTS (SELECT 1 FROM facilities f LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana') WHERE f.id=si.entity_id AND LOWER(COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en,''))=LOWER(?)) OR EXISTS (SELECT 1 FROM facilities f JOIN geography_nodes gn ON gn.id=f.geography_node_id WHERE f.id=si.entity_id AND gn.node_type IN ('area','thana') AND LOWER(gn.name_en)=LOWER(?)))"):"";const facilityTypeClause=facilityType?" AND EXISTS (SELECT 1 FROM facilities ff WHERE ff.id=si.entity_id AND ff.facility_type=?)":"";
     const verified=[
       ["doctor","doctors"],["facility","facilities"],["diagnostic_test","diagnostic_tests"],
       ["medicine","medicines"],["health_article","health_articles"],["emergency_service","emergency_services"]
@@ -909,7 +919,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     for(const token of tokens)args.push(token);
     if(includeBrandSearch)for(const token of tokens)args.push(token);
     if(type)args.push(type);
-    if(district)args.push(district);if(locality){args.push(locality);args.push(locality)}if(facilityType)args.push(facilityType);args.push(raw,raw,raw,raw);
+    if(district)args.push(district);if(locality){args.push(locality);args.push(locality);if(type==='doctor')args.push(locality)}if(facilityType)args.push(facilityType);args.push(raw,raw,raw,raw);
     const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"100",10)||100));
     const offset=Math.max(0,Math.min(1000000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
     try{
