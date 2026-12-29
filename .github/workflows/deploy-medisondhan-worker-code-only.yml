@@ -339,3 +339,5 @@ jobs:
             console.log("PASS: all 10 public doctor detail profiles have designation and named workplace; unsupported optional fields remain unpublished.");
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
+
+# Trigger code-only deployment for the bilingual locality lookup fix.
