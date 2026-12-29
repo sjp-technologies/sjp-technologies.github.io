@@ -792,7 +792,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         args=facilityType?[district,facilityType]:[district];
       }else{
         sql="SELECT DISTINCT locality FROM (SELECT COALESCE(NULLIF(CASE WHEN LOWER(TRIM(COALESCE(f.area,'')))=LOWER(TRIM(COALESCE(f.upazila,''))) THEN '' ELSE TRIM(COALESCE(f.area,'')) END,''),gn.name_en) AS locality FROM doctors d JOIN json_each(d.workplace_ids_json) w JOIN facilities f ON f.id=w.value LEFT JOIN geography_nodes gn ON gn.id=f.geography_node_id AND gn.node_type IN ('area','thana') WHERE LOWER(COALESCE(f.district,''))=LOWER(?) AND d.verification_status='verified' AND f.verification_status='verified' AND ((TRIM(COALESCE(f.area,''))<>'' AND LOWER(TRIM(COALESCE(f.area,'')))<>LOWER(TRIM(COALESCE(f.upazila,'')))) OR gn.id IS NOT NULL) UNION SELECT gn.name_en AS locality FROM doctors d JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id JOIN geography_nodes gn ON gn.id=d.geography_node_id WHERE LOWER(COALESCE(si.district,''))=LOWER(?) AND d.verification_status='verified' AND gn.node_type IN ('area','thana') UNION SELECT TRIM(si.area) AS locality FROM doctors d JOIN search_index si ON si.entity_type='doctor' AND si.entity_id=d.id WHERE LOWER(COALESCE(si.district,''))=LOWER(?) AND d.verification_status='verified' AND TRIM(COALESCE(si.area,''))<>'') WHERE TRIM(COALESCE(locality,''))<>'' ORDER BY locality COLLATE NOCASE";
-        args=[district,district];
+        args=[district,district,district];
       }
       const rows=await db.prepare(sql).bind(...args).all();
       return json({ok:true,type,district,localities:(rows.results||[]).map(x=>({id:x.locality,name_bn:x.locality,name_en:x.locality}))},200,request);
