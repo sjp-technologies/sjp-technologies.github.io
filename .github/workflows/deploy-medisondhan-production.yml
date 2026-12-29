@@ -162,7 +162,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' files < <(find data -type f -name '*.json' \\( -path '*/ambulances/*' -o -path '*/ambulance/*' -o -iname '*ambulance*.json' \\) -print0)
+          mapfile -d '' files < <(find data -type f -name '*.json' \( -path '*/ambulances/*' -o -path '*/ambulance/*' -o -iname '*ambulance*.json' \) -print0)
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No ambulance JSON files found; no ambulance JSON validation is required for this deployment."
             exit 0
@@ -177,7 +177,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' files < <(find data -type f -name '*.json' \\( -path '*/search_index/*' -o -path '*/search-index/*' -o -iname '*search*index*.json' \\) -print0)
+          mapfile -d '' files < <(find data -type f -name '*.json' \( -path '*/search_index/*' -o -path '*/search-index/*' -o -iname '*search*index*.json' \) -print0)
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No Search Index JSON files found; no Search Index JSON validation is required for this deployment."
             exit 0
