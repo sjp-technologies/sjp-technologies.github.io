@@ -1,4 +1,5 @@
 -- 0348: owner-approved publication batch of 20 Dhaka doctor profiles.
+-- Deployment routing updated to apply this migration to the configured Turso primary when D1 rejects writes.
 -- Source dataset: medisondhan_dhaka_20_doctors.json (20 records).
 -- Preserve existing doctor identities; do not overwrite an existing profile with the same Bengali name.
 -- Publication status is owner-approved; no external source verification is asserted by this migration.
