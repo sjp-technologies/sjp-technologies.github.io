@@ -373,11 +373,14 @@ jobs:
                 if (!response.ok || payload?.ok !== true || count === 0) failures.push(type + " " + district.name_en + ": HTTP " + response.status + ", count " + count);
               }
             }
-            for (const [query, expected] of [["আবু কামরান","dhaka-doctor-batch-20261229-08"],["Abu Kamran","dhaka-doctor-batch-20261229-08"]]) {
-              const response = await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent(query) + "&limit=30", { headers });
-              const payload = await response.json();
-              if (!response.ok || !(payload.results || []).some(x => x.entity_id === expected)) failures.push("doctor search " + query + " did not return " + expected);
-              else console.log("DOCTOR_SEARCH_PASS " + query);
+            const batch = [["dhaka-doctor-batch-20261229-01","ডাঃ এম. এস. আলম (উৎস)","Dr. M. S. Alam"],["dhaka-doctor-batch-20261229-02","অধ্যাপক ডাঃ এস. এম. জি. কিবরিয়া","Prof. Dr. S. M. G. Kibria"],["dhaka-doctor-batch-20261229-03","অধ্যাপক ডাঃ মুনিরা ফেরদৌসী","Prof. Dr. Munira Ferdousi"],["dhaka-doctor-batch-20261229-04","ডাঃ তানজিমা পারভীন","Dr. Tanzima Parveen"],["dhaka-doctor-batch-20261229-05","ডাঃ মো. জুবায়ের হোসেন","Dr. Md. Zubayer Hossain"],["dhaka-doctor-batch-20261229-06","ডাঃ জাহিদ হোসেন","Dr. Zahid Hossain"],["dhaka-doctor-batch-20261229-07","ডাঃ কাজী শাহনূর আলম","Dr. Kazi Shahnur Alam"],["dhaka-doctor-batch-20261229-08","ডাঃ আবু কামরান রাহুল","Dr. Abu Kamran Rahul"],["dhaka-doctor-batch-20261229-09","ডাঃ আবুল ফজল সোহাগ","Dr. Abul Fazal Sohag"],["dhaka-doctor-batch-20261229-10","অধ্যাপক ডাঃ শাহীন রহমান চৌধুরী","Prof. Dr. Shaheen Rahman Chowdhury"],["dhaka-doctor-batch-20261229-11","অধ্যাপক ডাঃ এম. নজরুল ইসলাম","Prof. Dr. M. Nazrul Islam"],["dhaka-doctor-batch-20261229-12","অধ্যাপক ডাঃ এ. এ. শাফি মজুমদার","Prof. Dr. A. A. Shafi Majumdar"],["dhaka-doctor-batch-20261229-13","অধ্যাপক ডাঃ কিউ. তারিকুল ইসলাম","Prof. Dr. Q. Tariqul Islam"],["dhaka-doctor-batch-20261229-14","অধ্যাপক ডাঃ খান আবুল কালাম আজাদ","Prof. Dr. Khan Abul Kalam Azad"],["dhaka-doctor-batch-20261229-15","অধ্যাপক ডাঃ আনিসুল হক","Prof. Dr. Anisul Haque"],["dhaka-doctor-batch-20261229-16","ডাঃ লুৎফর রহমান","Dr. Lutfor Rahman"],["dhaka-doctor-batch-20261229-17","অধ্যাপক ডাঃ এ. পি. এম. সোহরাবুজ্জামান","Prof. Dr. A. P. M. Sohrabuzzaman"],["dhaka-doctor-batch-20261229-18","অধ্যাপক ডাঃ বরণ চক্রবর্তী","Prof. Dr. Baran Chakraborty"],["dhaka-doctor-batch-20261229-19","অধ্যাপক ডাঃ এম. খাদেমুল ইসলাম","Prof. Dr. M. Khademul Islam"],["dhaka-doctor-batch-20261229-20","অধ্যাপক ডাঃ মো. জাহাঙ্গীর কবির","Prof. Dr. Md. Jahangir Kabir"]];
+            for (const [id, nameBn, nameEn] of batch) {
+              for (const query of [nameBn, nameEn]) {
+                const response = await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent(query) + "&limit=50", { headers });
+                const payload = await response.json();
+                if (!response.ok || !(payload.results || []).some(x => x.entity_id === id)) failures.push("doctor search " + query + " did not return " + id);
+                else console.log("DOCTOR_SEARCH_PASS " + id + " " + query);
+              }
             }
             const filtered = await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent("আবু কামরান") + "&district=Dhaka&locality=" + encodeURIComponent("দয়াগঞ্জ") + "&limit=30", { headers });
             const filteredPayload = await filtered.json();
