@@ -113,6 +113,21 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Validate doctor JSON before Production deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find data -type f -name '*.json' \\( -path '*/doctors/*' -o -iname '*doctor*.json' \\) -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No doctor JSON files found; no doctor JSON validation is required for this deployment."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "::group::Validating ${file}"
+            node scripts/validate_doctors.js "${file}"
+            echo "::endgroup::"
+          done
+
       - name: Install Worker dependencies
         run: npm install --no-audit --no-fund
 
