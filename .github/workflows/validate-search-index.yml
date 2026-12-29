@@ -1,0 +1,38 @@
+name: Validate Search Index JSON Data
+
+on:
+  push:
+    paths:
+      - '**.json'
+      - 'scripts/validate_search_index.js'
+      - '.github/workflows/validate-search-index.yml'
+  pull_request:
+    paths:
+      - '**.json'
+      - 'scripts/validate_search_index.js'
+      - '.github/workflows/validate-search-index.yml'
+
+jobs:
+  validate-json:
+    name: Validate Search Index JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate search index JSON files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f -iname '*search*index*.json' -not -path './.git/*' -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No search index JSON files found; nothing to validate."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "Validating $file"
+            node scripts/validate_search_index.js "$file"
+          done
