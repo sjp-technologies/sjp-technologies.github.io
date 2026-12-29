@@ -251,8 +251,13 @@ jobs:
             test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN; cannot fail over safely."; exit 1; }
             MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
             echo "TURSO_FAILOVER=true" >> "$GITHUB_ENV"
+          elif printf '%s' "$output" | grep -Eiq 'not authorized: SQLITE_AUTH|SQLITE_AUTH'; then
+            echo "D1 returned SQLITE_AUTH; production is configured with Turso as its primary database. Applying the same pinned production migration set to Turso."
+            test -n "$TURSO_AUTH_TOKEN" || { echo "Missing TURSO_AUTH_TOKEN; cannot apply the production primary."; exit 1; }
+            MEDISONDHAN_TURSO_MIGRATION_APPROVED=yes node scripts/apply-turso-migrations.mjs --apply
+            echo "TURSO_FAILOVER=true" >> "$GITHUB_ENV"
           else
-            echo "D1 migration failed for a non-quota reason; refusing database failover."
+            echo "D1 migration failed for an unrecognized non-quota reason; refusing database failover."
             exit "$status"
           fi
       - name: Read-only verified ambulance district counts (Production D1)
