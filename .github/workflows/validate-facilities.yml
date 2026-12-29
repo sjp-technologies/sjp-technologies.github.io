@@ -1,0 +1,43 @@
+name: Validate Facility JSON Data
+
+on:
+  push:
+    paths:
+      - '**.json'
+      - 'scripts/validate_facilities.js'
+      - '.github/workflows/validate-facilities.yml'
+  pull_request:
+    paths:
+      - '**.json'
+      - 'scripts/validate_facilities.js'
+      - '.github/workflows/validate-facilities.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-json:
+    name: Validate Facility JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Facility JSON Validator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f -name '*.json' \( -path '*/facilities/*' -o -path '*/facility/*' -o -path '*/diagnostics/*' -o -iname '*facility*.json' -o -iname '*hospital*.json' -o -iname '*diagnostic*.json' \) -not -path './.git/*' -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No facility JSON files found; nothing to validate."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "Checking $file..."
+            node scripts/validate_facilities.js "$file"
+          done
