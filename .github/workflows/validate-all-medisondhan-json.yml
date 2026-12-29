@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   validate-all:
+    name: Validate All MediSondhan JSON Data
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
