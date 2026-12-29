@@ -802,7 +802,6 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     const origin=request.headers.get("Origin")||"";
     if(!SITE_ORIGINS.has(origin))return json({ok:false,error:"Forbidden origin"},403,request);
     if(!db||!env.MEDISONDHAN_JOURNAL)return json({ok:false,error:"Search service unavailable"},503,request);
-    if(!env.GEMINI_API_KEY)return json({ok:false,error:"AI search is not configured yet"},503,request);
     let body;try{body=await request.json()}catch{return json({ok:false,error:"Invalid JSON"},400,request)}
     const message=String(body.message||"").trim().slice(0,300);
     if(message.length<2)return json({ok:false,error:"কমপক্ষে ২ অক্ষরের প্রশ্ন লিখুন।"},400,request);
@@ -811,31 +810,54 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
     const clientKey=[...digest].map(b=>b.toString(16).padStart(2,"0")).join("");
     const limiterId=env.VISITOR_STORE.idFromName("medisondhan-ai-rate-limit");
     const limitResponse=await env.VISITOR_STORE.get(limiterId).fetch(new Request(new URL("/ai-rate-limit",request.url),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clientKey})}));
-    const limit=await limitResponse.json();
     if(!limitResponse.ok)return json({ok:false,error:"অনেক বেশি প্রশ্ন করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"},429,request);
     try{
+      const lower=message.toLocaleLowerCase();
+      const doctorIntent=/(ডাক্তার|চিকিৎসক|বিশেষজ্ঞ|doctor|physician|surgeon)/i.test(lower);
+      const medicineIntent=/(ওষুধ|ঔষধ|মেডিসিন|medicine|drug)/i.test(lower);
+      const testIntent=/(টেস্ট|পরীক্ষা|test|diagnostic)/i.test(lower);
+      const facilityIntent=/(হাসপাতাল|ক্লিনিক|ডায়াগনস্টিক|ডায়াগনস্টিক সেন্টার|hospital|clinic)/i.test(lower);
+      const type=doctorIntent?"doctor":medicineIntent?"medicine":testIntent?"diagnostic_test":facilityIntent?"facility":"";
+      let district="";
+      if(/চট্টগ্রাম|চিটাগাং|chattogram|chittagong/i.test(lower))district="Chattogram";
+      else if(/কক্সবাজার|cox'?s? bazar/i.test(lower))district="Cox's Bazar";
+      else if(/ঢাকা|dhaka/i.test(lower))district="Dhaka";
+      const clean=message
+        .replace(/চট্টগ্রাম(?:ে|ের)?|চিটাগাং|chattogram|chittagong|কক্সবাজার|cox'?s? bazar|ঢাকা(?:য়|র)?|dhaka/ig," ")
+        .replace(/ডাক্তার|চিকিৎসক|বিশেষজ্ঞ|খুঁজে দাও|খুঁজুন|দেখাও|দেখতে চাই|কোথায় পাব|বলুন|জানাও|doctor|physician|surgeon|find|show|please/ig," ")
+        .replace(/[?।,;]+/g," ").replace(/\s+/g," ").trim();
+      const query=clean.length>=2?clean:(doctorIntent?"doctor":medicineIntent?"medicine":testIntent?"test":"health");
       const searchUrl=new URL("/health-platform/search",request.url);
-      searchUrl.searchParams.set("q",message.slice(0,100));
-      searchUrl.searchParams.set("limit","8");
+      searchUrl.searchParams.set("q",query.slice(0,100));
+      searchUrl.searchParams.set("limit","5");
       searchUrl.searchParams.set("include_total","0");
+      if(type)searchUrl.searchParams.set("type",type);
+      if(district)searchUrl.searchParams.set("district",district);
       const searchResponse=await this.fetch(new Request(searchUrl.toString(),{method:"GET",headers:{Origin:origin}}),env,ctx);
       const searchData=await searchResponse.json();
       if(!searchResponse.ok||!searchData.ok)return json({ok:false,error:"ডেটাবেজ অনুসন্ধান সাময়িকভাবে করা যাচ্ছে না।"},502,request);
-      const records=(searchData.results||[]).slice(0,8);
-      if(!records.length)return json({ok:true,answer:"দুঃখিত, আপনার প্রশ্নের সঙ্গে মেলে এমন কোনো যাচাইকৃত তথ্য MediSondhan ডেটাবেজে পাওয়া যায়নি। নাম বা এলাকার বানান পরিবর্তন করে আবার চেষ্টা করুন।",count:0,results:[]},200,request);
-      const context=records.map(x=>({type:x.entity_type,name_bn:x.display_bn,name_en:x.display_en,summary:x.summary,details:x.details,area:x.area,district:x.district})); 
-      const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),18000);
-      let gemini;
-      try{
-        gemini=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(env.GEMINI_API_KEY),{
-          method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,
-          body:JSON.stringify({contents:[{parts:[{text:"You are MediSondhan's database-grounded health information assistant. Use only VERIFIED_DATABASE_RECORDS below. Never invent names, addresses, phone numbers, doctors, facilities, prices or facts. If a detail is absent, say it is not in the database. Answer in the user's language. Do not diagnose, prescribe or recommend personal medicine doses; advise consulting a registered physician. For emergencies, advise going to the nearest hospital emergency department. Emergency contact numbers are not necessarily ambulance booking numbers.\\n\\nUSER_QUESTION:\\n"+message+"\\n\\nVERIFIED_DATABASE_RECORDS:\\n"+JSON.stringify(context)}]}],generationConfig:{temperature:0.1,maxOutputTokens:700}})});
-      }finally{clearTimeout(timeout)}
-      if(!gemini.ok){console.error("Gemini AI search upstream status",gemini.status);return json({ok:false,error:"AI উত্তর তৈরি করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।"},502,request)}
-      const payload=await gemini.json();
-      const answer=payload.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("\n").trim();
-      if(!answer)return json({ok:false,error:"AI থেকে উত্তর পাওয়া যায়নি।"},502,request);
-      return json({ok:true,answer,count:records.length,results:records.map(x=>({type:x.entity_type,name_bn:x.display_bn,name_en:x.display_en,area:x.area,district:x.district}))},200,request);
+      const records=(searchData.results||[]).slice(0,5);
+      if(!records.length)return json({ok:true,answer:"দুঃখিত, আপনার প্রশ্নের সঙ্গে মেলে এমন কোনো যাচাইকৃত তথ্য MediSondhan ডেটাবেজে পাওয়া যায়নি। এলাকার বা বিষয়ের নাম সংক্ষিপ্ত করে আবার চেষ্টা করুন।",count:0,results:[]},200,request);
+      const lines=records.map((x,i)=>{
+        const name=x.display_bn||x.display_en||"নাম পাওয়া যায়নি";
+        const parts=[(i+1)+". "+name];
+        if(x.entity_type==="doctor"){
+          if(x.specialty_or_category)parts.push("বিশেষত্ব: "+x.specialty_or_category);
+          if(x.designation_bn)parts.push("পদবি: "+x.designation_bn);
+          if(x.degrees_bn)parts.push("ডিগ্রি: "+x.degrees_bn);
+          if(x.workplace_names_bn)parts.push("কর্মস্থল: "+x.workplace_names_bn);
+          if(x.district||x.area)parts.push("এলাকা: "+[x.area,x.district].filter(Boolean).join(", "));
+          if(x.appointment_phone_public)parts.push("যোগাযোগ: "+x.appointment_phone_public);
+          parts.push("চেম্বার/সময়: প্রোফাইলে দেওয়া তথ্য দেখুন; এই ফলাফলে অনুপস্থিত তথ্য অনুমান করে দেওয়া হয়নি।");
+        }else{
+          if(x.specialty_or_category)parts.push("ধরন: "+x.specialty_or_category);
+          if(x.district||x.area)parts.push("এলাকা: "+[x.area,x.district].filter(Boolean).join(", "));
+        }
+        return parts.join("\n");
+      });
+      const title=doctorIntent?"যাচাইকৃত ডাক্তারদের তথ্য":medicineIntent?"যাচাইকৃত ওষুধের তথ্য":testIntent?"যাচাইকৃত টেস্টের তথ্য":facilityIntent?"যাচাইকৃত প্রতিষ্ঠানের তথ্য":"MediSondhan ডেটাবেজে পাওয়া তথ্য";
+      const answer=title+" (সর্বোচ্চ ৫টি ফলাফল):\n\n"+lines.join("\n\n")+"\n\nনোট: এখানে কেবল ডেটাবেজে থাকা তথ্য দেখানো হয়েছে। অনুপস্থিত চেম্বার, সময় বা ফোন নম্বর অনুমান করে যোগ করা হয়নি। চিকিৎসা-সংক্রান্ত সিদ্ধান্তের জন্য নিবন্ধিত চিকিৎসকের পরামর্শ নিন।";
+      return json({ok:true,answer,count:records.length,results:records.map(x=>({type:x.entity_type,id:x.entity_id,name_bn:x.display_bn,name_en:x.display_en,area:x.area,district:x.district}))},200,request);
     }catch(error){console.error("MediSondhan AI search failed",String(error?.message||error).slice(0,250));return json({ok:false,error:"অনুসন্ধান সাময়িকভাবে ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"},502,request)}
   }
   if(url.pathname==="/health-platform/search"&&request.method==="GET"){
