@@ -162,7 +162,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' files < <(find data -type f -name '*.json' \\( -path '*/tests/*' -o -path '*/diagnostic_tests/*' -o -path '*/diagnostic-tests/*' -o -iname '*test*.json' \\) -print0)
+          mapfile -d '' files < <(find data -type f -name '*.json' \( -path '*/tests/*' -o -path '*/diagnostic_tests/*' -o -path '*/diagnostic-tests/*' -o -iname '*test*.json' \) -print0)
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No diagnostic test JSON files found; no diagnostic test JSON validation is required for this deployment."
             exit 0
