@@ -908,9 +908,17 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       : verified.map(([kind,table])=>"(si.entity_type='"+kind+"' AND EXISTS (SELECT 1 FROM "+table+" e WHERE e.id=si.entity_id AND e.verification_status='verified'))").join(" OR ");
     // Brand-table substring matching is relevant only to global or medicine search.
     const includeBrandSearch=!type||type==="medicine";
-    const searchPredicate=includeBrandSearch
-      ? "("+match+" OR (si.entity_type='medicine' AND EXISTS (SELECT 1 FROM medicine_brands mb WHERE mb.medicine_id=si.entity_id AND mb.verification_status='verified' AND "+brandMatch+")))"
-      : "("+match+")";
+    // Doctor specialty searches must match the actual specialty field, never degrees,
+    // designation, institution, or the rest of the searchable profile text.
+    const medicineTerms=new Set(["medicine","মেডিসিন","internal medicine","ইন্টারনাল মেডিসিন","medicine specialist","মেডিসিন বিশেষজ্ঞ"]);
+    const isMedicineSpecialtyQuery=tokens.some(t=>medicineTerms.has(t));
+    const doctorSpecialtyMatch="(LOWER(COALESCE(si.specialty_or_category,'')) LIKE '%medicine%' OR LOWER(COALESCE(d.specialty,'')) LIKE '%medicine%' OR LOWER(COALESCE(d.specialty_bn,'')) LIKE '%মেডিসিন%' OR LOWER(COALESCE(d.specialties_json,'')) LIKE '%medicine%' OR LOWER(COALESCE(d.specialties_json,'')) LIKE '%মেডিসিন%')";
+    const nonMedicineSpecialty="(LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%cardiolog%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%কার্ডিও%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%neurolog%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%নিউরো%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%nephrolog%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%নেফ্রো%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%rheumatolog%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%রিউম্যাট%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%gastroenterolog%' OR LOWER(COALESCE(si.specialty_or_category,'')||' '||COALESCE(d.specialty,'')||' '||COALESCE(d.specialty_bn,'')||' '||COALESCE(d.specialties_json,'')) LIKE '%গ্যাস্ট্রো%')";
+    const searchPredicate=isMedicineSpecialtyQuery&&type==="doctor"
+      ? "(si.entity_type='doctor' AND EXISTS (SELECT 1 FROM doctors d WHERE d.id=si.entity_id AND "+doctorSpecialtyMatch+" AND NOT "+nonMedicineSpecialty+"))"
+      : includeBrandSearch
+        ? "("+match+" OR (si.entity_type='medicine' AND EXISTS (SELECT 1 FROM medicine_brands mb WHERE mb.medicine_id=si.entity_id AND mb.verification_status='verified' AND "+brandMatch+")))"
+        : "("+match+")";
     const args=[];
     // Exact brand matches and brand ordering placeholders are retained for the
     // medicine alternatives projection; generic match placeholders follow them.
