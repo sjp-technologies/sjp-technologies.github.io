@@ -173,6 +173,21 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Validate Search Index JSON before Production deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find data -type f -name '*.json' \\( -path '*/search_index/*' -o -path '*/search-index/*' -o -iname '*search*index*.json' \\) -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No Search Index JSON files found; no Search Index JSON validation is required for this deployment."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "::group::Validating ${file}"
+            node ../scripts/validate_search_index.js "${file}"
+            echo "::endgroup::"
+          done
+
       - name: Install Worker dependencies
         run: npm install --no-audit --no-fund
 
