@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: medisondhan-production
+  group: medisondhan-worker-code-only
   cancel-in-progress: false
 
 jobs:
@@ -362,12 +362,17 @@ jobs:
             const districts = rowsFrom(raw);
             if (districts.length !== 64) throw new Error("Expected 64 canonical districts, found " + districts.length);
             const failures = [];
-            for (const district of districts) {
-              for (const [type, extra] of [["doctor",""],["facility","&facility_type=diagnostic_center"]]) {
+            const localityTasks = districts.flatMap(district => [["doctor",""],["facility","&facility_type=diagnostic_center"]].map(([type,extra]) => ({district,type,extra})));
+            let localityCursor = 0;
+            await Promise.all(Array.from({length:8}, async () => {
+              while (true) {
+                const index = localityCursor++;
+                if (index >= localityTasks.length) return;
+                const {district,type,extra} = localityTasks[index];
                 const url = base + "/health-platform/locations?type=" + type + "&district=" + encodeURIComponent(district.name_en) + extra;
                 let response, payload, count = 0;
                 for (let attempt = 1; attempt <= 3; attempt++) {
-                  response = await fetch(url, { headers });
+                  response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
                   try { payload = await response.json(); } catch { payload = null; }
                   count = Array.isArray(payload?.localities) ? payload.localities.length : 0;
                   if (response.ok && payload?.ok === true && count > 0) break;
@@ -376,16 +381,21 @@ jobs:
                 console.log("LOCALITY_CHECK " + type + " " + district.name_en + " HTTP=" + response.status + " count=" + count);
                 if (!response.ok || payload?.ok !== true || count === 0) failures.push(type + " " + district.name_en + ": HTTP " + response.status + ", count " + count);
               }
-            }
+            }));
             const batch = [["dhaka-doctor-batch-20261229-01","ডাঃ এম. এস. আলম (উৎস)","Dr. M. S. Alam"],["dhaka-doctor-batch-20261229-02","অধ্যাপক ডাঃ এস. এম. জি. কিবরিয়া","Prof. Dr. S. M. G. Kibria"],["dhaka-doctor-batch-20261229-03","অধ্যাপক ডাঃ মুনিরা ফেরদৌসী","Prof. Dr. Munira Ferdousi"],["dhaka-doctor-batch-20261229-04","ডাঃ তানজিমা পারভীন","Dr. Tanzima Parveen"],["dhaka-doctor-batch-20261229-05","ডাঃ মো. জুবায়ের হোসেন","Dr. Md. Zubayer Hossain"],["dhaka-doctor-batch-20261229-06","ডাঃ জাহিদ হোসেন","Dr. Zahid Hossain"],["dhaka-doctor-batch-20261229-07","ডাঃ কাজী শাহনূর আলম","Dr. Kazi Shahnur Alam"],["dhaka-doctor-batch-20261229-08","ডাঃ আবু কামরান রাহুল","Dr. Abu Kamran Rahul"],["dhaka-doctor-batch-20261229-09","ডাঃ আবুল ফজল সোহাগ","Dr. Abul Fazal Sohag"],["dhaka-doctor-batch-20261229-10","অধ্যাপক ডাঃ শাহীন রহমান চৌধুরী","Prof. Dr. Shaheen Rahman Chowdhury"],["dhaka-doctor-batch-20261229-11","অধ্যাপক ডাঃ এম. নজরুল ইসলাম","Prof. Dr. M. Nazrul Islam"],["dhaka-doctor-batch-20261229-12","অধ্যাপক ডাঃ এ. এ. শাফি মজুমদার","Prof. Dr. A. A. Shafi Majumdar"],["dhaka-doctor-batch-20261229-13","অধ্যাপক ডাঃ কিউ. তারিকুল ইসলাম","Prof. Dr. Q. Tariqul Islam"],["dhaka-doctor-batch-20261229-14","অধ্যাপক ডাঃ খান আবুল কালাম আজাদ","Prof. Dr. Khan Abul Kalam Azad"],["dhaka-doctor-batch-20261229-15","অধ্যাপক ডাঃ আনিসুল হক","Prof. Dr. Anisul Haque"],["dhaka-doctor-batch-20261229-16","ডাঃ লুৎফর রহমান","Dr. Lutfor Rahman"],["dhaka-doctor-batch-20261229-17","অধ্যাপক ডাঃ এ. পি. এম. সোহরাবুজ্জামান","Prof. Dr. A. P. M. Sohrabuzzaman"],["dhaka-doctor-batch-20261229-18","অধ্যাপক ডাঃ বরণ চক্রবর্তী","Prof. Dr. Baran Chakraborty"],["dhaka-doctor-batch-20261229-19","অধ্যাপক ডাঃ এম. খাদেমুল ইসলাম","Prof. Dr. M. Khademul Islam"],["dhaka-doctor-batch-20261229-20","অধ্যাপক ডাঃ মো. জাহাঙ্গীর কবির","Prof. Dr. Md. Jahangir Kabir"]];
-            for (const [id, nameBn, nameEn] of batch) {
-              for (const query of [nameBn, nameEn]) {
-                const response = await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent(query) + "&limit=50", { headers });
+            const searchTasks = batch.flatMap(([id,nameBn,nameEn]) => [[id,nameBn],[id,nameEn]]);
+            let searchCursor = 0;
+            await Promise.all(Array.from({length:8}, async () => {
+              while (true) {
+                const index = searchCursor++;
+                if (index >= searchTasks.length) return;
+                const [id,query] = searchTasks[index];
+                const response = await fetch(base + "/health-platform/search?type=doctor&q=" + encodeURIComponent(query) + "&limit=50", { headers, signal: AbortSignal.timeout(15000) });
                 const payload = await response.json();
                 if (!response.ok || !(payload.results || []).some(x => x.entity_id === id)) failures.push("doctor search " + query + " did not return " + id);
                 else console.log("DOCTOR_SEARCH_PASS " + id + " " + query);
               }
-            }
+            }));
             const dhakaLocationsResponse = await fetch(base + "/health-platform/locations?type=doctor&district=Dhaka", { headers });
             const dhakaLocationsPayload = await dhakaLocationsResponse.json();
             const dayaganj = (dhakaLocationsPayload.localities || []).find(x => String(x.name_bn || "").includes("দয়াগঞ্জ") || String(x.name_en || "").toLowerCase().includes("dayaganj"));
