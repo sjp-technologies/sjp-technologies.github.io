@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' files < <(find . -type f -name '*.json' \\( -path '*/medicines/*' -o -path '*/medicine/*' -o -iname '*medicine*.json' \\) -not -path './.git/*' -print0)
+          mapfile -d '' files < <(find . -type f -name '*.json' \( -path '*/medicines/*' -o -path '*/medicine/*' -o -iname '*medicine*.json' \) -not -path './.git/*' -print0)
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No medicine JSON files found; nothing to validate."
             exit 0
