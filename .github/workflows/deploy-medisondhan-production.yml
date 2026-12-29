@@ -124,7 +124,7 @@ jobs:
           fi
           for file in "${files[@]}"; do
             echo "::group::Validating ${file}"
-            node scripts/validate_doctors.js "${file}"
+            node ../scripts/validate_doctors.js "${file}"
             echo "::endgroup::"
           done
 
