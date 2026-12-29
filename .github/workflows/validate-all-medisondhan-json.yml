@@ -1,0 +1,88 @@
+name: Validate All MediSondhan JSON Data
+
+on:
+  push:
+    paths:
+      - '**.json'
+      - 'scripts/validate_*.js'
+      - '.github/workflows/validate-all-medisondhan-json.yml'
+  pull_request:
+    paths:
+      - '**.json'
+      - 'scripts/validate_*.js'
+      - '.github/workflows/validate-all-medisondhan-json.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-all:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate Doctors
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f -name '*doctor*.json' ! -path './.git/*' -print0)
+          for file in "${files[@]}"; do
+            echo "Checking $file..."
+            node scripts/validate_doctors.js "$file"
+          done
+
+      - name: Validate Medicines
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f \( -iname '*medicine*.json' -o -iname '*napa*.json' \) ! -path './.git/*' -print0)
+          for file in "${files[@]}"; do
+            echo "Checking $file..."
+            node scripts/validate_medicines.js "$file"
+          done
+
+      - name: Validate Facilities (Hospitals & Diagnostics)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f \( -iname '*hospital*.json' -o -iname '*diagnostic*.json' -o -iname '*facilit*.json' \) ! -iname '*test*.json' ! -path './.git/*' -print0)
+          for file in "${files[@]}"; do
+            echo "Checking $file..."
+            node scripts/validate_facilities.js "$file"
+          done
+
+      - name: Validate Diagnostic Tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f -iname '*test*.json' ! -path './.git/*' -print0)
+          for file in "${files[@]}"; do
+            echo "Checking $file..."
+            node scripts/validate_tests.js "$file"
+          done
+
+      - name: Validate Ambulances
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f -iname '*ambulance*.json' ! -path './.git/*' -print0)
+          for file in "${files[@]}"; do
+            echo "Checking $file..."
+            node scripts/validate_ambulances.js "$file"
+          done
+
+      - name: Validate Search Index
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find . -type f -iname '*search*index*.json' ! -path './.git/*' -print0)
+          for file in "${files[@]}"; do
+            echo "Checking $file..."
+            node scripts/validate_search_index.js "$file"
+          done
