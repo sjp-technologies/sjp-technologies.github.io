@@ -158,6 +158,21 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Validate ambulance JSON before Production deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find data -type f -name '*.json' \\( -path '*/ambulances/*' -o -path '*/ambulance/*' -o -iname '*ambulance*.json' \\) -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No ambulance JSON files found; no ambulance JSON validation is required for this deployment."
+            exit 0
+          fi
+          for file in "${files[@]}"; do
+            echo "::group::Validating ${file}"
+            node ../scripts/validate_ambulances.js "${file}"
+            echo "::endgroup::"
+          done
+
       - name: Install Worker dependencies
         run: npm install --no-audit --no-fund
 
