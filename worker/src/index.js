@@ -856,7 +856,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
         return parts.join("\n");
       });
       const title=doctorIntent?"যাচাইকৃত ডাক্তারদের তথ্য":medicineIntent?"যাচাইকৃত ওষুধের তথ্য":testIntent?"যাচাইকৃত টেস্টের তথ্য":facilityIntent?"যাচাইকৃত প্রতিষ্ঠানের তথ্য":"MediSondhan ডেটাবেজে পাওয়া তথ্য";
-      const answer=title+" (সর্বোচ্চ ৫টি ফলাফল):\n\n"+lines.join("\n\n")+"\n\nনোট: এখানে কেবল ডেটাবেজে থাকা তথ্য দেখানো হয়েছে। অনুপস্থিত চেম্বার, সময় বা ফোন নম্বর অনুমান করে যোগ করা হয়নি। চিকিৎসা-সংক্রান্ত সিদ্ধান্তের জন্য নিবন্ধিত চিকিৎসকের পরামর্শ নিন।";
+      const answer=title+" (সর্বোচ্চ ৫টি ফলাফল):\n\n"+lines.join("\n\n");
       return json({ok:true,answer,count:records.length,results:records.map(x=>({type:x.entity_type,id:x.entity_id,name_bn:x.display_bn,name_en:x.display_en,area:x.area,district:x.district}))},200,request);
     }catch(error){console.error("MediSondhan AI search failed",String(error?.message||error).slice(0,250));return json({ok:false,error:"অনুসন্ধান সাময়িকভাবে ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"},502,request)}
   }
