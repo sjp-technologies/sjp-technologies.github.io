@@ -34,16 +34,16 @@ FROM supplied;
 
 WITH supplied(id,bn,en,degrees,specialty,chamber,phone,area) AS (
 VALUES
-('ibnsina-mirpur-ent-shahjahan-kabir','অধ্যাপক ডা. মোঃ শাহজাহান কবির','Prof. Dr. Md. Shahjahan Kabir','FCPS (ENT), MS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','undefined'),
-('ibnsina-mirpur-med-idris-ali','অধ্যাপক ডা. মোঃ ইদ্রিস আলী','Prof. Dr. Md. Idris Ali','FCPS (Medicine)','Internal Medicine','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','undefined'),
-('ibnsina-mirpur-neuro-rashedul-islam','ডা. মোঃ রাশেদুল ইসলাম','Dr. Md. Rashedul Islam','MD (Neurology)','Neuromedicine','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','undefined'),
-('ibnsina-mirpur-cardio-kamrul-hasan-mallick','ডা. কামরুল হাসান মল্লিক','Dr. Kamrul Hasan Mallick','D-Card, MD (Cardiology)','Cardiology','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','undefined'),
-('ibnsina-mirpur-ortho-asadur-rahman','ডা. মোঃ আসাদুর রহমান','Dr. Md. Asadur Rahman','MS (Orthopaedic Surgery)','Orthopedics & Spine Surgery','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','undefined'),
-('popular-uttara-ped-muhammad-tanvir-islam','ডা. মুহাম্মদ তানভীর ইসলাম','Dr. Muhammad Tanvir Islam','FCPS (Pediatrics), MD (Neonatology)','Pediatrics & Neonatology','Popular Diagnostic Centre Ltd., Uttara (Unit-2)','+8809666787805','undefined'),
-('popular-uttara-med-mohammad-hyder-ali','অধ্যাপক ডা. মোহাম্মদ হায়দার আলী','Prof. Dr. Mohammad Hyder Ali','FCPS (Medicine), FACP (USA)','Internal Medicine','Popular Diagnostic Centre Ltd., Uttara (Jasimuddin)','+8809666787805','undefined'),
-('popular-uttara-gastro-golam-kibria','অধ্যাপক ডা. মোঃ গোলাম কিবরিয়া','Prof. Dr. Md. Golam Kibria','FCPS (Medicine), MD (Gastroenterology)','Gastroenterology & Hepatology','Popular Diagnostic Centre Ltd., Uttara (Garib-E-Nawaz)','+8809666787823','undefined'),
-('popular-mirpur-gyn-salma-rokeya','অধ্যাপক ডা. সালমা রোকেয়া','Prof. Dr. Salma Rokeya','FCPS (Obs & Gynae), MS (Obs & Gynae)','Gynecology & Obstetrics','Popular Diagnostic Centre Ltd., Mirpur (Unit-1)','+8809666787807','undefined'),
-('popular-mirpur-neuro-afm-al-masum-khan','ডা. এ. এফ. এম. আল মাসুম খান','Dr. A. F. M. Al Masum Khan','MD (Neurology)','Neuromedicine','Popular Diagnostic Centre Ltd., Mirpur (Unit-1)','+8809666787807','undefined')
+('ibnsina-mirpur-ent-shahjahan-kabir','অধ্যাপক ডা. মোঃ শাহজাহান কবির','Prof. Dr. Md. Shahjahan Kabir','FCPS (ENT), MS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','মিরপুর'),
+('ibnsina-mirpur-med-idris-ali','অধ্যাপক ডা. মোঃ ইদ্রিস আলী','Prof. Dr. Md. Idris Ali','FCPS (Medicine)','Internal Medicine','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','মিরপুর'),
+('ibnsina-mirpur-neuro-rashedul-islam','ডা. মোঃ রাশেদুল ইসলাম','Dr. Md. Rashedul Islam','MD (Neurology)','Neuromedicine','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','মিরপুর'),
+('ibnsina-mirpur-cardio-kamrul-hasan-mallick','ডা. কামরুল হাসান মল্লিক','Dr. Kamrul Hasan Mallick','D-Card, MD (Cardiology)','Cardiology','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','মিরপুর'),
+('ibnsina-mirpur-ortho-asadur-rahman','ডা. মোঃ আসাদুর রহমান','Dr. Md. Asadur Rahman','MS (Orthopaedic Surgery)','Orthopedics & Spine Surgery','Ibn Sina Diagnostic & Consultation Centre, Mirpur','+8809610009621','মিরপুর'),
+('popular-uttara-ped-muhammad-tanvir-islam','ডা. মুহাম্মদ তানভীর ইসলাম','Dr. Muhammad Tanvir Islam','FCPS (Pediatrics), MD (Neonatology)','Pediatrics & Neonatology','Popular Diagnostic Centre Ltd., Uttara (Unit-2)','+8809666787805','উত্তরা'),
+('popular-uttara-med-mohammad-hyder-ali','অধ্যাপক ডা. মোহাম্মদ হায়দার আলী','Prof. Dr. Mohammad Hyder Ali','FCPS (Medicine), FACP (USA)','Internal Medicine','Popular Diagnostic Centre Ltd., Uttara (Jasimuddin)','+8809666787805','উত্তরা'),
+('popular-uttara-gastro-golam-kibria','অধ্যাপক ডা. মোঃ গোলাম কিবরিয়া','Prof. Dr. Md. Golam Kibria','FCPS (Medicine), MD (Gastroenterology)','Gastroenterology & Hepatology','Popular Diagnostic Centre Ltd., Uttara (Garib-E-Nawaz)','+8809666787823','উত্তরা'),
+('popular-mirpur-gyn-salma-rokeya','অধ্যাপক ডা. সালমা রোকেয়া','Prof. Dr. Salma Rokeya','FCPS (Obs & Gynae), MS (Obs & Gynae)','Gynecology & Obstetrics','Popular Diagnostic Centre Ltd., Mirpur (Unit-1)','+8809666787807','মিরপুর'),
+('popular-mirpur-neuro-afm-al-masum-khan','ডা. এ. এফ. এম. আল মাসুম খান','Dr. A. F. M. Al Masum Khan','MD (Neurology)','Neuromedicine','Popular Diagnostic Centre Ltd., Mirpur (Unit-1)','+8809666787807','মিরপুর')
 )
 INSERT OR IGNORE INTO search_index (
  entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,
