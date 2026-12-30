@@ -1,3 +1,4 @@
+// Existing doctor validation rules are intentionally unchanged.
 // MediSondhan Doctor JSON Validator (Node.js)
 // ব্যবহার: node validate_doctors.js medisondhan_dhaka_20_doctors_v2.json
 
