@@ -53,3 +53,5 @@ ON CONFLICT(entity_type,entity_id) DO UPDATE SET
 -- Trigger dedicated Dhaka central diagnostic publication workflow.
 
 -- Trigger isolated Dhaka diagnostic-centre production publication.
+
+-- Workflow trigger: execute the already-reviewed idempotent 0341 migration after YAML repair.
