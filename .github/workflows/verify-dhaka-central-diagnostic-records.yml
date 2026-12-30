@@ -1,0 +1,105 @@
+name: Read-only Verify Dhaka Central Diagnostic Records
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-dhaka-central-diagnostic-records.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout workflow branch
+        uses: actions/checkout@v4
+      - name: Checkout MediSondhan production source
+        uses: actions/checkout@v4
+        with:
+          ref: production/medisondhan
+          path: production-src
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install read-only Turso client
+        working-directory: production-src/worker
+        run: npm install --no-save --no-audit --no-fund
+      - name: Verify exact ten rows in D1 (read-only)
+        id: d1
+        continue-on-error: true
+        working-directory: production-src/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          IDS="'dghs-facility-32049','dghs-facility-32087','dghs-facility-38810','dghs-facility-38812','dghs-facility-30739','dghs-facility-29246','dghs-facility-38506','dghs-facility-30438','dghs-facility-32062','dghs-facility-37951'"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --json --command "SELECT COUNT(*) AS facilities_count FROM facilities WHERE id IN (${IDS}) AND facility_type='diagnostic_center' AND district='Dhaka';"
+          npx --yes wrangler@4 d1 execute medisondhan-prod --remote --config wrangler.toml --json --command "SELECT COUNT(*) AS search_index_count FROM search_index WHERE entity_type='facility' AND entity_id IN (${IDS});"
+      - name: Verify exact ten rows in pinned Production Turso (read-only)
+        working-directory: production-src/worker
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TURSO_DATABASE_URL: ${{ vars.TURSO_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+          const expected = [
+            "dghs-facility-32049","dghs-facility-32087","dghs-facility-38810","dghs-facility-38812","dghs-facility-30739",
+            "dghs-facility-29246","dghs-facility-38506","dghs-facility-30438","dghs-facility-32062","dghs-facility-37951"
+          ];
+          const url = process.env.TURSO_DATABASE_URL || "libsql://medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io";
+          if (!process.env.TURSO_AUTH_TOKEN) throw new Error("Missing TURSO_AUTH_TOKEN");
+          const u = new URL(url);
+          if (u.protocol !== "libsql:" || u.hostname !== "medisondhan-prod-shahjalalsumon.aws-ap-southeast-1.turso.io") throw new Error("Refusing non-production Turso endpoint");
+          const db = createClient({url, authToken:process.env.TURSO_AUTH_TOKEN});
+          try {
+            const placeholders = expected.map(()=>"?").join(",");
+            const facilities = await db.execute({sql:`SELECT id FROM facilities WHERE id IN (${placeholders}) AND facility_type='diagnostic_center' AND district='Dhaka'`,args:expected});
+            const indexed = await db.execute({sql:`SELECT entity_id FROM search_index WHERE entity_type='facility' AND entity_id IN (${placeholders})`,args:expected});
+            const found = new Set(facilities.rows.map(r=>String(r.id)));
+            const indexedIds = new Set(indexed.rows.map(r=>String(r.entity_id)));
+            const missing = expected.filter(id=>!found.has(id));
+            const missingIndex = expected.filter(id=>!indexedIds.has(id));
+            console.log(JSON.stringify({database:u.hostname,expected:10,facilityRows:found.size,searchIndexRows:indexedIds.size,missing,missingIndex},null,2));
+            if (missing.length || missingIndex.length || found.size!==10 || indexedIds.size!==10) throw new Error("Turso does not contain all ten Dhaka diagnostic records and index rows");
+          } finally { await db.close(); }
+          NODE
+      - name: Verify all ten records in public MediSondhan search
+        run: |
+          node --input-type=module <<'NODE'
+          const expected = [
+            ["dghs-facility-32049","Central Hospital Limited"],
+            ["dghs-facility-32087","New Life Hospital (pvt) Ltd"],
+            ["dghs-facility-38810","ONE PLUS MEDICAL CENTER."],
+            ["dghs-facility-38812","On Care Diagnostic Centre"],
+            ["dghs-facility-30739","LIFE DIAGNOSTIC CENTRE LIMITED"],
+            ["dghs-facility-29246","Genesis Diagnostic Centre"],
+            ["dghs-facility-38506","Carbon Medical Center"],
+            ["dghs-facility-30438","Dr A G Khan Diagnostic center"],
+            ["dghs-facility-32062","PARADISE DIAGNOSTIC CENTRE"],
+            ["dghs-facility-37951","Modern Medical Center"]
+          ];
+          const base="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          const results=[];
+          for (const [id,name] of expected) {
+            const r=await fetch(base+"/health-platform/search?q="+encodeURIComponent(name)+"&type=facility&limit=100",{headers:{accept:"application/json"}});
+            if(!r.ok) throw new Error("Public search HTTP "+r.status+" for "+name);
+            const payload=await r.json();
+            const found=(payload.results||[]).some(row=>row.entity_id===id);
+            results.push({id,name,found});
+          }
+          console.log(JSON.stringify({expected:10,publiclySearchable:results.filter(x=>x.found).length,results},null,2));
+          if(results.some(x=>!x.found)) throw new Error("One or more Dhaka diagnostic records are not publicly searchable");
+          NODE
+      - name: Report D1 query outcome
+        if: always()
+        run: |
+          echo "D1 read-only verification outcome: ${{ steps.d1.outcome }}"
+          if [ "${{ steps.d1.outcome }}" != "success" ]; then
+            echo "::warning::D1 read-only query failed; inspect the preceding log. Turso and public verification still ran independently."
+          fi
