@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '**.json'
+      - 'worker/migrations/*.sql'
       - 'scripts/validate_*.js'
       - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
