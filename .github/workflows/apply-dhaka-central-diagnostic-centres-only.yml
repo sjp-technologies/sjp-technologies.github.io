@@ -5,7 +5,6 @@ on:
     branches: [production/medisondhan]
     paths:
       - "worker/migrations/0341_dhaka_central_diagnostic_centres.sql"
-      - ".github/workflows/apply-dhaka-central-diagnostic-centres-only.yml"
 
 permissions:
   contents: read
