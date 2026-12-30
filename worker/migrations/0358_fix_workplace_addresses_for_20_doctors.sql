@@ -26,6 +26,7 @@ SELECT id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district
  'owner-approved-workplace-address-correction','owner-approved-workplace-address-correction',
  strftime('%Y-%m-%dT%H:%M:%fZ','now'),1
 FROM supplied
+WHERE 1=1
 ON CONFLICT(id) DO UPDATE SET
  facility_type=excluded.facility_type,name_bn=excluded.name_bn,name_en=excluded.name_en,
  address_bn=excluded.address_bn,address_en=excluded.address_en,area=excluded.area,
