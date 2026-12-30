@@ -959,7 +959,8 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       const hasMoreWithoutTotal=!includeTotal&&fetchedRows.length>limit;
       // Avoid mutating a driver-owned result object.
       const result={...queryResult,results:hasMoreWithoutTotal?fetchedRows.slice(0,limit):fetchedRows};
-      // Resolve doctor workplaces with the same facility-ID + institution fallback
+      // Production workplace addresses are surfaced in both doctor detail and search payloads.
+        // Resolve doctor workplaces with the same facility-ID + institution fallback
       // rules as /health-platform/detail. Do this in two batched reads, not N+1 queries.
       const searchRows=result.results||[];
       const doctorIds=[...new Set(searchRows.filter(x=>x.entity_type==="doctor").map(x=>String(x.entity_id)))];
