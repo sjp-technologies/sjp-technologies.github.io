@@ -10,6 +10,7 @@ on:
       - "worker/migrations/0347_merge_five_approved_doctor_duplicates.sql"
       - "worker/migrations/0352_publish_dhaka_50_owner_supplied_doctors.sql"
       - "worker/migrations/0353_publish_dhaka_10_owner_supplied_doctors.sql"
+      - "worker/migrations/0354_publish_dhaka_next_10_owner_supplied_doctors.sql"
       - ".github/workflows/apply-medisondhan-doctor-migrations-turso.yml"
 permissions:
   contents: read
@@ -57,7 +58,8 @@ jobs:
             'migrations/0346_remove_three_obsolete_rangpur_doctors.sql',
             'migrations/0347_merge_five_approved_doctor_duplicates.sql',
             'migrations/0352_publish_dhaka_50_owner_supplied_doctors.sql',
-            'migrations/0353_publish_dhaka_10_owner_supplied_doctors.sql'
+            'migrations/0353_publish_dhaka_10_owner_supplied_doctors.sql',
+            'migrations/0354_publish_dhaka_next_10_owner_supplied_doctors.sql'
           ];
           const tables=await db.execute("SELECT name FROM sqlite_master WHERE type='table'");
           const names=new Set(tables.rows.map(r=>String(r.name)));
