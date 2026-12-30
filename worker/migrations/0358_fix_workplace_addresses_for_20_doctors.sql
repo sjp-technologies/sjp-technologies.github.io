@@ -22,7 +22,7 @@ INSERT INTO facilities (
  created_by,updated_by,updated_at,data_version
 )
 SELECT id,facility_type,name_bn,name_en,address_bn,address_en,area,city,district,
- '[]','[]','verified',json_array(source),'2026-12-30T20:00:00.000Z',
+ '[]','[]','verified',json_array(source),'2026-12-30T14:00:00.000Z',
  'owner-approved-workplace-address-correction','owner-approved-workplace-address-correction',
  strftime('%Y-%m-%dT%H:%M:%fZ','now'),1
 FROM supplied
