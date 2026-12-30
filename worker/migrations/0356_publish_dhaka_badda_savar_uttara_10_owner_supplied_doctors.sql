@@ -45,16 +45,16 @@ WHERE id='uttara-ent-firoz-ahmed-khan';
 
 WITH supplied(id,bn,en,degrees,specialty,chamber,phone,area) AS (
 VALUES
-('ibnsina-badda-ent-rokan-uddin-bhuiyan','ডা. মোহাম্মদ রোকন উদ্দিন ভূঁইয়া','Dr. Mohammad Rokan Uddin Bhuiyan','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','undefined'),
-('ibnsina-badda-ent-ahmed-tariq','সহযোগী অধ্যাপক ডা. আহমেদ তারিক','Assoc. Prof. Dr. Ahmed Tariq','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','undefined'),
-('ibnsina-badda-ent-kazi-shah-alam','অধ্যাপক ডা. কাজী শাহ আলম','Prof. Dr. Kazi Shah Alam','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','undefined'),
-('ibnsina-badda-ent-golam-sarawar','অধ্যাপক ডা. মোঃ গোলাম সারওয়ার','Prof. Dr. Md. Golam Sarawar','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','undefined'),
-('ibnsina-badda-ent-nabila-mannan','সহযোগী অধ্যাপক ডা. নাবিলা মান্নান','Assoc. Prof. Dr. Nabila Mannan','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','undefined'),
-('ibnsina-badda-endo-akm-aminul-islam','অধ্যাপক ডা. এ. কে. এম. আমিনুল ইসলাম','Prof. Dr. AKM Aminul Islam','MD (Endocrinology & Metabolism)','Endocrinology, Diabetes & Thyroid','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','undefined'),
-('ibnsina-badda-chest-muhammad-humayoun-kabir','সহযোগী অধ্যাপক ডা. মুহাম্মদ হুমায়ুন কবির','Assoc. Prof. Dr. Muhammad Humayoun Kabir','MD (Chest Medicine), CCD (BIRDEM)','Chest Diseases & Asthma','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','undefined'),
-('popular-savar-ped-md-tofazzel-hossain-khan','অধ্যাপক ডা. মোঃ তোফাজ্জল হোসেন খান','Prof. Dr. Md. Tofazzel Hossain Khan','FCPS (Child), MD (Neonatal)','Pediatrics & Neonatology','Popular Diagnostic Centre Ltd., Savar','+8809666787808','undefined'),
-('popular-savar-neuro-md-towhidul-islam-chowdhury','সহযোগী অধ্যাপক ডা. মোঃ তৌহিদুল ইসলাম চৌধুরী','Assoc. Prof. Dr. Md. Towhidul Islam Chowdhury','DTCD, MD (Neurology)','Neuromedicine & Chest Diseases','Popular Diagnostic Centre Ltd., Savar','+8809666787808','undefined'),
-('uttara-ent-firoz-ahmed-khan','অধ্যাপক ডা. ফিরোজ আহমেদ খান','Prof. Dr. Firoz Ahmed Khan','FCPS (ENT)','ENT & Head-Neck Surgery','Uttara Crescent Diagnostic & Consultation Center','+8809666710665','undefined')
+('ibnsina-badda-ent-rokan-uddin-bhuiyan','ডা. মোহাম্মদ রোকন উদ্দিন ভূঁইয়া','Dr. Mohammad Rokan Uddin Bhuiyan','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','বাড্ডা'),
+('ibnsina-badda-ent-ahmed-tariq','সহযোগী অধ্যাপক ডা. আহমেদ তারিক','Assoc. Prof. Dr. Ahmed Tariq','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','বাড্ডা'),
+('ibnsina-badda-ent-kazi-shah-alam','অধ্যাপক ডা. কাজী শাহ আলম','Prof. Dr. Kazi Shah Alam','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','বাড্ডা'),
+('ibnsina-badda-ent-golam-sarawar','অধ্যাপক ডা. মোঃ গোলাম সারওয়ার','Prof. Dr. Md. Golam Sarawar','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','বাড্ডা'),
+('ibnsina-badda-ent-nabila-mannan','সহযোগী অধ্যাপক ডা. নাবিলা মান্নান','Assoc. Prof. Dr. Nabila Mannan','FCPS (ENT)','ENT & Head-Neck Surgery','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','বাড্ডা'),
+('ibnsina-badda-endo-akm-aminul-islam','অধ্যাপক ডা. এ. কে. এম. আমিনুল ইসলাম','Prof. Dr. AKM Aminul Islam','MD (Endocrinology & Metabolism)','Endocrinology, Diabetes & Thyroid','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','বাড্ডা'),
+('ibnsina-badda-chest-muhammad-humayoun-kabir','সহযোগী অধ্যাপক ডা. মুহাম্মদ হুমায়ুন কবির','Assoc. Prof. Dr. Muhammad Humayoun Kabir','MD (Chest Medicine), CCD (BIRDEM)','Chest Diseases & Asthma','Ibn Sina Diagnostic & Consultation Centre, Badda','+8809610009614','বাড্ডা'),
+('popular-savar-ped-md-tofazzel-hossain-khan','অধ্যাপক ডা. মোঃ তোফাজ্জল হোসেন খান','Prof. Dr. Md. Tofazzel Hossain Khan','FCPS (Child), MD (Neonatal)','Pediatrics & Neonatology','Popular Diagnostic Centre Ltd., Savar','+8809666787808','সাভার'),
+('popular-savar-neuro-md-towhidul-islam-chowdhury','সহযোগী অধ্যাপক ডা. মোঃ তৌহিদুল ইসলাম চৌধুরী','Assoc. Prof. Dr. Md. Towhidul Islam Chowdhury','DTCD, MD (Neurology)','Neuromedicine & Chest Diseases','Popular Diagnostic Centre Ltd., Savar','+8809666787808','সাভার'),
+('uttara-ent-firoz-ahmed-khan','অধ্যাপক ডা. ফিরোজ আহমেদ খান','Prof. Dr. Firoz Ahmed Khan','FCPS (ENT)','ENT & Head-Neck Surgery','Uttara Crescent Diagnostic & Consultation Center','+8809666710665','উত্তরা')
 )
 INSERT OR IGNORE INTO search_index (
  entity_type,entity_id,display_bn,display_en,aliases_bn_json,aliases_en_json,
