@@ -78,9 +78,15 @@ def run_self_tests() -> None:
 def main() -> int:
     run_self_tests()
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--self-test", action="store_true", help="Run normalization regression tests and exit.")
     parser.add_argument("--baseline", nargs="*", default=[], help="Existing doctor JSON files; baseline collisions are not re-reported.")
-    parser.add_argument("--incoming", nargs="+", required=True, help="New/changed doctor JSON files to check.")
+    parser.add_argument("--incoming", nargs="+", help="New/changed doctor JSON files to check.")
     args = parser.parse_args()
+    if args.self_test:
+        print("PASS: doctor duplicate normalization self-tests.")
+        return 0
+    if not args.incoming:
+        parser.error("--incoming is required unless --self-test is used.")
 
     baseline = read_doctors(args.baseline)
     incoming = read_doctors(args.incoming)
