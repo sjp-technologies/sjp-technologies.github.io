@@ -1,4 +1,4 @@
--- 0363: owner-approved publication of 10 Dhaka doctors.
+-- 0364: owner-approved publication of 10 Dhaka doctors.
 -- Supplied as verified via public medical directories; chamber details preserved as provided.
 WITH supplied(id,name_bn,name_en,degrees_en,specialty,institution,chambers_json,appointment_phone_public,verification_status,source_refs_json,last_verified_at,designation_bn,designation_en,designation,created_by,updated_by,updated_at,data_version) AS (
 VALUES
@@ -47,8 +47,8 @@ SELECT 'doctor',d.id,d.name_bn,d.name_en,'[]',json_array(d.name_en),'[]',
  strftime('%Y-%m-%dT%H:%M:%fZ','now')
 FROM doctors d JOIN supplied s ON s.id=d.id;
 
-CREATE TEMP TABLE _doctor_0363_verify (ok INTEGER NOT NULL CHECK(ok=1));
-INSERT INTO _doctor_0363_verify
+CREATE TEMP TABLE _doctor_0364_verify (ok INTEGER NOT NULL CHECK(ok=1));
+INSERT INTO _doctor_0364_verify
 SELECT CASE WHEN
  (SELECT COUNT(*) FROM doctors WHERE id IN ('dhk-malibagh-med-sm-rezaul-irfan','dhk-gulshan-med-sm-sadlee','dhk-gulshan-med-syeda-nur-e-jannat','dhk-malibagh-respiratory-adnan-yusuf-chowdhury','dhk-dhanmondi-med-mahmud-hasan','dhk-dhanmondi-nephro-kazi-shahnur-alam','dhk-shahbag-med-sabrina-yasmin','dhk-malibagh-med-mohammad-razzak-mia','dhk-gulshan-hepatology-akm-shamsul-kabir','dhk-dhanmondi-pmr-zahid-hossain') AND verification_status='verified' AND json_array_length(chamber_locations_json)>0)=10
  AND (SELECT COUNT(*) FROM search_index WHERE entity_type='doctor' AND entity_id IN ('dhk-malibagh-med-sm-rezaul-irfan','dhk-gulshan-med-sm-sadlee','dhk-gulshan-med-syeda-nur-e-jannat','dhk-malibagh-respiratory-adnan-yusuf-chowdhury','dhk-dhanmondi-med-mahmud-hasan','dhk-dhanmondi-nephro-kazi-shahnur-alam','dhk-shahbag-med-sabrina-yasmin','dhk-malibagh-med-mohammad-razzak-mia','dhk-gulshan-hepatology-akm-shamsul-kabir','dhk-dhanmondi-pmr-zahid-hossain'))=10
