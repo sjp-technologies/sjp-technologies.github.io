@@ -1,4 +1,4 @@
--- 0362: publish 18 owner-supplied Dhaka doctors directly as verified.
+-- 0362: publish 20 owner-supplied Dhaka doctors directly as verified.
 -- Owner explicitly requested one-pass publication without an additional selection gate.
 WITH supplied(id,name_bn,name_en,degrees_en,specialty,institution,chambers_json,appointment_phone_public,verification_status,source_refs_json,last_verified_at,designation_bn,designation_en,designation,created_by,updated_by,updated_at,data_version) AS (
 VALUES
