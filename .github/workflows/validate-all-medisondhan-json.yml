@@ -6,6 +6,7 @@ on:
       - '**.json'
       - 'worker/migrations/*.sql'
       - 'scripts/validate_*.js'
+      - 'scripts/validate_doctor_duplicates.py'
       - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
       - '.github/workflows/apply-ambulance-district-data.yml'
@@ -15,6 +16,7 @@ on:
       - '**.json'
       - 'worker/migrations/*.sql'
       - 'scripts/validate_*.js'
+      - 'scripts/validate_doctor_duplicates.py'
       - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
       - '.github/workflows/apply-ambulance-district-data.yml'
@@ -30,6 +32,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -45,6 +49,46 @@ jobs:
             echo "Checking $file..."
             node scripts/validate_doctors.js "$file"
           done
+
+      - name: Check BMDC and normalized Bengali/English doctor duplicates
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 scripts/validate_doctor_duplicates.py --self-test
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE_SHA="$PR_BASE_SHA"
+          else
+            BASE_SHA="$PUSH_BEFORE_SHA"
+          fi
+
+          pattern='(^|/)[^/]*doctor[^/]*\.json$|(^|/)doctors/[^/]+\.json$'
+          if [ -z "$BASE_SHA" ] || [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            mapfile -t incoming < <(git ls-files | grep -Ei "$pattern" || true)
+          else
+            mapfile -t incoming < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- '*.json' | grep -Ei "$pattern" || true)
+          fi
+
+          if [ "${#incoming[@]}" -eq 0 ]; then
+            echo "No changed doctor JSON files; duplicate check skipped."
+            exit 0
+          fi
+
+          declare -A changed=()
+          for file in "${incoming[@]}"; do changed["$file"]=1; done
+          mapfile -t tracked < <(git ls-files | grep -Ei "$pattern" || true)
+          baseline=()
+          for file in "${tracked[@]}"; do
+            if [[ -z "${changed[$file]+x}" ]]; then baseline+=("$file"); fi
+          done
+
+          args=(--incoming "${incoming[@]}")
+          if [ "${#baseline[@]}" -gt 0 ]; then args+=(--baseline "${baseline[@]}"); fi
+          python3 scripts/validate_doctor_duplicates.py "${args[@]}"
 
       - name: Validate Medicines
         shell: bash
