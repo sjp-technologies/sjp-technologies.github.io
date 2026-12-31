@@ -70,7 +70,13 @@ def read_doctors(paths: Iterable[str]) -> list[tuple[dict[str, Any], str, int]]:
             rows.append((doc, str(path), index))
     return rows
 
+def run_self_tests() -> None:
+    assert normalize_name("অধ্যাপক ডা. এস. এম. সাদলি") == normalize_name("ডা. এস এম সাদলি")
+    assert normalize_name("Prof. Dr. S. M. Rezaul Irfan") == normalize_name("Dr SM Rezaul Irfan")
+    assert normalize_bmdc("a-45890") == normalize_bmdc("A 45890")
+    
 def main() -> int:
+    run_self_tests()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", nargs="*", default=[], help="Existing doctor JSON files; baseline collisions are not re-reported.")
     parser.add_argument("--incoming", nargs="+", required=True, help="New/changed doctor JSON files to check.")
