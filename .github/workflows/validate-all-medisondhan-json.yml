@@ -7,7 +7,6 @@ on:
       - 'worker/migrations/*.sql'
       - 'scripts/validate_*.js'
       - 'scripts/validate_doctor_duplicates.py'
-      - 'scripts/validate_doctor_duplicates.py'
       - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
       - '.github/workflows/apply-ambulance-district-data.yml'
@@ -17,6 +16,7 @@ on:
       - '**.json'
       - 'worker/migrations/*.sql'
       - 'scripts/validate_*.js'
+      - 'scripts/validate_doctor_duplicates.py'
       - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
       - '.github/workflows/apply-ambulance-district-data.yml'
@@ -65,106 +65,11 @@ jobs:
             BASE_SHA="$PUSH_BEFORE_SHA"
           fi
 
+          pattern='(^|/)[^/]*doctor[^/]*\.json$|(^|/)doctors/[^/]+\.json$'
           if [ -z "$BASE_SHA" ] || [[ "$BASE_SHA" =~ ^0+$ ]]; then
-            mapfile -d '' incoming < <(git ls-files -z | grep -zEi '(^|/)[^/]*doctor[^/]*\.json$|(^|/)doctors/[^/]+\.json        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f \( -iname '*medicine*.json' -o -iname '*napa*.json' \) ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_medicines.js "$file"
-          done
-
-      - name: Validate Facilities (Hospitals & Diagnostics)
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f \( -iname '*hospital*.json' -o -iname '*diagnostic*.json' -o -iname '*facilit*.json' \) ! -iname '*test*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_facilities.js "$file"
-          done
-
-      - name: Validate Diagnostic Tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*test*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_tests.js "$file"
-          done
-
-      - name: Validate Ambulances
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*ambulance*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_ambulances.js "$file"
-          done
-
-      - name: Validate Search Index
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*search*index*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_search_index.js "$file"
-          done
- || true)
+            mapfile -t incoming < <(git ls-files | grep -Ei "$pattern" || true)
           else
-            mapfile -d '' incoming < <(git diff --name-only -z "$BASE_SHA" "$HEAD_SHA" -- '*.json' | grep -zEi '(^|/)[^/]*doctor[^/]*\.json$|(^|/)doctors/[^/]+\.json        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f \( -iname '*medicine*.json' -o -iname '*napa*.json' \) ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_medicines.js "$file"
-          done
-
-      - name: Validate Facilities (Hospitals & Diagnostics)
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f \( -iname '*hospital*.json' -o -iname '*diagnostic*.json' -o -iname '*facilit*.json' \) ! -iname '*test*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_facilities.js "$file"
-          done
-
-      - name: Validate Diagnostic Tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*test*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_tests.js "$file"
-          done
-
-      - name: Validate Ambulances
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*ambulance*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_ambulances.js "$file"
-          done
-
-      - name: Validate Search Index
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*search*index*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_search_index.js "$file"
-          done
- || true)
+            mapfile -t incoming < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- '*.json' | grep -Ei "$pattern" || true)
           fi
 
           if [ "${#incoming[@]}" -eq 0 ]; then
@@ -174,55 +79,7 @@ jobs:
 
           declare -A changed=()
           for file in "${incoming[@]}"; do changed["$file"]=1; done
-          mapfile -d '' tracked < <(git ls-files -z | grep -zEi '(^|/)[^/]*doctor[^/]*\.json$|(^|/)doctors/[^/]+\.json        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f \( -iname '*medicine*.json' -o -iname '*napa*.json' \) ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_medicines.js "$file"
-          done
-
-      - name: Validate Facilities (Hospitals & Diagnostics)
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f \( -iname '*hospital*.json' -o -iname '*diagnostic*.json' -o -iname '*facilit*.json' \) ! -iname '*test*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_facilities.js "$file"
-          done
-
-      - name: Validate Diagnostic Tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*test*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_tests.js "$file"
-          done
-
-      - name: Validate Ambulances
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*ambulance*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_ambulances.js "$file"
-          done
-
-      - name: Validate Search Index
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' files < <(find . -type f -iname '*search*index*.json' ! -path './.git/*' -print0)
-          for file in "${files[@]}"; do
-            echo "Checking $file..."
-            node scripts/validate_search_index.js "$file"
-          done
- || true)
+          mapfile -t tracked < <(git ls-files | grep -Ei "$pattern" || true)
           baseline=()
           for file in "${tracked[@]}"; do
             if [[ -z "${changed[$file]+x}" ]]; then baseline+=("$file"); fi
