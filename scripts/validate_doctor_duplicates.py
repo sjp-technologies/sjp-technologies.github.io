@@ -116,13 +116,14 @@ def main() -> int:
             for match in matches:
                 print(f"  - {match}")
             errors += 1
-        else:
-            if bmdc:
-                seen_bmdc[bmdc] = label
-            if en:
-                seen_en[en] = label
-            if bn:
-                seen_bn[bn] = label
+        # Track every incoming record, including rejected candidates, so a
+        # duplicate later in the same batch cannot slip through.
+        if bmdc:
+            seen_bmdc.setdefault(bmdc, label)
+        if en:
+            seen_en.setdefault(en, label)
+        if bn:
+            seen_bn.setdefault(bn, label)
 
     print(f"\nIncoming records: {len(incoming)}")
     print(f"Duplicate candidates: {errors}")
