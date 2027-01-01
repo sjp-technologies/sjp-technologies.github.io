@@ -1,7 +1,8 @@
 -- 0368: normalize the locality mapping for all 27 existing + 15 newly published Rangpur doctors.
 -- Their supplied chamber addresses identify Dhap; keep the district as Rangpur.
 -- Only doctor search-index rows and doctor geography fields are touched.
-WITH target_doctors(id) AS (VALUES
+CREATE TEMP TABLE _rangpur_0368_ids(id TEXT PRIMARY KEY);
+INSERT INTO _rangpur_0368_ids(id) VALUES
 ('rpmc-md-anowar-hossain'),
 ('rpmc-md-ahsanul-habib'),
 ('rpmc-md-kumruzzaman-sarker'),
@@ -44,14 +45,14 @@ WITH target_doctors(id) AS (VALUES
 ('rangpur-narayan-chowdhury-nixon'),
 ('rangpur-jahan-afroza-khanam-lucky'),
 ('rangpur-maria-akhtar-dalia')
-)
+;
 UPDATE search_index
 SET district='Rangpur',
     area='Dhap',
     searchable_text=trim(COALESCE(searchable_text,'')||' Dhap Rangpur Rangpur Sadar Rangpur City Corporation'),
     updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
 WHERE entity_type='doctor'
-  AND entity_id IN (SELECT id FROM target_doctors);
+  AND entity_id IN (SELECT id FROM _rangpur_0368_ids);
 
 CREATE TEMP TABLE _rangpur_0368_verify(ok INTEGER NOT NULL CHECK(ok=1));
 INSERT INTO _rangpur_0368_verify
