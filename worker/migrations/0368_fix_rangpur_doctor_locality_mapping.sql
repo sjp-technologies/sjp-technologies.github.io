@@ -59,7 +59,7 @@ INSERT INTO _rangpur_0368_verify
 SELECT CASE WHEN
  (SELECT COUNT(*) FROM doctors d JOIN search_index si
    ON si.entity_type='doctor' AND si.entity_id=d.id
-   WHERE d.id IN (SELECT id FROM target_doctors)
+   WHERE d.id IN (SELECT id FROM _rangpur_0368_ids)
      AND d.verification_status='verified'
      AND si.district='Rangpur' AND si.area='Dhap')=42
 THEN 1 ELSE 0 END;
