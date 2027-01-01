@@ -5,6 +5,7 @@ on:
     paths:
       - '**.json'
       - 'worker/migrations/*.sql'
+      - 'worker/src/index.js'
       - 'scripts/validate_*.js'
       - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
@@ -14,6 +15,7 @@ on:
     paths:
       - '**.json'
       - 'worker/migrations/*.sql'
+      - 'worker/src/index.js'
       - 'scripts/validate_*.js'
       - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
