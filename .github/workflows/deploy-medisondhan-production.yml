@@ -677,7 +677,58 @@ jobs:
             }
           }
 
-                  console.log(JSON.stringify({ok:true,database:"Turso failover",tableCount:diag.tableCount,genericMedicines:inventory.total,paracetamolSearch:true,previousDiagnosticSearchChecks:diagnosticChecks.length*3,additionalDiagnosticTestsMigrated:50,diagnosticInventory:diag.dataInventory?.diagnostic_tests ?? null},null,2));
+          // Verify all canonical upazilas/Sadars appear in locality pickers and
+          // no city-corporation parent is exposed as a locality.
+          const fs = require("node:fs");
+          const geo = JSON.parse(fs.readFileSync("data/geography/bangladesh-hierarchy.json","utf8"));
+          const divisions = geo.hierarchy || [];
+          const districts = divisions.flatMap(x => x.districts || []);
+          const upazilaTotal = districts.reduce((sum,d) => sum + (d.upazilas || []).length,0);
+          if (districts.length !== 64 || upazilaTotal !== 495) {
+            throw new Error("Canonical geography count mismatch: districts="+districts.length+", upazilas="+upazilaTotal);
+          }
+          if (Number(diag.geography?.counts?.upazila || 0) !== 495 ||
+              Number(diag.geography?.counts?.district || 0) !== 64 ||
+              Number(diag.geography?.counts?.city_corporation || 0) !== 9) {
+            throw new Error("Production geography inventory mismatch: "+JSON.stringify(diag.geography?.counts));
+          }
+          const citySource = JSON.parse(fs.readFileSync("data/geography/divisional-city-corporations.json","utf8"));
+          const cityCorporations = [
+            ...(citySource.cities || []).flatMap(x => [x.name_bn,x.name_en]),
+            "চট্টগ্রাম সিটি কর্পোরেশন","Chattogram City Corporation"
+          ].filter(Boolean).map(x => String(x).normalize("NFC").trim().toLocaleLowerCase());
+          if (cityCorporations.length !== 18) throw new Error("Expected nine city-corporation BN/EN labels, found "+cityCorporations.length);
+          const norm = value => String(value || "").normalize("NFC").trim().toLocaleLowerCase();
+          const localityTasks = districts.flatMap(d => [
+            {district:d,type:"doctor",extra:""},
+            {district:d,type:"facility",extra:"&facility_type=diagnostic_center"}
+          ]);
+          const localityFailures = [];
+          let localityCursor = 0;
+          await Promise.all(Array.from({length:8}, async () => {
+            while (true) {
+              const index = localityCursor++;
+              if (index >= localityTasks.length) return;
+              const {district,type,extra} = localityTasks[index];
+              const localities = await get("/health-platform/locations?type="+type+"&district="+encodeURIComponent(district.name_en)+extra);
+              const actual = new Set((localities.localities || []).flatMap(x => [x.name_bn,x.name_en,x.id]).filter(Boolean).map(norm));
+              const expected = district.upazilas || [];
+              const missing = expected.filter(u => !actual.has(norm(u.name_bn)) && !actual.has(norm(u.name_en)));
+              const corpHits = cityCorporations.filter(name => actual.has(name));
+              const sadars = expected.filter(u => /sadar/i.test(u.name_en || "") || /সদর/.test(u.name_bn || ""));
+              const missingSadars = sadars.filter(u => !actual.has(norm(u.name_bn)) && !actual.has(norm(u.name_en)));
+              console.log("GEOGRAPHY_LOCALITY_VERIFY "+type+" "+district.name_en+" expected="+expected.length+" returned="+actual.size+" missingUpazilas="+missing.length+" missingSadar="+missingSadars.length+" cityCorporationMatches="+corpHits.length);
+              if (missing.length || missingSadars.length || corpHits.length) {
+                localityFailures.push(type+" "+district.name_en+": missing="+missing.map(x=>x.name_en).join(",")+
+                  "; missingSadar="+missingSadars.map(x=>x.name_en).join(",")+
+                  "; cityCorporations="+corpHits.join(","));
+              }
+            }
+          }));
+          if (localityFailures.length) throw new Error("Production locality geography verification failed: "+localityFailures.join(" | "));
+          const sadarTotal = districts.reduce((sum,d) => sum + (d.upazilas || []).filter(u => /sadar/i.test(u.name_en || "") || /সদর/.test(u.name_bn || "")).length,0);
+
+                  console.log(JSON.stringify({ok:true,database:"Turso failover",tableCount:diag.tableCount,genericMedicines:inventory.total,paracetamolSearch:true,diagnosticSearchChecks:diagnosticChecks.length*3,additionalDiagnosticTestsMigrated:50,diagnosticInventory:diag.dataInventory?.diagnostic_tests ?? null,geography:{districts:districts.length,upazilas:upazilaTotal,sadarUpazilas:sadarTotal,cityCorporationsExcluded:9,localityPickerRequestsPassed:localityTasks.length*1}},null,2));
           NODE
       - name: Verify production API, database schema, geography, and search
         if: ${{ github.event_name != 'schedule' && env.TURSO_FAILOVER != 'true' }}
