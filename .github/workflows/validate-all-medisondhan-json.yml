@@ -9,6 +9,7 @@ on:
       - 'scripts/validate_*.js'
       - 'scripts/README.md'
       - '.github/workflows/validate-all-medisondhan-json.yml'
+      - '.github/workflows/deploy-medisondhan-production.yml'
       - '.github/workflows/apply-ambulance-district-data.yml'
       - '.github/workflows/apply-dhaka-central-diagnostic-centres-only.yml'
   pull_request:
