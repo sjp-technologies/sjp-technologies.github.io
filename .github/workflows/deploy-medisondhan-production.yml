@@ -75,7 +75,7 @@ jobs:
           for file in "${FILES[@]}"; do
             if [[ "$file" =~ ^worker/migrations/[0-9]{4}_.+_diagnostic_centres\.sql$ ]] ||
                [[ "$file" =~ ^worker/migrations/[0-9]{4}_.+_ambulance_contacts\.sql$ ]] ||
-               [[ "$file" == ".github/workflows/deploy-medisondhan-production.yml" ]]; then
+               false; then
               continue
             fi
             run_full=true
