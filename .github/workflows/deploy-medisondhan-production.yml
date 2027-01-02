@@ -679,7 +679,7 @@ jobs:
 
           // Verify all canonical upazilas/Sadars appear in locality pickers and
           // no city-corporation parent is exposed as a locality.
-          const fs = require("node:fs");
+          const fs = await import("node:fs");
           const geo = JSON.parse(fs.readFileSync("data/geography/bangladesh-hierarchy.json","utf8"));
           const divisions = geo.hierarchy || [];
           const districts = divisions.flatMap(x => x.districts || []);
