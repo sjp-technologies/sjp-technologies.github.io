@@ -931,7 +931,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       if(includeBrandSearch)for(const token of tokens)args.push(token);
     }
     if(type)args.push(type);
-    if(district){args.push(district);args.push(district);args.push(district)}if(locality){args.push(locality);args.push(locality);if(type==='doctor'){args.push(locality);args.push(locality);args.push(locality);args.push(locality);args.push(locality)}}if(facilityType)args.push(facilityType);args.push(raw,raw,raw,raw);
+    if(district){args.push(district);args.push(district);args.push(district)}if(locality){args.push(locality);args.push(locality);if(type==='doctor'){args.push(locality);args.push(locality);args.push(locality);args.push(locality);args.push(locality);args.push(locality)}}if(facilityType)args.push(facilityType);args.push(raw,raw,raw,raw);
     const limit=Math.min(100,Math.max(1,Number.parseInt(url.searchParams.get("limit")||"100",10)||100));
     const offset=Math.max(0,Math.min(1000000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
     try{
@@ -943,7 +943,7 @@ No numeric drops dose is reproduced here. Verify the exact manufacturer's leafle
       if(!(isMedicineSpecialtyQuery&&type==="doctor")){
         for(const token of tokens)countArgs.push(token);
         if(includeBrandSearch)for(const token of tokens)countArgs.push(token);
-      }if(type)countArgs.push(type);if(district){countArgs.push(district);countArgs.push(district);countArgs.push(district)}if(locality){countArgs.push(locality);countArgs.push(locality);if(type==='doctor'){countArgs.push(locality);countArgs.push(locality);countArgs.push(locality);countArgs.push(locality);countArgs.push(locality)}}if(facilityType)countArgs.push(facilityType);
+      }if(type)countArgs.push(type);if(district){countArgs.push(district);countArgs.push(district);countArgs.push(district)}if(locality){countArgs.push(locality);countArgs.push(locality);if(type==='doctor'){countArgs.push(locality);countArgs.push(locality);countArgs.push(locality);countArgs.push(locality);countArgs.push(locality);countArgs.push(locality)}}if(facilityType)countArgs.push(facilityType);
       // Exact totals require a second full match scan. Keep the legacy response by
       // default, but allow clients to request read-efficient pagination with
       // include_total=0; one look-ahead row is enough to determine hasMore.
