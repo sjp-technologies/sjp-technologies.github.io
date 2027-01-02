@@ -680,7 +680,7 @@ jobs:
           // Verify all canonical upazilas/Sadars appear in locality pickers and
           // no city-corporation parent is exposed as a locality.
           const fs = await import("node:fs");
-          const geo = JSON.parse(fs.readFileSync("data/geography/bangladesh-hierarchy.json","utf8"));
+          const geo = JSON.parse(fs.readFileSync("../data/geography/bangladesh-hierarchy.json","utf8"));
           const divisions = geo.hierarchy || [];
           const districts = divisions.flatMap(x => x.districts || []);
           const upazilaTotal = districts.reduce((sum,d) => sum + (d.upazilas || []).length,0);
@@ -692,7 +692,7 @@ jobs:
               Number(diag.geography?.counts?.city_corporation || 0) !== 9) {
             throw new Error("Production geography inventory mismatch: "+JSON.stringify(diag.geography?.counts));
           }
-          const citySource = JSON.parse(fs.readFileSync("data/geography/divisional-city-corporations.json","utf8"));
+          const citySource = JSON.parse(fs.readFileSync("../data/geography/divisional-city-corporations.json","utf8"));
           const cityCorporations = [
             ...(citySource.cities || []).flatMap(x => [x.name_bn,x.name_en]),
             "চট্টগ্রাম সিটি কর্পোরেশন","Chattogram City Corporation"
